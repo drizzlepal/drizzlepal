@@ -231,11 +231,11 @@ public final class BackupArchiveReaderImplInfraPort implements BackupArchiveRead
         for (int i = 0; i < rawObjects.size(); i++) {
             ObjectEntryAppModel entry = manifest.getObjects().get(i);
             ObjectEntryBytesInfraPort raw = rawObjects.get(i);
-            if (raw.content().length != entry.getSize()) {
+            if (raw.getContent().length != entry.getSize()) {
                 throw new BackupArchiveInvalidAppException("备份对象大小与清单不一致: " + entry.getObjectKey());
             }
             objects.add(new BackupObjectFileAppModel(entry.getBucket(), entry.getObjectKey(), entry.getContentType(),
-                    raw.content()));
+                    raw.getContent()));
         }
         return objects;
     }
@@ -269,6 +269,48 @@ public final class BackupArchiveReaderImplInfraPort implements BackupArchiveRead
         }
     }
 
-    private record ObjectEntryBytesInfraPort(String relativeName, byte[] content) implements InfrastructurePort { }
+}
+
+/**
+ * 备份压缩包内的对象存储条目（文件名 + 字节内容），仅供 {@link BackupArchiveReaderImplInfraPort} 内部使用。
+ */
+class ObjectEntryBytesInfraPort implements InfrastructurePort {
+
+    /** 对象相对路径（zip 内条目名）。 */
+    private final String relativeName;
+
+    /** 对象内容字节。 */
+    private final byte[] content;
+
+    /**
+     * 构造对象存储条目。
+     *
+     * @param relativeName
+     *        对象相对路径
+     * @param content
+     *        对象内容字节
+     */
+    ObjectEntryBytesInfraPort(String relativeName, byte[] content) {
+        this.relativeName = relativeName;
+        this.content = content;
+    }
+
+    /**
+     * 返回对象相对路径。
+     *
+     * @return 对象相对路径
+     */
+    public String getRelativeName() {
+        return relativeName;
+    }
+
+    /**
+     * 返回对象内容字节。
+     *
+     * @return 对象内容字节
+     */
+    public byte[] getContent() {
+        return content;
+    }
 
 }

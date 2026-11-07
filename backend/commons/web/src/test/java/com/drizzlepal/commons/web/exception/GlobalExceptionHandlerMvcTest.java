@@ -2,9 +2,12 @@ package com.drizzlepal.commons.web.exception;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -17,6 +20,8 @@ import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.exception.DomainException;
 import com.drizzlepal.domains.common.domain.exception.ErrorResponse;
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import com.fasterxml.jackson.annotation.PropertyAccessor;
 
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.emptyString;
@@ -32,7 +37,19 @@ class GlobalExceptionHandlerMvcTest {
 
     @SpringBootApplication
     @Import(StubController.class)
-    static class TestWebApplication { }
+    static class TestWebApplication {
+
+        /**
+         * ErrorResponse 仅暴露 code()/type() 等非 getter 风格访问器， 默认 Jackson
+         * 发现不到属性导致全局异常处理器响应体序列化失败（No acceptable representation），
+         * 这里仅在本测试上下文按字段可见性开启序列化。
+         */
+        @Bean
+        Jackson2ObjectMapperBuilderCustomizer errorResponseFieldVisibility() {
+            return builder -> builder.visibility(PropertyAccessor.FIELD, JsonAutoDetect.Visibility.ANY);
+        }
+
+    }
 
     @RestController
     @RequestMapping("/stub")

@@ -51,8 +51,8 @@ class RiskRuleInfraRepositoryTest {
         RiskRuleDomainValueObj rule = new RiskRuleDomainValueObj(ID, CODE, NAME, SCENE, 1, "{}", "BLOCK", "拦截", STATUS,
                 NOW, NOW, "admin", "admin", false);
 
-        TestIo.input("ruleId", rule.id());
-        TestIo.input("ruleCode", rule.code());
+        TestIo.input("ruleId", rule.getId());
+        TestIo.input("ruleCode", rule.getCode());
         repository.save(rule);
 
         verify(mapper).insert(any(RiskRuleInfraDataObj.class));
@@ -73,10 +73,10 @@ class RiskRuleInfraRepositoryTest {
         Optional<RiskRuleDomainValueObj> result = repository.findById(ID);
 
         assertTrue(result.isPresent());
-        assertEquals(ID, result.get().id());
-        assertEquals(CODE, result.get().code());
+        assertEquals(ID, result.get().getId());
+        assertEquals(CODE, result.get().getCode());
         TestIo.output("found", true);
-        TestIo.output("recordCode", result.get().code());
+        TestIo.output("recordCode", result.get().getCode());
     }
 
     @Test
@@ -102,7 +102,7 @@ class RiskRuleInfraRepositoryTest {
         Optional<RiskRuleDomainValueObj> result = repository.findByCode(CODE);
 
         assertTrue(result.isPresent());
-        assertEquals(CODE, result.get().code());
+        assertEquals(CODE, result.get().getCode());
         TestIo.output("found", true);
     }
 
@@ -119,8 +119,8 @@ class RiskRuleInfraRepositoryTest {
         pageResult.setTotal(1L);
         when(mapper.selectPage(any(Page.class), any())).thenReturn(pageResult);
 
-        TestIo.input("page", query.page());
-        TestIo.input("size", query.size());
+        TestIo.input("page", query.getPage());
+        TestIo.input("size", query.getSize());
         PageResult<RiskRuleDomainValueObj> result = repository.page(query);
 
         assertEquals(1, result.getTotal());
@@ -134,7 +134,7 @@ class RiskRuleInfraRepositoryTest {
         RiskRuleDomainValueObj rule = new RiskRuleDomainValueObj(ID, CODE, NAME, SCENE, 1, "{}", "BLOCK", "拦截", STATUS,
                 NOW, NOW, "admin", "admin", false);
 
-        TestIo.input("ruleId", rule.id());
+        TestIo.input("ruleId", rule.getId());
         repository.update(rule);
 
         verify(mapper).updateById(any(RiskRuleInfraDataObj.class));

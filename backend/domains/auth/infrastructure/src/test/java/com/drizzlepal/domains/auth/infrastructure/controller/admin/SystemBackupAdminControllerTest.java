@@ -57,9 +57,9 @@ class SystemBackupAdminControllerTest {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("admin-1"));
 
         TestIo.input("operatorId", "admin-1");
-        TestIo.output("id", result.id());
-        TestIo.output("fileName", result.fileName());
-        TestIo.output("tableCount", result.tableCount());
+        TestIo.output("id", result.getId());
+        TestIo.output("fileName", result.getFileName());
+        TestIo.output("tableCount", result.getTableCount());
         mockMvc.perform(post("/api/admin/system-backups")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value("backup-1"))
                 .andExpect(jsonPath("$.fileName").value("backup-20260814.zip"))

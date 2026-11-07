@@ -45,7 +45,7 @@ class RedisSessionRepositoryImplIntegrationTestDomainRepository {
                     pattern = "com\\.drizzlepal\\.domains\\.auth\\.infrastructure\\.config\\.SpringDocLogPrintTest.*"),
             @ComponentScan.Filter(type = org.springframework.context.annotation.FilterType.ASSIGNABLE_TYPE,
                     classes = com.drizzlepal.domains.auth.infrastructure.port.AuthTagQueryInfraPort.class) })
-    static class TestConfig {}
+    static class TestConfig { }
 
     @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:15").withDatabaseName("test")

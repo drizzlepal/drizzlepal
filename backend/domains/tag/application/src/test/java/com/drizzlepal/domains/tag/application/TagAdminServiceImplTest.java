@@ -80,7 +80,7 @@ class TagAdminServiceImplTest {
 
     @Test
     void create_shouldCreateTag() {
-        var result = service.create((new CreateTagAppDto("Java", null, List.of("c1"), "#fff000", "language", null)),
+        var result = service.create((new CreateTagAppDto("Java", "java", List.of("c1"), "#fff000", "language", null)),
                 OPERATOR_ID);
 
         TestIo.input("name", "Java");
@@ -94,7 +94,7 @@ class TagAdminServiceImplTest {
         tagCategoryRepository
                 .save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c2"), "Other", null, 2, null));
 
-        var result = service.create((new CreateTagAppDto("Java", null, List.of("c1", "c2"), "#fff000", null, null)),
+        var result = service.create((new CreateTagAppDto("Java", "java", List.of("c1", "c2"), "#fff000", null, null)),
                 OPERATOR_ID);
 
         TestIo.input("categoryIds", "c1,c2");
@@ -108,7 +108,7 @@ class TagAdminServiceImplTest {
     void update_shouldModifyTag() {
         tagRepository.save(tag("t1", "Old", "c1"));
 
-        var result = service.update((new UpdateTagAppDto("t1", "New", null, List.of("c1"), "#111", "updated", null)),
+        var result = service.update((new UpdateTagAppDto("t1", "New", "new", List.of("c1"), "#111", "updated", null)),
                 OPERATOR_ID);
 
         TestIo.input("tagId", "t1");
@@ -197,7 +197,7 @@ class TagAdminServiceImplTest {
     void update_shouldAllowKeepingOwnName() {
         tagRepository.save(tag("t1", "Java", "c1"));
 
-        var result = service.update((new UpdateTagAppDto("t1", "Java", null, List.of("c1"), "#111", null, null)),
+        var result = service.update((new UpdateTagAppDto("t1", "Java", "java", List.of("c1"), "#111", null, null)),
                 OPERATOR_ID);
 
         TestIo.input("tagId", "t1");
@@ -355,7 +355,7 @@ class TagAdminServiceImplTest {
     @Test
     void create_shouldStoreAliases() {
         var result = service.create(
-                new CreateTagAppDto("Java", null, List.of("c1"), "#fff000", "language", List.of("java", "jdk")),
+                new CreateTagAppDto("Java", "java", List.of("c1"), "#fff000", "language", List.of("java", "jdk")),
                 OPERATOR_ID);
 
         TestIo.input("aliases", List.of("java", "jdk"));
@@ -397,7 +397,7 @@ class TagAdminServiceImplTest {
         tagRepository.save(tag("t1", "Java", "c1"));
 
         var result = service.update(
-                new UpdateTagAppDto("t1", "Java", null, List.of("c1"), "#111", null, List.of("jdk17", "openjdk")),
+                new UpdateTagAppDto("t1", "Java", "java", List.of("c1"), "#111", null, List.of("jdk17", "openjdk")),
                 OPERATOR_ID);
 
         TestIo.input("newAliases", List.of("jdk17", "openjdk"));

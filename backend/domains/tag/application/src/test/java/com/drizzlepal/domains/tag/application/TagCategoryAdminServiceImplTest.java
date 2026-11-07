@@ -61,9 +61,13 @@ class TagCategoryAdminServiceImplTest {
 
     @Test
     void create_shouldCreateCategory() {
-        var result = service.create(new CreateTagCategoryAppDto("Backend", null, 1, "desc"), OPERATOR_ID);
+        TagCategoryDomainAggregate parent = tagCategoryRepository
+                .save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("root"), "Root", null, 0, null));
+        var result = service.create(new CreateTagCategoryAppDto("Backend", parent.getId().getValue(), 1, "desc"),
+                OPERATOR_ID);
 
         TestIo.input("name", "Backend");
+        TestIo.input("parentId", "root");
         TestIo.output("categoryId", result.getId());
         assertNotNull(result.getId());
         assertEquals("Backend", result.getName());
@@ -157,9 +161,11 @@ class TagCategoryAdminServiceImplTest {
     @Test
     void update_shouldModifyCategory() {
         tagCategoryRepository
+                .save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("root"), "Root", null, 0, null));
+        tagCategoryRepository
                 .save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c1"), "Old", null, 1, null));
 
-        var result = service.update(new UpdateTagCategoryAppDto("c1", "New", null, 2, "updated"), OPERATOR_ID);
+        var result = service.update(new UpdateTagCategoryAppDto("c1", "New", "root", 2, "updated"), OPERATOR_ID);
 
         TestIo.input("categoryId", "c1");
         TestIo.output("name", result.getName());
@@ -195,9 +201,11 @@ class TagCategoryAdminServiceImplTest {
     @Test
     void update_shouldAllowKeepingOwnName() {
         tagCategoryRepository
+                .save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("root"), "Root", null, 0, null));
+        tagCategoryRepository
                 .save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c1"), "Backend", null, 1, null));
 
-        var result = service.update(new UpdateTagCategoryAppDto("c1", "Backend", null, 1, "unchanged"), OPERATOR_ID);
+        var result = service.update(new UpdateTagCategoryAppDto("c1", "Backend", "root", 1, "unchanged"), OPERATOR_ID);
 
         TestIo.input("categoryId", "c1");
         TestIo.input("name", "Backend");

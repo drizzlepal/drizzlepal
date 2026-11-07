@@ -163,7 +163,8 @@ class AsyncLogAppenderTest {
             TestIo.input("category", LogMarkers.TRACE_NAME);
             TestIo.output("recordedMessages", new ArrayList<>(recording.messages));
             TestIo.output("fileContent", content);
-            assertTrue(recording.messages.get(0).startsWith("链路追踪日志: 此层级耗时 10ms;"), "带 TRACE Marker 的日志应路由到 recording 策略");
+            assertTrue(recording.messages.get(0).startsWith("链路追踪日志: 此层级耗时 10ms;"),
+                    "带 TRACE Marker 的日志应路由到 recording 策略");
             assertTrue(content.contains("plain message"), "常规日志应写入文件");
             assertFalse(content.contains("user songyu logged in"), "追踪日志不应写入默认文件");
         } finally {

@@ -75,9 +75,9 @@ class TraceLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
     @Test
     void flushPending_shouldPersistOperationEventAndPageIt() {
         TestIo.input("event.userId", "u1");
-        auditIngestService.enqueueOperation(new OperationAuditAppDto(null, TRACE_ID, NOW, "u1", "tester", "tool",
-                "create", "POST", "/api/admin/tools", "tool", "tool-1", "{\"name\":\"demo\"}", "SUCCESS", null,
-                "127.0.0.1", "ua", null, 120));
+        auditIngestService.enqueueOperation(
+                operationAuditAppDto(null, TRACE_ID, NOW, "u1", "tester", "tool", "create", "POST", "/api/admin/tools",
+                        "tool", "tool-1", "{\"name\":\"demo\"}", "SUCCESS", null, "127.0.0.1", "ua", null, 120));
         int flushed = auditIngestService.flushPending();
         PageResult<OperationAuditRecordDomainValueObj> page = operationRepository
                 .page(new OperationLogQueryDomainValueObj(1, 20, null, null, "u1", null, null, null, null, null));
@@ -87,9 +87,9 @@ class TraceLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
         assertEquals(1, flushed);
         assertEquals(1, page.getTotal());
         OperationAuditRecordDomainValueObj saved = page.getRecords().get(0);
-        assertEquals("tool", saved.module());
-        assertEquals("create", saved.action());
-        assertTrue(saved.id() != null && !saved.id().isBlank());
+        assertEquals("tool", saved.getModule());
+        assertEquals("create", saved.getAction());
+        assertTrue(saved.getId() != null && !saved.getId().isBlank());
     }
 
     @Test
@@ -104,8 +104,8 @@ class TraceLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
 
         TestIo.output("page.total", page.getTotal());
         assertEquals(1, page.getTotal());
-        assertEquals("sess-1", page.getRecords().get(0).sessionId());
-        assertEquals("tr-login", page.getRecords().get(0).traceId());
+        assertEquals("sess-1", page.getRecords().get(0).getSessionId());
+        assertEquals("tr-login", page.getRecords().get(0).getTraceId());
     }
 
     @Test
@@ -125,9 +125,9 @@ class TraceLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
     @Test
     void countErrorSince_shouldCountErrorLevelOnly() {
         TestIo.input("runtime.levels", "ERROR,WARN");
-        auditIngestService.enqueueRuntime(new RuntimeLogAppDto(NOW, "ERROR", TRACE_ID, "audit-test", "com.example.Demo",
+        auditIngestService.enqueueRuntime(runtimeLogAppDto(NOW, "ERROR", TRACE_ID, "audit-test", "com.example.Demo",
                 "main", "boom", "RuntimeException: boom", null));
-        auditIngestService.enqueueRuntime(new RuntimeLogAppDto(NOW, "WARN", TRACE_ID, "audit-test", "com.example.Demo2",
+        auditIngestService.enqueueRuntime(runtimeLogAppDto(NOW, "WARN", TRACE_ID, "audit-test", "com.example.Demo2",
                 "main", "careful", null, null));
         auditIngestService.flushPending();
         PageResult<RuntimeLogRecordDomainValueObj> errorPage = runtimeRepository
@@ -185,20 +185,67 @@ class TraceLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
         TestIo.output("loginStats.size", loginStats.size());
         assertEquals(1, operationStats.size());
         RegionStatDomainValueObj province = operationStats.get(0);
-        assertEquals("浙江省", province.province());
-        assertEquals("杭州市", province.city());
-        assertEquals(2L, province.operationCount());
-        assertEquals(1L, province.errorCount());
-        assertEquals(2L, province.uniqueIpCount());
-        assertEquals(0L, province.loginCount());
+        assertEquals("浙江省", province.getProvince());
+        assertEquals("杭州市", province.getCity());
+        assertEquals(2L, province.getOperationCount());
+        assertEquals(1L, province.getErrorCount());
+        assertEquals(2L, province.getUniqueIpCount());
+        assertEquals(0L, province.getLoginCount());
         assertEquals(1, loginStats.size());
-        assertEquals(1L, loginStats.get(0).loginCount());
-        assertEquals("浙江省", loginStats.get(0).province());
+        assertEquals(1L, loginStats.get(0).getLoginCount());
+        assertEquals("浙江省", loginStats.get(0).getProvince());
     }
 
     private void enqueueOperationDirect(String id, String result, LocalDateTime occurredAt) {
-        auditIngestService.enqueueOperation(new OperationAuditAppDto(id, TRACE_ID, occurredAt, "u1", "tester", "tool",
+        auditIngestService.enqueueOperation(operationAuditAppDto(id, TRACE_ID, occurredAt, "u1", "tester", "tool",
                 "create", "POST", "/api/admin/tools", null, null, null, result, null, "127.0.0.1", "ua", null, 80));
+    }
+
+    /**
+     * OperationAuditAppDto 为无构造器的 JavaBean（@Data），测试内用 setter 组装入参。
+     */
+    private static OperationAuditAppDto operationAuditAppDto(String id, String traceId, LocalDateTime occurredAt,
+            String userId, String username, String module, String action, String method, String path, String targetType,
+            String targetId, String paramsDigest, String result, String errorCode, String clientIp, String userAgent,
+            String deviceId, int costMs) {
+        OperationAuditAppDto dto = new OperationAuditAppDto();
+        dto.setId(id);
+        dto.setTraceId(traceId);
+        dto.setOccurredAt(occurredAt);
+        dto.setUserId(userId);
+        dto.setUsername(username);
+        dto.setModule(module);
+        dto.setAction(action);
+        dto.setMethod(method);
+        dto.setPath(path);
+        dto.setTargetType(targetType);
+        dto.setTargetId(targetId);
+        dto.setParamsDigest(paramsDigest);
+        dto.setResult(result);
+        dto.setErrorCode(errorCode);
+        dto.setClientIp(clientIp);
+        dto.setUserAgent(userAgent);
+        dto.setDeviceId(deviceId);
+        dto.setCostMs(costMs);
+        return dto;
+    }
+
+    /**
+     * RuntimeLogAppDto 为无构造器的 JavaBean（@Data），测试内用 setter 组装入参。
+     */
+    private static RuntimeLogAppDto runtimeLogAppDto(LocalDateTime occurredAt, String level, String traceId,
+            String service, String logger, String thread, String message, String exception, String deviceId) {
+        RuntimeLogAppDto dto = new RuntimeLogAppDto();
+        dto.setOccurredAt(occurredAt);
+        dto.setLevel(level);
+        dto.setTraceId(traceId);
+        dto.setService(service);
+        dto.setLogger(logger);
+        dto.setThread(thread);
+        dto.setMessage(message);
+        dto.setException(exception);
+        dto.setDeviceId(deviceId);
+        return dto;
     }
 
     /** 直插操作日志 DO（绕过解析器，直接携带地域字段）。 */

@@ -43,12 +43,12 @@ class RiskEventRepositoryImplIntegrationTest extends AbstractRiskIntegrationTest
 
         RiskEventDomainValueObj found = eventRepository.findById("e1").orElseThrow();
 
-        TestIo.output("found.traceId", found.traceId());
-        TestIo.output("found.decision", found.decision());
-        assertEquals("tr-event-001", found.traceId());
-        assertEquals("CHALLENGE", found.decision());
-        assertEquals(60, found.riskScore());
-        assertTrue(found.id() != null && !found.id().isBlank());
+        TestIo.output("found.traceId", found.getTraceId());
+        TestIo.output("found.decision", found.getDecision());
+        assertEquals("tr-event-001", found.getTraceId());
+        assertEquals("CHALLENGE", found.getDecision());
+        assertEquals(60, found.getRiskScore());
+        assertTrue(found.getId() != null && !found.getId().isBlank());
     }
 
     @Test

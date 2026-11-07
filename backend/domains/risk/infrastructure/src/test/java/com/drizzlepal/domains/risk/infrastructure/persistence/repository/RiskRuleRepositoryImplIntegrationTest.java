@@ -33,7 +33,7 @@ class RiskRuleRepositoryImplIntegrationTest extends AbstractRiskIntegrationTest 
         PageResult<RiskRuleDomainValueObj> page = ruleRepository
                 .page(new RiskRuleQueryDomainValueObj(1, 1000, null, null, null, null, null));
         for (RiskRuleDomainValueObj rule : page.getRecords()) {
-            ruleRepository.delete(rule.id());
+            ruleRepository.delete(rule.getId());
         }
     }
 
@@ -47,12 +47,12 @@ class RiskRuleRepositoryImplIntegrationTest extends AbstractRiskIntegrationTest 
 
         RiskRuleDomainValueObj found = ruleRepository.findById("r1").orElseThrow();
 
-        TestIo.output("found.code", found.code());
-        TestIo.output("found.scene", found.scene());
-        assertEquals("RULE-LOGIN-001", found.code());
-        assertEquals("LOGIN", found.scene());
-        assertEquals("CHALLENGE", found.action());
-        assertTrue(found.id() != null && !found.id().isBlank());
+        TestIo.output("found.code", found.getCode());
+        TestIo.output("found.scene", found.getScene());
+        assertEquals("RULE-LOGIN-001", found.getCode());
+        assertEquals("LOGIN", found.getScene());
+        assertEquals("CHALLENGE", found.getAction());
+        assertTrue(found.getId() != null && !found.getId().isBlank());
     }
 
     @Test
@@ -63,9 +63,9 @@ class RiskRuleRepositoryImplIntegrationTest extends AbstractRiskIntegrationTest 
 
         RiskRuleDomainValueObj found = ruleRepository.findByCode("RULE-TRANSFER-001").orElseThrow();
 
-        TestIo.output("found.name", found.name());
-        assertEquals("RULE-TRANSFER-001", found.code());
-        assertEquals("TRANSFER", found.scene());
+        TestIo.output("found.name", found.getName());
+        assertEquals("RULE-TRANSFER-001", found.getCode());
+        assertEquals("TRANSFER", found.getScene());
     }
 
     @Test
@@ -87,8 +87,8 @@ class RiskRuleRepositoryImplIntegrationTest extends AbstractRiskIntegrationTest 
         TestIo.output("transferPage.total", transferPage.getTotal());
         assertEquals(2, loginPage.getTotal());
         assertEquals(1, transferPage.getTotal());
-        assertEquals(1, loginPage.getRecords().get(0).priority()); // priority 升序（数字越小优先级越高）
-        assertEquals(2, loginPage.getRecords().get(1).priority());
+        assertEquals(1, loginPage.getRecords().get(0).getPriority()); // priority 升序（数字越小优先级越高）
+        assertEquals(2, loginPage.getRecords().get(1).getPriority());
     }
 
     @Test
@@ -98,15 +98,15 @@ class RiskRuleRepositoryImplIntegrationTest extends AbstractRiskIntegrationTest 
                 "ACTIVE", NOW, NOW, "admin", null, false));
 
         RiskRuleDomainValueObj rule = ruleRepository.findById("r6").orElseThrow();
-        RiskRuleDomainValueObj updated = new RiskRuleDomainValueObj(rule.id(), rule.code(), rule.name(), rule.scene(),
-                rule.priority(), rule.conditionsJson(), rule.action(), rule.message(), "DISABLED", rule.createdAt(),
-                NOW, rule.createdBy(), "admin", rule.deleted());
+        RiskRuleDomainValueObj updated = new RiskRuleDomainValueObj(rule.getId(), rule.getCode(), rule.getName(),
+                rule.getScene(), rule.getPriority(), rule.getConditionsJson(), rule.getAction(), rule.getMessage(),
+                "DISABLED", rule.getCreatedAt(), NOW, rule.getCreatedBy(), "admin", rule.isDeleted());
         ruleRepository.update(updated);
 
         RiskRuleDomainValueObj found = ruleRepository.findById("r6").orElseThrow();
 
-        TestIo.output("found.status", found.status());
-        assertEquals("DISABLED", found.status());
+        TestIo.output("found.status", found.getStatus());
+        assertEquals("DISABLED", found.getStatus());
     }
 
     @Test

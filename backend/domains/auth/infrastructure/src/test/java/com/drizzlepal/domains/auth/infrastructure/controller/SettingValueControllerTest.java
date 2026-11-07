@@ -55,8 +55,8 @@ class SettingValueControllerTest {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
 
         TestIo.input("key", "ui.theme");
-        TestIo.output("key", result.code());
-        TestIo.output("value", result.valueJson());
+        TestIo.output("key", result.getCode());
+        TestIo.output("value", result.getValueJson());
         mockMvc.perform(get("/api/users/me/settings/ui.theme")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.key").value("ui.theme")).andExpect(jsonPath("$.value.color").value("blue"))
                 .andExpect(jsonPath("$.updatedAt").value("2026-08-14T11:00:00"));

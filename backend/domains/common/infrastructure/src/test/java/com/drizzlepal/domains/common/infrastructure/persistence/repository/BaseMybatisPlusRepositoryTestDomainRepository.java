@@ -35,7 +35,8 @@ class BaseMybatisPlusRepositoryTestDomainRepository {
     }
 
     private static class TestEntityRepository
-            extends BaseMybatisPlusRepository<BaseMapper<TestEntityDO>, TestEntityDO> {
+            extends
+                BaseMybatisPlusRepository<BaseMapper<TestEntityDO>, TestEntityDO> {
 
         private final List<String> hooks = new ArrayList<>();
 

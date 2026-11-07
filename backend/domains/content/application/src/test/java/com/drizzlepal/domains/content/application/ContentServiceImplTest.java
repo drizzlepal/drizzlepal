@@ -397,10 +397,12 @@ class ContentServiceImplTest {
                             || Boolean.valueOf(archived).equals(Boolean.TRUE.equals(it.getArchived())))
                     .sorted((a, b) -> {
                         if ("sizeBytes".equals(sortBy)) {
-                            return asc ? Long.compare(a.getSizeBytes(), b.getSizeBytes())
+                            return asc
+                                    ? Long.compare(a.getSizeBytes(), b.getSizeBytes())
                                     : Long.compare(b.getSizeBytes(), a.getSizeBytes());
                         }
-                        return asc ? a.getCreatedAt().compareTo(b.getCreatedAt())
+                        return asc
+                                ? a.getCreatedAt().compareTo(b.getCreatedAt())
                                 : b.getCreatedAt().compareTo(a.getCreatedAt());
                     }).toList();
             int total = records.size();

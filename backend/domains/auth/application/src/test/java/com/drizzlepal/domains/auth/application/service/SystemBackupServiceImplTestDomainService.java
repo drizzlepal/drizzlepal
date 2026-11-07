@@ -71,13 +71,9 @@ class SystemBackupServiceImplTestDomainService implements DomainService {
 
     @BeforeEach
     void stubArchiveReader() {
-        when(backupArchiveReader.read(any())).thenReturn(
-            new BackupArchiveAppModel(
-                new BackupManifestAppModel(BackupManifestAppModel.CURRENT_VERSION, "2026-01-01T00:00:00", List.of(), 0, 0L,
-                    List.of(), 0, 0L),
-                List.of(), List.of()
-            )
-        );
+        when(backupArchiveReader.read(any()))
+                .thenReturn(new BackupArchiveAppModel(new BackupManifestAppModel(BackupManifestAppModel.CURRENT_VERSION,
+                        "2026-01-01T00:00:00", List.of(), 0, 0L, List.of(), 0, 0L), List.of(), List.of()));
     }
 
     private TableIdentityDomainValueObj parent() {
@@ -111,16 +107,16 @@ class SystemBackupServiceImplTestDomainService implements DomainService {
         SystemBackupAppDto result = service.exportBackup(OPERATOR);
 
         TestIo.input("operatorId", OPERATOR);
-        TestIo.output("tableCount", result.tableCount());
-        TestIo.output("rowCount", result.rowCount());
-        TestIo.output("objectCount", result.objectCount());
-        TestIo.output("objectBytes", result.objectBytes());
-        assertEquals(BACKUP_ID, result.id());
-        assertEquals(1, result.tableCount());
-        assertEquals(1L, result.rowCount());
-        assertEquals(1, result.objectCount(), "导出应统计纳入备份的对象存储对象数");
-        assertEquals(4L, result.objectBytes(), "导出应统计对象内容总字节数");
-        assertTrue(result.fileName().matches("backup-\\d{8}-\\d{6}\\.zip"));
+        TestIo.output("tableCount", result.getTableCount());
+        TestIo.output("rowCount", result.getRowCount());
+        TestIo.output("objectCount", result.getObjectCount());
+        TestIo.output("objectBytes", result.getObjectBytes());
+        assertEquals(BACKUP_ID, result.getId());
+        assertEquals(1, result.getTableCount());
+        assertEquals(1L, result.getRowCount());
+        assertEquals(1, result.getObjectCount(), "导出应统计纳入备份的对象存储对象数");
+        assertEquals(4L, result.getObjectBytes(), "导出应统计对象内容总字节数");
+        assertTrue(result.getFileName().matches("backup-\\d{8}-\\d{6}\\.zip"));
 
         verify(storage).putObject(anyString(), any(), anyLong(), eq("application/zip"));
         // 仓储落库的聚合根需携带对象统计字段
@@ -152,8 +148,8 @@ class SystemBackupServiceImplTestDomainService implements DomainService {
 
         TestIo.output("recentSize", results.size());
         assertEquals(1, results.size());
-        assertEquals(2, results.get(0).objectCount());
-        assertEquals(2048L, results.get(0).objectBytes());
+        assertEquals(2, results.get(0).getObjectCount());
+        assertEquals(2048L, results.get(0).getObjectBytes());
     }
 
     @Test
@@ -165,31 +161,28 @@ class SystemBackupServiceImplTestDomainService implements DomainService {
 
         var download = service.resolveDownload(BACKUP_ID, OPERATOR);
 
-        TestIo.output("downloadUrl", download.url());
-        assertEquals("https://minio.test/" + OBJECT_KEY, download.url());
-        assertEquals("backup.zip", download.fileName());
+        TestIo.output("downloadUrl", download.getUrl());
+        assertEquals("https://minio.test/" + OBJECT_KEY, download.getUrl());
+        assertEquals("backup.zip", download.getFileName());
     }
 
     @Test
     void shouldImportStoredBackupAndReplayObjects() throws Exception {
         BackupManifestAppModel manifest = new BackupManifestAppModel(BackupManifestAppModel.CURRENT_VERSION,
-                "2026-01-01T00:00:00",
-                List.of(new TableEntryAppModel("auth", "parent_item", 1L)), 1, 1L,
-                List.of(new ObjectEntryAppModel("drizzlepal-content", "content/c1/a.png",
-                        "image/png", 4L)),
-                1, 4L);
+                "2026-01-01T00:00:00", List.of(new TableEntryAppModel("auth", "parent_item", 1L)), 1, 1L,
+                List.of(new ObjectEntryAppModel("drizzlepal-content", "content/c1/a.png", "image/png", 4L)), 1, 4L);
         List<TableSqlFileAppModel> sqlFiles = List.of(new TableSqlFileAppModel("auth", "parent_item", 1L,
                 "INSERT INTO \"auth\".\"parent_item\" VALUES ('p1','alpha');"));
         List<BackupObjectFileAppModel> objectFiles = List.of(new BackupObjectFileAppModel("drizzlepal-content",
                 "content/c1/a.png", "image/png", new byte[]{ 1, 2, 3, 4 }));
         when(backupArchiveWriter.write(manifest, sqlFiles, objectFiles)).thenReturn(new byte[]{ 1, 2, 3, 4 });
         byte[] zipBytes = backupArchiveWriter.write(manifest, sqlFiles, objectFiles);
-        when(backupArchiveReader.read(zipBytes)).thenReturn(
-            new BackupArchiveAppModel(manifest,
-                List.of(new ScriptFileDomainValueObj("p1",
-                    List.of("INSERT INTO \"auth\".\"parent_item\" VALUES ('p1','alpha');"))),
-                objectFiles)
-        );
+        when(backupArchiveReader.read(zipBytes))
+                .thenReturn(
+                        new BackupArchiveAppModel(manifest,
+                                List.of(new ScriptFileDomainValueObj("p1",
+                                        List.of("INSERT INTO \"auth\".\"parent_item\" VALUES ('p1','alpha');"))),
+                                objectFiles));
 
         SystemBackupDomainAggregate backup = new SystemBackupDomainAggregate(BACKUP_ID, OBJECT_KEY, "backup.zip",
                 zipBytes.length, 1, 1L, 1, 4L);
@@ -198,11 +191,11 @@ class SystemBackupServiceImplTestDomainService implements DomainService {
 
         SystemBackupImportAppDto result = service.importFromStored(BACKUP_ID, OPERATOR);
 
-        TestIo.output("tableCount", result.tableCount());
-        TestIo.output("statementCount", result.statementCount());
-        TestIo.output("objectCount", result.objectCount());
-        assertEquals(1, result.tableCount());
-        assertEquals(1, result.objectCount(), "导入应回放并写回对象存储对象");
+        TestIo.output("tableCount", result.getTableCount());
+        TestIo.output("statementCount", result.getStatementCount());
+        TestIo.output("objectCount", result.getObjectCount());
+        assertEquals(1, result.getTableCount());
+        assertEquals(1, result.getObjectCount(), "导入应回放并写回对象存储对象");
         verify(database).executeScript(any());
         verify(objects).putObject("drizzlepal-content", "content/c1/a.png", new byte[]{ 1, 2, 3, 4 }, "image/png");
     }
@@ -217,9 +210,9 @@ class SystemBackupServiceImplTestDomainService implements DomainService {
         SystemBackupImportAppDto result = service.importFromUpload(new java.io.ByteArrayInputStream(zipBytes),
                 "backup.zip", OPERATOR);
 
-        TestIo.output("uploadedTableCount", result.tableCount());
-        assertEquals(0, result.tableCount());
-        assertEquals(0, result.objectCount());
+        TestIo.output("uploadedTableCount", result.getTableCount());
+        assertEquals(0, result.getTableCount());
+        assertEquals(0, result.getObjectCount());
     }
 
     @Test

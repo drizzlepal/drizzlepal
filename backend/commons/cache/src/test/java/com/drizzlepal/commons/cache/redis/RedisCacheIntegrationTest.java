@@ -49,7 +49,7 @@ class RedisCacheIntegrationTest extends AbstractRedisCacheIntegrationTest {
     void shouldAutoRefreshOnMissAndLoadComplexValue() {
         RedisCache cache = new RedisCache(RedisCacheConfig.ofDefault("refresh"), cacheRedisTemplate);
         AtomicInteger loaderCalls = new AtomicInteger();
-        record Point(int x, int y) {}
+        record Point(int x, int y) { }
         Optional<Point> first = cache.get("point", Point.class, () -> {
             loaderCalls.incrementAndGet();
             return new Point(3, 4);

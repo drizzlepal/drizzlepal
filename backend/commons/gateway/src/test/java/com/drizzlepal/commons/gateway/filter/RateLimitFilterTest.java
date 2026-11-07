@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -15,10 +16,26 @@ import com.drizzlepal.commons.gateway.config.GatewayProperties;
 import com.drizzlepal.commons.gateway.config.GatewayProperties.KeyStrategy;
 import com.drizzlepal.commons.gateway.config.GatewayProperties.RateLimit;
 import com.drizzlepal.commons.gateway.service.RateLimitService;
+import com.drizzlepal.commons.logging.LogContext;
 import com.drizzlepal.commons.test.TestIo;
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import com.fasterxml.jackson.annotation.PropertyAccessor;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 class RateLimitFilterTest {
+
+    /**
+     * ErrorResponse 以 code()/type() 等非 getter 风格访问器暴露字段， 默认 Jackson
+     * 发现不到任何属性，这里在测试内按字段可见性构建映射器。
+     */
+    private static ObjectMapper testObjectMapper() {
+        return new ObjectMapper().setVisibility(PropertyAccessor.FIELD, JsonAutoDetect.Visibility.ANY);
+    }
+
+    @AfterEach
+    void clearLogContext() {
+        LogContext.clear();
+    }
 
     /** 记录被调用的限流 key，便于断言维度。 */
     private static final class RecordingRateLimitService extends RateLimitService {
@@ -55,7 +72,7 @@ class RateLimitFilterTest {
     @Test
     void rejectsWhenLimitExceeded() throws Exception {
         RecordingRateLimitService service = new RecordingRateLimitService(false);
-        RateLimitFilterOrder04 filter = new RateLimitFilterOrder04(service, buildConfig(), new ObjectMapper());
+        RateLimitFilterOrder04 filter = new RateLimitFilterOrder04(service, buildConfig(), testObjectMapper());
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/tags");
         request.setRemoteAddr("127.0.0.1");
         MockHttpServletResponse response = new MockHttpServletResponse();
@@ -77,7 +94,7 @@ class RateLimitFilterTest {
     @Test
     void passesWhenAllowed() throws Exception {
         RecordingRateLimitService service = new RecordingRateLimitService(true);
-        RateLimitFilterOrder04 filter = new RateLimitFilterOrder04(service, buildConfig(), new ObjectMapper());
+        RateLimitFilterOrder04 filter = new RateLimitFilterOrder04(service, buildConfig(), testObjectMapper());
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/tags");
         request.setRemoteAddr("127.0.0.1");
         MockHttpServletResponse response = new MockHttpServletResponse();
@@ -95,13 +112,15 @@ class RateLimitFilterTest {
     @Test
     void skipsRateLimitForExcludedPath() throws Exception {
         RateLimit config = buildConfig();
-        config.setExcludePaths(new String[] { "/swagger-ui" });
+        config.setExcludePaths(new String[]{ "/swagger-ui" });
         RecordingRateLimitService service = new RecordingRateLimitService(false);
-        RateLimitFilterOrder04 filter = new RateLimitFilterOrder04(service, config, new ObjectMapper());
+        RateLimitFilterOrder04 filter = new RateLimitFilterOrder04(service, config, testObjectMapper());
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/swagger-ui/index.html");
         request.setRemoteAddr("127.0.0.1");
         MockHttpServletResponse response = new MockHttpServletResponse();
         boolean[] chainInvoked = { false };
+        // 过滤器按 LogContext.httpPath 判断排除路径，单元测试中直接预置上下文
+        LogContext.setHttpPath("/swagger-ui/index.html");
 
         filter.doFilter(request, response, (req, res) -> chainInvoked[0] = true);
 
@@ -117,7 +136,7 @@ class RateLimitFilterTest {
         RateLimit config = buildConfig();
         config.setKeyStrategy(KeyStrategy.IP_PATH);
         RecordingRateLimitService service = new RecordingRateLimitService(true);
-        RateLimitFilterOrder04 filter = new RateLimitFilterOrder04(service, config, new ObjectMapper());
+        RateLimitFilterOrder04 filter = new RateLimitFilterOrder04(service, config, testObjectMapper());
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/tags");
         request.setRemoteAddr("10.1.1.1");
         MockHttpServletResponse response = new MockHttpServletResponse();
@@ -136,7 +155,7 @@ class RateLimitFilterTest {
         RateLimit config = buildConfig();
         config.setKeyStrategy(KeyStrategy.IP);
         RecordingRateLimitService service = new RecordingRateLimitService(true);
-        RateLimitFilterOrder04 filter = new RateLimitFilterOrder04(service, config, new ObjectMapper());
+        RateLimitFilterOrder04 filter = new RateLimitFilterOrder04(service, config, testObjectMapper());
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/tags");
         request.setRemoteAddr("10.1.1.1");
         MockHttpServletResponse response = new MockHttpServletResponse();

@@ -25,9 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * <p>
  * {@link jakarta.servlet.http.HttpServletRequest} 等容器型参数一旦被 fastjson2 反射
- * 序列化，会调用 {@code getAsyncContext()} 等非法方法抛 {@link IllegalStateException}，
- * 异常从切面 finally 块外泄会造成业务请求 500。本用例验证切面把这些参数替换为占位
- * 描述后照常记录追踪日志，且业务方法返回值不受影响。
+ * 序列化，会调用 {@code getAsyncContext()} 等非法方法抛 {@link IllegalStateException}， 异常从切面
+ * finally 块外泄会造成业务请求 500。本用例验证切面把这些参数替换为占位 描述后照常记录追踪日志，且业务方法返回值不受影响。
  * </p>
  */
 class LogAspectTest {
@@ -37,7 +36,7 @@ class LogAspectTest {
     /** 模拟 Servlet 容器实现：对象在非 jakarta.servlet 包下（如同 Tomcat RequestFacade）。 */
     private HttpServletRequest servletRequestStub() {
         return (HttpServletRequest) Proxy.newProxyInstance(HttpServletRequest.class.getClassLoader(),
-                new Class<?>[] { HttpServletRequest.class }, (proxy, method, args) -> null);
+                new Class<?>[]{ HttpServletRequest.class }, (proxy, method, args) -> null);
     }
 
     @Test

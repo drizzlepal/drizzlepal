@@ -25,7 +25,7 @@ class TrafficStatFilterTest {
 
         @Override
         public void record(String method, String path, int status) {
-            records.add(new String[] { method, path, String.valueOf(status) });
+            records.add(new String[]{ method, path, String.valueOf(status) });
         }
 
     }

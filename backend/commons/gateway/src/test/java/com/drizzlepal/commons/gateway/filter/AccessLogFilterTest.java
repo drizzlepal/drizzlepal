@@ -15,13 +15,15 @@ import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 
+import com.drizzlepal.commons.gateway.util.GatewayLogUtils;
 import com.drizzlepal.commons.gateway.util.RemoteAddressResolver;
+import com.drizzlepal.commons.logging.LogContext;
 import com.drizzlepal.commons.logging.LogMarkers;
 import com.drizzlepal.commons.test.TestIo;
 
 class AccessLogFilterTest {
 
-    private static final Logger ACCESS_LOGGER = (Logger) LoggerFactory.getLogger(AccessLogFilterOrder02.class);
+    private static final Logger TRACE_LOGGER = (Logger) LoggerFactory.getLogger(GatewayLogUtils.class);
 
     private ListAppender<ILoggingEvent> appender;
 
@@ -29,37 +31,38 @@ class AccessLogFilterTest {
     void attachAppender() {
         appender = new ListAppender<>();
         appender.start();
-        ACCESS_LOGGER.addAppender(appender);
-        ACCESS_LOGGER.setLevel(Level.INFO);
+        TRACE_LOGGER.addAppender(appender);
+        TRACE_LOGGER.setLevel(Level.INFO);
     }
 
     @AfterEach
     void detachAppender() {
-        ACCESS_LOGGER.detachAppender(appender);
-        ACCESS_LOGGER.setLevel(null);
+        TRACE_LOGGER.detachAppender(appender);
+        TRACE_LOGGER.setLevel(null);
+        LogContext.clear();
     }
 
     @Test
-    void logsRequestWithMethodUriStatusAndIp() throws Exception {
+    void logsTraceLogAfterChain() throws Exception {
         AccessLogFilterOrder02 filter = new AccessLogFilterOrder02();
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/test");
-        request.addHeader("X-Forwarded-For", "1.2.3.4");
         MockHttpServletResponse response = new MockHttpServletResponse();
         response.setStatus(201);
+        boolean[] chainInvoked = { false };
 
-        filter.doFilter(request, response, (req, res) -> {});
+        filter.doFilter(request, response, (req, res) -> chainInvoked[0] = true);
 
         TestIo.input("uri", "/api/test");
+        TestIo.input("status", response.getStatus());
+        TestIo.output("chainInvoked", chainInvoked[0]);
         TestIo.output("logCount", appender.list.size());
         TestIo.output("marker", appender.list.isEmpty() ? "" : appender.list.get(0).getMarker().getName());
-        TestIo.output("message", appender.list.isEmpty() ? "" : appender.list.get(0).getFormattedMessage());
         assertEquals(1, appender.list.size());
         ILoggingEvent event = appender.list.get(0);
         assertTrue(event.getMarker().equals(LogMarkers.TRACE));
-        String message = event.getFormattedMessage();
-        assertTrue(message.contains("ACCESS GET /api/test"));
-        assertTrue(message.contains("status=201"));
-        assertTrue(message.contains("ip=1.2.3.4"));
+        assertEquals(Level.INFO, event.getLevel());
+        assertTrue(event.getFormattedMessage().contains("链路追踪日志"));
+        assertTrue(event.getFormattedMessage().contains("耗时"));
     }
 
     @Test

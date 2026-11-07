@@ -66,8 +66,8 @@ class SettingAdminControllerTest {
 
         TestIo.input("body", body);
         TestIo.output("status", 200);
-        TestIo.output("code", result.code());
-        TestIo.output("settingType", result.settingType().name());
+        TestIo.output("code", result.getCode());
+        TestIo.output("settingType", result.getSettingType().name());
         mockMvc.perform(post("/api/admin/settings").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.code").value("ui.theme"))
                 .andExpect(jsonPath("$.name").value("界面主题")).andExpect(jsonPath("$.settingType").value("SELECT"))
@@ -83,8 +83,8 @@ class SettingAdminControllerTest {
 
         TestIo.input("settingId", "setting-1");
         TestIo.output("status", 200);
-        TestIo.output("code", result.code());
-        TestIo.output("sort", result.sort());
+        TestIo.output("code", result.getCode());
+        TestIo.output("sort", result.getSort());
         mockMvc.perform(get("/api/admin/settings/setting-1")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value("setting-1")).andExpect(jsonPath("$.code").value("ui.theme"))
                 .andExpect(jsonPath("$.options").value("[\"LIGHT\",\"DARK\"]"));
@@ -98,7 +98,7 @@ class SettingAdminControllerTest {
 
         TestIo.input("operatorId", "admin-1");
         TestIo.output("settingsSize", 1);
-        TestIo.output("firstCode", result.code());
+        TestIo.output("firstCode", result.getCode());
         mockMvc.perform(get("/api/admin/settings")).andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].code").value("ui.theme")).andExpect(jsonPath("$[0].id").value("setting-1"));
     }
