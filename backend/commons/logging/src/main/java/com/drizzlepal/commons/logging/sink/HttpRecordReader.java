@@ -16,10 +16,17 @@ import jakarta.servlet.http.HttpServletRequest;
  * HTTP 调用的请求记录读取器：从 Spring {@link RequestContextHolder} 中提取当前请求的 URI 与请求头，
  * 对敏感头部（授权、Cookie、Token、Secret）进行脱敏，构造 {@link TraceLogRequestRecord} 用于操作审计日志采集。
  * 非 HTTP 请求线程返回 {@code null}。
- *
- * @return 请求记录；若当前线程无 HTTP 请求上下文则返回 {@code null}
  */
-static TraceLogRequestRecord read() {
+public final class HttpRecordReader {
+
+    /**
+     * 从 Spring {@link RequestContextHolder} 中提取当前请求的 URI 与请求头，
+     * 对敏感头部（授权、Cookie、Token、Secret）进行脱敏，构造 {@link TraceLogRequestRecord} 用于操作审计日志采集。
+     * 非 HTTP 请求线程返回 {@code null}。
+     *
+     * @return 请求记录；若当前线程无 HTTP 请求上下文则返回 {@code null}
+     */
+    static TraceLogRequestRecord read() {
         RequestAttributes ra = RequestContextHolder.getRequestAttributes();
         if (!(ra instanceof ServletRequestAttributes attrs)) {
             return null;
