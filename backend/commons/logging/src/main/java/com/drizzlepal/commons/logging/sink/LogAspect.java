@@ -46,6 +46,15 @@ public class LogAspect {
     @Pointcut("@annotation(auditLog)")
     public void auditLog(AuditLog auditLog) {}
 
+    /**
+     * 环绕通知：拦截标注 {@link TraceLog} 的方法，采集请求参数、接口描述与 RPC URI 等上下文信息，
+     * 并记录接口追踪日志。序列化失败不影响业务，也不对异常自行记录日志（避免被自身 Appender 递归采集）。
+     *
+     * @param pjp      切入点
+     * @param traceLog 方法上的 {@link TraceLog} 注解
+     * @return 被拦截方法的返回值
+     * @throws Throwable 被拦截方法抛出的异常
+     */
     @Around("traceLog(traceLog)")
     public Object around(ProceedingJoinPoint pjp, TraceLog traceLog) throws Throwable {
         long start = System.currentTimeMillis();
@@ -166,6 +175,14 @@ public class LogAspect {
         return new TraceLogRequestRecord(uri, Collections.emptyMap(), false);
     }
 
+    /**
+     * 环绕通知：拦截标注 {@link AuditLog} 的方法，记录操作审计日志。
+     *
+     * @param pjp      切入点
+     * @param auditLog 方法上的 {@link AuditLog} 注解
+     * @return 被拦截方法的返回值
+     * @throws Throwable 被拦截方法抛出的异常
+     */
     @Around("auditLog(auditLog)")
     public Object around(ProceedingJoinPoint pjp, AuditLog auditLog) throws Throwable {
         try {

@@ -21,6 +21,13 @@ public class RecordPolicyChecker {
     /** 各请求路径最后记录操作审计日志的时间戳，用于按路径限速。 */
     private final ConcurrentMap<String, Long> lastRecordTime = new ConcurrentHashMap<>();
 
+    /**
+     * 判断当前请求是否应当记录操作审计日志。
+     *
+     * @param annotation 方法上的 {@link TraceLog} 注解，为 {@code null} 时表示无需拦截
+     * @param signature  当前执行方法的签名，用于提取请求路径
+     * @return 是否应当记录操作审计日志
+     */
     public boolean shouldRecord(TraceLog annotation, Signature signature) {
         if (annotation == null) {
             return true;

@@ -173,6 +173,11 @@ public class LogContext {
         return MDC.getCopyOfContextMap();
     }
 
+    /**
+     * 将父线程的日志上下文扩展到当前线程。
+     *
+     * @param parentLogContext 父线程的日志上下文映射，为 {@code null} 时不做任何操作
+     */
     public static void threadExtends(Map<String, String> parentLogContext) {
         if (parentLogContext == null) {
             return;
