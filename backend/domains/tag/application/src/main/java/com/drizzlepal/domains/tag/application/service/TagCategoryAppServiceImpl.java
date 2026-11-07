@@ -73,6 +73,16 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService, Applica
     /** 标签授权端口。 */
     private final TagAuthorizationAppPort tagAuthorizationPort;
 
+    /**
+     * 构造标签类别应用服务。
+     *
+     * @param tagCategoryRepository     标签类别仓储
+     * @param tagRepository             标签仓储
+     * @param tagCategoryDomainService  标签类别领域应用服务
+     * @param tagCachePort              标签缓存端口
+     * @param domainLogger              领域日志端口
+     * @param tagAuthorizationPort      标签授权端口
+     */
     public TagCategoryAppServiceImpl(TagCategoryRepositoryDomainRepository tagCategoryRepository,
             TagRepositoryDomainRepository tagRepository, TagCategoryDomainAppService tagCategoryDomainService,
             TagCachePortDomainPort tagCachePort, DomainLogger domainLogger,
