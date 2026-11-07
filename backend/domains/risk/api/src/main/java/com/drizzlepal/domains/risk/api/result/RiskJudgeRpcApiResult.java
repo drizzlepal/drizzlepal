@@ -39,6 +39,16 @@ public class RiskJudgeRpcApiResult implements RpcApiResult {
      */
     private final String traceId;
 
+    /**
+     * 构造风险判定应用结果。
+     *
+     * @param decision        风险判定决策，如 PASS/REJECT
+     * @param level           风险等级
+     * @param score           风险分数
+     * @param hitRuleCodesJson 命中规则码 JSON 数组
+     * @param message         结果消息或拒绝原因
+     * @param traceId         调用链追踪 ID
+     */
     public RiskJudgeRpcApiResult(String decision, String level, int score, String hitRuleCodesJson, String message,
             String traceId) {
         this.decision = decision;

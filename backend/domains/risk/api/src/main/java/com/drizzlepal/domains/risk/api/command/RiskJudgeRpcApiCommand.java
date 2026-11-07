@@ -48,6 +48,17 @@ public class RiskJudgeRpcApiCommand implements RpcApiCommand {
      */
     private final String extraParams;
 
+    /**
+     * 构造风险判定应用入参。
+     *
+     * @param scene        风控场景码，用于匹配对应场景的风控规则
+     * @param userId       用户唯一标识
+     * @param identifier   用户身份标识符
+     * @param ip           客户端 IP 地址
+     * @param deviceId     设备唯一标识
+     * @param traceId      调用链追踪 ID
+     * @param extraParams  扩展参数，JSON 格式
+     */
     public RiskJudgeRpcApiCommand(String scene, String userId, String identifier, String ip, String deviceId,
             String traceId, String extraParams) {
         this.scene = scene;
