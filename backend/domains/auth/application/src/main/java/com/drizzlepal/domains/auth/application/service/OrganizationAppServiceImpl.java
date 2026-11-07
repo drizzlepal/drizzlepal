@@ -51,6 +51,15 @@ public class OrganizationAppServiceImpl implements OrganizationAppService, Appli
      */
     private final OrganizationTagAppService organizationTagValidator;
 
+    /**
+     * 构造组织应用服务。
+     *
+     * @param organizationRepository    组织仓储
+     * @param authorizationService      授权应用服务
+     * @param domainLogger              领域日志端口
+     * @param tagQueryPort              标签查询端口
+     * @param organizationTagValidator  组织标签校验器
+     */
     public OrganizationAppServiceImpl(OrganizationRepositoryDomainRepository organizationRepository,
             AuthorizationAppService authorizationService, DomainLogger domainLogger,
             TagQueryPortDomainPort tagQueryPort, OrganizationTagAppService organizationTagValidator) {

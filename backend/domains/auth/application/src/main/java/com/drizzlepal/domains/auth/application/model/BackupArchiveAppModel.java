@@ -22,6 +22,13 @@ public class BackupArchiveAppModel implements ApplicationModel {
     /** 对象文件列表。 */
     List<BackupObjectFileAppModel> objects;
 
+    /**
+     * 构造备份归档。
+     *
+     * @param manifest 备份清单
+     * @param scripts  脚本文件列表
+     * @param objects  对象文件列表
+     */
     public BackupArchiveAppModel(BackupManifestAppModel manifest, List<ScriptFileDomainValueObj> scripts,
             List<BackupObjectFileAppModel> objects) {
         this.manifest = manifest;

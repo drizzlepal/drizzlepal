@@ -22,6 +22,14 @@ public class BackupObjectFileAppModel implements ApplicationModel {
     /** 对象内容字节。 */
     byte[] content;
 
+    /**
+     * 构造对象存储文件条目。
+     *
+     * @param bucket     对象存储桶名
+     * @param objectKey  对象键
+     * @param contentType 内容类型
+     * @param content     对象内容字节
+     */
     public BackupObjectFileAppModel(String bucket, String objectKey, String contentType,
             byte[] content) {
         if (bucket == null || bucket.isBlank()) {

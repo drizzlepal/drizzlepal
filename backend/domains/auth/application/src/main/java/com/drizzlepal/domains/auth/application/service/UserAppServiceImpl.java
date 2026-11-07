@@ -52,6 +52,15 @@ public class UserAppServiceImpl implements UserAppService, ApplicationService {
      */
     private final DomainLogger domainLogger;
 
+    /**
+     * 构造用户应用服务。
+     *
+     * @param userRepository        用户仓储
+     * @param passwordEncoder       密码编码器端口
+     * @param authorizationService  授权应用服务
+     * @param permissionCachePort   权限缓存端口
+     * @param domainLogger          领域日志端口
+     */
     public UserAppServiceImpl(UserRepositoryDomainRepository userRepository, PasswordEncoderDomainPort passwordEncoder,
             AuthorizationAppService authorizationService, PermissionCachePortDomainPort permissionCachePort,
             DomainLogger domainLogger) {

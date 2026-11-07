@@ -47,6 +47,15 @@ public class ResourceAppServiceImpl implements ResourceAppService, ApplicationSe
      */
     private final TagQueryPortDomainPort tagQueryPort;
 
+    /**
+     * 构造资源应用服务。
+     *
+     * @param resourceRepository     资源仓储
+     * @param authorizationService   授权应用服务
+     * @param permissionCachePort    权限缓存端口
+     * @param domainLogger           领域日志端口
+     * @param tagQueryPort           标签查询端口
+     */
     public ResourceAppServiceImpl(ResourceRepositoryDomainRepository resourceRepository,
             AuthorizationAppService authorizationService, PermissionCachePortDomainPort permissionCachePort,
             DomainLogger domainLogger, TagQueryPortDomainPort tagQueryPort) {

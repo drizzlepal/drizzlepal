@@ -44,6 +44,14 @@ public class RoleAppServiceImpl implements RoleAppService, ApplicationService {
      */
     private final DomainLogger domainLogger;
 
+    /**
+     * 构造角色应用服务。
+     *
+     * @param roleRepository          角色仓储
+     * @param authorizationService    授权应用服务
+     * @param permissionCachePort     权限缓存端口
+     * @param domainLogger            领域日志端口
+     */
     public RoleAppServiceImpl(RoleRepositoryDomainRepository roleRepository,
             AuthorizationAppService authorizationService, PermissionCachePortDomainPort permissionCachePort,
             DomainLogger domainLogger) {

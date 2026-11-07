@@ -43,6 +43,14 @@ public class PermissionAppServiceImpl implements PermissionAppService, Applicati
      */
     private final DomainLogger domainLogger;
 
+    /**
+     * 构造权限应用服务。
+     *
+     * @param permissionRepository   权限仓储
+     * @param authorizationService   授权应用服务
+     * @param permissionCachePort    权限缓存端口
+     * @param domainLogger           领域日志端口
+     */
     public PermissionAppServiceImpl(PermissionRepositoryDomainRepository permissionRepository,
             AuthorizationAppService authorizationService, PermissionCachePortDomainPort permissionCachePort,
             DomainLogger domainLogger) {

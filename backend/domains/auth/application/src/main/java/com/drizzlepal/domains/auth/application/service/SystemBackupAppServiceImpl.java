@@ -92,6 +92,17 @@ public class SystemBackupAppServiceImpl implements SystemBackupAppService, Appli
     /** 审计日志端口。 */
     private final DomainLogger domainLogger;
 
+    /**
+     * 构造系统备份应用服务。
+     *
+     * @param systemBackupRepository 备份仓储
+     * @param backupDatabasePort     备份数据库端口
+     * @param backupStoragePort      备份存储端口
+     * @param backupObjectStoragePort 备份对象存储端口
+     * @param domainLogger           领域日志端口
+     * @param backupArchiveReader    备份归档读取端口
+     * @param backupArchiveWriter    备份归档写入端口
+     */
     public SystemBackupAppServiceImpl(SystemBackupRepositoryDomainRepository systemBackupRepository,
             BackupDatabasePortDomainPort backupDatabasePort, BackupStoragePortDomainPort backupStoragePort,
             BackupObjectStoragePortDomainPort backupObjectStoragePort, DomainLogger domainLogger,

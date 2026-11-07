@@ -45,6 +45,14 @@ public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyA
      */
     private final DomainLogger domainLogger;
 
+    /**
+     * 构造数据权限策略应用服务。
+     *
+     * @param dataPermissionPolicyRepository 数据权限策略仓储
+     * @param authorizationService           授权应用服务
+     * @param permissionCachePort            权限缓存端口
+     * @param domainLogger                   领域日志端口
+     */
     public DataPermissionPolicyAppServiceImpl(
             DataPermissionPolicyRepositoryDomainRepository dataPermissionPolicyRepository,
             AuthorizationAppService authorizationService, PermissionCachePortDomainPort permissionCachePort,

@@ -70,6 +70,18 @@ public class BackupManifestAppModel implements ApplicationModel {
      */
     private long objectBytes;
 
+    /**
+     * 构造备份清单。
+     *
+     * @param version     清单格式版本
+     * @param createdAt   创建时间
+     * @param tables      表条目列表
+     * @param totalTables 表总数
+     * @param totalRows   总行数
+     * @param objects     对象条目列表
+     * @param totalObjects 对象总数
+     * @param objectBytes 对象总字节数
+     */
     public BackupManifestAppModel(int version, String createdAt, List<TableEntryAppModel> tables, int totalTables,
             long totalRows, List<ObjectEntryAppModel> objects, int totalObjects, long objectBytes) {
         this.version = version;

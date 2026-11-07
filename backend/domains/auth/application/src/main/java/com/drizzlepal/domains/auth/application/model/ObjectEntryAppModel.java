@@ -24,6 +24,14 @@ public class ObjectEntryAppModel implements ApplicationModel {
     /** 对象大小，单位字节。 */
     long size;
 
+    /**
+     * 构造对象存储条目。
+     *
+     * @param bucket     对象存储桶名
+     * @param objectKey  对象键
+     * @param contentType 内容类型
+     * @param size       对象大小，单位字节
+     */
     public ObjectEntryAppModel(String bucket, String objectKey, String contentType, long size) {
         if (bucket == null || bucket.isBlank()) {
             throw new IllegalArgumentException("备份清单对象桶名不能为空");
