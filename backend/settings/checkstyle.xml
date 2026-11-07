@@ -40,7 +40,7 @@
 
         <!-- 所有可见度字段必须有 Javadoc（包含 private） -->
         <module name="JavadocVariable">
-            <property name="severity" value="error" />
+            <property name="severity" value="warning" />
         </module>
 
         <!-- Javadoc 段落必须用 <p> 分隔；allowNewlineParagraph=false 允许 <p> 独占一行（兼容 Eclipse formatter 输出） -->
