@@ -346,6 +346,11 @@ public class PackageRules extends ArchUnitRuleAbstract {
         return fromGroup.equals(toGroup);
     }
 
+    /**
+     * 构建架构条件：领域只能通过对方的 api 依赖其他领域（全局共享内核除外，组内共享内核仅限同组使用）。
+     *
+     * @return 架构条件
+     */
     static ArchCondition<JavaClass> onlyDependOnOtherDomainsThroughApi() {
         return new ArchCondition<>("只通过其他领域的 api 依赖它们（全局共享内核 " + SHARED_KERNEL + " 除外，组内共享内核仅限同组使用）") {
             @Override
@@ -389,6 +394,11 @@ public class PackageRules extends ArchUnitRuleAbstract {
         return ASSEMBLY_PACKAGE_PREFIXES.stream().anyMatch(prefix -> matchesPackagePrefix(pkg, prefix));
     }
 
+    /**
+     * 构建架构条件：domains 之外的代码只依赖领域的 api。
+     *
+     * @return 架构条件
+     */
     static ArchCondition<JavaClass> externalCodeOnlyUsesDomainApi() {
         return new ArchCondition<>("domains 之外的代码只依赖领域的 api") {
             @Override
@@ -408,6 +418,11 @@ public class PackageRules extends ArchUnitRuleAbstract {
         };
     }
 
+    /**
+     * 构建架构条件：共享内核不依赖其他领域。
+     *
+     * @return 架构条件
+     */
     static ArchCondition<JavaClass> sharedKernelStaysIndependent() {
         return new ArchCondition<>("共享内核 " + SHARED_KERNEL + " 不依赖其他领域") {
             @Override
@@ -430,6 +445,11 @@ public class PackageRules extends ArchUnitRuleAbstract {
     /** 允许直接放类的非叶子包（相对路径，对所有领域生效）。bootstrap 根包放启动类。 */
     static final Set<String> NON_LEAF_PATHS_ALLOWING_CLASSES = Set.of("bootstrap");
 
+    /**
+     * 构建架构条件：类必须位于叶子包（没有子包的包）。
+     *
+     * @return 架构条件
+     */
     static ArchCondition<JavaClass> beInLeafPackage() {
         return new ArchCondition<>("位于叶子包（没有子包的包）") {
             @Override

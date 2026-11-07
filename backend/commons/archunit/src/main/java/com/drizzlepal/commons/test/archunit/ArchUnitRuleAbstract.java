@@ -64,6 +64,12 @@ public class ArchUnitRuleAbstract {
         return null;
     }
 
+    /**
+     * 构建包层匹配断言：判断类所在的包是否属于给定层。
+     *
+     * @param layers 层名（如 domain/application/infrastructure/api/bootstrap）
+     * @return 匹配断言
+     */
     static DescribedPredicate<JavaClass> inLayer(String... layers) {
         Set<String> set = Set.of(layers);
         return DescribedPredicate.describe("位于 " + set + " 层", c -> {
@@ -138,6 +144,12 @@ public class ArchUnitRuleAbstract {
         return Set.of(API_INTERFACE, INFRASTRUCTURE_CONFIG, INFRASTRUCTURE_CONTROLLER);
     }
 
+    /**
+     * 判断给定类是否为架构类（api 接口、infrastructure 控制器或基础架构类）。
+     *
+     * @param clazz 待判断的类
+     * @return 是否为架构类
+     */
     static boolean isArchClass(JavaClass clazz) {
         if (clazz.isInterface() && archInterfaces().contains(clazz.getFullName())) {
             return true;
@@ -166,6 +178,13 @@ public class ArchUnitRuleAbstract {
         return false;
     }
 
+    /**
+     * 校验类是否只继承一个基础接口或类。若已匹配过其他接口则报违规；否则记录当前匹配的接口。
+     *
+     * @param clazz       待校验的类
+     * @param events      构架事件收集器
+     * @param isMatched   已匹配的基础接口或类名（原子引用）
+     */
     static void checkMatched(JavaClass clazz, ConditionEvents events, AtomicReference<String> isMatched) {
         if (isMatched.get() != null) {
             events.add(SimpleConditionEvent.violated(clazz,

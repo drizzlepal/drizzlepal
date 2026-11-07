@@ -17,6 +17,12 @@ import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 
 public class InfrastructurePackageRules extends ArchUnitRuleAbstract {
+    /**
+     * 构建包相对路径匹配断言：判断类所在的包是否等于或位于给定路径下。
+     *
+     * @param paths 包相对路径（如 domain.model.aggregate）
+     * @return 匹配断言
+     */
     static DescribedPredicate<JavaClass> inRelativePath(String... paths) {
         return DescribedPredicate.describe("位于包 " + Set.of(paths), c -> {
             Location loc = locate(c.getPackageName());
