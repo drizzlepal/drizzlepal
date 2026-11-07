@@ -31,6 +31,11 @@ public class TagApplicationCacheInfraPort implements TagCacheAppPort, Infrastruc
      */
     private final Cache tagTreeCache;
 
+    /**
+     * 构造标签应用缓存基础设施端口。
+     *
+     * @param cacheManager 缓存管理器
+     */
     public TagApplicationCacheInfraPort(CacheManager cacheManager) {
         this.cache = cacheManager.getCache(TagCacheNamesAppModel.TAG_ITEM);
         this.categoryTreeCache = cacheManager.getCache(TagCacheNamesAppModel.CATEGORY_TREE);
