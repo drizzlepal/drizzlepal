@@ -27,7 +27,7 @@ pipeline {
         stage('Compile & Checkstyle') {
             // -Pchecks 激活 Checkstyle（compile 阶段）质量门禁；默认构建不跑格式化/检查插件
             steps {
-                sh "ln -sf . backend && mvn -s settings/settings.xml -B -q -Pchecks -f pom.xml clean compile"
+                sh "rm -rf backend && ln -sf . backend && mvn -s settings/settings.xml -B -q -Pchecks -f pom.xml clean compile"
             }
         }
         stage('Unit Tests') {
