@@ -22,6 +22,11 @@ public class SpringTransactionInfraPort implements TransactionPort, Infrastructu
     /** 新事务传播行为模板。 */
     private final TransactionTemplate requiresNew;
 
+    /**
+     * 构造 Spring 事务基础设施端口。
+     *
+     * @param tm 事务管理器
+     */
     public SpringTransactionInfraPort(PlatformTransactionManager tm) {
         this.readWrite = new TransactionTemplate(tm);
         this.readOnly = new TransactionTemplate(tm);
