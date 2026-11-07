@@ -58,6 +58,12 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.FORBIDDEN, "AUTHORIZATION", ex.getErrorCode(), ex.getMessage());
     }
 
+    /**
+     * 处理基础设施异常，映射为 HTTP 500。
+     *
+     * @param ex 基础设施异常
+     * @return 统一错误响应
+     */
     public ResponseEntity<ErrorResponse> handleInfrastructureException(Throwable ex) {
         InfrastructureException infraEx = (InfrastructureException) ex;
         LogUtils.error(ex, "基础设施异常 code={} message={}", infraEx.getErrorCode(), ex.getMessage());
