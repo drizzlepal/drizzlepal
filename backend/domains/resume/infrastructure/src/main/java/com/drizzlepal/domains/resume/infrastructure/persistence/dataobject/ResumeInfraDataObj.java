@@ -9,16 +9,34 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
 @TableName("resume")
 public class ResumeInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
 
+    /**
+     * 拥有者用户 ID。
+     */
     private String ownerId;
 
+    /**
+     * 简历名称。
+     */
     private String name;
 
+    /**
+     * 目标岗位。
+     */
     private String targetPosition;
 
+    /**
+     * 简历状态。
+     */
     private String status;
 
+    /**
+     * 模板 ID。
+     */
     private String templateId;
 
+    /**
+     * 个人档案 JSON 字符串。
+     */
     private String profileJson;
 
     public String getOwnerId() {

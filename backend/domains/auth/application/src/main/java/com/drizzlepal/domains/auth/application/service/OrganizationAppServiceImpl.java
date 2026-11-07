@@ -26,14 +26,29 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 public class OrganizationAppServiceImpl implements OrganizationAppService, ApplicationService {
 
+    /**
+     * 组织仓储
+     */
     private final OrganizationRepositoryDomainRepository organizationRepository;
 
+    /**
+     * 授权服务
+     */
     private final AuthorizationAppService authorizationService;
 
+    /**
+     * 领域日志
+     */
     private final DomainLogger domainLogger;
 
+    /**
+     * 标签查询端口
+     */
     private final TagQueryPortDomainPort tagQueryPort;
 
+    /**
+     * 组织标签校验器
+     */
     private final OrganizationTagAppService organizationTagValidator;
 
     public OrganizationAppServiceImpl(OrganizationRepositoryDomainRepository organizationRepository,

@@ -8,6 +8,7 @@ import com.drizzlepal.domains.auth.domain.port.PasswordEncoderDomainPort;
 
 public class BcryptPasswordEncoderInfraPort implements PasswordEncoderDomainPort, InfrastructurePort {
 
+    /** BCrypt 密码编码器委托对象。 */
     private final BCryptPasswordEncoder delegate;
 
     public BcryptPasswordEncoderInfraPort(BCryptPasswordEncoder delegate) {

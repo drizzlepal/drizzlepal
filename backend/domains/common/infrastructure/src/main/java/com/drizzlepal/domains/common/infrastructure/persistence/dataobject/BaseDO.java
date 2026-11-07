@@ -11,15 +11,30 @@ import com.baomidou.mybatisplus.annotation.TableId;
  */
 public abstract class BaseDO implements InfrastructureDataObject {
 
+    /**
+     * 主键 ID
+     */
     @TableId(value = "id", type = IdType.INPUT)
     private String id;
 
+    /**
+     * 软删除标记
+     */
     private Boolean deleted;
 
+    /**
+     * 创建时间
+     */
     private LocalDateTime createdAt;
 
+    /**
+     * 更新时间
+     */
     private LocalDateTime updatedAt;
 
+    /**
+     * 删除时间
+     */
     private LocalDateTime deletedAt;
 
     public String getId() {

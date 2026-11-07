@@ -19,8 +19,14 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 public class AuthorizationAppServiceImpl implements AuthorizationAppService, ApplicationService {
 
+    /**
+     * 认证查询仓储
+     */
     private final AuthQueryRepositoryDomainRepository authQueryRepository;
 
+    /**
+     * 数据权限策略仓储
+     */
     private final DataPermissionPolicyRepositoryDomainRepository dataPermissionPolicyRepository;
 
     public AuthorizationAppServiceImpl(AuthQueryRepositoryDomainRepository authQueryRepository,

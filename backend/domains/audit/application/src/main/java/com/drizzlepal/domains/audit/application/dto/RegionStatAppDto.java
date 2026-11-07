@@ -7,16 +7,22 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
  */
 public class RegionStatAppDto implements ApplicationDto {
 
+    /** 省份（解析时可能为空）。 */
     private String province;
 
+    /** 城市。 */
     private String city;
 
+    /** 操作次数。 */
     private long operationCount;
 
+    /** 登录次数。 */
     private long loginCount;
 
+    /** 独立 IP 数。 */
     private long uniqueIpCount;
 
+    /** 失败操作次数。 */
     private long errorCount;
 
     /** 无参构造（序列化友好）。 */

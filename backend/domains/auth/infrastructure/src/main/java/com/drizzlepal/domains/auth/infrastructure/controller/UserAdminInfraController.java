@@ -38,8 +38,10 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/admin/users")
 public class UserAdminInfraController implements InfrastructureController {
 
+    /** 用户管理应用服务。 */
     private final UserAppService userAdminService;
 
+    /** 令牌上下文提供者（用于审计操作人）。 */
     private final TokenContextProvider tokenContextProvider;
 
     public UserAdminInfraController(UserAppService userAdminService, TokenContextProvider tokenContextProvider) {

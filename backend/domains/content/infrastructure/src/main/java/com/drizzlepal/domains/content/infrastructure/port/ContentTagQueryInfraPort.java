@@ -21,6 +21,7 @@ public class ContentTagQueryInfraPort implements TagQueryPortDomainPort, Infrast
     /** 内容域标签树只挂内容相关类别（tag seed: cat-content），排除系统权限类（cat-perm）。 */
     private static final List<String> CONTENT_TAG_CATEGORY_IDS = List.of("cat-content");
 
+    /** Tag RPC 服务代理。 */
     @Resource
     private TagRpcApi tagApiService;
 

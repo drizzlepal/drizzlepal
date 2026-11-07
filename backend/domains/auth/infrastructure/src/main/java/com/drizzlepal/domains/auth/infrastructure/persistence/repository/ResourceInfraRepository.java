@@ -24,6 +24,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 public class ResourceInfraRepository extends BaseMybatisPlusRepository<ResourceInfraMapper, ResourceInfraDataObj>
         implements ResourceRepositoryDomainRepository, InfrastructureRepository {
 
+    /** 令牌上下文提供者（用于审计操作人）。 */
     private final TokenContextProvider tokenContextProvider;
 
     public ResourceInfraRepository(ResourceInfraMapper resourceMapper, TokenContextProvider tokenContextProvider) {

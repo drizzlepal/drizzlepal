@@ -7,14 +7,29 @@ import com.drizzlepal.domains.common.infrastructure.controller.response.Infrastr
 /** 日程标签响应。标签可同时属于多个类别。 */
 public class ScheduleTagInfraResult implements InfrastructureResponse {
 
+    /**
+     * 标签标识
+     */
     private final String id;
 
+    /**
+     * 标签名称
+     */
     private final String name;
 
+    /**
+     * 标签所属类别标识列表（可同时属于多个类别）
+     */
     private final List<String> categoryIds;
 
+    /**
+     * 颜色
+     */
     private final String color;
 
+    /**
+     * 描述
+     */
     private final String description;
 
     /**

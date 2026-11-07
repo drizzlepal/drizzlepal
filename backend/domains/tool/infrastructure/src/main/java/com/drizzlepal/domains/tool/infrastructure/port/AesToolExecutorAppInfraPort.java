@@ -28,8 +28,10 @@ import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomain
 @Component
 public class AesToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
 
+    /** AES 分组块大小（字节）。 */
     private static final int AES_BLOCK = 16;
 
+    /** GCM 模式 IV 长度（字节）。 */
     private static final int GCM_IV = 12;
 
     @Override

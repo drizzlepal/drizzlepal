@@ -6,22 +6,49 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 public class RoleAppDto implements ApplicationDto {
 
+    /**
+     * 角色ID
+     */
     private final String id;
 
+    /**
+     * 角色名称
+     */
     private final String name;
 
+    /**
+     * 角色状态
+     */
     private final String status;
 
+    /**
+     * 权限ID集合
+     */
     private final Set<String> permissionIds;
 
+    /**
+     * 创建时间
+     */
     private final LocalDateTime createdAt;
 
+    /**
+     * 更新时间
+     */
     private final LocalDateTime updatedAt;
 
+    /**
+     * 创建人
+     */
     private final String createdBy;
 
+    /**
+     * 更新人
+     */
     private final String updatedBy;
 
+    /**
+     * 是否内建
+     */
     private final boolean builtIn;
 
     /**

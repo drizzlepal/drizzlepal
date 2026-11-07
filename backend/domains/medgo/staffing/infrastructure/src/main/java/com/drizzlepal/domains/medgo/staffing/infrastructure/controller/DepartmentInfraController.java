@@ -22,8 +22,14 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api/medgo/departments")
 public class DepartmentInfraController implements InfrastructureController {
 
+/**
+ * 科室与医生查询服务
+ */
     private final StaffingQueryAppService staffingQueryService;
 
+/**
+ * 科室装配器
+ */
     private final DepartmentInfraAssembler departmentAssembler;
 
     /**

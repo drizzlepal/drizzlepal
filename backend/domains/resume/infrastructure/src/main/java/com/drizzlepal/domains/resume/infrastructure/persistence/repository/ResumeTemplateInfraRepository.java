@@ -24,8 +24,14 @@ public class ResumeTemplateInfraRepository
         extends BaseMybatisPlusRepository<ResumeTemplateInfraMapper, ResumeTemplateInfraDataObj>
         implements ResumeTemplateRepositoryDomainRepository, InfrastructureRepository {
 
+    /**
+     * 模板装配器。
+     */
     private final ResumeTemplateInfraAssembler templateAssembler;
 
+    /**
+     * 令牌上下文提供者。
+     */
     private final TokenContextProvider tokenContextProvider;
 
     /**

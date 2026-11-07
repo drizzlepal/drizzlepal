@@ -7,13 +7,25 @@ import jakarta.validation.constraints.NotBlank;
 /** 创建简历请求。 */
 public class ResumeCreateInfraRequest implements InfrastructureRequest {
 
+    /**
+     * 简历名称。
+     */
     @NotBlank
     private String name;
 
+    /**
+     * 目标岗位。
+     */
     private String targetPosition;
 
+    /**
+     * 模板 ID。
+     */
     private String templateId;
 
+    /**
+     * 个人档案 JSON 字符串。
+     */
     private String profile;
 
     public String getName() {

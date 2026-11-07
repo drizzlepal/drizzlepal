@@ -11,20 +11,44 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
 @TableName("risk_rule")
 public class RiskRuleInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
 
+    /**
+     * 规则代码（唯一标识）。
+     */
     private String code;
 
+    /**
+     * 规则名称。
+     */
     private String name;
 
+    /**
+     * 规则场景。
+     */
     private String scene;
 
+    /**
+     * 规则优先级（数值越小优先级越高）。
+     */
     private int priority;
 
+    /**
+     * 规则条件 JSON。
+     */
     private String conditionsJson;
 
+    /**
+     * 命中后执行的动作。
+     */
     private String action;
 
+    /**
+     * 拦截/提示信息。
+     */
     private String message;
 
+    /**
+     * 规则状态。
+     */
     private String status;
 
     public String getCode() {

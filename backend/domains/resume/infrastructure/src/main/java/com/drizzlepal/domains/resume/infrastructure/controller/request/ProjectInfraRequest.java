@@ -7,21 +7,45 @@ import jakarta.validation.constraints.NotBlank;
 /** 创建/更新项目经历请求（create 与 update 字段一致）。 */
 public class ProjectInfraRequest implements InfrastructureRequest {
 
+    /**
+     * 项目名称。
+     */
     @NotBlank
     private String name;
 
+    /**
+     * 所属组织。
+     */
     private String organization;
 
+    /**
+     * 担任角色。
+     */
     private String role;
 
+    /**
+     * 开始时间（yyyy-MM）。
+     */
     private String startDate;
 
+    /**
+     * 结束时间（yyyy-MM，可空表示至今）。
+     */
     private String endDate;
 
+    /**
+     * 技术栈。
+     */
     private String techStack;
 
+    /**
+     * 项目亮点。
+     */
     private String highlights;
 
+    /**
+     * 项目描述。
+     */
     private String description;
 
     public String getName() {

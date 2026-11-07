@@ -21,6 +21,9 @@ import com.drizzlepal.domains.audit.application.service.AuditIngestAppService;
 @DubboService
 public class TraceLogInfraApi implements TraceLogRpcApi, InfrastructureApi {
 
+    /**
+     * 审计采集应用服务
+     */
     private final AuditIngestAppService ingestService;
 
     /**

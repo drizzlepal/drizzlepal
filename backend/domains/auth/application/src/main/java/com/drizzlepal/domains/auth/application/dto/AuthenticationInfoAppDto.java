@@ -5,16 +5,34 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 public class AuthenticationInfoAppDto implements ApplicationDto {
 
+    /**
+     * 用户ID
+     */
     private final String userId;
 
+    /**
+     * 用户名
+     */
     private final String username;
 
+    /**
+     * 会话ID
+     */
     private final String sessionId;
 
+    /**
+     * 角色ID集合
+     */
     private final Set<String> roleIds;
 
+    /**
+     * 权限ID集合
+     */
     private final Set<String> permissionIds;
 
+    /**
+     * 资源ID集合
+     */
     private final Set<String> resourceIds;
 
     /**

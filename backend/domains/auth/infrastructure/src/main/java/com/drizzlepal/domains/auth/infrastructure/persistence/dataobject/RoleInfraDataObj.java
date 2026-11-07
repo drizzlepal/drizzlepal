@@ -8,10 +8,13 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
 @TableName("roles")
 public class RoleInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
 
+    /** 角色名称。 */
     private String name;
 
+    /** 角色状态。 */
     private String status;
 
+    /** 是否内置。 */
     private Boolean builtIn;
 
     public String getName() {

@@ -10,36 +10,47 @@ import io.swagger.v3.oas.annotations.media.Schema;
 @Schema(description = "用户响应")
 public class UserInfraResult implements InfrastructureResponse {
 
+    /** 用户编码。 */
     @Schema(description = "用户编码")
     private String id;
 
+    /** 用户名。 */
     @Schema(description = "用户名")
     private String username;
 
+    /** 邮箱。 */
     @Schema(description = "邮箱")
     private String email;
 
+    /** 手机号。 */
     @Schema(description = "手机号")
     private String mobile;
 
+    /** 状态。 */
     @Schema(description = "状态")
     private String status;
 
+    /** 角色编码集合。 */
     @Schema(description = "角色编码集合")
     private Set<String> roleIds;
 
+    /** 创建人。 */
     @Schema(description = "创建人")
     private String createdBy;
 
+    /** 更新人。 */
     @Schema(description = "更新人")
     private String updatedBy;
 
+    /** 创建时间。 */
     @Schema(description = "创建时间")
     private LocalDateTime createdAt;
 
+    /** 更新时间。 */
     @Schema(description = "更新时间")
     private LocalDateTime updatedAt;
 
+    /** 是否系统内置。 */
     @Schema(description = "是否系统内置")
     private boolean builtIn;
 

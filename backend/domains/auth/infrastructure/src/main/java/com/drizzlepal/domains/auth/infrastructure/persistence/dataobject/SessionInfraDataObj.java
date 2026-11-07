@@ -13,31 +13,44 @@ import com.baomidou.mybatisplus.annotation.TableName;
 @TableName("sessions")
 public class SessionInfraDataObj extends BaseDO implements InfrastructureDataObject {
 
+    /** 主键 ID。 */
     @TableId(value = "id", type = IdType.INPUT)
     private String id;
 
+    /** 用户 ID。 */
     private String userId;
 
+    /** 设备类型。 */
     private String deviceType;
 
+    /** 设备 ID。 */
     private String deviceId;
 
+    /** 客户端 IP。 */
     private String clientIp;
 
+    /** 用户代理。 */
     private String userAgent;
 
+    /** 会话状态。 */
     private String status;
 
+    /** 签发时间。 */
     private LocalDateTime issuedAt;
 
+    /** 最后访问时间。 */
     private LocalDateTime lastAccessAt;
 
+    /** 过期时间。 */
     private LocalDateTime expiresAt;
 
+    /** 撤销时间。 */
     private LocalDateTime revokedAt;
 
+    /** 创建时间。 */
     private LocalDateTime createdAt;
 
+    /** 更新时间。 */
     private LocalDateTime updatedAt;
 
     public String getId() {

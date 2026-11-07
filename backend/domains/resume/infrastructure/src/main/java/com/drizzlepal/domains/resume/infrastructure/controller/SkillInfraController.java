@@ -38,10 +38,19 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/resumes/skills")
 public class SkillInfraController implements InfrastructureController {
 
+    /**
+     * 技能应用服务。
+     */
     private final SkillAppService skillService;
 
+    /**
+     * 知识条目应用服务（查询技能关联知识）。
+     */
     private final KnowledgeAppService knowledgeService;
 
+    /**
+     * 令牌上下文提供者。
+     */
     private final TokenContextProvider tokenContextProvider;
 
     /**

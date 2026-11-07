@@ -9,10 +9,13 @@ import java.time.LocalDateTime;
 /** 组织-标签关联表数据对象。 */
 public class OrganizationTagRelationInfraDataObj extends BaseDO implements InfrastructureDataObject {
 
+    /** 组织 ID。 */
     private String organizationId;
 
+    /** 标签 ID。 */
     private String tagId;
 
+    /** 创建时间。 */
     private LocalDateTime createdAt;
 
     public String getOrganizationId() {

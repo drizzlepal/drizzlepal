@@ -13,8 +13,10 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.repository.Caching
  */
 public class PermissionCacheInfraPort implements PermissionCachePortDomainPort, InfrastructurePort {
 
+    /** 权限查询缓存装饰器（提供集合类缓存失效）。 */
     private final CachingAuthQueryRepositoryInfraRepository cachingAuthQueryRepository;
 
+    /** 资源访问缓存。 */
     private final Cache resourceAccessCache;
 
     /**

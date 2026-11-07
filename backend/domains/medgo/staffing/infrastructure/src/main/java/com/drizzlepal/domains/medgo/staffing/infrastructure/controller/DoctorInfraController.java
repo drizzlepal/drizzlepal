@@ -26,6 +26,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api/medgo/doctors")
 public class DoctorInfraController implements InfrastructureController {
 
+/**
+ * 科室与医生查询服务
+ */
     private final StaffingQueryAppService staffingQueryService;
 
     /**

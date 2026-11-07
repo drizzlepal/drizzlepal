@@ -36,10 +36,19 @@ public class OperationAuditRecordInfraRepository
             OperationAuditRecordRepositoryDomainRepository,
             InfrastructureRepository {
 
+    /**
+     * 批量插入大小
+     */
     private static final int BATCH_INSERT_SIZE = 200;
 
+    /**
+     * 操作日志 Mapper
+     */
     private final OperationLogInfraMapper mapper;
 
+    /**
+     * IP 归属地解析端口（落库前按 clientIp 补齐地域字段）
+     */
     private final IpLocationInfraPort ipLocationPort;
 
     /**

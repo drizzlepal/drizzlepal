@@ -27,12 +27,16 @@ public class AuditIngestAppService implements ApplicationService {
     /** 单表一次批量写入的批次上限。 */
     private static final int BATCH_SIZE = 500;
 
+    /** 有界入队缓冲 DTO。 */
     private final AuditIngestAppDto buffer;
 
+    /** 操作审计仓储。 */
     private final OperationAuditRecordRepositoryDomainRepository operationRepository;
 
+    /** 认证审计仓储。 */
     private final LoginAuditRecordRepositoryDomainRepository loginRepository;
 
+    /** 运行日志仓储。 */
     private final RuntimeLogRecordRepositoryDomainRepository runtimeRepository;
 
     /**

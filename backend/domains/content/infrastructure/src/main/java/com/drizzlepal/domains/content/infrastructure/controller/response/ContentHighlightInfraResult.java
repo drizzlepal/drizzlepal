@@ -5,12 +5,16 @@ import com.drizzlepal.domains.common.infrastructure.controller.response.Infrastr
 /** 内容搜索高亮响应。 */
 public class ContentHighlightInfraResult implements InfrastructureResponse {
 
+    /** 标题高亮片段。 */
     private final String title;
 
+    /** 摘要高亮片段。 */
     private final String summary;
 
+    /** 正文高亮片段。 */
     private final String body;
 
+    /** 附件文本高亮片段。 */
     private final String attachmentText;
 
     /**

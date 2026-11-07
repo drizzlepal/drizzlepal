@@ -9,18 +9,36 @@ import jakarta.validation.constraints.NotEmpty;
 
 public class TagUpdateInfraRequest implements InfrastructureRequest {
 
+    /**
+     * 标签名称。
+     */
     @NotBlank
     private String name;
 
+    /**
+     * URL 友好标识（slug）。
+     */
     private String slug;
 
+    /**
+     * 所属类别ID列表。
+     */
     @NotEmpty
     private List<String> categoryIds;
 
+    /**
+     * 标签颜色。
+     */
     private String color;
 
+    /**
+     * 标签描述。
+     */
     private String description;
 
+    /**
+     * 标签别名列表。
+     */
     private List<String> aliases;
 
     public String getName() {

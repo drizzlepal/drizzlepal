@@ -49,10 +49,19 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api/admin/logs")
 public class TraceLogAdminInfraController implements InfrastructureController {
 
+    /**
+     * 时间格式模式
+     */
     private static final String TIME_PATTERN = "yyyy-MM-dd HH:mm:ss";
 
+    /**
+     * 审计日志查询服务
+     */
     private final TraceLogAppService traceLogAdminService;
 
+    /**
+     * 令牌上下文提供者
+     */
     private final TokenContextProvider tokenContextProvider;
 
     /**

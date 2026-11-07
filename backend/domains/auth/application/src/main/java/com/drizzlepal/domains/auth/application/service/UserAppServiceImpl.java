@@ -27,14 +27,29 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 public class UserAppServiceImpl implements UserAppService, ApplicationService {
 
+    /**
+     * 用户仓储
+     */
     private final UserRepositoryDomainRepository userRepository;
 
+    /**
+     * 密码编码器
+     */
     private final PasswordEncoderDomainPort passwordEncoder;
 
+    /**
+     * 授权服务
+     */
     private final AuthorizationAppService authorizationService;
 
+    /**
+     * 权限缓存端口
+     */
     private final PermissionCachePortDomainPort permissionCachePort;
 
+    /**
+     * 领域日志
+     */
     private final DomainLogger domainLogger;
 
     public UserAppServiceImpl(UserRepositoryDomainRepository userRepository, PasswordEncoderDomainPort passwordEncoder,

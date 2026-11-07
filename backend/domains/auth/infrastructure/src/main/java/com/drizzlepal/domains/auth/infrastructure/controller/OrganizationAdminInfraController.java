@@ -40,8 +40,10 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/admin/organizations")
 public class OrganizationAdminInfraController implements InfrastructureController {
 
+    /** 组织管理应用服务。 */
     private final OrganizationAppService organizationAdminService;
 
+    /** 令牌上下文提供者（用于审计操作人）。 */
     private final TokenContextProvider tokenContextProvider;
 
     public OrganizationAdminInfraController(OrganizationAppService organizationAdminService,

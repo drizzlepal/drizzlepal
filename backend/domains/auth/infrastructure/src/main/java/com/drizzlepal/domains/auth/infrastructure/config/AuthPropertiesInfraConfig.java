@@ -10,8 +10,14 @@ import org.springframework.stereotype.Component;
 @ConfigurationProperties(prefix = "drizzlepal.auth")
 public class AuthPropertiesInfraConfig implements InfrastructureConfig {
 
+    /**
+     * 令牌 TTL 配置（访问令牌/刷新令牌/会话有效期）
+     */
     private final TokenInfraConfig token = new TokenInfraConfig();
 
+    /**
+     * 令牌存储配置（存储提供商与 Redis key 前缀）
+     */
     private final TokenStoreInfraConfig tokenStore = new TokenStoreInfraConfig();
 
     public TokenInfraConfig getToken() {

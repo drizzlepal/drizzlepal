@@ -10,10 +10,13 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
 @TableName("resources")
 public class ResourceInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
 
+    /** 资源类型。 */
     private String type;
 
+    /** 资源名称。 */
     private String name;
 
+    /** 是否内置。 */
     private Boolean builtIn;
 
     /**

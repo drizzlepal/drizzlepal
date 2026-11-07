@@ -28,8 +28,17 @@ import com.drizzlepal.domains.tag.application.service.TagCategoryAppService;
 @DubboService
 public class TagInfraApi implements TagRpcApi, InfrastructureApi {
 
+    /**
+     * 标签管理应用服务。
+     */
     private final TagAppService tagAdminService;
+    /**
+     * 标签类别管理应用服务。
+     */
     private final TagCategoryAppService tagCategoryAdminService;
+    /**
+     * 令牌上下文提供者，用于获取当前操作用户身份。
+     */
     private final TokenContextProvider tokenContextProvider;
 
     /**

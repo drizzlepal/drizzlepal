@@ -18,9 +18,15 @@ import com.baomidou.mybatisplus.annotation.TableName;
 @TableName("tag_alias")
 public class TagAliasInfraDataObj implements InfrastructureDataObject {
 
+    /**
+     * 标签ID（复合主键的一部分）。
+     */
     @TableId
     private String tagId;
 
+    /**
+     * 标签别名。
+     */
     @TableField
     private String alias;
 

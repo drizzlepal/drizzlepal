@@ -22,14 +22,29 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 public class ResourceAppServiceImpl implements ResourceAppService, ApplicationService {
 
+    /**
+     * 资源仓储
+     */
     private final ResourceRepositoryDomainRepository resourceRepository;
 
+    /**
+     * 授权服务
+     */
     private final AuthorizationAppService authorizationService;
 
+    /**
+     * 权限缓存端口
+     */
     private final PermissionCachePortDomainPort permissionCachePort;
 
+    /**
+     * 领域日志
+     */
     private final DomainLogger domainLogger;
 
+    /**
+     * 标签查询端口
+     */
     private final TagQueryPortDomainPort tagQueryPort;
 
     public ResourceAppServiceImpl(ResourceRepositoryDomainRepository resourceRepository,

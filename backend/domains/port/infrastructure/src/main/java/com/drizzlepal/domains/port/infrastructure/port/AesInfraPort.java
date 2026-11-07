@@ -52,9 +52,21 @@ import com.drizzlepal.domains.port.domain.model.enums.PortTypeDomainEnum;
 @Component
 public class AesInfraPort extends AbstractCryptoInfraPort implements InfrastructurePort {
 
+    /**
+     * AES 算法名称。
+     */
     private static final String AES = "AES";
+    /**
+     * GCM 模式标签长度（位）。
+     */
     private static final int GCM_TAG_LENGTH = 128;
+    /**
+     * GCM 模式 IV 长度（字节）。
+     */
     private static final int GCM_IV_LENGTH = 12;
+    /**
+     * CBC 模式 IV 长度（字节）。
+     */
     private static final int CBC_IV_LENGTH = 16;
 
     @Override

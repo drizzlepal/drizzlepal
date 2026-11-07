@@ -29,12 +29,24 @@ import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.SkillInfr
 public class SkillInfraRepository extends BaseMybatisPlusRepository<SkillInfraMapper, SkillInfraDataObj>
         implements SkillRepositoryDomainRepository, InfrastructureRepository {
 
+    /**
+     * 技能装配器。
+     */
     private final SkillInfraAssembler skillAssembler;
 
+    /**
+     * 技能-知识条目关联 Mapper。
+     */
     private final SkillKnowledgeRelInfraMapper knowledgeRelMapper;
 
+    /**
+     * 简历-技能关联 Mapper（技能删除时清理引用）。
+     */
     private final ResumeSkillRelInfraMapper resumeSkillRelMapper;
 
+    /**
+     * 令牌上下文提供者。
+     */
     private final TokenContextProvider tokenContextProvider;
 
     /**

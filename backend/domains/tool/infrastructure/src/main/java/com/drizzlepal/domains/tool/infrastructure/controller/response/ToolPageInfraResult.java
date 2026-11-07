@@ -6,12 +6,16 @@ import java.util.List;
 
 public class ToolPageInfraResult implements InfrastructureResponse {
 
+    /** 工具分页记录列表。 */
     private List<ToolInfraResult> records;
 
+    /** 总记录数。 */
     private long total;
 
+    /** 当前页码。 */
     private int page;
 
+    /** 每页大小。 */
     private int size;
 
     public ToolPageInfraResult() {}

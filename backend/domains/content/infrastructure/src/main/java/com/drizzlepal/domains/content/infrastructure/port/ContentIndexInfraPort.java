@@ -28,8 +28,10 @@ import co.elastic.clients.transport.rest_client.RestClientTransport;
 @Component
 public class ContentIndexInfraPort implements ContentIndexPortDomainPort, InfrastructurePort {
 
+    /** Elasticsearch 客户端。 */
     private final ElasticsearchClient elasticsearchClient;
 
+    /** 索引名称。 */
     private final String index;
 
     public ContentIndexInfraPort(@Value("${drizzlepal.content.search.host}") String host,

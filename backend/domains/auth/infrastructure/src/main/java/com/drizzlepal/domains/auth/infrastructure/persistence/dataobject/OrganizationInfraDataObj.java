@@ -8,14 +8,19 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
 @TableName("organizations")
 public class OrganizationInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
 
+    /** 组织名称。 */
     private String name;
 
+    /** 父组织 ID。 */
     private String parentId;
 
+    /** 排序号。 */
     private Integer sort;
 
+    /** 组织状态。 */
     private String status;
 
+    /** 组织描述。 */
     private String description;
 
     public String getName() {

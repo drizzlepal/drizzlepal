@@ -14,35 +14,80 @@ import com.baomidou.mybatisplus.annotation.TableName;
 @TableName("risk_event")
 public class RiskEventInfraDataObj implements InfrastructureDataObject {
 
+    /**
+     * 风险事件 ID。
+     */
     @TableId(value = "id", type = IdType.INPUT)
     private String id;
 
+    /**
+     * 风控场景。
+     */
     private String scene;
 
+    /**
+     * 调用链追踪 ID。
+     */
     private String traceId;
 
+    /**
+     * 用户 ID。
+     */
     private String userId;
 
+    /**
+     * 业务标识（如设备号、账号）。
+     */
     private String identifier;
 
+    /**
+     * 客户端 IP。
+     */
     private String ip;
 
+    /**
+     * 设备 ID。
+     */
     private String deviceId;
 
+    /**
+     * 风险评分。
+     */
     private int riskScore;
 
+    /**
+     * 风险等级。
+     */
     private String riskLevel;
 
+    /**
+     * 风控决策。
+     */
     private String decision;
 
+    /**
+     * 命中规则代码 JSON。
+     */
     private String hitRuleCodesJson;
 
+    /**
+     * 拦截/提示信息。
+     */
     private String message;
 
+    /**
+     * 事件发生时间。
+     */
     private LocalDateTime occurredAt;
 
+    /**
+     * 创建时间。
+     */
     private LocalDateTime createdAt;
 
+    /**
+     * 创建人。
+     */
     private String createdBy;
 
     public String getId() {

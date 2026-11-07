@@ -22,6 +22,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 @Controller
 public class MonolithDocsRouteController {
 
+    /** 各已注册的 OpenAPI 分组名称集合。 */
     private final Set<String> groups;
 
     public MonolithDocsRouteController(List<GroupedOpenApi> groupedOpenApis) {

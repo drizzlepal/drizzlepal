@@ -35,8 +35,14 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/resumes/knowledge")
 public class KnowledgeInfraController implements InfrastructureController {
 
+    /**
+     * 知识条目应用服务。
+     */
     private final KnowledgeAppService knowledgeService;
 
+    /**
+     * 令牌上下文提供者。
+     */
     private final TokenContextProvider tokenContextProvider;
 
     /**

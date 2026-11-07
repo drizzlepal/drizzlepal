@@ -28,8 +28,10 @@ public class OrganizationInfraRepository
         extends BaseMybatisPlusRepository<OrganizationInfraMapper, OrganizationInfraDataObj>
         implements OrganizationRepositoryDomainRepository, InfrastructureRepository {
 
+    /** 令牌上下文提供者（用于审计操作人）。 */
     private final TokenContextProvider tokenContextProvider;
 
+    /** 组织标签关系 Mapper。 */
     private final OrganizationTagInfraMapper organizationTagMapper;
 
     /**

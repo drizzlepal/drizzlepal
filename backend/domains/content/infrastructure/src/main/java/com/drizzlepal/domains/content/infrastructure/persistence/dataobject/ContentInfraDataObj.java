@@ -8,22 +8,31 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
 @TableName("content")
 public class ContentInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
 
+    /** 属主 ID。 */
     private String ownerId;
 
+    /** 内容类型。 */
     private String type;
 
+    /** 标题。 */
     private String title;
 
+    /** 摘要。 */
     private String summary;
 
+    /** 正文格式。 */
     private String bodyFormat;
 
+    /** 正文。 */
     private String body;
 
+    /** 状态。 */
     private String status;
 
+    /** 可见性。 */
     private String visibility;
 
+    /** 封面对象键。 */
     private String coverObjectKey;
 
     /** 阅读热度（GET /api/contents/{id} 命中时自增，供公开列表按热度排序）。 */

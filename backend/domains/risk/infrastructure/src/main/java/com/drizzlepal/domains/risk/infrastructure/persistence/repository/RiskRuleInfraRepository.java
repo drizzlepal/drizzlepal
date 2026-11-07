@@ -25,6 +25,9 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
 @Repository
 public class RiskRuleInfraRepository implements RiskRuleRepositoryDomainRepository, InfrastructureRepository {
 
+    /**
+     * 风控规则数据访问映射器
+     */
     private final RiskRuleInfraMapper mapper;
 
     public RiskRuleInfraRepository(RiskRuleInfraMapper mapper) {

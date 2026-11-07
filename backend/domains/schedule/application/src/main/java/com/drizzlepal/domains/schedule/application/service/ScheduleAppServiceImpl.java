@@ -35,6 +35,9 @@ public class ScheduleAppServiceImpl implements ScheduleAppService, ApplicationSe
      * 领域日志
      */
     private final DomainLogger domainLogger;
+    /**
+     * 标签查询端口
+     */
     private final TagQueryPortDomainPort tagQueryPort;
 
     /**

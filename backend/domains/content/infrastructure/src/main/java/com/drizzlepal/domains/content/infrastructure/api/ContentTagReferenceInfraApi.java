@@ -16,6 +16,7 @@ import com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentT
 @DubboService
 public class ContentTagReferenceInfraApi implements ContentTagReferenceRpcApi, InfrastructureApi {
 
+    /** 内容标签 Mapper。 */
     private final ContentTagInfraMapper contentTagMapper;
 
     public ContentTagReferenceInfraApi(ContentTagInfraMapper contentTagMapper) {

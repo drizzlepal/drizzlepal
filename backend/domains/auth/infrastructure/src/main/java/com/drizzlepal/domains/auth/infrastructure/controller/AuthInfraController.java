@@ -37,8 +37,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/auth")
 public class AuthInfraController implements InfrastructureController {
 
+    /** 认证应用服务。 */
     private final AuthAppService authApplicationService;
 
+    /** JWT 令牌编解码器。 */
     private final TokenCodec tokenCodec;
 
     public AuthInfraController(AuthAppService authApplicationService, TokenCodec tokenCodec) {

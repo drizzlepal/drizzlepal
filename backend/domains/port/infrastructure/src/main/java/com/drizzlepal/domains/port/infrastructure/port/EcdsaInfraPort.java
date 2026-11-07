@@ -58,8 +58,17 @@ import com.drizzlepal.domains.port.domain.model.enums.PortTypeDomainEnum;
 @Component
 public class EcdsaInfraPort extends AbstractCryptoInfraPort implements InfrastructurePort {
 
+    /**
+     * 椭圆曲线算法名称。
+     */
     private static final String EC = "EC";
+    /**
+     * 默认椭圆曲线名称。
+     */
     private static final String DEFAULT_CURVE = "secp256r1";
+    /**
+     * 签名算法名称。
+     */
     private static final String SIGNATURE_ALGO = "SHA256withECDSA";
 
     @Override

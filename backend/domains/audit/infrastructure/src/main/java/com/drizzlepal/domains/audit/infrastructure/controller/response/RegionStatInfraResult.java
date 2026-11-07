@@ -7,16 +7,34 @@ import com.drizzlepal.domains.common.infrastructure.controller.response.Infrastr
  */
 public class RegionStatInfraResult implements InfrastructureResponse {
 
+    /**
+     * 省份
+     */
     private String province;
 
+    /**
+     * 城市
+     */
     private String city;
 
+    /**
+     * 操作次数
+     */
     private long operationCount;
 
+    /**
+     * 登录次数
+     */
     private long loginCount;
 
+    /**
+     * 唯一IP数
+     */
     private long uniqueIpCount;
 
+    /**
+     * 错误次数
+     */
     private long errorCount;
 
     /** 无参构造。 */

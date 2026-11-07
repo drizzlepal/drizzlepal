@@ -11,8 +11,14 @@ import com.drizzlepal.domains.audit.application.dto.AuditTraceEntryAppDto;
  */
 public class AuditTraceInfraResult implements InfrastructureResponse {
 
+    /**
+     * 链路追踪标识
+     */
     private String traceId;
 
+    /**
+     * 链路条目列表
+     */
     private List<AuditTraceEntryAppDto> entries;
 
     /** 无参构造。 */

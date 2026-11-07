@@ -20,8 +20,14 @@ import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.mapper.D
 public class DoctorInfraRepository extends BaseMybatisPlusRepository<DoctorInfraMapper, DoctorInfraDataObj>
         implements DoctorRepositoryDomainRepository, InfrastructureRepository {
 
+/**
+ * 医生装配器
+ */
     private final DoctorInfraAssembler assembler;
 
+/**
+ * 令牌上下文提供者
+ */
     private final TokenContextProvider tokenContextProvider;
 
     /**

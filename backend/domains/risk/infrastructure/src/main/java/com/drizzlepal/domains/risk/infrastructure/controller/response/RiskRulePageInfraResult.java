@@ -9,12 +9,24 @@ import java.util.List;
  */
 public class RiskRulePageInfraResult implements InfrastructureResponse {
 
+    /**
+     * 风控规则记录列表。
+     */
     private List<RiskRuleInfraResult> records;
 
+    /**
+     * 总记录数。
+     */
     private long total;
 
+    /**
+     * 当前页码。
+     */
     private int page;
 
+    /**
+     * 每页数量。
+     */
     private int size;
 
     /** 无参构造。 */

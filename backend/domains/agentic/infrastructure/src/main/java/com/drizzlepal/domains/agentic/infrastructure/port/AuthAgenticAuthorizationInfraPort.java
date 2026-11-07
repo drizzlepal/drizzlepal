@@ -18,6 +18,7 @@ import com.drizzlepal.domains.common.application.exception.AccessDeniedException
 @Component
 public class AuthAgenticAuthorizationInfraPort implements AgenticAuthorizationAppPort, InfrastructurePort {
 
+    /** Auth Dubbo RPC 服务接口，用于资源访问授权查询。 */
     @Resource
     private AuthRpcApi authApiService;
 

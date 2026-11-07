@@ -39,8 +39,14 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/admin/medgo/shifts")
 public class ShiftAdminInfraController implements InfrastructureController {
 
+    /**
+     * 号源排班管理服务
+     */
     private final ShiftAdminAppService shiftAdminService;
 
+    /**
+     * 令牌上下文提供者
+     */
     private final TokenContextProvider tokenContextProvider;
 
     /**

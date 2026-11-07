@@ -27,12 +27,16 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/admin/system-settings")
 public class SystemSettingAdminInfraController implements InfrastructureController {
 
+    /** 设置值应用服务。 */
     private final SettingValueAppService settingValueService;
 
+    /** 令牌上下文提供者（用于审计操作人）。 */
     private final TokenContextProvider tokenContextProvider;
 
+    /** 授权校验应用服务。 */
     private final AuthorizationAppService authorizationService;
 
+    /** JSON 对象映射器。 */
     private final ObjectMapper objectMapper;
 
     /**

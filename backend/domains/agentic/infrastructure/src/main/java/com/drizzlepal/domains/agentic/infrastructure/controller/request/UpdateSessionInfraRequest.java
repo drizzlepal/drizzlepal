@@ -5,7 +5,10 @@ import com.drizzlepal.domains.common.infrastructure.controller.request.Infrastru
 /** 更新会话请求。 */
 public class UpdateSessionInfraRequest implements InfrastructureRequest {
 
+    /** 会话标题。 */
     private String title;
+
+    /** 模型名称。 */
     private String model;
 
     public String getTitle() {

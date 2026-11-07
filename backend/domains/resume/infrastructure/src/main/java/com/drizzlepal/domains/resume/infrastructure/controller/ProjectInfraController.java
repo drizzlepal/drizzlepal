@@ -34,8 +34,14 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/resumes/projects")
 public class ProjectInfraController implements InfrastructureController {
 
+    /**
+     * 项目经历应用服务。
+     */
     private final ProjectAppService projectService;
 
+    /**
+     * 令牌上下文提供者。
+     */
     private final TokenContextProvider tokenContextProvider;
 
     /**

@@ -6,26 +6,59 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 public class UserAppDto implements ApplicationDto {
 
+    /**
+     * 用户ID
+     */
     private final String id;
 
+    /**
+     * 用户名
+     */
     private final String username;
 
+    /**
+     * 邮箱
+     */
     private final String email;
 
+    /**
+     * 手机号
+     */
     private final String mobile;
 
+    /**
+     * 用户状态
+     */
     private final String status;
 
+    /**
+     * 角色ID集合
+     */
     private final Set<String> roleIds;
 
+    /**
+     * 创建时间
+     */
     private final LocalDateTime createdAt;
 
+    /**
+     * 更新时间
+     */
     private final LocalDateTime updatedAt;
 
+    /**
+     * 创建人
+     */
     private final String createdBy;
 
+    /**
+     * 更新人
+     */
     private final String updatedBy;
 
+    /**
+     * 是否内建
+     */
     private final boolean builtIn;
 
     /**

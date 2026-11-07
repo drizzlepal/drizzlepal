@@ -30,10 +30,13 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.Refresh
 public class RedisRefreshTokenInfraRepository
         implements RefreshTokenRepositoryDomainRepository, InfrastructureRepository {
 
+    /** Redis 字符串模板。 */
     private final StringRedisTemplate stringRedisTemplate;
 
+    /** JSON 对象映射器。 */
     private final ObjectMapper objectMapper;
 
+    /** 认证配置。 */
     private final AuthPropertiesInfraConfig authProperties;
 
     /**

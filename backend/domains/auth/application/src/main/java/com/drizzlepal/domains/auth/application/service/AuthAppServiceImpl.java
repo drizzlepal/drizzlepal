@@ -48,42 +48,99 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 public class AuthAppServiceImpl implements AuthAppService, ApplicationService {
 
+    /**
+     * 会话TTL系统设置编码
+     */
     private static final String CODE_SESSION_TTL = "auth.security.sessionTtl";
 
+    /**
+     * 最大登录尝试次数系统设置编码
+     */
     private static final String CODE_MAX_LOGIN_ATTEMPTS = "auth.security.maxLoginAttempts";
 
+    /**
+     * 账号锁定分钟数系统设置编码
+     */
     private static final String CODE_LOCKOUT_MINUTES = "auth.security.lockoutMinutes";
 
+    /**
+     * 默认最大登录尝试次数
+     */
     private static final long DEFAULT_MAX_LOGIN_ATTEMPTS = 5L;
 
+    /**
+     * 默认账号锁定分钟数
+     */
     private static final long DEFAULT_LOCKOUT_MINUTES = 30L;
 
+    /**
+     * 用户仓储
+     */
     private final UserRepositoryDomainRepository userRepository;
 
+    /**
+     * 会话仓储
+     */
     private final SessionRepositoryDomainRepository sessionRepository;
 
+    /**
+     * 刷新令牌仓储
+     */
     private final RefreshTokenRepositoryDomainRepository refreshTokenRepository;
 
+    /**
+     * 认证查询仓储
+     */
     private final AuthQueryRepositoryDomainRepository authQueryRepository;
 
+    /**
+     * 密码编码器
+     */
     private final PasswordEncoderDomainPort passwordEncoder;
 
+    /**
+     * 标识生成器
+     */
     private final IdentifierGeneratorDomainPort identifierGenerator;
 
+    /**
+     * 刷新令牌生成器
+     */
     private final RefreshTokenGeneratorAppPort refreshTokenGenerator;
 
+    /**
+     * 刷新令牌哈希器
+     */
     private final RefreshTokenHasherAppPort refreshTokenHasher;
 
+    /**
+     * 令牌编解码器
+     */
     private final TokenCodec tokenCodec;
 
+    /**
+     * 令牌策略
+     */
     private final AuthTokenPolicyAppModel authTokenPolicy;
 
+    /**
+     * 认证领域服务
+     */
     private final AuthDomainAppService authDomainService;
 
+    /**
+     * 设置值服务
+     */
     private final SettingValueAppService settingValueService;
 
+    /**
+     * 领域日志
+     */
     private final DomainLogger domainLogger;
 
+    /**
+     * 认证审计上报端口
+     */
     private final LoginAuditRecorderAppPort loginAuditRecorder;
 
     /**

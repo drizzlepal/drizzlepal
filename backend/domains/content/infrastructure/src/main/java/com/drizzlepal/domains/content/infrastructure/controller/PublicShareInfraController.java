@@ -27,6 +27,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api/public/share")
 public class PublicShareInfraController implements InfrastructureController {
 
+    /** 内容应用服务。 */
     private final ContentAppService contentService;
 
     public PublicShareInfraController(ContentAppService contentService) {

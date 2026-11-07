@@ -9,12 +9,24 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
 @TableName("medgo_department")
 public class DepartmentInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
 
+    /**
+     * 科室名称
+     */
     private String name;
 
+    /**
+     * 科室别名
+     */
     private String alias;
 
+    /**
+     * 科室简介
+     */
     private String description;
 
+    /**
+     * 排序值
+     */
     private Integer sort;
 
     public String getName() {

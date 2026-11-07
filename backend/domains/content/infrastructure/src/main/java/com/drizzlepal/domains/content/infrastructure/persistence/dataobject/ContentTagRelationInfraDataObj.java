@@ -8,10 +8,13 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseD
 /** 内容-标签关联表数据对象。 */
 public class ContentTagRelationInfraDataObj extends BaseDO implements InfrastructureDataObject {
 
+    /** 内容 ID。 */
     private String contentId;
 
+    /** 标签 ID。 */
     private String tagId;
 
+    /** 创建时间。 */
     private LocalDateTime createdAt;
 
     public String getContentId() {

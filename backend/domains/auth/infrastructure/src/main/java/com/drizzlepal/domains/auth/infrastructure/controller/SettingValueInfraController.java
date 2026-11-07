@@ -31,10 +31,13 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api")
 public class SettingValueInfraController implements InfrastructureController {
 
+    /** 设置值应用服务。 */
     private final SettingValueAppService settingValueService;
 
+    /** 令牌上下文提供者（用于审计操作人）。 */
     private final TokenContextProvider tokenContextProvider;
 
+    /** JSON 对象映射器。 */
     private final ObjectMapper objectMapper;
 
     /**

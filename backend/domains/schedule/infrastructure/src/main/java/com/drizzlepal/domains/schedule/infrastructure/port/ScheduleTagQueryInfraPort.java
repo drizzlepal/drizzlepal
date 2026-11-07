@@ -21,6 +21,9 @@ public class ScheduleTagQueryInfraPort implements TagQueryPortDomainPort, Infras
     /** 日程域标签树只挂日程相关类别（tag seed: cat-schedule），排除系统内置/权限/内容类。 */
     private static final List<String> SCHEDULE_TAG_CATEGORY_IDS = List.of("cat-schedule");
 
+    /**
+     * 标签RPC调用门面
+     */
     @Resource
     private TagRpcApi tagApiService;
 

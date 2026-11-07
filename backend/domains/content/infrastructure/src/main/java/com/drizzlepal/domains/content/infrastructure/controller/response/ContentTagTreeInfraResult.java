@@ -7,18 +7,25 @@ import com.drizzlepal.domains.common.infrastructure.controller.response.Infrastr
 /** 内容标签类别树响应。 */
 public class ContentTagTreeInfraResult implements InfrastructureResponse {
 
+    /** 类别 ID。 */
     private final String id;
 
+    /** 类别名称。 */
     private final String name;
 
+    /** 父类别 ID。 */
     private final String parentId;
 
+    /** 排序值。 */
     private final int sort;
 
+    /** 类别描述。 */
     private final String description;
 
+    /** 子类别列表。 */
     private final List<ContentTagTreeInfraResult> children;
 
+    /** 类别下标签列表。 */
     private final List<ContentTagInfraResult> tags;
 
     /**

@@ -13,12 +13,24 @@ import com.fasterxml.jackson.databind.ObjectMapper;
  */
 public final class AuditParamsDigestInfraConfig implements InfrastructureConfig {
 
+    /**
+     * JSON 序列化器
+     */
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
+    /**
+     * 摘要最大长度（超长截断）
+     */
     private static final int MAX_LENGTH = 1024;
 
+    /**
+     * 敏感值遮蔽占位符
+     */
     private static final String MASK = "***";
 
+    /**
+     * 截断后缀
+     */
     private static final String TRUNCATE_SUFFIX = "...";
 
     /** 敏感键（小写包含匹配即遮蔽）。 */

@@ -10,10 +10,12 @@ import jakarta.validation.constraints.NotBlank;
 @Schema(description = "更新角色请求")
 public class RoleUpdateInfraRequest implements InfrastructureRequest {
 
+    /** 角色名称。 */
     @NotBlank(message = "角色名称不能为空")
     @Schema(description = "角色名称", requiredMode = Schema.RequiredMode.REQUIRED)
     private String name;
 
+    /** 权限编码集合。 */
     @Schema(description = "权限编码集合")
     private Set<String> permissionIds;
 

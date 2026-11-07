@@ -6,8 +6,10 @@ import java.util.Map;
 
 public class ToolExecuteInfraResult implements InfrastructureResponse {
 
+    /** 工具编码。 */
     private String code;
 
+    /** 执行结果映射。 */
     private Map<String, Object> result;
 
     public ToolExecuteInfraResult() {}

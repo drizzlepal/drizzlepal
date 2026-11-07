@@ -7,12 +7,24 @@ import com.drizzlepal.domains.common.infrastructure.controller.response.Infrastr
  */
 public class AuditStatsInfraResult implements InfrastructureResponse {
 
+    /**
+     * 操作日志总数
+     */
     private long operationTotal;
 
+    /**
+     * 登录成功次数
+     */
     private long loginSuccessCount;
 
+    /**
+     * 登录失败次数
+     */
     private long loginFailCount;
 
+    /**
+     * 运行错误次数
+     */
     private long runtimeErrorCount;
 
     /** 无参构造。 */

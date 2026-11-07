@@ -27,6 +27,9 @@ import com.drizzlepal.domains.medgo.shift.api.result.ShiftBookingInfoRpcApiResul
 @Component
 public class ShiftBookingInfraPort implements ShiftBookingPortDomainPort, InfrastructurePort {
 
+    /**
+     * shift 子域 Dubbo 门面
+     */
     @Resource
     private ShiftRpcApi shiftApiService;
 

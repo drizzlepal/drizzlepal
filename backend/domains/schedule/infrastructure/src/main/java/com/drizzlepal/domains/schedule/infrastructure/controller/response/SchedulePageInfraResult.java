@@ -6,12 +6,24 @@ import com.drizzlepal.domains.common.infrastructure.controller.response.Infrastr
 
 public class SchedulePageInfraResult implements InfrastructureResponse {
 
+    /**
+     * 日程记录列表
+     */
     private final List<ScheduleInfraResult> records;
 
+    /**
+     * 总记录数
+     */
     private final long total;
 
+    /**
+     * 当前页码
+     */
     private final int page;
 
+    /**
+     * 每页数量
+     */
     private final int size;
 
     /**

@@ -7,10 +7,19 @@ import java.time.Duration;
 /** 认证令牌 TTL 配置。 */
 public class TokenInfraConfig implements InfrastructureConfig {
 
+    /**
+     * 访问令牌有效期
+     */
     private Duration accessTokenTtl = Duration.ofMinutes(15);
 
+    /**
+     * 刷新令牌有效期
+     */
     private Duration refreshTokenTtl = Duration.ofDays(30);
 
+    /**
+     * 会话有效期
+     */
     private Duration sessionTtl = Duration.ofDays(30);
 
     public Duration getAccessTokenTtl() {

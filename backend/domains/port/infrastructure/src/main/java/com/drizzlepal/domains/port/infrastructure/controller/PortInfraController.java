@@ -36,6 +36,9 @@ import jakarta.annotation.Resource;
 @RequestMapping("/api/ports")
 public class PortInfraController implements InfrastructureController {
 
+    /**
+     * 端口应用服务。
+     */
     @Resource
     private PortAppService portService;
 

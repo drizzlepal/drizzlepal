@@ -7,12 +7,19 @@ import com.drizzlepal.domains.common.infrastructure.controller.response.Infrastr
 /** 内容修订版本响应。 */
 public class RevisionInfraResult implements InfrastructureResponse {
 
+    /** 修订版本号。 */
     private final int revNo;
+    /** 标题。 */
     private final String title;
+    /** 摘要。 */
     private final String summary;
+    /** 正文。 */
     private final String body;
+    /** 变更说明。 */
     private final String changeNote;
+    /** 更新人。 */
     private final String updatedBy;
+    /** 创建时间。 */
     private final LocalDateTime createdAt;
 
     /**

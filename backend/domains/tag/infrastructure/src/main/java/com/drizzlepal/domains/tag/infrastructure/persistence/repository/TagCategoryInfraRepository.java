@@ -29,7 +29,13 @@ public class TagCategoryInfraRepository
         extends BaseMybatisPlusRepository<TagCategoryInfraMapper, TagCategoryInfraDataObj>
         implements TagCategoryRepositoryDomainRepository, InfrastructureRepository {
 
+    /**
+     * 标签类别装配器。
+     */
     private final TagCategoryInfraAssembler tagCategoryAssembler;
+    /**
+     * 令牌上下文提供者，用于获取当前操作用户身份。
+     */
     private final TokenContextProvider tokenContextProvider;
 
     /**

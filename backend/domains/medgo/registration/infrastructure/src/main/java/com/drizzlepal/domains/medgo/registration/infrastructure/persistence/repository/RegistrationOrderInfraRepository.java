@@ -30,6 +30,9 @@ public class RegistrationOrderInfraRepository
             RegistrationOrderRepositoryDomainRepository,
             InfrastructureRepository {
 
+    /**
+     * 挂号单装配器
+     */
     private final RegistrationOrderInfraAssembler assembler;
 
     /**

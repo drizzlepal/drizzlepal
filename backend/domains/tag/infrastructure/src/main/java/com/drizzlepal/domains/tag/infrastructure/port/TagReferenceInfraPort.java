@@ -19,12 +19,24 @@ import com.drizzlepal.domains.tool.api.ToolTagReferenceRpcApi;
 @Component
 public class TagReferenceInfraPort implements TagReferenceAppPort, InfrastructurePort {
 
+    /**
+     * auth 域标签引用门面。
+     */
     private final AuthTagReferenceRpcApi authTagReferenceApiService;
 
+    /**
+     * content 域标签引用门面。
+     */
     private final ContentTagReferenceRpcApi contentTagReferenceApiService;
 
+    /**
+     * schedule 域标签引用门面。
+     */
     private final ScheduleTagReferenceRpcApi scheduleTagReferenceApiService;
 
+    /**
+     * tool 域标签引用门面。
+     */
     private final ToolTagReferenceRpcApi toolTagReferenceApiService;
 
     /**

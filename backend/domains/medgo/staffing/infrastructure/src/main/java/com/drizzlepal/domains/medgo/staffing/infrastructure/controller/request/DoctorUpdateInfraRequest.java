@@ -10,22 +10,46 @@ import jakarta.validation.constraints.NotBlank;
 /** 更新医生请求。 */
 public class DoctorUpdateInfraRequest implements InfrastructureRequest {
 
+    /**
+     * 所属科室标识
+     */
     @NotBlank(message = "所属科室不能为空")
     private String deptId;
 
+    /**
+     * 医生姓名
+     */
     @NotBlank(message = "医生姓名不能为空")
     private String name;
 
+    /**
+     * 医生职称
+     */
     private DoctorTitleDomainEnum title;
 
+    /**
+     * 擅长技能列表
+     */
     private List<String> skills;
 
+    /**
+     * 医生简介
+     */
     private String intro;
 
+    /**
+     * 头像地址
+     */
     private String avatar;
 
+    /**
+     * 是否接诊
+     */
     private boolean accepting;
 
+    /**
+     * 名医工作室标识
+     */
     private String studioId;
 
     public String getDeptId() {

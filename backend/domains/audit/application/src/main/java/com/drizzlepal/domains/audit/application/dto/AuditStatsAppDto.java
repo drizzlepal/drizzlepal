@@ -7,12 +7,16 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
  */
 public class AuditStatsAppDto implements ApplicationDto {
 
+    /** 当日操作日志总量（含成功与失败）。 */
     private long operationTotal;
 
+    /** 当日登录成功次数。 */
     private long loginSuccessCount;
 
+    /** 当日登录失败次数。 */
     private long loginFailCount;
 
+    /** 当日 ERROR 级运行日志数量。 */
     private long runtimeErrorCount;
 
     /** 无参构造（序列化友好）。 */

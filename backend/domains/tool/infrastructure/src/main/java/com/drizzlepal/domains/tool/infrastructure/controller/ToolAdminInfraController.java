@@ -39,8 +39,10 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/admin/tools")
 public class ToolAdminInfraController implements InfrastructureController {
 
+    /** 工具管理应用服务。 */
     private final ToolAdminAppService toolAdminService;
 
+    /** 令牌上下文提供者，用于获取当前操作人。 */
     private final TokenContextProvider tokenContextProvider;
 
     /**

@@ -7,10 +7,19 @@ import com.drizzlepal.domains.common.application.model.ApplicationModel;
 
 public class AuthTokenPolicyAppModel extends AbstractDomainValueObject implements ApplicationModel {
 
+    /**
+     * 访问令牌有效期
+     */
     private final Duration accessTokenTtl;
 
+    /**
+     * 刷新令牌有效期
+     */
     private final Duration refreshTokenTtl;
 
+    /**
+     * 会话有效期
+     */
     private final Duration sessionTtl;
 
     /**

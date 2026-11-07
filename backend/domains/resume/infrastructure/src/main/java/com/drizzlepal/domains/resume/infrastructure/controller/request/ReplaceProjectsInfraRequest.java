@@ -9,6 +9,9 @@ import jakarta.validation.constraints.NotNull;
 /** 替换简历项目经历请求。 */
 public class ReplaceProjectsInfraRequest implements InfrastructureRequest {
 
+    /**
+     * 项目经历 ID 列表。
+     */
     @NotNull
     private List<String> projectIds;
 

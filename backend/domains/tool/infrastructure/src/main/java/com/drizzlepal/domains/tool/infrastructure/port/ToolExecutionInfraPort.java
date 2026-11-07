@@ -16,6 +16,7 @@ import com.drizzlepal.domains.tool.domain.exception.ToolCodeNotFoundExceptionDom
 @Component
 public class ToolExecutionInfraPort implements ToolExecutionAppPort, InfrastructurePort {
 
+    /** 按工具编码索引的执行器映射。 */
     private final Map<String, ToolExecutorAppPort> executors = new HashMap<>();
 
     /**

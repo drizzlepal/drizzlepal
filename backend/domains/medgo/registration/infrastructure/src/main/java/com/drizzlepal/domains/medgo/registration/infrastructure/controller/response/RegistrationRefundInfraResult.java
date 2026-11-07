@@ -5,6 +5,9 @@ import com.drizzlepal.domains.common.infrastructure.controller.response.Infrastr
 /** 退号响应。 */
 public class RegistrationRefundInfraResult implements InfrastructureResponse {
 
+    /**
+     * 退号单数
+     */
     private final int refunded;
 
     /**

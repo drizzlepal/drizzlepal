@@ -16,6 +16,9 @@ import com.drizzlepal.domains.auth.domain.port.PasswordEncoderDomainPort;
 
 public class AuthDomainAppService implements ApplicationService {
 
+    /**
+     * 领域日志
+     */
     private final DomainLogger domainLogger;
 
     public AuthDomainAppService(DomainLogger domainLogger) {

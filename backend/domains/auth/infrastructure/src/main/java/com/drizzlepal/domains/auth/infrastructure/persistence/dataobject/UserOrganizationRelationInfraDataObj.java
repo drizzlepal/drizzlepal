@@ -6,14 +6,19 @@ import java.time.LocalDateTime;
 
 public class UserOrganizationRelationInfraDataObj implements InfrastructureDataObject {
 
+    /** 主键 ID。 */
     private Long id;
 
+    /** 用户 ID。 */
     private String userId;
 
+    /** 组织 ID。 */
     private String organizationId;
 
+    /** 是否主组织。 */
     private Boolean isPrimary;
 
+    /** 创建时间。 */
     private LocalDateTime createdAt;
 
     public Long getId() {

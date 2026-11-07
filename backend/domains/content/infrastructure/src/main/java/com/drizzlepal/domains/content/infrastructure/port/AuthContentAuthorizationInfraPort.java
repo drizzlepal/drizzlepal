@@ -19,6 +19,7 @@ import com.drizzlepal.domains.content.application.port.ContentAuthorizationAppPo
 @Component
 public class AuthContentAuthorizationInfraPort implements ContentAuthorizationAppPort, InfrastructurePort {
 
+    /** Auth RPC 服务代理。 */
     @Resource
     private AuthRpcApi authApiService;
 

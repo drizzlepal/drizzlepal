@@ -24,12 +24,24 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 public class RoleAppServiceImpl implements RoleAppService, ApplicationService {
 
+    /**
+     * 角色仓储
+     */
     private final RoleRepositoryDomainRepository roleRepository;
 
+    /**
+     * 授权服务
+     */
     private final AuthorizationAppService authorizationService;
 
+    /**
+     * 权限缓存端口
+     */
     private final PermissionCachePortDomainPort permissionCachePort;
 
+    /**
+     * 领域日志
+     */
     private final DomainLogger domainLogger;
 
     public RoleAppServiceImpl(RoleRepositoryDomainRepository roleRepository,

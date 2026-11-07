@@ -21,12 +21,24 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.SettingTagI
 @DubboService
 public class AuthTagReferenceInfraApi implements AuthTagReferenceRpcApi, InfrastructureApi {
 
+    /**
+     * 资源持久化 Mapper，用于按标签 ID 统计资源引用
+     */
     private final ResourceInfraMapper resourceMapper;
 
+    /**
+     * 组织标签持久化 Mapper，用于按标签 ID 统计组织标签引用
+     */
     private final OrganizationTagInfraMapper organizationTagMapper;
 
+    /**
+     * 配置标签持久化 Mapper，用于按标签 ID 统计配置标签引用
+     */
     private final SettingTagInfraMapper settingTagMapper;
 
+    /**
+     * 数据权限策略持久化 Mapper，用于按标签 ID 统计策略作用域值引用
+     */
     private final DataPermissionPolicyInfraMapper dataPermissionPolicyMapper;
 
     /**

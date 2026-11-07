@@ -7,18 +7,39 @@ import com.drizzlepal.domains.common.infrastructure.controller.response.Infrastr
 /** 日程标签类别树响应。 */
 public class ScheduleTagTreeInfraResult implements InfrastructureResponse {
 
+    /**
+     * 类别标识
+     */
     private final String id;
 
+    /**
+     * 类别名称
+     */
     private final String name;
 
+    /**
+     * 父类别标识
+     */
     private final String parentId;
 
+    /**
+     * 排序值
+     */
     private final int sort;
 
+    /**
+     * 描述
+     */
     private final String description;
 
+    /**
+     * 子类别列表
+     */
     private final List<ScheduleTagTreeInfraResult> children;
 
+    /**
+     * 类别下标签列表
+     */
     private final List<ScheduleTagInfraResult> tags;
 
     /**

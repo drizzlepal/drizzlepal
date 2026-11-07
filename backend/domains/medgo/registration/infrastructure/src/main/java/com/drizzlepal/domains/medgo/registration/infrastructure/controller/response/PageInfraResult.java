@@ -7,12 +7,24 @@ import com.drizzlepal.domains.common.infrastructure.controller.response.Infrastr
 /** 通用分页响应。 */
 public class PageInfraResult<T> implements InfrastructureResponse {
 
+    /**
+     * 当前页数据
+     */
     private final List<T> records;
 
+    /**
+     * 总记录数
+     */
     private final long total;
 
+    /**
+     * 页码
+     */
     private final int page;
 
+    /**
+     * 每页大小
+     */
     private final int size;
 
     /**

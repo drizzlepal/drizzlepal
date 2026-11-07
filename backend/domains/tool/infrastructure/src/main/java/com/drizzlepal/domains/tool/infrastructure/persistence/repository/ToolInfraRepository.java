@@ -26,10 +26,13 @@ import com.drizzlepal.domains.tool.infrastructure.persistence.mapper.ToolTagInfr
 public class ToolInfraRepository extends BaseMybatisPlusRepository<ToolInfraMapper, ToolInfraDataObj>
         implements ToolRepositoryDomainRepository, InfrastructureRepository {
 
+    /** 工具装配器。 */
     private final ToolInfraAssembler toolAssembler;
 
+    /** 工具标签关联持久化映射器。 */
     private final ToolTagInfraMapper toolTagMapper;
 
+    /** 令牌上下文提供者，用于获取当前操作人。 */
     private final TokenContextProvider tokenContextProvider;
 
     /**

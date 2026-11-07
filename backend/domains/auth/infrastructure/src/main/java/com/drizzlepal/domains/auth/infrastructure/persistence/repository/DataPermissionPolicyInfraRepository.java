@@ -31,8 +31,10 @@ public class DataPermissionPolicyInfraRepository
         extends BaseMybatisPlusRepository<DataPermissionPolicyInfraMapper, DataPermissionPolicyInfraDataObj>
         implements DataPermissionPolicyRepositoryDomainRepository, InfrastructureRepository {
 
+    /** 令牌上下文提供者（用于审计操作人）。 */
     private final TokenContextProvider tokenContextProvider;
 
+    /** 数据权限策略范围值 Mapper。 */
     private final DataPermissionPolicyScopeValueInfraMapper scopeValueMapper;
 
     /**

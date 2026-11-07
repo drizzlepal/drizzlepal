@@ -22,6 +22,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api/admin/risk")
 public class RiskRuleReadInfraController implements InfrastructureController {
 
+    /** 风险规则应用服务。 */
     private final RiskAppService riskAdminService;
 
     public RiskRuleReadInfraController(RiskAppService riskAdminService) {

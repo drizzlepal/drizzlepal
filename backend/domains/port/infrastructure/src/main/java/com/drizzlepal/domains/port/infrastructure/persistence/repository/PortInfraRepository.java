@@ -28,8 +28,14 @@ import com.drizzlepal.domains.port.infrastructure.persistence.mapper.PortInfraMa
 public class PortInfraRepository extends BaseMybatisPlusRepository<PortInfraMapper, PortInfraDataObj>
         implements PortRepositoryDomainRepository, InfrastructureRepository {
 
+    /**
+     * 端口数据对象与领域模型的装配器。
+     */
     private final PortInfraAssembler assembler;
 
+    /**
+     * 令牌上下文提供者，用于获取当前操作人。
+     */
     private final TokenContextProvider tokenContextProvider;
 
     /**

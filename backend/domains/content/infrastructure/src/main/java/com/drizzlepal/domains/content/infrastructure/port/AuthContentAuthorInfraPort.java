@@ -23,6 +23,7 @@ import com.drizzlepal.domains.content.domain.port.ContentAuthorPortDomainPort;
 @Component
 public class AuthContentAuthorInfraPort implements ContentAuthorPortDomainPort, InfrastructurePort {
 
+    /** Auth RPC 服务代理。 */
     @Resource
     private AuthRpcApi authApiService;
 

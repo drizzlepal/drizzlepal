@@ -12,33 +12,47 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseD
 @TableName("content_attachment")
 public class ContentAttachmentInfraDataObj extends BaseDO implements InfrastructureDataObject {
 
+    /** 主键 ID。 */
     @TableId(value = "id", type = IdType.INPUT)
     private String id;
 
+    /** 所属内容 ID。 */
     private String contentId;
 
+    /** 对象存储键。 */
     private String objectKey;
 
+    /** 文件名。 */
     private String fileName;
 
+    /** MIME 类型。 */
     private String mimeType;
 
+    /** 文件大小（字节）。 */
     private Long sizeBytes;
 
+    /** 附件类型。 */
     private String kind;
 
+    /** 宽度（图片类附件）。 */
     private Integer width;
 
+    /** 高度（图片类附件）。 */
     private Integer height;
 
+    /** 提取的文本内容。 */
     private String extractedText;
 
+    /** 创建时间。 */
     private LocalDateTime createdAt;
 
+    /** 是否已归档。 */
     private Boolean archived;
 
+    /** 归档时间。 */
     private LocalDateTime archivedAt;
 
+    /** 彻底删除时限。 */
     private LocalDateTime purgeAt;
 
     public String getId() {

@@ -6,10 +6,19 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 public class CreatePermissionAppDto implements ApplicationDto {
 
+    /**
+     * 权限ID
+     */
     private final String id;
 
+    /**
+     * 权限名称
+     */
     private final String name;
 
+    /**
+     * 资源ID集合
+     */
     private final Set<String> resourceIds;
 
     /**

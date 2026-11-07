@@ -6,10 +6,19 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 public class CreateRoleAppDto implements ApplicationDto {
 
+    /**
+     * 角色ID
+     */
     private final String id;
 
+    /**
+     * 角色名称
+     */
     private final String name;
 
+    /**
+     * 权限ID集合
+     */
     private final Set<String> permissionIds;
 
     /**

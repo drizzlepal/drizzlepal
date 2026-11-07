@@ -6,13 +6,25 @@ import jakarta.validation.constraints.NotBlank;
 
 public class TagCategoryCreateInfraRequest implements InfrastructureRequest {
 
+    /**
+     * 标签类别名称。
+     */
     @NotBlank
     private String name;
 
+    /**
+     * 父类别ID，根类别为 null。
+     */
     private String parentId;
 
+    /**
+     * 排序序号。
+     */
     private int sort;
 
+    /**
+     * 类别描述。
+     */
     private String description;
 
     public String getName() {

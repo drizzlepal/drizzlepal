@@ -8,9 +8,11 @@ import jakarta.validation.constraints.NotBlank;
 
 public class ToolExecuteInfraRequest implements InfrastructureRequest {
 
+    /** 工具编码。 */
     @NotBlank(message = "工具编码不能为空")
     private String code;
 
+    /** 执行参数映射。 */
     private Map<String, Object> params;
 
     public ToolExecuteInfraRequest() {}

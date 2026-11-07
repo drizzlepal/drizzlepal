@@ -18,6 +18,9 @@ import com.drizzlepal.domains.risk.application.port.RiskAuthorizationAppPort;
 @Component
 public class RiskAuthAuthorizationInfraPort implements RiskAuthorizationAppPort, InfrastructurePort {
 
+    /**
+     * Auth RPC 服务接口，用于资源访问权限校验。
+     */
     @Resource
     private AuthRpcApi authApiService;
 

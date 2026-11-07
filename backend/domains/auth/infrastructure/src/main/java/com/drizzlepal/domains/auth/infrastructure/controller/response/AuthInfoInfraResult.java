@@ -9,21 +9,27 @@ import com.drizzlepal.domains.common.infrastructure.controller.response.Infrastr
 @Schema(description = "用户认证信息响应")
 public class AuthInfoInfraResult implements InfrastructureResponse {
 
+    /** 用户 ID。 */
     @Schema(description = "用户 ID")
     private String userId;
 
+    /** 用户名。 */
     @Schema(description = "用户名")
     private String username;
 
+    /** 会话 ID。 */
     @Schema(description = "会话 ID")
     private String sessionId;
 
+    /** 角色 ID 集合。 */
     @Schema(description = "角色 ID 集合")
     private List<String> roleIds;
 
+    /** 权限 ID 集合。 */
     @Schema(description = "权限 ID 集合")
     private List<String> permissionIds;
 
+    /** 资源 ID 集合（menu、button、api 等动作级资源码）。 */
     @Schema(description = "资源 ID 集合（menu.*/button.*/api.* 等动作级资源码）")
     private List<String> resourceIds;
 

@@ -5,10 +5,19 @@ package com.drizzlepal.domains.common.infrastructure.persistence.dataobject;
  */
 public abstract class BaseAuditDO extends BaseDO {
 
+    /**
+     * 创建人
+     */
     private String createdBy;
 
+    /**
+     * 更新人
+     */
     private String updatedBy;
 
+    /**
+     * 删除人
+     */
     private String deletedBy;
 
     public String getCreatedBy() {

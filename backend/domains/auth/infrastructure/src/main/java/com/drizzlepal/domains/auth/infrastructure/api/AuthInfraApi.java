@@ -27,10 +27,19 @@ import com.drizzlepal.domains.auth.domain.repository.UserRepositoryDomainReposit
 @DubboService
 public class AuthInfraApi implements AuthRpcApi, InfrastructureApi {
 
+    /**
+     * 认证应用服务，用于登录凭证校验与身份信息查询
+     */
     private final AuthAppService authApplicationService;
 
+    /**
+     * 用户领域仓库，用于按 ID 批量查询用户聚合
+     */
     private final UserRepositoryDomainRepository userRepository;
 
+    /**
+     * 授权应用服务，用于资源访问权限的校验与解析
+     */
     private final AuthorizationAppService authorizationService;
 
     public AuthInfraApi(AuthAppService authApplicationService, AuthorizationAppService authorizationService,

@@ -9,20 +9,28 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
 @TableName("setting")
 public class SettingInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
 
+    /** 设置项编码。 */
     private String code;
 
+    /** 设置项名称。 */
     private String name;
 
+    /** 设置项描述。 */
     private String description;
 
+    /** 设置项类型。 */
     private String settingType;
 
+    /** 可选值（JSON 格式）。 */
     private String options;
 
+    /** 占位符提示。 */
     private String placeholder;
 
+    /** 是否必填。 */
     private boolean required;
 
+    /** 排序号。 */
     private int sort;
 
     public String getCode() {

@@ -32,10 +32,19 @@ public class DoctorShiftInfraRepository
         extends BaseMybatisPlusRepository<DoctorShiftInfraMapper, DoctorShiftInfraDataObj>
         implements DoctorShiftRepositoryDomainRepository, InfrastructureRepository {
 
+    /**
+     * 号源排班装配器
+     */
     private final DoctorShiftInfraAssembler assembler;
 
+    /**
+     * 令牌上下文提供者
+     */
     private final TokenContextProvider tokenContextProvider;
 
+    /**
+     * 科室医生查询端口
+     */
     private final StaffingQueryPortDomainPort staffingQueryPort;
 
     public DoctorShiftInfraRepository(DoctorShiftInfraMapper mapper, DoctorShiftInfraAssembler assembler,

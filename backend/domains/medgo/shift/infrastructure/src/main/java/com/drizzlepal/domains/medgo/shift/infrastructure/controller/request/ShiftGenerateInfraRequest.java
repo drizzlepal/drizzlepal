@@ -13,23 +13,44 @@ import jakarta.validation.constraints.NotNull;
 /** 生成排班请求。 */
 public class ShiftGenerateInfraRequest implements InfrastructureRequest {
 
+    /**
+     * 医生标识
+     */
     @NotBlank(message = "医生标识不能为空")
     private String doctorId;
 
+    /**
+     * 起始日期
+     */
     @NotNull(message = "起始日期不能为空")
     private LocalDate startDate;
 
+    /**
+     * 生成天数
+     */
     @NotNull(message = "生成天数不能为空")
     private Integer days;
 
+    /**
+     * 出诊午别
+     */
     @NotNull(message = "出诊午别不能为空")
     private List<SlotPeriodDomainEnum> periods;
 
+    /**
+     * 时段描述
+     */
     private String timeRange;
 
+    /**
+     * 挂号费用
+     */
     @NotNull(message = "挂号费用不能为空")
     private BigDecimal fee;
 
+    /**
+     * 总号源数
+     */
     @NotNull(message = "总号源数不能为空")
     private Integer totalQuota;
 

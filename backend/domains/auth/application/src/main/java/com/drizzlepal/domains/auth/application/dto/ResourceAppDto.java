@@ -5,22 +5,49 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 public class ResourceAppDto implements ApplicationDto {
 
+    /**
+     * 资源ID
+     */
     private final String id;
 
+    /**
+     * 资源类型
+     */
     private final String type;
 
+    /**
+     * 资源名称
+     */
     private final String name;
 
+    /**
+     * 创建时间
+     */
     private final LocalDateTime createdAt;
 
+    /**
+     * 更新时间
+     */
     private final LocalDateTime updatedAt;
 
+    /**
+     * 创建人
+     */
     private final String createdBy;
 
+    /**
+     * 更新人
+     */
     private final String updatedBy;
 
+    /**
+     * 是否内建
+     */
     private final boolean builtIn;
 
+    /**
+     * 关联标签ID
+     */
     private final String tagId;
 
     /**

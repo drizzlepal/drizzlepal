@@ -34,26 +34,37 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
  */
 public class TraceLogAppServiceImpl implements TraceLogAppService, ApplicationService {
 
+    /** 操作日志分页资源编码。 */
     private static final String RESOURCE_OPERATIONS_PAGE = "api.admin.logs.operations.page";
 
+    /** 操作日志详情资源编码。 */
     private static final String RESOURCE_OPERATIONS_DETAIL = "api.admin.logs.operations.detail";
 
+    /** 登录日志分页资源编码。 */
     private static final String RESOURCE_LOGINS_PAGE = "api.admin.logs.logins.page";
 
+    /** 运行日志分页资源编码。 */
     private static final String RESOURCE_RUNTIME_PAGE = "api.admin.logs.runtime.page";
 
+    /** 轨迹查询资源编码。 */
     private static final String RESOURCE_TRACE = "api.admin.logs.trace";
 
+    /** 统计概览资源编码。 */
     private static final String RESOURCE_STATS = "api.admin.logs.stats";
 
+    /** 单来源轨迹条数上限。 */
     private static final int TRACE_LIMIT_PER_SOURCE = 200;
 
+    /** 操作审计仓储。 */
     private final OperationAuditRecordRepositoryDomainRepository operationRepository;
 
+    /** 认证审计仓储。 */
     private final LoginAuditRecordRepositoryDomainRepository loginRepository;
 
+    /** 运行日志仓储。 */
     private final RuntimeLogRecordRepositoryDomainRepository runtimeRepository;
 
+    /** 授权端口。 */
     private final AuditAuthorizationAppPort authorizationPort;
 
     /**

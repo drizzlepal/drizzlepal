@@ -29,10 +29,19 @@ import jakarta.annotation.PostConstruct;
 @Component
 public class PortTypeRegistryImplInfraPort implements PortTypeRegistryAppPort, InfrastructurePort {
 
+    /**
+     * 按端口分类缓存的端口实现列表。
+     */
     private final Map<PortCategoryDomainEnum, List<PortDomainPort>> portsByCategory = new java.util.concurrent.ConcurrentHashMap<>();
 
+    /**
+     * 按端口代码缓存的端口实现。
+     */
     private final Map<String, PortDomainPort> portsByCode = new java.util.concurrent.ConcurrentHashMap<>();
 
+    /**
+     * Spring 应用上下文，用于启动时扫描 PortDomainPort Bean。
+     */
     @Autowired
     private ApplicationContext applicationContext;
 

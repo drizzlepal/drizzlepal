@@ -29,10 +29,13 @@ import com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentT
 public class ContentInfraRepository extends BaseMybatisPlusRepository<ContentInfraMapper, ContentInfraDataObj>
         implements ContentRepositoryDomainRepository, InfrastructureRepository {
 
+    /** 内容装配器。 */
     private final ContentInfraAssembler contentAssembler;
 
+    /** 内容标签关联 Mapper。 */
     private final ContentTagInfraMapper contentTagMapper;
 
+    /** 令牌上下文提供者。 */
     private final TokenContextProvider tokenContextProvider;
 
     /**

@@ -27,6 +27,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api/medgo/shifts")
 public class ShiftInfraController implements InfrastructureController {
 
+    /**
+     * 号源排班查询服务
+     */
     private final ShiftAdminAppService shiftAdminService;
 
     public ShiftInfraController(ShiftAdminAppService shiftAdminService) {

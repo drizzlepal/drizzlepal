@@ -19,11 +19,20 @@ import com.baomidou.mybatisplus.annotation.TableName;
 @TableName("tag_category_rel")
 public class TagCategoryRelInfraDataObj implements InfrastructureDataObject {
 
+    /**
+     * 标签ID（复合主键的一部分）。
+     */
     @TableId
     private String tagId;
 
+    /**
+     * 类别ID（复合主键的一部分）。
+     */
     private String categoryId;
 
+    /**
+     * 关联创建时间。
+     */
     private LocalDateTime createdAt;
 
     public String getTagId() {

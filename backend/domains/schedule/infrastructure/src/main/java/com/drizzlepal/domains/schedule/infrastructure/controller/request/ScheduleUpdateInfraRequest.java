@@ -12,25 +12,52 @@ import jakarta.validation.constraints.NotNull;
 
 public class ScheduleUpdateInfraRequest implements InfrastructureRequest {
 
+    /**
+     * 日程标题
+     */
     @NotBlank
     private String title;
 
+    /**
+     * 日程描述
+     */
     private String description;
 
+    /**
+     * 起始时间
+     */
     @NotNull
     private LocalDateTime startTime;
 
+    /**
+     * 结束时间
+     */
     @NotNull
     private LocalDateTime endTime;
 
+    /**
+     * 是否全天
+     */
     private boolean allDay;
 
+    /**
+     * 地点
+     */
     private String location;
 
+    /**
+     * 优先级
+     */
     private SchedulePriorityDomainEnum priority;
 
+    /**
+     * 状态
+     */
     private ScheduleStatusDomainEnum status;
 
+    /**
+     * 标签标识列表
+     */
     private List<String> tagIds;
 
     public String getTitle() {

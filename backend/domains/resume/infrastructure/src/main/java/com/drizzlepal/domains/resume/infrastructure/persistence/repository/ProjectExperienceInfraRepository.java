@@ -24,8 +24,14 @@ public class ProjectExperienceInfraRepository
         extends BaseMybatisPlusRepository<ProjectExperienceInfraMapper, ProjectExperienceInfraDataObj>
         implements ProjectExperienceRepositoryDomainRepository, InfrastructureRepository {
 
+    /**
+     * 项目经历装配器。
+     */
     private final ProjectExperienceInfraAssembler projectAssembler;
 
+    /**
+     * 令牌上下文提供者。
+     */
     private final TokenContextProvider tokenContextProvider;
 
     /**

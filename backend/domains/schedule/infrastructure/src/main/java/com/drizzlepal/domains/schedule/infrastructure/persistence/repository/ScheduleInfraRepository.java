@@ -26,10 +26,19 @@ import com.drizzlepal.domains.schedule.infrastructure.persistence.mapper.Schedul
 public class ScheduleInfraRepository extends BaseMybatisPlusRepository<ScheduleInfraMapper, ScheduleInfraDataObj>
         implements ScheduleRepositoryDomainRepository, InfrastructureRepository {
 
+    /**
+     * 日程领域对象与数据对象的装配器
+     */
     private final ScheduleInfraAssembler scheduleAssembler;
 
+    /**
+     * 日程标签关联数据访问映射器
+     */
     private final ScheduleTagInfraMapper scheduleTagMapper;
 
+    /**
+     * 令牌上下文提供者，用于获取当前操作用户身份
+     */
     private final TokenContextProvider tokenContextProvider;
 
     /**

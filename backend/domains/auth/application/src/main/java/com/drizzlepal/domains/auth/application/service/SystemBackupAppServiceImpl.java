@@ -39,26 +39,57 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 /** 系统备份服务实现：导出、历史列表、预签名下载、导入（纯 upsert 逆放）与删除的用例编排。 */
 public class SystemBackupAppServiceImpl implements SystemBackupAppService, ApplicationService {
 
+    /**
+     * 备份对象键前缀
+     */
     private static final String OBJECT_KEY_PREFIX = "system-backups/";
 
+    /**
+     * 最近备份列表最大条数
+     */
     private static final int MAX_LIST_LIMIT = 100;
 
+    /**
+     * 备份文件名时间格式化器
+     */
     private static final DateTimeFormatter FILE_NAME_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
 
+    /**
+     * ZIP内容类型
+     */
     private static final String ZIP_CONTENT_TYPE = "application/zip";
 
+    /**
+     * 系统备份仓储
+     */
     private final SystemBackupRepositoryDomainRepository systemBackupRepository;
 
+    /**
+     * 备份数据库端口
+     */
     private final BackupDatabasePortDomainPort backupDatabasePort;
 
+    /**
+     * 备份存储端口
+     */
     private final BackupStoragePortDomainPort backupStoragePort;
 
+    /**
+     * 备份对象存储端口
+     */
     private final BackupObjectStoragePortDomainPort backupObjectStoragePort;
 
+    /**
+     * 备份归档读取端口
+     */
     private final BackupArchiveReaderAppPort backupArchiveReader;
 
+    /**
+     * 备份归档写入端口
+     */
     private final BackupArchiveWriterAppPort backupArchiveWriter;
 
+    /** 审计日志端口。 */
     private final DomainLogger domainLogger;
 
     public SystemBackupAppServiceImpl(SystemBackupRepositoryDomainRepository systemBackupRepository,

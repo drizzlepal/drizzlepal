@@ -37,8 +37,10 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/admin/resources")
 public class ResourceAdminInfraController implements InfrastructureController {
 
+    /** 资源管理应用服务。 */
     private final ResourceAppService resourceAdminService;
 
+    /** 令牌上下文提供者（用于审计操作人）。 */
     private final TokenContextProvider tokenContextProvider;
 
     public ResourceAdminInfraController(ResourceAppService resourceAdminService,

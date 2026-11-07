@@ -10,27 +10,35 @@ import io.swagger.v3.oas.annotations.media.Schema;
 @Schema(description = "权限响应")
 public class PermissionInfraResult implements InfrastructureResponse {
 
+    /** 权限编码。 */
     @Schema(description = "权限编码")
     private String id;
 
+    /** 权限名称。 */
     @Schema(description = "权限名称")
     private String name;
 
+    /** 资源编码集合。 */
     @Schema(description = "资源编码集合")
     private Set<String> resourceIds;
 
+    /** 创建人。 */
     @Schema(description = "创建人")
     private String createdBy;
 
+    /** 更新人。 */
     @Schema(description = "更新人")
     private String updatedBy;
 
+    /** 创建时间。 */
     @Schema(description = "创建时间")
     private LocalDateTime createdAt;
 
+    /** 更新时间。 */
     @Schema(description = "更新时间")
     private LocalDateTime updatedAt;
 
+    /** 是否系统内置。 */
     @Schema(description = "是否系统内置")
     private boolean builtIn;
 

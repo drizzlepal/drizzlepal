@@ -8,16 +8,34 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
 @TableName("tag")
 public class TagInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
 
+    /**
+     * 标签名称。
+     */
     private String name;
 
+    /**
+     * URL 友好标识（slug）。
+     */
     private String slug;
 
+    /**
+     * 标签颜色。
+     */
     private String color;
 
+    /**
+     * 标签描述。
+     */
     private String description;
 
+    /**
+     * 是否系统内置。
+     */
     private Boolean builtIn;
 
+    /**
+     * 标签使用次数。
+     */
     private Integer usageCount;
 
     public String getName() {

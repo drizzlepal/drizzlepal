@@ -27,6 +27,7 @@ public class SettingInfraRepository extends BaseMybatisPlusRepository<SettingInf
             SettingRepositoryDomainRepository,
             InfrastructureRepository {
 
+    /** 设置项标签关系 Mapper。 */
     private final SettingTagInfraMapper settingTagMapper;
 
     public SettingInfraRepository(SettingInfraMapper mapper, SettingTagInfraMapper settingTagMapper) {

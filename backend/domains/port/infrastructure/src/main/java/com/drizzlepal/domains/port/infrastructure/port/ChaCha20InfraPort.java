@@ -51,8 +51,17 @@ import com.drizzlepal.domains.port.domain.model.enums.PortTypeDomainEnum;
 @Component
 public class ChaCha20InfraPort extends AbstractCryptoInfraPort implements InfrastructurePort {
 
+    /**
+     * ChaCha20 算法名称。
+     */
     private static final String CHACHA20 = "ChaCha20";
+    /**
+     * 密钥长度（字节，256 位）。
+     */
     private static final int KEY_LENGTH = 32;
+    /**
+     * Nonce 长度（字节，96 位）。
+     */
     private static final int NONCE_LENGTH = 12;
 
     @Override

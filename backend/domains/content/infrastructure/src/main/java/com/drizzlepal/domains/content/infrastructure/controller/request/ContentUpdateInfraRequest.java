@@ -11,24 +11,33 @@ import jakarta.validation.constraints.NotNull;
 
 public class ContentUpdateInfraRequest implements InfrastructureRequest {
 
+    /** 内容类型。 */
     @NotNull
     private ContentTypeDomainEnum type;
 
+    /** 标题。 */
     @NotBlank
     private String title;
 
+    /** 摘要。 */
     private String summary;
 
+    /** 正文格式。 */
     private String bodyFormat;
 
+    /** 正文。 */
     private String body;
 
+    /** 可见性。 */
     private VisibilityDomainEnum visibility;
 
+    /** 封面对象键。 */
     private String coverObjectKey;
 
+    /** 标签 ID 列表。 */
     private List<String> tagIds;
 
+    /** 变更说明。 */
     private String changeNote;
 
     public ContentTypeDomainEnum getType() {

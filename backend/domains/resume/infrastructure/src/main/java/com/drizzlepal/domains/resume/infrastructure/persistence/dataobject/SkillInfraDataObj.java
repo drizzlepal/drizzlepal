@@ -9,16 +9,34 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
 @TableName("skill")
 public class SkillInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
 
+    /**
+     * 拥有者用户 ID。
+     */
     private String ownerId;
 
+    /**
+     * 技能名称。
+     */
     private String name;
 
+    /**
+     * 技能类别。
+     */
     private String category;
 
+    /**
+     * 熟练度（1~5）。
+     */
     private Integer proficiency;
 
+    /**
+     * 使用年限。
+     */
     private Integer years;
 
+    /**
+     * 技能描述。
+     */
     private String description;
 
     public String getOwnerId() {

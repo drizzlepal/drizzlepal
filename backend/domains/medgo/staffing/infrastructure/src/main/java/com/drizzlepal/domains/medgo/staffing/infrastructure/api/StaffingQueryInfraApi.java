@@ -19,6 +19,9 @@ import com.drizzlepal.domains.medgo.staffing.application.service.StaffingQueryAp
 @DubboService
 public class StaffingQueryInfraApi implements StaffingRpcApi, InfrastructureApi {
 
+    /**
+     * 科室与医生查询应用服务
+     */
     private final StaffingQueryAppService staffingQueryService;
 
     /**

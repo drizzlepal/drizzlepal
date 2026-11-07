@@ -22,12 +22,16 @@ import com.drizzlepal.domains.auth.domain.repository.AuthQueryRepositoryDomainRe
 public class CachingAuthQueryRepositoryInfraRepository
         implements AuthQueryRepositoryDomainRepository, InfrastructureRepository {
 
+    /** 真实权限查询仓储。 */
     private final AuthQueryRepositoryDomainRepository delegate;
 
+    /** 角色 ID 集合缓存。 */
     private final Cache roleIdsCache;
 
+    /** 权限 ID 集合缓存。 */
     private final Cache permissionIdsCache;
 
+    /** 资源 ID 集合缓存。 */
     private final Cache resourceIdsCache;
 
     /**

@@ -17,6 +17,7 @@ import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomain
 @Component
 public class SqlToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
 
+    /** SQL 关键字集合（用于识别与大写转换）。 */
     private static final Set<String> KEYWORDS = Set.of("SELECT", "FROM", "WHERE", "GROUP", "ORDER", "BY", "HAVING",
             "LIMIT", "OFFSET", "INSERT", "INTO", "UPDATE", "DELETE", "SET", "VALUES", "JOIN", "LEFT", "RIGHT", "INNER",
             "OUTER", "FULL", "CROSS", "UNION", "ALL", "ON", "AND", "OR", "NOT", "NULL", "AS", "DISTINCT", "CREATE",
@@ -25,12 +26,12 @@ public class SqlToolExecutorAppInfraPort implements ToolExecutorAppPort, Infrast
             "BETWEEN", "LIKE", "ASC", "DESC", "COMMIT", "BEGIN", "DECLARE", "PROCEDURE", "FUNCTION", "TRIGGER",
             "DATABASE", "SCHEMA", "COLUMN", "ADD", "RENAME", "TO", "IF");
 
-    /** 前置换行的主子句（首个 token 除外）。 */
+    /** 需前置换行的主子句（首个 token 除外）。 */
     private static final Set<String> BREAK_BEFORE = Set.of("SELECT", "FROM", "WHERE", "GROUP", "ORDER", "HAVING",
             "LIMIT", "OFFSET", "INSERT", "UPDATE", "DELETE", "VALUES", "JOIN", "LEFT", "RIGHT", "INNER", "OUTER",
             "FULL", "CROSS", "UNION", "WITH", "CREATE", "ALTER", "DROP", "BEGIN", "COMMIT", "SET");
 
-    /** join 前缀词：其后的 JOIN 不额外换行（已在前缀换行）。 */
+    /** JOIN 前缀词：其后的 JOIN 不额外换行（已在前缀换行）。 */
     private static final Set<String> JOIN_PREFIX = Set.of("LEFT", "RIGHT", "INNER", "OUTER", "FULL", "CROSS");
 
     @Override

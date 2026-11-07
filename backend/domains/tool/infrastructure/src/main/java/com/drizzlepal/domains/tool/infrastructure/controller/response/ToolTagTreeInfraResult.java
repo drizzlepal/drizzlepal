@@ -6,18 +6,25 @@ import java.util.List;
 
 public class ToolTagTreeInfraResult implements InfrastructureResponse {
 
+    /** 标签类别标识。 */
     private String id;
 
+    /** 标签类别名称。 */
     private String name;
 
+    /** 父类别标识。 */
     private String parentId;
 
+    /** 排序序号。 */
     private int sort;
 
+    /** 类别描述。 */
     private String description;
 
+    /** 子类别列表。 */
     private List<ToolTagTreeInfraResult> children;
 
+    /** 属下标签列表。 */
     private List<ToolTagInfraResult> tags;
 
     public ToolTagTreeInfraResult() {}

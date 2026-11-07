@@ -10,30 +10,39 @@ import io.swagger.v3.oas.annotations.media.Schema;
 @Schema(description = "角色响应")
 public class RoleInfraResult implements InfrastructureResponse {
 
+    /** 角色编码。 */
     @Schema(description = "角色编码")
     private String id;
 
+    /** 角色名称。 */
     @Schema(description = "角色名称")
     private String name;
 
+    /** 状态。 */
     @Schema(description = "状态")
     private String status;
 
+    /** 权限编码集合。 */
     @Schema(description = "权限编码集合")
     private Set<String> permissionIds;
 
+    /** 创建人。 */
     @Schema(description = "创建人")
     private String createdBy;
 
+    /** 更新人。 */
     @Schema(description = "更新人")
     private String updatedBy;
 
+    /** 创建时间。 */
     @Schema(description = "创建时间")
     private LocalDateTime createdAt;
 
+    /** 更新时间。 */
     @Schema(description = "更新时间")
     private LocalDateTime updatedAt;
 
+    /** 是否系统内置。 */
     @Schema(description = "是否系统内置")
     private boolean builtIn;
 

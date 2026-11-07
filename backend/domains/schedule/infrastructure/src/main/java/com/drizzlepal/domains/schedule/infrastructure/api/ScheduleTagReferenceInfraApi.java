@@ -16,6 +16,9 @@ import com.drizzlepal.domains.schedule.infrastructure.persistence.mapper.Schedul
 @DubboService
 public class ScheduleTagReferenceInfraApi implements ScheduleTagReferenceRpcApi, InfrastructureApi {
 
+    /**
+     * 日程标签关联数据访问映射器。
+     */
     private final ScheduleTagInfraMapper scheduleTagMapper;
 
     public ScheduleTagReferenceInfraApi(ScheduleTagInfraMapper scheduleTagMapper) {

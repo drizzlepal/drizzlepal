@@ -9,15 +9,30 @@ import jakarta.validation.constraints.NotBlank;
 /** 创建/更新知识条目请求（create 与 update 字段一致）。 */
 public class KnowledgeInfraRequest implements InfrastructureRequest {
 
+    /**
+     * 知识条目标题。
+     */
     @NotBlank
     private String title;
 
+    /**
+     * 知识条目摘要。
+     */
     private String summary;
 
+    /**
+     * 知识条目正文内容。
+     */
     private String body;
 
+    /**
+     * 正文格式。
+     */
     private String bodyFormat;
 
+    /**
+     * 关联技能 ID 列表。
+     */
     private List<String> skillIds;
 
     public String getTitle() {

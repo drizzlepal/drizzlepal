@@ -10,30 +10,39 @@ import java.util.UUID;
 @Schema(description = "提供商响应")
 public class ProviderInfraResult implements InfrastructureResponse {
 
+    /** 提供商ID。 */
     @Schema(description = "提供商ID")
     private UUID id;
 
+    /** 提供商名称。 */
     @Schema(description = "提供商名称")
     private String name;
 
+    /** 提供商基础 API 地址。 */
     @Schema(description = "Base URL")
     private String baseUrl;
 
+    /** 默认模型名称。 */
     @Schema(description = "默认模型")
     private String defaultModel;
 
+    /** 是否启用。 */
     @Schema(description = "是否启用")
     private Boolean enabled;
 
+    /** 创建人。 */
     @Schema(description = "创建人")
     private String createdBy;
 
+    /** 创建时间。 */
     @Schema(description = "创建时间")
     private LocalDateTime createdAt;
 
+    /** 更新人。 */
     @Schema(description = "更新人")
     private String updatedBy;
 
+    /** 更新时间。 */
     @Schema(description = "更新时间")
     private LocalDateTime updatedAt;
 

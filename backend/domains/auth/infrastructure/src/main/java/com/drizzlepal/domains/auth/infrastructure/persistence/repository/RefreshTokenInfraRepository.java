@@ -29,6 +29,7 @@ public class RefreshTokenInfraRepository
             RefreshTokenRepositoryDomainRepository,
             InfrastructureRepository {
 
+    /** 刷新令牌 Mapper。 */
     private final RefreshTokenInfraMapper refreshTokenMapper;
 
     public RefreshTokenInfraRepository(RefreshTokenInfraMapper refreshTokenMapper) {

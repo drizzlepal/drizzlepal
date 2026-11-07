@@ -28,6 +28,9 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
 @Repository
 public class RiskEventInfraRepository implements RiskEventRepositoryDomainRepository, InfrastructureRepository {
 
+    /**
+     * 风险事件数据访问映射器
+     */
     private final RiskEventInfraMapper mapper;
 
     public RiskEventInfraRepository(RiskEventInfraMapper mapper) {

@@ -56,8 +56,10 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/contents")
 public class ContentInfraController implements InfrastructureController {
 
+    /** 内容应用服务。 */
     private final ContentAppService contentService;
 
+    /** 令牌上下文提供者。 */
     private final TokenContextProvider tokenContextProvider;
 
     /**

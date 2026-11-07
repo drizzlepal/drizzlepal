@@ -19,8 +19,10 @@ import com.drizzlepal.domains.content.domain.repository.ContentRepositoryDomainR
 @DubboService
 public class ContentApiServiceFacadeInfraApi implements ContentRpcApi, InfrastructureApi {
 
+    /** 内容领域仓储。 */
     private final ContentRepositoryDomainRepository contentRepository;
 
+    /** 标签查询端口。 */
     private final TagQueryPortDomainPort tagQueryPort;
 
     public ContentApiServiceFacadeInfraApi(ContentRepositoryDomainRepository contentRepository,

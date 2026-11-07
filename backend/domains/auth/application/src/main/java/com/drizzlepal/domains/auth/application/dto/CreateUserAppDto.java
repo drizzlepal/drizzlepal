@@ -6,16 +6,34 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 public class CreateUserAppDto implements ApplicationDto {
 
+    /**
+     * 用户ID
+     */
     private final String id;
 
+    /**
+     * 用户名
+     */
     private final String username;
 
+    /**
+     * 密码
+     */
     private final String password;
 
+    /**
+     * 邮箱
+     */
     private final String email;
 
+    /**
+     * 手机号
+     */
     private final String mobile;
 
+    /**
+     * 角色ID集合
+     */
     private final Set<String> roleIds;
 
     /**

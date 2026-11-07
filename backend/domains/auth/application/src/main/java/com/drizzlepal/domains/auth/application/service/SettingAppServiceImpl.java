@@ -20,10 +20,19 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 /** 设置项管理服务实现。 */
 public class SettingAppServiceImpl implements SettingAppService, ApplicationService {
 
+    /**
+     * 设置仓储
+     */
     private final SettingRepositoryDomainRepository settingRepository;
 
+    /**
+     * 授权服务
+     */
     private final AuthorizationAppService authorizationService;
 
+    /**
+     * 领域日志
+     */
     private final DomainLogger domainLogger;
 
     /**

@@ -40,8 +40,14 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/admin/tag-categories")
 public class TagCategoryAdminInfraController implements InfrastructureController {
 
+    /**
+     * 标签类别管理应用服务。
+     */
     private final TagCategoryAppService tagCategoryAdminService;
 
+    /**
+     * 令牌上下文提供者，用于获取当前操作用户身份。
+     */
     private final TokenContextProvider tokenContextProvider;
 
     public TagCategoryAdminInfraController(TagCategoryAppService tagCategoryAdminService,

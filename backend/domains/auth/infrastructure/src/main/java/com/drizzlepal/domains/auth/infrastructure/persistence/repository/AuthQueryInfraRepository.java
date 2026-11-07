@@ -25,12 +25,16 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.UserRoleInf
 @Repository
 public class AuthQueryInfraRepository implements AuthQueryRepositoryDomainRepository, InfrastructureRepository {
 
+    /** 用户角色关系 Mapper。 */
     private final UserRoleInfraMapper userRoleMapper;
 
+    /** 角色权限关系 Mapper。 */
     private final RolePermissionInfraMapper rolePermissionMapper;
 
+    /** 权限资源关系 Mapper。 */
     private final PermissionResourceInfraMapper permissionResourceMapper;
 
+    /** 会话 Mapper。 */
     private final SessionInfraMapper sessionMapper;
 
     /**

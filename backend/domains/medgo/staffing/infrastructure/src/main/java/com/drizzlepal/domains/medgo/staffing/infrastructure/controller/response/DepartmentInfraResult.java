@@ -5,14 +5,29 @@ import com.drizzlepal.domains.common.infrastructure.controller.response.Infrastr
 /** 科室响应。 */
 public class DepartmentInfraResult implements InfrastructureResponse {
 
+    /**
+     * 科室标识
+     */
     private final String id;
 
+    /**
+     * 科室名称
+     */
     private final String name;
 
+    /**
+     * 科室别名
+     */
     private final String alias;
 
+    /**
+     * 科室描述
+     */
     private final String description;
 
+    /**
+     * 排序值
+     */
     private final int sort;
 
     /**

@@ -18,6 +18,7 @@ import com.drizzlepal.domains.tool.application.port.ToolAuthorizationAppPort;
 @Component
 public class AuthToolAuthorizationInfraPort implements ToolAuthorizationAppPort, InfrastructurePort {
 
+    /** auth 域 RPC 接口，用于资源级鉴权查询。 */
     @Resource
     private AuthRpcApi authApiService;
 

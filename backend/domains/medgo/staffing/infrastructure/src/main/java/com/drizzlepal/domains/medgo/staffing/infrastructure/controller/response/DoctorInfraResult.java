@@ -8,30 +8,69 @@ import com.drizzlepal.domains.common.infrastructure.controller.response.Infrastr
 /** 医生响应。 */
 public class DoctorInfraResult implements InfrastructureResponse {
 
+    /**
+     * 医生标识
+     */
     private final String id;
 
+    /**
+     * 科室标识
+     */
     private final String deptId;
 
+    /**
+     * 科室名称
+     */
     private final String deptName;
 
+    /**
+     * 医生姓名
+     */
     private final String name;
 
+    /**
+     * 医生职称标识
+     */
     private final String title;
 
+    /**
+     * 医生职称中文名
+     */
     private final String titleLabel;
 
+    /**
+     * 擅长技能列表
+     */
     private final List<String> skills;
 
+    /**
+     * 医生简介
+     */
     private final String intro;
 
+    /**
+     * 头像地址
+     */
     private final String avatar;
 
+    /**
+     * 评分
+     */
     private final BigDecimal rating;
 
+    /**
+     * 浏览计数
+     */
     private final int browseCount;
 
+    /**
+     * 是否接诊
+     */
     private final boolean accepting;
 
+    /**
+     * 名医工作室标识
+     */
     private final String studioId;
 
     /**

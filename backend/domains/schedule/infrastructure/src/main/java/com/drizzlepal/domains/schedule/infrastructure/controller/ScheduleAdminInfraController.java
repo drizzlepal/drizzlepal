@@ -34,8 +34,14 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api/admin/schedules")
 public class ScheduleAdminInfraController implements InfrastructureController {
 
+    /**
+     * 日程管理应用服务。
+     */
     private final ScheduleAdminAppService scheduleAdminService;
 
+    /**
+     * 令牌上下文提供者，用于获取当前操作人。
+     */
     private final TokenContextProvider tokenContextProvider;
 
     /**

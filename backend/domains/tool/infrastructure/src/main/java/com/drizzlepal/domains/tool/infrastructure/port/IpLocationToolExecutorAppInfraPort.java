@@ -31,18 +31,23 @@ import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomain
 @Component
 public class IpLocationToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
 
+    /** 工具标识编码。 */
     private static final String CODE = "ip-location";
 
+    /** IP 归属地查询 API 基础地址。 */
     private static final String API_BASE = "http://ip-api.com/json/";
 
+    /** IPv4 地址正则模式。 */
     private static final Pattern IPV4_PATTERN = Pattern.compile(
             "^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$");
 
+    /** IPv6 地址正则模式。 */
     private static final Pattern IPV6_PATTERN = Pattern.compile(
             "^(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}$|^::1$|^::$|^(?:[0-9a-fA-F]{1,4}:){1,7}:$|^(?:[0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}$"
             + "^(?:[0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}$|^(?:[0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}$|^(?:[0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}$"
             + "^(?:[0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}$|^[0-9a-fA-F]{1,4}:(?:(:[0-9a-fA-F]{1,4}){1,6})$|^:(?:(:[0-9a-fA-F]{1,4}){1,7}|:)$");
 
+    /** HTTP 客户端，超时 5 秒。 */
     private static final HttpClient HTTP_CLIENT = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(5))
             .build();

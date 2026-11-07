@@ -23,10 +23,13 @@ import io.minio.http.Method;
 @Component
 public class ObjectStorageInfraPort implements ObjectStoragePortDomainPort, InfrastructurePort {
 
+    /** MinIO 客户端。 */
     private final MinioClient minioClient;
 
+    /** 存储桶名称。 */
     private final String bucket;
 
+    /** 预签名链接有效期（秒）。 */
     private final int presignedExpirySeconds;
 
     /** 公开访问 host 的环境变量默认值（生成预签名 URL 时替换内部 endpoint 的 host，避免 localhost 导致前端无法访问）。 */

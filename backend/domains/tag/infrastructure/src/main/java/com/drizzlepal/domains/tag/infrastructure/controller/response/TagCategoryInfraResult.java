@@ -6,15 +6,45 @@ import java.time.LocalDateTime;
 
 public class TagCategoryInfraResult implements InfrastructureResponse {
 
+    /**
+     * 类别ID。
+     */
     private final String id;
+    /**
+     * 类别名称。
+     */
     private final String name;
+    /**
+     * 父类别ID。
+     */
     private final String parentId;
+    /**
+     * 排序序号。
+     */
     private final int sort;
+    /**
+     * 类别描述。
+     */
     private final String description;
+    /**
+     * 创建人。
+     */
     private final String createdBy;
+    /**
+     * 更新人。
+     */
     private final String updatedBy;
+    /**
+     * 创建时间。
+     */
     private final LocalDateTime createdAt;
+    /**
+     * 更新时间。
+     */
     private final LocalDateTime updatedAt;
+    /**
+     * 是否系统内置。
+     */
     private final boolean builtIn;
 
     /**

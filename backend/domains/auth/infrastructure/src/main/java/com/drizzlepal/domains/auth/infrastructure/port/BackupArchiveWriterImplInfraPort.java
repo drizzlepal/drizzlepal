@@ -22,8 +22,10 @@ import com.drizzlepal.domains.auth.application.port.BackupArchiveWriterAppPort;
  */
 public final class BackupArchiveWriterImplInfraPort implements BackupArchiveWriterAppPort, InfrastructurePort {
 
+    /** 备份清单条目名。 */
     private static final String MANIFEST_ENTRY = "manifest.json";
 
+    /** 对象条目前缀。 */
     private static final String OBJECT_ENTRY_PREFIX = "objects/";
 
     public BackupArchiveWriterImplInfraPort() {}

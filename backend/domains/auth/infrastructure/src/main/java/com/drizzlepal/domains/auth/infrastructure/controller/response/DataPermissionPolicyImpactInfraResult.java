@@ -9,12 +9,15 @@ import io.swagger.v3.oas.annotations.media.Schema;
 @Schema(description = "数据权限策略影响面预览响应")
 public class DataPermissionPolicyImpactInfraResult implements InfrastructureResponse {
 
+    /** 策略类型。 */
     @Schema(description = "策略类型")
     private String scopeType;
 
+    /** 作用域值。 */
     @Schema(description = "作用域值")
     private String scopeValue;
 
+    /** 引用该作用域值的策略列表。 */
     @Schema(description = "引用该作用域值的策略列表")
     private List<DataPermissionPolicyInfraResult> policies;
 

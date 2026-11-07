@@ -12,20 +12,28 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
 @TableName("users")
 public class UserInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
 
+    /** 用户名。 */
     private String username;
 
+    /** 密码哈希。 */
     private String passwordHash;
 
+    /** 邮箱。 */
     private String email;
 
+    /** 手机号。 */
     private String mobile;
 
+    /** 用户状态。 */
     private String status;
 
+    /** 失败登录次数。 */
     private Integer failedLoginCount;
 
+    /** 是否内置。 */
     private Boolean builtIn;
 
+    /** 锁定截止时间。 */
     @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private LocalDateTime lockoutUntil;
 

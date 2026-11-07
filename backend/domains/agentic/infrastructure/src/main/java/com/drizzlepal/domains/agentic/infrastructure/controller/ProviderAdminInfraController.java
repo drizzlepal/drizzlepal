@@ -37,7 +37,10 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/agentic/providers")
 public class ProviderAdminInfraController implements InfrastructureController {
 
+    /** 提供商应用服务。 */
     private final ProviderAppService providerAdminService;
+
+    /** 令牌上下文提供器。 */
     private final TokenContextProvider tokenContextProvider;
 
     public ProviderAdminInfraController(ProviderAppService providerAdminService,

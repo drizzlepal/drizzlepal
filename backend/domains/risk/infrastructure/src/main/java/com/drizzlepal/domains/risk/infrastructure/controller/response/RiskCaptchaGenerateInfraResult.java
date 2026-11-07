@@ -7,8 +7,14 @@ import com.drizzlepal.domains.common.infrastructure.controller.response.Infrastr
  */
 public class RiskCaptchaGenerateInfraResult implements InfrastructureResponse {
 
+    /**
+     * 验证码标识，用于后续校验。
+     */
     private String captchaId;
 
+    /**
+     * 验证码图片 Base64 编码。
+     */
     private String imageBase64;
 
     /** 无参构造。 */

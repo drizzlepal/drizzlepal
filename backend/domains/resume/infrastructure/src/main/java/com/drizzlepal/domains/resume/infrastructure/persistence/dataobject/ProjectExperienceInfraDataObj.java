@@ -9,22 +9,49 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
 @TableName("project_experience")
 public class ProjectExperienceInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
 
+    /**
+     * 拥有者用户 ID。
+     */
     private String ownerId;
 
+    /**
+     * 项目名称。
+     */
     private String name;
 
+    /**
+     * 所属组织。
+     */
     private String organization;
 
+    /**
+     * 担任角色。
+     */
     private String role;
 
+    /**
+     * 开始时间（yyyy-MM）。
+     */
     private String startDate;
 
+    /**
+     * 结束时间（yyyy-MM，可空表示至今）。
+     */
     private String endDate;
 
+    /**
+     * 技术栈。
+     */
     private String techStack;
 
+    /**
+     * 项目亮点。
+     */
     private String highlights;
 
+    /**
+     * 项目描述。
+     */
     private String description;
 
     public String getOwnerId() {

@@ -28,10 +28,13 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.ScriptFileDomainValu
  */
 public final class BackupArchiveReaderImplInfraPort implements BackupArchiveReaderAppPort, InfrastructurePort {
 
+    /** 备份清单条目名。 */
     private static final String MANIFEST_ENTRY = "manifest.json";
 
+    /** SQL 脚本条目前缀。 */
     private static final String SQL_PREFIX = "sql/";
 
+    /** 对象文件条目前缀。 */
     private static final String OBJECT_PREFIX = "objects/";
 
     public BackupArchiveReaderImplInfraPort() {}

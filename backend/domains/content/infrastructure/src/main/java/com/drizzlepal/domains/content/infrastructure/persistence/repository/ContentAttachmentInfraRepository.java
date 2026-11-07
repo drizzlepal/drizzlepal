@@ -25,8 +25,10 @@ public class ContentAttachmentInfraRepository
             ContentAttachmentRepositoryDomainRepository,
             InfrastructureRepository {
 
+    /** 内容附件 Mapper。 */
     private final ContentAttachmentInfraMapper contentAttachmentMapper;
 
+    /** 内容附件装配器。 */
     private final ContentAttachmentInfraAssembler contentAttachmentAssembler;
 
     /**

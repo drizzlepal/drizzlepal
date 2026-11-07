@@ -7,14 +7,19 @@ import com.drizzlepal.domains.common.infrastructure.controller.response.Infrastr
 /** 内容标签响应。标签可同时属于多个类别。 */
 public class ContentTagInfraResult implements InfrastructureResponse {
 
+    /** 标签 ID。 */
     private final String id;
 
+    /** 标签名称。 */
     private final String name;
 
+    /** 所属类别 ID 列表（可同时属于多个类别）。 */
     private final List<String> categoryIds;
 
+    /** 标签颜色。 */
     private final String color;
 
+    /** 标签描述。 */
     private final String description;
 
     /**

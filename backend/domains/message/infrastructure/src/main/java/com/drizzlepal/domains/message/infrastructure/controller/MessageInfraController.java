@@ -36,8 +36,10 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api/message")
 public class MessageInfraController implements InfrastructureController {
 
+    /** 消息与评论应用服务。 */
     private final MessageAppService messageService;
 
+    /** 令牌上下文提供者。 */
     private final TokenContextProvider tokenContextProvider;
 
     /**

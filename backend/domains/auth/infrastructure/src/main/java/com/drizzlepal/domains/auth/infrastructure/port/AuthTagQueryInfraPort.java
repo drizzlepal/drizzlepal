@@ -17,6 +17,7 @@ import com.drizzlepal.domains.tag.api.result.TagCategoryTreeNodeRpcApiResult;
 @Component
 public class AuthTagQueryInfraPort implements TagQueryPortDomainPort, InfrastructurePort {
 
+    /** tag 域 RPC 门面（查询标签与标签类别树）。 */
     @Resource
     private TagRpcApi tagApiService;
 

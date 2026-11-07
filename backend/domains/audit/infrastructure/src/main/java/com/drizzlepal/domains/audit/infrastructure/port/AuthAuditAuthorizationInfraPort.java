@@ -18,6 +18,9 @@ import com.drizzlepal.domains.common.application.exception.AccessDeniedException
 @Component
 public class AuthAuditAuthorizationInfraPort implements AuditAuthorizationAppPort, InfrastructurePort {
 
+    /**
+     * Auth RPC API服务（Dubbo）
+     */
     @Resource
     private AuthRpcApi authApiService;
 

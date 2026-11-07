@@ -38,6 +38,9 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/medgo/registrations")
 public class RegistrationInfraController implements InfrastructureController {
 
+    /**
+     * 挂号应用服务
+     */
     private final RegistrationAppService registrationService;
 
     /**

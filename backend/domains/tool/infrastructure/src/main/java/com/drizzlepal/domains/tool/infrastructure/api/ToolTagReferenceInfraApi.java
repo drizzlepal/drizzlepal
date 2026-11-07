@@ -14,6 +14,7 @@ import com.drizzlepal.domains.tool.infrastructure.persistence.mapper.ToolTagInfr
 @Component
 public class ToolTagReferenceInfraApi implements ToolTagReferenceRpcApi, InfrastructureApi {
 
+    /** 工具标签持久化映射器，用于标签引用统计与重映射。 */
     private final ToolTagInfraMapper toolTagMapper;
 
     public ToolTagReferenceInfraApi(ToolTagInfraMapper toolTagMapper) {

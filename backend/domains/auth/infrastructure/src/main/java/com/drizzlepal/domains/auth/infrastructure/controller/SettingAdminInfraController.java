@@ -35,8 +35,10 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api/admin/settings")
 public class SettingAdminInfraController implements InfrastructureController {
 
+    /** 设置项管理应用服务。 */
     private final SettingAppService settingAdminService;
 
+    /** 令牌上下文提供者（用于审计操作人）。 */
     private final TokenContextProvider tokenContextProvider;
 
     public SettingAdminInfraController(SettingAppService settingAdminService,

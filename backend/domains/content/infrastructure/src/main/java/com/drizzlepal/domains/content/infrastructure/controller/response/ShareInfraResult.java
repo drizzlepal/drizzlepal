@@ -7,9 +7,13 @@ import com.drizzlepal.domains.common.infrastructure.controller.response.Infrastr
 /** 内容分享链接响应。 */
 public class ShareInfraResult implements InfrastructureResponse {
 
+    /** 分享令牌。 */
     private final String token;
+    /** 内容 ID。 */
     private final String contentId;
+    /** 过期时间。 */
     private final LocalDateTime expiresAt;
+    /** 分享访问地址。 */
     private final String shareUrl;
 
     /**

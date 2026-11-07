@@ -25,12 +25,24 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyAppService, ApplicationService {
 
+    /**
+     * 数据权限策略仓储
+     */
     private final DataPermissionPolicyRepositoryDomainRepository dataPermissionPolicyRepository;
 
+    /**
+     * 授权服务
+     */
     private final AuthorizationAppService authorizationService;
 
+    /**
+     * 权限缓存端口
+     */
     private final PermissionCachePortDomainPort permissionCachePort;
 
+    /**
+     * 领域日志
+     */
     private final DomainLogger domainLogger;
 
     public DataPermissionPolicyAppServiceImpl(

@@ -31,7 +31,10 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 public class PermissionInfraRepository extends BaseMybatisPlusRepository<PermissionInfraMapper, PermissionInfraDataObj>
         implements PermissionRepositoryDomainRepository, InfrastructureRepository {
 
+    /** 权限资源关系 Mapper。 */
     private final PermissionResourceInfraMapper permissionResourceMapper;
+
+    /** 令牌上下文提供者（用于审计操作人）。 */
     private final TokenContextProvider tokenContextProvider;
 
     /**

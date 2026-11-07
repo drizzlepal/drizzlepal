@@ -21,6 +21,7 @@ import com.drizzlepal.domains.auth.application.port.LoginAuditRecorderAppPort;
 @Component
 public class LoginAuditRecorderInfraPort implements LoginAuditRecorderAppPort, InfrastructurePort {
 
+    /** audit 域审计门面提供者（可缺省，不可用时降级本地日志）。 */
     private final ObjectProvider<TraceLogRpcApi> traceLogApiServiceProvider;
 
     /**

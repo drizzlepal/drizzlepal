@@ -9,16 +9,22 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
 @TableName("message.messages")
 public class MessageInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
 
+    /** 接收方用户 ID。 */
     private String receiverId; // 接收方用户 ID
 
+    /** 发送方用户 ID。 */
     private String senderId; // 发送方用户 ID
 
+    /** 消息内容。 */
     private String content; // 消息内容
 
+    /** 消息类型。 */
     private String type; // 消息类型
 
+    /** 是否已读。 */
     private Boolean readStatus; // 是否已读
 
+    /** 关联业务主键 ID。 */
     private String relatedId; // 关联业务主键 ID
 
     public String getReceiverId() {

@@ -11,13 +11,17 @@ import com.baomidou.mybatisplus.annotation.TableName;
 @TableName("content_share")
 public class ContentShareInfraDataObj implements InfrastructureDataObject {
 
+    /** 分享令牌。 */
     @TableId(value = "token", type = IdType.INPUT)
     private String token;
 
+    /** 所属内容 ID。 */
     private String contentId;
 
+    /** 过期时间。 */
     private LocalDateTime expiresAt;
 
+    /** 创建时间。 */
     private LocalDateTime createdAt;
 
     public String getToken() {

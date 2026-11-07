@@ -39,17 +39,37 @@ import java.util.List;
 @Tag(name = "系统数据备份", description = "全库业务数据导出、下载与导入")
 public class SystemBackupAdminInfraController implements InfrastructureController {
 
+    /** 导出全库数据 API 资源码。 */
     private static final String API_EXPORT = "api.admin.system-backups.export";
+
+    /** 查询备份记录 API 资源码。 */
     private static final String API_LIST = "api.admin.system-backups.list";
+
+    /** 上传备份导入 API 资源码。 */
     private static final String API_IMPORT = "api.admin.system-backups.import";
+
+    /** 删除备份 API 资源码。 */
     private static final String API_DELETE = "api.admin.system-backups.delete";
+
+    /** 导出备份按钮资源码。 */
     private static final String RESOURCE_EXPORT = "button.admin.system-backups.export";
+
+    /** 导入备份按钮资源码。 */
     private static final String RESOURCE_IMPORT = "button.admin.system-backups.import";
+
+    /** 删除备份按钮资源码。 */
     private static final String RESOURCE_DELETE = "button.admin.system-backups.delete";
+
+    /** 默认备份文件名。 */
     private static final String DEFAULT_FILE_NAME = "backup.zip";
 
+    /** 系统数据备份应用服务。 */
     private final SystemBackupAppService systemBackupService;
+
+    /** 令牌上下文提供者（用于审计操作人）。 */
     private final TokenContextProvider tokenContextProvider;
+
+    /** 授权校验应用服务。 */
     private final AuthorizationAppService authorizationService;
 
     /**

@@ -28,6 +28,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api/admin/risk/events")
 public class RiskEventInfraController implements InfrastructureController {
 
+    /**
+     * 风险事件查询应用服务。
+     */
     private final RiskEventQueryAppService eventQueryService;
 
     public RiskEventInfraController(RiskEventQueryAppService eventQueryService) {

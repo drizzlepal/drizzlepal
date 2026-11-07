@@ -13,12 +13,24 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
 @TableName("risk_whitelist")
 public class RiskWhitelistInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
 
+    /**
+     * 名单类型。
+     */
     private String type;
 
+    /**
+     * 名单值（如 IP、用户 ID、设备 ID）。
+     */
     private String value;
 
+    /**
+     * 加入原因。
+     */
     private String reason;
 
+    /**
+     * 过期时间。
+     */
     private LocalDateTime expiredAt;
 
     public String getType() {

@@ -7,18 +7,39 @@ import com.drizzlepal.domains.common.infrastructure.controller.response.Infrastr
  */
 public class RiskJudgeInfraResult implements InfrastructureResponse {
 
+    /**
+     * 风控决策结果。
+     */
     private String decision;
 
+    /**
+     * 风险等级。
+     */
     private String level;
 
+    /**
+     * 风险评分。
+     */
     private int score;
 
+    /**
+     * 命中规则代码 JSON。
+     */
     private String hitRuleCodesJson;
 
+    /**
+     * 风控决策描述信息。
+     */
     private String message;
 
+    /**
+     * 调用链追踪标识。
+     */
     private String traceId;
 
+    /**
+     * 图形验证码标识，CHALLENGE 决策时返回。
+     */
     private String captchaId;
 
     /** 无参构造。 */

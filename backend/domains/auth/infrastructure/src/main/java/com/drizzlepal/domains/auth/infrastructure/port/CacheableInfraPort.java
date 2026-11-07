@@ -15,6 +15,7 @@ import com.drizzlepal.domains.auth.application.port.CacheableAppPort;
 @Component
 public class CacheableInfraPort implements CacheableAppPort, InfrastructurePort {
 
+    /** 权限访问缓存。 */
     private final Cache cache;
 
     public CacheableInfraPort(CacheManager cacheManager) {

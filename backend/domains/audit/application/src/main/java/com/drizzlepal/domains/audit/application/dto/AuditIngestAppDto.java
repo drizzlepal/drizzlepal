@@ -22,14 +22,19 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
  */
 public class AuditIngestAppDto implements ApplicationDto {
 
+    /** 有界入队缓冲的最大队列长度。 */
     private static final int MAX_QUEUE_SIZE = 4096;
 
+    /** 操作审计事件入队缓冲队列。 */
     private final ConcurrentLinkedQueue<OperationAuditAppDto> operations = new ConcurrentLinkedQueue<>();
 
+    /** 认证审计事件入队缓冲队列。 */
     private final ConcurrentLinkedQueue<LoginAuditAppDto> logins = new ConcurrentLinkedQueue<>();
 
+    /** 运行日志事件入队缓冲队列。 */
     private final ConcurrentLinkedQueue<RuntimeLogAppDto> runtimes = new ConcurrentLinkedQueue<>();
 
+    /** 队列满时累计丢弃的事件条数。 */
     private final AtomicLong droppedCount = new AtomicLong();
 
     /** 入队操作审计事件，队列满时丢弃并计数。 */

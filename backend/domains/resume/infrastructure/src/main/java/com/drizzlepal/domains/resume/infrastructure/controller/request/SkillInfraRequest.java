@@ -10,18 +10,33 @@ import jakarta.validation.constraints.NotNull;
 /** 创建/更新技能请求（create 与 update 字段一致）。 */
 public class SkillInfraRequest implements InfrastructureRequest {
 
+    /**
+     * 技能名称。
+     */
     @NotBlank
     private String name;
 
+    /**
+     * 技能类别。
+     */
     private String category;
 
+    /**
+     * 熟练度（1~5）。
+     */
     @NotNull
     @Min(1)
     @Max(5)
     private Integer proficiency;
 
+    /**
+     * 使用年限。
+     */
     private Integer years;
 
+    /**
+     * 技能描述。
+     */
     private String description;
 
     public String getName() {

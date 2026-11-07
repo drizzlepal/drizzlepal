@@ -8,18 +8,39 @@ import com.drizzlepal.domains.common.infrastructure.controller.response.Infrastr
 /** 知识条目响应。 */
 public class KnowledgeInfraResult implements InfrastructureResponse {
 
+    /**
+     * 知识条目 ID。
+     */
     private final String id;
 
+    /**
+     * 标题。
+     */
     private final String title;
 
+    /**
+     * 摘要。
+     */
     private final String summary;
 
+    /**
+     * 正文。
+     */
     private final String body;
 
+    /**
+     * 正文格式。
+     */
     private final String bodyFormat;
 
+    /**
+     * 关联技能 ID 列表。
+     */
     private final List<String> skillIds;
 
+    /**
+     * 创建时间。
+     */
     private final LocalDateTime createdAt;
 
     /**

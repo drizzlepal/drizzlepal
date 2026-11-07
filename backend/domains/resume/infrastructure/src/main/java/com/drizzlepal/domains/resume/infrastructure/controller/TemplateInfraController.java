@@ -34,8 +34,14 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/resumes/templates")
 public class TemplateInfraController implements InfrastructureController {
 
+    /**
+     * 模板应用服务。
+     */
     private final TemplateAppService templateService;
 
+    /**
+     * 令牌上下文提供者。
+     */
     private final TokenContextProvider tokenContextProvider;
 
     /**

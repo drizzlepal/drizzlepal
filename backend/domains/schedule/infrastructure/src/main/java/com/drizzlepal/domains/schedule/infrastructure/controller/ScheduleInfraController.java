@@ -40,8 +40,14 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/schedules")
 public class ScheduleInfraController implements InfrastructureController {
 
+    /**
+     * 日程应用服务。
+     */
     private final ScheduleAppService scheduleService;
 
+    /**
+     * 令牌上下文提供者，用于获取当前操作人。
+     */
     private final TokenContextProvider tokenContextProvider;
 
     /**

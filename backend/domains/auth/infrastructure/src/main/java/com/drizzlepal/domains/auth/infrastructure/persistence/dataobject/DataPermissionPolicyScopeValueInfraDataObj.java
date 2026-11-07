@@ -7,12 +7,16 @@ import com.baomidou.mybatisplus.annotation.TableName;
 @TableName("data_permission_policy_scope_values")
 public class DataPermissionPolicyScopeValueInfraDataObj implements InfrastructureDataObject {
 
+    /** 主键 ID。 */
     private String id;
 
+    /** 数据权限策略 ID。 */
     private String policyId;
 
+    /** 作用域类型。 */
     private String scopeType;
 
+    /** 作用域值。 */
     private String value;
 
     public String getId() {

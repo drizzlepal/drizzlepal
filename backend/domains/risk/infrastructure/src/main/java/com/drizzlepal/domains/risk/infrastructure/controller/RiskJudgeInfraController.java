@@ -25,6 +25,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api/risk")
 public class RiskJudgeInfraController implements InfrastructureController {
 
+    /**
+     * 风险判定应用服务。
+     */
     private final RiskJudgeAppService riskJudgeService;
 
     public RiskJudgeInfraController(RiskJudgeAppService riskJudgeService) {

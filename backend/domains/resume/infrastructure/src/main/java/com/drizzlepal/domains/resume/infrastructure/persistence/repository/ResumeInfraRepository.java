@@ -33,12 +33,24 @@ import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.ResumeSki
 public class ResumeInfraRepository extends BaseMybatisPlusRepository<ResumeInfraMapper, ResumeInfraDataObj>
         implements ResumeRepositoryDomainRepository, InfrastructureRepository {
 
+    /**
+     * 简历装配器。
+     */
     private final ResumeInfraAssembler resumeAssembler;
 
+    /**
+     * 简历-技能关联 Mapper。
+     */
     private final ResumeSkillRelInfraMapper skillRelMapper;
 
+    /**
+     * 简历-项目经历关联 Mapper。
+     */
     private final ResumeProjectRelInfraMapper projectRelMapper;
 
+    /**
+     * 令牌上下文提供者。
+     */
     private final TokenContextProvider tokenContextProvider;
 
     /**

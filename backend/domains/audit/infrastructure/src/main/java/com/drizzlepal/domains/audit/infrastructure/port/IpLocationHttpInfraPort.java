@@ -24,20 +24,44 @@ import org.springframework.stereotype.Component;
 @Component
 public class IpLocationHttpInfraPort implements IpLocationInfraPort {
 
+    /**
+     * IP查询API模板
+     */
     private static final String API_TEMPLATE = "http://ip-api.com/json/%s?fields=status,country,regionName,city&lang=zh-CN";
 
+    /**
+     * HTTP客户端
+     */
     private static final HttpClient HTTP_CLIENT = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
 
+    /**
+     * 请求超时时间
+     */
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(3);
 
+    /**
+     * 正向缓存TTL（毫秒）
+     */
     private static final long POSITIVE_TTL_MS = Duration.ofDays(30).toMillis();
 
+    /**
+     * 负向缓存TTL（毫秒）
+     */
     private static final long NEGATIVE_TTL_MS = Duration.ofMinutes(10).toMillis();
 
+    /**
+     * 最大缓存容量
+     */
     private static final int MAX_CACHE_SIZE = 100_000;
 
+    /**
+     * 解析开关（drizzlepal.audit.ip-location.enabled）
+     */
     private final boolean enabled;
 
+    /**
+     * IP归属地缓存映射
+     */
     private final ConcurrentHashMap<String, IpLocationCacheEntryInfraPort> cache = new ConcurrentHashMap<>();
 
     /**

@@ -13,44 +13,104 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
 @TableName("medgo_registration_order")
 public class RegistrationOrderInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
 
+    /**
+     * 挂号流水号
+     */
     private String serialNo;
 
+    /**
+     * 用户会话标识
+     */
     private String sessionId;
 
+    /**
+     * 患者姓名
+     */
     private String patientName;
 
+    /**
+     * 患者电话
+     */
     private String patientPhone;
 
+    /**
+     * 患者身份证号
+     */
     private String patientIdCard;
 
+    /**
+     * 患者性别
+     */
     private String gender;
 
+    /**
+     * 科室标识
+     */
     private String deptId;
 
+    /**
+     * 科室名称
+     */
     private String deptName;
 
+    /**
+     * 医生标识
+     */
     private String doctorId;
 
+    /**
+     * 医生姓名
+     */
     private String doctorName;
 
+    /**
+     * 医生职称
+     */
     private String doctorTitle;
 
+    /**
+     * 号源排班标识
+     */
     private String shiftId;
 
+    /**
+     * 出诊日期
+     */
     private LocalDate shiftDate;
 
+    /**
+     * 出诊午别
+     */
     private String period;
 
+    /**
+     * 挂号费用
+     */
     private BigDecimal fee;
 
+    /**
+     * 挂号单状态
+     */
     private String status;
 
+    /**
+     * 支付渠道
+     */
     private String payChannel;
 
+    /**
+     * 备注
+     */
     private String remark;
 
+    /**
+     * 支付时间
+     */
     private LocalDateTime paidAt;
 
+    /**
+     * 取消/退号时间
+     */
     private LocalDateTime cancelledAt;
 
     public String getSerialNo() {

@@ -25,10 +25,19 @@ import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatusDomainEn
 @DubboService
 public class ScheduleApiServiceFacadeInfraApi implements ScheduleRpcApi, InfrastructureApi {
 
+    /**
+     * 日程管理应用服务。
+     */
     private final ScheduleAdminAppService scheduleAdminService;
 
+    /**
+     * 日程应用服务。
+     */
     private final ScheduleAppService scheduleService;
 
+    /**
+     * 令牌上下文提供者，用于获取当前操作人。
+     */
     private final TokenContextProvider tokenContextProvider;
 
     /**

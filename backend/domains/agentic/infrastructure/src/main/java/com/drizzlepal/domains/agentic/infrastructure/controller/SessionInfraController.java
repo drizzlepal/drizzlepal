@@ -35,7 +35,10 @@ import jakarta.validation.constraints.NotBlank;
 @RequestMapping("/api/agentic/sessions")
 public class SessionInfraController implements InfrastructureController {
 
+    /** 会话应用服务。 */
     private final SessionAppService sessionAdminService;
+
+    /** 令牌上下文提供器。 */
     private final TokenContextProvider tokenContextProvider;
 
     /**

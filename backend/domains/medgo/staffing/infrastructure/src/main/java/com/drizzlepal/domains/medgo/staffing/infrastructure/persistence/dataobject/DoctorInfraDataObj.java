@@ -11,24 +11,54 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
 @TableName("medgo_doctor")
 public class DoctorInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
 
+    /**
+     * 所属科室标识
+     */
     private String deptId;
 
+    /**
+     * 医生姓名
+     */
     private String name;
 
+    /**
+     * 医生职称
+     */
     private String title;
 
+    /**
+     * 擅长技能
+     */
     private String skills;
 
+    /**
+     * 医生简介
+     */
     private String intro;
 
+    /**
+     * 头像地址
+     */
     private String avatar;
 
+    /**
+     * 评分
+     */
     private BigDecimal rating;
 
+    /**
+     * 浏览计数
+     */
     private Integer browseCount;
 
+    /**
+     * 是否接诊
+     */
     private Boolean accepting;
 
+    /**
+     * 名医工作室标识
+     */
     private String studioId;
 
     public String getDeptId() {

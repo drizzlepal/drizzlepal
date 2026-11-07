@@ -8,8 +8,10 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
 @TableName("permissions")
 public class PermissionInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
 
+    /** 权限名称。 */
     private String name;
 
+    /** 是否内置。 */
     private Boolean builtIn;
 
     public String getName() {

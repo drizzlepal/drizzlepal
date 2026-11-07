@@ -29,10 +29,19 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api/admin/risk/lists")
 public class RiskListInfraController implements InfrastructureController {
 
+    /**
+     * 黑名单仓储领域接口。
+     */
     private final RiskBlacklistRepositoryDomainRepository blacklistRepository;
 
+    /**
+     * 白名单仓储领域接口。
+     */
     private final RiskWhitelistRepositoryDomainRepository whitelistRepository;
 
+    /**
+     * 令牌上下文提供者，用于获取当前操作人。
+     */
     private final TokenContextProvider tokenContextProvider;
 
     /** 构造黑白名单列表控制器。 */

@@ -45,8 +45,14 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/resumes")
 public class ResumeInfraController implements InfrastructureController {
 
+    /**
+     * 简历应用服务。
+     */
     private final ResumeAppService resumeService;
 
+    /**
+     * 令牌上下文提供者。
+     */
     private final TokenContextProvider tokenContextProvider;
 
     /**

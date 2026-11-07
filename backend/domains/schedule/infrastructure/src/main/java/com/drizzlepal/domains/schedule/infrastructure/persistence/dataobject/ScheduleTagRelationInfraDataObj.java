@@ -9,10 +9,19 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseD
 /** 日程-标签关联表数据对象。 */
 public class ScheduleTagRelationInfraDataObj extends BaseDO implements InfrastructureDataObject {
 
+    /**
+     * 日程标识
+     */
     private String scheduleId;
 
+    /**
+     * 标签标识
+     */
     private String tagId;
 
+    /**
+     * 创建时间
+     */
     private LocalDateTime createdAt;
 
     public String getScheduleId() {

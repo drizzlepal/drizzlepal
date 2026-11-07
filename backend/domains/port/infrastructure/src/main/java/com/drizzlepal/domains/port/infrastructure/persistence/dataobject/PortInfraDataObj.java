@@ -9,16 +9,34 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
 @TableName("port")
 public class PortInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
 
+    /**
+     * 端口名称。
+     */
     private String name;
 
+    /**
+     * 端口编码（唯一标识）。
+     */
     private String code;
 
+    /**
+     * 端口类型。
+     */
     private String type;
 
+    /**
+     * 端口分类。
+     */
     private String category;
 
+    /**
+     * 端口配置 JSON。
+     */
     private String configJson;
 
+    /**
+     * 启用状态。
+     */
     private Boolean enabled;
 
     public String getName() {

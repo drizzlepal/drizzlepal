@@ -32,8 +32,14 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api/admin/medgo/registrations")
 public class RegistrationAdminInfraController implements InfrastructureController {
 
+    /**
+     * 挂号管理应用服务
+     */
     private final RegistrationAdminAppService registrationAdminService;
 
+    /**
+     * 令牌上下文提供者
+     */
     private final TokenContextProvider tokenContextProvider;
 
     /**

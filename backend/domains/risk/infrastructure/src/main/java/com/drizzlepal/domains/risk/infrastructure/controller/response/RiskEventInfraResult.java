@@ -9,32 +9,74 @@ import java.time.LocalDateTime;
  */
 public class RiskEventInfraResult implements InfrastructureResponse {
 
+    /**
+     * 风险事件标识。
+     */
     private String id;
 
+    /**
+     * 风险事件所属场景。
+     */
     private String scene;
 
+    /**
+     * 调用链追踪标识。
+     */
     private String traceId;
 
+    /**
+     * 用户标识。
+     */
     private String userId;
 
+    /**
+     * 设备或会话标识。
+     */
     private String identifier;
 
+    /**
+     * 客户端 IP 地址。
+     */
     private String ip;
 
+    /**
+     * 设备标识。
+     */
     private String deviceId;
 
+    /**
+     * 风险评分。
+     */
     private int riskScore;
 
+    /**
+     * 风险等级。
+     */
     private String riskLevel;
 
+    /**
+     * 风控决策结果。
+     */
     private String decision;
 
+    /**
+     * 命中规则代码 JSON。
+     */
     private String hitRuleCodesJson;
 
+    /**
+     * 风险事件描述信息。
+     */
     private String message;
 
+    /**
+     * 事件发生时间。
+     */
     private LocalDateTime occurredAt;
 
+    /**
+     * 记录创建时间。
+     */
     private LocalDateTime createdAt;
 
     /** 无参构造。 */

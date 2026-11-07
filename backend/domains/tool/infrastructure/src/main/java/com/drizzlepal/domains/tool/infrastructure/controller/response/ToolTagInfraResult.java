@@ -6,14 +6,19 @@ import java.util.List;
 
 public class ToolTagInfraResult implements InfrastructureResponse {
 
+    /** 标签标识。 */
     private String id;
 
+    /** 标签名称。 */
     private String name;
 
+    /** 关联类别 ID 列表。 */
     private List<String> categoryIds;
 
+    /** 标签颜色。 */
     private String color;
 
+    /** 标签描述。 */
     private String description;
 
     public ToolTagInfraResult() {}

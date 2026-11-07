@@ -25,8 +25,14 @@ import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.mapper.D
 public class DepartmentInfraRepository extends BaseMybatisPlusRepository<DepartmentInfraMapper, DepartmentInfraDataObj>
         implements DepartmentRepositoryDomainRepository, InfrastructureRepository {
 
+/**
+ * 科室装配器
+ */
     private final DepartmentInfraAssembler assembler;
 
+/**
+ * 令牌上下文提供者
+ */
     private final TokenContextProvider tokenContextProvider;
 
     /**

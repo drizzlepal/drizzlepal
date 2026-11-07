@@ -25,22 +25,49 @@ public class BackupManifestAppModel implements ApplicationModel {
     /** 旧格式（仅数据库、无对象区段）版本号，解析时仍然接受。 */
     public static final int LEGACY_VERSION = 1;
 
+    /**
+     * JSON 对象映射器
+     */
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
+    /**
+     * 当前清单格式版本
+     */
     private int version;
 
+    /**
+     * 创建时间
+     */
     private String createdAt;
 
+    /**
+     * 表条目列表
+     */
     private List<TableEntryAppModel> tables;
 
+    /**
+     * 表总数
+     */
     private int totalTables;
 
+    /**
+     * 总行数
+     */
     private long totalRows;
 
+    /**
+     * 对象条目列表
+     */
     private List<ObjectEntryAppModel> objects;
 
+    /**
+     * 对象总数
+     */
     private int totalObjects;
 
+    /**
+     * 对象总字节数
+     */
     private long objectBytes;
 
     public BackupManifestAppModel(int version, String createdAt, List<TableEntryAppModel> tables, int totalTables,

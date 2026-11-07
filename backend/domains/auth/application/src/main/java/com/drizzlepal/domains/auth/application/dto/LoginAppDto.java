@@ -4,16 +4,34 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 public class LoginAppDto implements ApplicationDto {
 
+    /**
+     * 用户标识（用户名或用户ID）
+     */
     private final String identifier;
 
+    /**
+     * 密码
+     */
     private final String password;
 
+    /**
+     * 设备类型
+     */
     private final String deviceType;
 
+    /**
+     * 设备标识
+     */
     private final String deviceId;
 
+    /**
+     * 客户端IP
+     */
     private final String clientIp;
 
+    /**
+     * 用户代理
+     */
     private final String userAgent;
 
     /**

@@ -8,15 +8,30 @@ import jakarta.validation.constraints.NotBlank;
 /** 更新简历请求（状态可空表示不变更）。 */
 public class ResumeUpdateInfraRequest implements InfrastructureRequest {
 
+    /**
+     * 简历名称。
+     */
     @NotBlank
     private String name;
 
+    /**
+     * 目标岗位。
+     */
     private String targetPosition;
 
+    /**
+     * 模板 ID。
+     */
     private String templateId;
 
+    /**
+     * 个人档案 JSON 字符串。
+     */
     private String profile;
 
+    /**
+     * 简历状态。
+     */
     private ResumeStatusDomainEnum status;
 
     public String getName() {

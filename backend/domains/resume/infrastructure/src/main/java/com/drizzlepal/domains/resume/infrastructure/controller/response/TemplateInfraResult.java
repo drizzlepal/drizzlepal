@@ -7,16 +7,34 @@ import com.drizzlepal.domains.common.infrastructure.controller.response.Infrastr
 /** 简历模板响应。 */
 public class TemplateInfraResult implements InfrastructureResponse {
 
+    /**
+     * 模板 ID。
+     */
     private final String id;
 
+    /**
+     * 模板名称。
+     */
     private final String name;
 
+    /**
+     * 模板描述。
+     */
     private final String description;
 
+    /**
+     * 布局 JSON 字符串。
+     */
     private final String layout;
 
+    /**
+     * 是否内置模板。
+     */
     private final boolean builtin;
 
+    /**
+     * 创建时间。
+     */
     private final LocalDateTime createdAt;
 
     /**

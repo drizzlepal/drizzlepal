@@ -5,6 +5,7 @@ import org.springframework.transaction.support.TransactionSynchronization;
 
 public class CommitSyncInfraPort implements TransactionSynchronization, InfrastructurePort {
 
+    /** 事务提交后执行的动作。 */
     private final Runnable action;
 
     CommitSyncInfraPort(Runnable action) {

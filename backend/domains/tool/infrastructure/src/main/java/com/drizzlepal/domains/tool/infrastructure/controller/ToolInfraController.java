@@ -38,8 +38,10 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/tools")
 public class ToolInfraController implements InfrastructureController {
 
+    /** 工具应用服务。 */
     private final ToolAppService toolService;
 
+    /** 令牌上下文提供者，用于获取当前用户身份。 */
     private final TokenContextProvider tokenContextProvider;
 
     /**

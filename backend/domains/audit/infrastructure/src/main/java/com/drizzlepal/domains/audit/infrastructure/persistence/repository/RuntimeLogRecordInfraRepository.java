@@ -29,8 +29,14 @@ public class RuntimeLogRecordInfraRepository
             RuntimeLogRecordRepositoryDomainRepository,
             InfrastructureRepository {
 
+    /**
+     * 批量插入大小
+     */
     private static final int BATCH_INSERT_SIZE = 200;
 
+    /**
+     * 运行日志 Mapper
+     */
     private final RuntimeLogInfraMapper mapper;
 
     /**

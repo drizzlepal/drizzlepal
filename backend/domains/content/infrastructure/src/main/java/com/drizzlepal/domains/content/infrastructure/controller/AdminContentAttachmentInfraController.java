@@ -31,8 +31,10 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RestController
 public class AdminContentAttachmentInfraController implements InfrastructureController {
 
+    /** 内容应用服务。 */
     private final ContentAppService contentService;
 
+    /** 令牌上下文提供者。 */
     private final TokenContextProvider tokenContextProvider;
 
     public AdminContentAttachmentInfraController(ContentAppService contentService,

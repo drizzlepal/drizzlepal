@@ -9,18 +9,25 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
 @TableName("system_backup")
 public class SystemBackupInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
 
+    /** 对象存储键。 */
     private String objectKey;
 
+    /** 文件名。 */
     private String fileName;
 
+    /** 文件大小（字节）。 */
     private long fileSize;
 
+    /** 表数量。 */
     private int tableCount;
 
+    /** 行数。 */
     private long rowCount;
 
+    /** 对象数量。 */
     private int objectCount;
 
+    /** 对象总字节数。 */
     private long objectBytes;
 
     public String getObjectKey() {

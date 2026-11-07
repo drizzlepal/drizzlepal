@@ -30,8 +30,14 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api/admin/risk/rules")
 public class RiskRuleInfraController implements InfrastructureController {
 
+    /**
+     * 风控规则应用服务。
+     */
     private final RiskAppService riskAdminService;
 
+    /**
+     * 令牌上下文提供者，用于获取当前操作人。
+     */
     private final TokenContextProvider tokenContextProvider;
 
     public RiskRuleInfraController(RiskAppService riskAdminService, TokenContextProvider tokenContextProvider) {

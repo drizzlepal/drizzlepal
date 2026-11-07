@@ -12,22 +12,49 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
 @TableName("medgo_doctor_shift")
 public class DoctorShiftInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
 
+    /**
+     * 医生标识
+     */
     private String doctorId;
 
+    /**
+     * 科室标识
+     */
     private String deptId;
 
+    /**
+     * 出诊日期
+     */
     private LocalDate shiftDate;
 
+    /**
+     * 出诊午别
+     */
     private String period;
 
+    /**
+     * 时段描述
+     */
     private String timeRange;
 
+    /**
+     * 挂号费用
+     */
     private BigDecimal fee;
 
+    /**
+     * 总号源数
+     */
     private Integer totalQuota;
 
+    /**
+     * 已约号源数
+     */
     private Integer bookedQuota;
 
+    /**
+     * 排班状态
+     */
     private String status;
 
     public String getDoctorId() {

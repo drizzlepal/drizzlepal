@@ -14,49 +14,115 @@ import com.baomidou.mybatisplus.annotation.TableName;
 @TableName("operation_logs")
 public class OperationLogInfraDataObj implements InfrastructureDataObject {
 
+    /**
+     * 主键ID
+     */
     @TableId(value = "id", type = IdType.INPUT)
     private String id;
 
+    /**
+     * 链路追踪标识
+     */
     private String traceId;
 
+    /**
+     * 事件发生时间
+     */
     private LocalDateTime occurredAt;
 
+    /**
+     * 操作用户编码
+     */
     private String userId;
 
+    /**
+     * 操作用户名
+     */
     private String username;
 
+    /**
+     * 模块编码
+     */
     private String module;
 
+    /**
+     * 动作编码
+     */
     private String action;
 
+    /**
+     * HTTP方法
+     */
     private String method;
 
+    /**
+     * 请求路径
+     */
     private String path;
 
+    /**
+     * 目标类型
+     */
     private String targetType;
 
+    /**
+     * 目标编码
+     */
     private String targetId;
 
+    /**
+     * 参数脱敏摘要
+     */
     private String paramsDigest;
 
+    /**
+     * 操作结果
+     */
     private String result;
 
+    /**
+     * 错误码
+     */
     private String errorCode;
 
+    /**
+     * 客户端IP
+     */
     private String clientIp;
 
+    /**
+     * 国家
+     */
     private String country;
 
+    /**
+     * 省份
+     */
     private String province;
 
+    /**
+     * 城市
+     */
     private String city;
 
+    /**
+     * 用户代理字符串
+     */
     private String userAgent;
 
+    /**
+     * 设备编码
+     */
     private String deviceId;
 
+    /**
+     * 耗时（毫秒）
+     */
     private Integer costMs;
 
+    /**
+     * 创建时间
+     */
     private LocalDateTime createdAt;
 
     public String getId() {

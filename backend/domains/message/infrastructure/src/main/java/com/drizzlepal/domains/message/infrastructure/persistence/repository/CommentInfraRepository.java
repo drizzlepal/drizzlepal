@@ -23,8 +23,10 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 public class CommentInfraRepository extends BaseMybatisPlusRepository<CommentInfraMapper, CommentInfraDataObj>
         implements CommentRepositoryDomainRepository, InfrastructureRepository {
 
+    /** 评论 DO 装配器。 */
     private final CommentInfraAssembler commentDOAssembler;
 
+    /** 令牌上下文提供者。 */
     private final TokenContextProvider tokenContextProvider;
 
     /**

@@ -29,10 +29,13 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.Session
 @ConditionalOnProperty(name = "drizzlepal.auth.tokenStore.provider", havingValue = "REDIS", matchIfMissing = false)
 public class RedisSessionInfraRepository implements SessionRepositoryDomainRepository, InfrastructureRepository {
 
+    /** Redis 字符串模板。 */
     private final StringRedisTemplate stringRedisTemplate;
 
+    /** JSON 对象映射器。 */
     private final ObjectMapper objectMapper;
 
+    /** 认证配置。 */
     private final AuthPropertiesInfraConfig authProperties;
 
     /**

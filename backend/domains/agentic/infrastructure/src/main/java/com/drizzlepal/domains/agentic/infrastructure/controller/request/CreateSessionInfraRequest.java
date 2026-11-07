@@ -5,8 +5,13 @@ import com.drizzlepal.domains.common.infrastructure.controller.request.Infrastru
 /** 创建会话请求。 */
 public class CreateSessionInfraRequest implements InfrastructureRequest {
 
+    /** 会话标题。 */
     private String title;
+
+    /** 关联的提供商 ID。 */
     private String providerId;
+
+    /** 模型名称。 */
     private String model;
 
     public String getTitle() {

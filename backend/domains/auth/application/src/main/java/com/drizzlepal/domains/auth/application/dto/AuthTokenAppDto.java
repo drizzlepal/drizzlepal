@@ -5,16 +5,34 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 public class AuthTokenAppDto implements ApplicationDto {
 
+    /**
+     * 用户ID
+     */
     private final String userId;
 
+    /**
+     * 会话ID
+     */
     private final String sessionId;
 
+    /**
+     * 访问令牌
+     */
     private final String accessToken;
 
+    /**
+     * 访问令牌过期时间
+     */
     private final LocalDateTime accessTokenExpiresAt;
 
+    /**
+     * 刷新令牌
+     */
     private final String refreshToken;
 
+    /**
+     * 刷新令牌过期时间
+     */
     private final LocalDateTime refreshTokenExpiresAt;
 
     /**

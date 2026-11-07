@@ -8,20 +8,28 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
 @TableName("tool")
 public class ToolInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
 
+    /** 工具编码。 */
     private String code;
 
+    /** 工具名称。 */
     private String name;
 
+    /** 工具描述。 */
     private String description;
 
+    /** 工具分类。 */
     private String category;
 
+    /** 工具图标地址。 */
     private String icon;
 
+    /** 是否启用。 */
     private Boolean enabled;
 
+    /** 排序序号。 */
     private Integer sortOrder;
 
+    /** 是否内置工具。 */
     private Boolean builtIn;
 
     public String getCode() {

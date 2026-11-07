@@ -9,12 +9,24 @@ import java.util.List;
  */
 public class LoginLogPageInfraResult implements InfrastructureResponse {
 
+    /**
+     * 登录日志记录列表
+     */
     private List<LoginLogInfraResult> records;
 
+    /**
+     * 总记录数
+     */
     private long total;
 
+    /**
+     * 当前页码
+     */
     private int page;
 
+    /**
+     * 每页数量
+     */
     private int size;
 
     /** 无参构造。 */

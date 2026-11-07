@@ -26,12 +26,14 @@ import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomain
 @Component
 public class IdPhotoToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
 
+    /** 证件照规格尺寸表（规格名 -> {宽,高}）。 */
     private static final Map<String, int[]> PRESETS = Map.ofEntries(Map.entry("一寸", new int[]{ 295, 413 }),
             Map.entry("二寸", new int[]{ 413, 579 }), Map.entry("小二寸", new int[]{ 390, 567 }),
             Map.entry("大一寸", new int[]{ 390, 567 }), Map.entry("护照", new int[]{ 390, 567 }),
             Map.entry("美国签证", new int[]{ 600, 600 }), Map.entry("日本签证", new int[]{ 413, 531 }),
             Map.entry("小一寸", new int[]{ 260, 378 }), Map.entry("五寸", new int[]{ 1050, 1500 }));
 
+    /** 可用证件照规格名称集合。 */
     private static final Set<String> PRESET_NAMES = PRESETS.keySet();
 
     @Override

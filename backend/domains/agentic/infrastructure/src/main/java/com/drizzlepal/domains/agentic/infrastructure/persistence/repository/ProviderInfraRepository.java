@@ -23,6 +23,7 @@ import java.util.Optional;
 public class ProviderInfraRepository extends BaseMybatisPlusRepository<ProviderInfraMapper, ProviderInfraDataObj>
         implements ProviderRepositoryDomainRepository, InfrastructureRepository {
 
+    /** 令牌上下文提供器，用于获取当前操作人 ID。 */
     private final TokenContextProvider tokenContextProvider;
 
     public ProviderInfraRepository(ProviderInfraMapper providerMapper, TokenContextProvider tokenContextProvider) {

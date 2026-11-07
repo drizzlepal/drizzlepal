@@ -34,11 +34,26 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 public class TagInfraRepository extends BaseMybatisPlusRepository<TagInfraMapper, TagInfraDataObj>
         implements TagRepositoryDomainRepository, InfrastructureRepository {
 
+    /**
+     * 按类别ID查询标签ID的子查询模板。
+     */
     private static final String REL_TAG_SUBQUERY = "SELECT tag_id FROM tag_category_rel WHERE category_id IN (%s)";
 
+    /**
+     * 标签装配器。
+     */
     private final TagInfraAssembler tagAssembler;
+    /**
+     * 令牌上下文提供者，用于获取当前操作用户身份。
+     */
     private final TokenContextProvider tokenContextProvider;
+    /**
+     * 标签类别关联 Mapper。
+     */
     private final TagCategoryRelInfraMapper tagCategoryRelMapper;
+    /**
+     * 标签别名 Mapper。
+     */
     private final TagAliasInfraMapper tagAliasMapper;
 
     /**

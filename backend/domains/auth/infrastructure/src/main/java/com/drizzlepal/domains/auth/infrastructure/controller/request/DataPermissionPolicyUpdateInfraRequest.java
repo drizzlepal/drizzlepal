@@ -10,20 +10,24 @@ import jakarta.validation.constraints.NotBlank;
 @Schema(description = "更新数据权限策略请求")
 public class DataPermissionPolicyUpdateInfraRequest implements InfrastructureRequest {
 
+    /** 角色ID。 */
     @NotBlank(message = "角色ID不能为空")
     @Schema(description = "角色ID", requiredMode = Schema.RequiredMode.REQUIRED)
     private String roleId;
 
+    /** 资源ID。 */
     @NotBlank(message = "资源ID不能为空")
     @Schema(description = "资源ID", requiredMode = Schema.RequiredMode.REQUIRED)
     private String resourceId;
 
+    /** 策略类型。 */
     @NotBlank(message = "策略类型不能为空")
     @Schema(description = "策略类型：ALL/SELF/TAG_CATEGORY_ID_WHITELIST/"
             + "TAG_CATEGORY_ID_BLACKLIST/TAG_ID_WHITELIST/TAG_ID_BLACKLIST",
             requiredMode = Schema.RequiredMode.REQUIRED)
     private String scopeType;
 
+    /** 白/黑名单 ID 集合（ALL/SELF 可不填）。 */
     @Schema(description = "白/黑名单 ID 集合（ALL/SELF 可不填）")
     private List<String> scopeValues;
 

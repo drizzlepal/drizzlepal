@@ -8,10 +8,13 @@ import java.time.LocalDateTime;
 
 public class PermissionResourceRelationInfraDataObj extends BaseDO implements InfrastructureDataObject {
 
+    /** 权限 ID。 */
     private String permissionId;
 
+    /** 资源 ID。 */
     private String resourceId;
 
+    /** 创建时间。 */
     private LocalDateTime createdAt;
 
     public String getPermissionId() {

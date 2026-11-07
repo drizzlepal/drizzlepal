@@ -19,6 +19,9 @@ import com.drizzlepal.domains.medgo.staffing.api.result.StaffingDoctorInfoRpcApi
 @Component
 public class StaffingQueryInfraPort implements StaffingQueryPortDomainPort, InfrastructurePort {
 
+    /**
+     * staffing 子域 Dubbo 门面
+     */
     @Resource
     private StaffingRpcApi staffingApiService;
 

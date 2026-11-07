@@ -4,6 +4,9 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 public class LogoutAllAppDto implements ApplicationDto {
 
+    /**
+     * 用户ID
+     */
     private final String userId;
 
     public LogoutAllAppDto(String userId) {

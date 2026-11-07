@@ -27,6 +27,7 @@ import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomain
 @Component
 public class DesToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
 
+    /** DES 分组块大小（字节）。 */
     private static final int DES_BLOCK = 8;
 
     @Override

@@ -9,12 +9,24 @@ import java.util.List;
  */
 public class RuntimeLogPageInfraResult implements InfrastructureResponse {
 
+    /**
+     * 运行日志记录列表
+     */
     private List<RuntimeLogInfraResult> records;
 
+    /**
+     * 总记录数
+     */
     private long total;
 
+    /**
+     * 当前页码
+     */
     private int page;
 
+    /**
+     * 每页数量
+     */
     private int size;
 
     /** 无参构造。 */

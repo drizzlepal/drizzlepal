@@ -8,25 +8,43 @@ import com.drizzlepal.domains.common.infrastructure.controller.response.Infrastr
 /** 内容详情响应。 */
 public class ContentInfraResult implements InfrastructureResponse {
 
+    /** 内容 ID。 */
     private final String id;
+    /** 属主 ID。 */
     private final String ownerId;
+    /** 作者展示名（可为 null）。 */
     private final String authorName;
+    /** 内容类型。 */
     private final String type;
+    /** 标题。 */
     private final String title;
+    /** 摘要。 */
     private final String summary;
+    /** 正文格式。 */
     private final String bodyFormat;
+    /** 正文。 */
     private final String body;
+    /** 状态。 */
     private final String status;
+    /** 可见性。 */
     private final String visibility;
+    /** 封面对象键。 */
     private final String coverObjectKey;
     /** 阅读热度。 */
     private final Integer heatScore;
+    /** 标签列表。 */
     private final List<ContentTagInfraResult> tags;
+    /** 附件列表。 */
     private final List<AttachmentInfraResult> attachments;
+    /** 搜索高亮。 */
     private final ContentHighlightInfraResult highlight;
+    /** 创建人。 */
     private final String createdBy;
+    /** 更新人。 */
     private final String updatedBy;
+    /** 创建时间。 */
     private final LocalDateTime createdAt;
+    /** 更新时间。 */
     private final LocalDateTime updatedAt;
 
     /**

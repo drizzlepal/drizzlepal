@@ -23,6 +23,7 @@ public class SystemBackupInfraRepository
         extends BaseMybatisPlusRepository<SystemBackupInfraMapper, SystemBackupInfraDataObj>
         implements SystemBackupRepositoryDomainRepository, InfrastructureRepository {
 
+    /** 令牌上下文提供者（用于审计操作人）。 */
     private final TokenContextProvider tokenContextProvider;
 
     /**

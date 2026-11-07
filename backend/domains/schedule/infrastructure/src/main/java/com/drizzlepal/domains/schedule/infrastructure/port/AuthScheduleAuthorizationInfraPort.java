@@ -18,6 +18,9 @@ import com.drizzlepal.domains.schedule.application.port.ScheduleAuthorizationApp
 @Component
 public class AuthScheduleAuthorizationInfraPort implements ScheduleAuthorizationAppPort, InfrastructurePort {
 
+    /**
+     * auth域RPC调用门面
+     */
     @Resource
     private AuthRpcApi authApiService;
 

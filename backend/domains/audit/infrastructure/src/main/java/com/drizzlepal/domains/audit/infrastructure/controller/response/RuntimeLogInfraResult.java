@@ -9,24 +9,54 @@ import java.time.LocalDateTime;
  */
 public class RuntimeLogInfraResult implements InfrastructureResponse {
 
+    /**
+     * 主键ID（数据库自增）
+     */
     private Long id;
 
+    /**
+     * 事件发生时间
+     */
     private LocalDateTime occurredAt;
 
+    /**
+     * 日志级别（WARN/ERROR等）
+     */
     private String level;
 
+    /**
+     * 链路追踪标识
+     */
     private String traceId;
 
+    /**
+     * 服务标识
+     */
     private String service;
 
+    /**
+     * Logger名称
+     */
     private String logger;
 
+    /**
+     * 线程名
+     */
     private String thread;
 
+    /**
+     * 日志消息
+     */
     private String message;
 
+    /**
+     * 异常堆栈摘要
+     */
     private String exception;
 
+    /**
+     * 设备编码
+     */
     private String deviceId;
 
     /** 无参构造。 */

@@ -21,6 +21,7 @@ public class ToolTagQueryInfraPort implements TagQueryPortDomainPort, Infrastruc
     /** 工具域标签树只挂工具相关类别（tag seed: cat-tool）。 */
     private static final List<String> TOOL_TAG_CATEGORY_IDS = List.of("cat-tool");
 
+    /** tag 域 RPC 接口，用于标签与类别树查询。 */
     @Resource
     private TagRpcApi tagApiService;
 

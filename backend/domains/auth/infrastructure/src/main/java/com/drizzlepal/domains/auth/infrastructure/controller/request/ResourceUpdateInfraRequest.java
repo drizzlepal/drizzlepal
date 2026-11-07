@@ -8,14 +8,17 @@ import jakarta.validation.constraints.NotBlank;
 @Schema(description = "更新资源请求")
 public class ResourceUpdateInfraRequest implements InfrastructureRequest {
 
+    /** 资源类型（API/MENU/PAGE/BUTTON）。 */
     @NotBlank(message = "资源类型不能为空")
     @Schema(description = "资源类型: API, MENU, PAGE, BUTTON", requiredMode = Schema.RequiredMode.REQUIRED)
     private String type;
 
+    /** 资源名称。 */
     @NotBlank(message = "资源名称不能为空")
     @Schema(description = "资源名称", requiredMode = Schema.RequiredMode.REQUIRED)
     private String name;
 
+    /** 唯一标签ID（可选，最多一个；空表示清除标签）。 */
     @Schema(description = "唯一标签ID（可选，最多一个；空表示清除标签）")
     private String tagId;
 

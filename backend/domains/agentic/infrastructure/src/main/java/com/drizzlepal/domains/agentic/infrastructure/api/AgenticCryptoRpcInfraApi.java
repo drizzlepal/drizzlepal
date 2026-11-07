@@ -30,14 +30,19 @@ import com.drizzlepal.domains.agentic.infrastructure.exception.AgenticEncryption
 @DubboService
 public class AgenticCryptoRpcInfraApi implements AgenticCryptoRpcApi, InfrastructureApi {
 
+    /** GCM 模式初始化向量长度（字节）。 */
     private static final int GCM_IV_LENGTH = 12;
 
+    /** GCM 模式标签长度（位）。 */
     private static final int GCM_TAG_BITS = 128;
 
+    /** AES 密钥长度（字节）。 */
     private static final int AES_KEY_LENGTH = 16;
 
+    /** 加密密钥（来自配置 drizzlepal.agentic.encryption.key）。 */
     private final String encryptionKey;
 
+    /** 当前派生的 SecretKeySpec（惰性初始化）。 */
     private SecretKeySpec secretKey;
 
     /**

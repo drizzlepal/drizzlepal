@@ -23,8 +23,10 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 public class MessageInfraRepository extends BaseMybatisPlusRepository<MessageInfraMapper, MessageInfraDataObj>
         implements MessageRepositoryDomainRepository, InfrastructureRepository {
 
+    /** 消息 DO 装配器。 */
     private final MessageInfraAssembler messageDOAssembler;
 
+    /** 令牌上下文提供者。 */
     private final TokenContextProvider tokenContextProvider;
 
     /**

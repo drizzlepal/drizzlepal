@@ -15,8 +15,11 @@ import com.drizzlepal.domains.common.application.port.TransactionPort;
 @Component
 public class SpringTransactionInfraPort implements TransactionPort, InfrastructurePort {
 
+    /** 读写事务模板。 */
     private final TransactionTemplate readWrite;
+    /** 只读事务模板。 */
     private final TransactionTemplate readOnly;
+    /** 新事务传播行为模板。 */
     private final TransactionTemplate requiresNew;
 
     public SpringTransactionInfraPort(PlatformTransactionManager tm) {

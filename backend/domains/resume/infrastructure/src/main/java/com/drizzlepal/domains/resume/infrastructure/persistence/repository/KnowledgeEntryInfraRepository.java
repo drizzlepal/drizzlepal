@@ -29,10 +29,19 @@ public class KnowledgeEntryInfraRepository
         extends BaseMybatisPlusRepository<KnowledgeEntryInfraMapper, KnowledgeEntryInfraDataObj>
         implements KnowledgeEntryRepositoryDomainRepository, InfrastructureRepository {
 
+    /**
+     * 知识条目装配器。
+     */
     private final KnowledgeEntryInfraAssembler knowledgeAssembler;
 
+    /**
+     * 技能-知识条目关联 Mapper。
+     */
     private final SkillKnowledgeRelInfraMapper knowledgeRelMapper;
 
+    /**
+     * 令牌上下文提供者。
+     */
     private final TokenContextProvider tokenContextProvider;
 
     /**

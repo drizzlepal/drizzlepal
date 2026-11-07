@@ -14,16 +14,34 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
  */
 public class DataScopeFilterAppDto implements ApplicationDto {
 
+    /**
+     * 是否仅限自有数据
+     */
     private final boolean selfOnly;
 
+    /**
+     * 类别黑名单
+     */
     private final Set<String> categoryBlacklist;
 
+    /**
+     * 标签黑名单
+     */
     private final Set<String> tagBlacklist;
 
+    /**
+     * 组织黑名单
+     */
     private final Set<String> organizationBlacklist;
 
+    /**
+     * 所有者黑名单
+     */
     private final Set<String> ownerBlacklist;
 
+    /**
+     * 资源类型黑名单
+     */
     private final Set<String> resourceTypeBlacklist;
 
     /**

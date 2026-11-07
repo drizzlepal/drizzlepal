@@ -10,22 +10,49 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
 @TableName("schedule")
 public class ScheduleInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
 
+    /**
+     * 归属人标识
+     */
     private String ownerId;
 
+    /**
+     * 日程标题
+     */
     private String title;
 
+    /**
+     * 日程描述
+     */
     private String description;
 
+    /**
+     * 起始时间
+     */
     private LocalDateTime startTime;
 
+    /**
+     * 结束时间
+     */
     private LocalDateTime endTime;
 
+    /**
+     * 是否全天
+     */
     private Boolean allDay;
 
+    /**
+     * 地点
+     */
     private String location;
 
+    /**
+     * 优先级
+     */
     private String priority;
 
+    /**
+     * 状态
+     */
     private String status;
 
     public String getOwnerId() {

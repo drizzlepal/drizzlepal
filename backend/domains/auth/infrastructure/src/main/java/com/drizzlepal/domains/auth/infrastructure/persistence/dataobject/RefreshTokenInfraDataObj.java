@@ -13,19 +13,26 @@ import com.baomidou.mybatisplus.annotation.TableName;
 @TableName("refresh_tokens")
 public class RefreshTokenInfraDataObj extends BaseDO implements InfrastructureDataObject {
 
+    /** 主键 ID。 */
     @TableId(value = "id", type = IdType.INPUT)
     private String id;
 
+    /** 会话 ID。 */
     private String sessionId;
 
+    /** 令牌哈希。 */
     private String tokenHash;
 
+    /** 过期时间。 */
     private LocalDateTime expiresAt;
 
+    /** 轮换源令牌 ID。 */
     private String rotatedFromId;
 
+    /** 撤销时间。 */
     private LocalDateTime revokedAt;
 
+    /** 创建时间。 */
     private LocalDateTime createdAt;
 
     public String getId() {

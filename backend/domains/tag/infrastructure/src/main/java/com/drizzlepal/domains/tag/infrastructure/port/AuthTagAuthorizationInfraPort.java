@@ -18,6 +18,9 @@ import com.drizzlepal.domains.tag.application.port.TagAuthorizationAppPort;
 @Component
 public class AuthTagAuthorizationInfraPort implements TagAuthorizationAppPort, InfrastructurePort {
 
+    /**
+     * auth 域 RPC 门面，用于查询资源访问权限与数据权限范围。
+     */
     @Resource
     private AuthRpcApi authApiService;
 

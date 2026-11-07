@@ -14,8 +14,10 @@ import com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentS
 @Repository
 public class ContentShareInfraRepository implements ContentShareRepositoryDomainRepository, InfrastructureRepository {
 
+    /** 内容分享 Mapper。 */
     private final ContentShareInfraMapper contentShareMapper;
 
+    /** 内容分享装配器。 */
     private final ContentShareInfraAssembler contentShareAssembler;
 
     public ContentShareInfraRepository(ContentShareInfraMapper contentShareMapper,

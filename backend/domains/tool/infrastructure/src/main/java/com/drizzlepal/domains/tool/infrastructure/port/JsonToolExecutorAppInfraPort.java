@@ -17,6 +17,7 @@ import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomain
 @Component
 public class JsonToolExecutorAppInfraPort implements ToolExecutorAppPort, InfrastructurePort {
 
+    /** JSON 对象映射器，已开启缩进输出。 */
     private static final ObjectMapper MAPPER = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
 
     @Override

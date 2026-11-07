@@ -12,23 +12,32 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseD
 @TableName("content_revision")
 public class ContentRevisionInfraDataObj extends BaseDO implements InfrastructureDataObject {
 
+    /** 主键 ID。 */
     @TableId(value = "id", type = IdType.INPUT)
     private String id;
 
+    /** 所属内容 ID。 */
     private String contentId;
 
+    /** 修订版本号。 */
     private Integer revNo;
 
+    /** 标题。 */
     private String title;
 
+    /** 摘要。 */
     private String summary;
 
+    /** 正文。 */
     private String body;
 
+    /** 变更说明。 */
     private String changeNote;
 
+    /** 更新人。 */
     private String updatedBy;
 
+    /** 创建时间。 */
     private LocalDateTime createdAt;
 
     public String getId() {

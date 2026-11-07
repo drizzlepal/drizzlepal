@@ -15,8 +15,14 @@ import com.drizzlepal.domains.audit.application.service.AuditRetentionAppService
 @Component
 public class AuditIngestSchedulerInfraConfig implements InfrastructureConfig {
 
+    /**
+     * 审计采集应用服务
+     */
     private final AuditIngestAppService ingestService;
 
+    /**
+     * 保留期清理服务
+     */
     private final AuditRetentionAppService retentionService;
 
     /**

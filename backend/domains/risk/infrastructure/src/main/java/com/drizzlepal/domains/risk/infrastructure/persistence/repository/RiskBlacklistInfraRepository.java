@@ -25,6 +25,9 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
 @Repository
 public class RiskBlacklistInfraRepository implements RiskBlacklistRepositoryDomainRepository, InfrastructureRepository {
 
+    /**
+     * 黑名单数据访问映射器。
+     */
     private final RiskBlacklistInfraMapper mapper;
 
     public RiskBlacklistInfraRepository(RiskBlacklistInfraMapper mapper) {

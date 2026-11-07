@@ -28,6 +28,7 @@ public class SessionInfraRepository extends BaseMybatisPlusRepository<SessionInf
             SessionRepositoryDomainRepository,
             InfrastructureRepository {
 
+    /** 会话 Mapper。 */
     private final SessionInfraMapper sessionMapper;
 
     public SessionInfraRepository(SessionInfraMapper sessionMapper) {

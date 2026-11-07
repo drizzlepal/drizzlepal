@@ -9,30 +9,39 @@ import io.swagger.v3.oas.annotations.media.Schema;
 @Schema(description = "资源响应")
 public class ResourceInfraResult implements InfrastructureResponse {
 
+    /** 资源编码。 */
     @Schema(description = "资源编码")
     private String id;
 
+    /** 资源类型。 */
     @Schema(description = "资源类型")
     private String type;
 
+    /** 资源名称。 */
     @Schema(description = "资源名称")
     private String name;
 
+    /** 创建人。 */
     @Schema(description = "创建人")
     private String createdBy;
 
+    /** 更新人。 */
     @Schema(description = "更新人")
     private String updatedBy;
 
+    /** 创建时间。 */
     @Schema(description = "创建时间")
     private LocalDateTime createdAt;
 
+    /** 更新时间。 */
     @Schema(description = "更新时间")
     private LocalDateTime updatedAt;
 
+    /** 是否系统内置。 */
     @Schema(description = "是否系统内置")
     private boolean builtIn;
 
+    /** 唯一标签ID（最多一个，来自 tag 域）。 */
     @Schema(description = "唯一标签ID（最多一个，来自 tag 域）")
     private String tagId;
 

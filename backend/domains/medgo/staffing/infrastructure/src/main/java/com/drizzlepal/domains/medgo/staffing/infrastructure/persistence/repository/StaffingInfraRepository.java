@@ -28,12 +28,24 @@ import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.mapper.D
 @Component
 public class StaffingInfraRepository implements StaffingRepositoryDomainRepository, InfrastructureRepository {
 
+/**
+ * 科室 Mapper
+ */
     private final DepartmentInfraMapper departmentMapper;
 
+/**
+ * 医生 Mapper
+ */
     private final DoctorInfraMapper doctorMapper;
 
+/**
+ * 科室装配器
+ */
     private final DepartmentInfraAssembler departmentAssembler;
 
+/**
+ * 医生装配器
+ */
     private final DoctorInfraAssembler doctorAssembler;
 
     /**

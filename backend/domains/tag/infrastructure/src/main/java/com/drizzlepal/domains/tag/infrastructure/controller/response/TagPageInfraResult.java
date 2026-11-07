@@ -6,9 +6,21 @@ import java.util.List;
 
 public class TagPageInfraResult implements InfrastructureResponse {
 
+    /**
+     * 标签记录列表。
+     */
     private final List<TagInfraResult> records;
+    /**
+     * 总记录数。
+     */
     private final long total;
+    /**
+     * 当前页码。
+     */
     private final int page;
+    /**
+     * 每页大小。
+     */
     private final int size;
 
     /**

@@ -9,10 +9,13 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseD
 /** 设置项-标签关联表数据对象。 */
 public class SettingTagRelationInfraDataObj extends BaseDO implements InfrastructureDataObject {
 
+    /** 设置项 ID。 */
     private String settingId;
 
+    /** 标签 ID。 */
     private String tagId;
 
+    /** 创建时间。 */
     private LocalDateTime createdAt;
 
     public String getSettingId() {

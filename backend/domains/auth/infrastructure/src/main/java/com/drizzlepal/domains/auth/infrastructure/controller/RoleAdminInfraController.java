@@ -38,8 +38,10 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/admin/roles")
 public class RoleAdminInfraController implements InfrastructureController {
 
+    /** 角色管理应用服务。 */
     private final RoleAppService roleAdminService;
 
+    /** 令牌上下文提供者（用于审计操作人）。 */
     private final TokenContextProvider tokenContextProvider;
 
     public RoleAdminInfraController(RoleAppService roleAdminService, TokenContextProvider tokenContextProvider) {

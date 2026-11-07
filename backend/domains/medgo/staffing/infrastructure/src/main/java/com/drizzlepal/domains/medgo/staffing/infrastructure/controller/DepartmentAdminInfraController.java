@@ -35,8 +35,14 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/admin/medgo/departments")
 public class DepartmentAdminInfraController implements InfrastructureController {
 
+/**
+ * 科室与医生管理服务
+ */
     private final StaffingAdminAppService staffingAdminService;
 
+/**
+ * 令牌上下文提供者
+ */
     private final TokenContextProvider tokenContextProvider;
 
     /**

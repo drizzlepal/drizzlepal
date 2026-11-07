@@ -9,26 +9,34 @@ import jakarta.validation.constraints.Size;
 
 public class ToolCreateInfraRequest implements InfrastructureRequest {
 
+    /** 工具编码。 */
     @NotBlank(message = "工具编码不能为空")
     @Size(max = 64)
     private String code;
 
+    /** 工具名称。 */
     @NotBlank(message = "工具名称不能为空")
     @Size(max = 128)
     private String name;
 
+    /** 工具描述。 */
     @Size(max = 1024)
     private String description;
 
+    /** 工具分类。 */
     private String category;
 
+    /** 工具图标地址。 */
     @Size(max = 512)
     private String icon;
 
+    /** 是否启用。 */
     private Boolean enabled;
 
+    /** 排序序号。 */
     private Integer sortOrder;
 
+    /** 关联标签 ID 列表。 */
     private List<String> tagIds;
 
     public String getCode() {

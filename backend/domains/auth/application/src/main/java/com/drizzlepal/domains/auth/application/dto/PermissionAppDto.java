@@ -6,20 +6,44 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 public class PermissionAppDto implements ApplicationDto {
 
+    /**
+     * 权限ID
+     */
     private final String id;
 
+    /**
+     * 权限名称
+     */
     private final String name;
 
+    /**
+     * 资源ID集合
+     */
     private final Set<String> resourceIds;
 
+    /**
+     * 创建时间
+     */
     private final LocalDateTime createdAt;
 
+    /**
+     * 更新时间
+     */
     private final LocalDateTime updatedAt;
 
+    /**
+     * 创建人
+     */
     private final String createdBy;
 
+    /**
+     * 更新人
+     */
     private final String updatedBy;
 
+    /**
+     * 是否内建
+     */
     private final boolean builtIn;
 
     /**

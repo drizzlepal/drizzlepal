@@ -42,8 +42,10 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/admin/data-permission-policies")
 public class DataPermissionPolicyAdminInfraController implements InfrastructureController {
 
+    /** 数据权限策略管理应用服务。 */
     private final DataPermissionPolicyAppService dataPermissionPolicyAdminService;
 
+    /** 令牌上下文提供者（用于审计操作人）。 */
     private final TokenContextProvider tokenContextProvider;
 
     public DataPermissionPolicyAdminInfraController(DataPermissionPolicyAppService dataPermissionPolicyAdminService,

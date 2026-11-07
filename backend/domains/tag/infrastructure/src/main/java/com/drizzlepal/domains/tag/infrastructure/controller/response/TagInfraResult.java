@@ -7,18 +7,57 @@ import java.util.List;
 
 public class TagInfraResult implements InfrastructureResponse {
 
+    /**
+     * 标签ID。
+     */
     private final String id;
+    /**
+     * 标签名称。
+     */
     private final String name;
+    /**
+     * URL 友好标识（slug）。
+     */
     private final String slug;
+    /**
+     * 所属类别ID列表。
+     */
     private final List<String> categoryIds;
+    /**
+     * 标签颜色。
+     */
     private final String color;
+    /**
+     * 标签描述。
+     */
     private final String description;
+    /**
+     * 标签别名列表。
+     */
     private final List<String> aliases;
+    /**
+     * 标签使用次数。
+     */
     private final int usageCount;
+    /**
+     * 创建人。
+     */
     private final String createdBy;
+    /**
+     * 更新人。
+     */
     private final String updatedBy;
+    /**
+     * 创建时间。
+     */
     private final LocalDateTime createdAt;
+    /**
+     * 更新时间。
+     */
     private final LocalDateTime updatedAt;
+    /**
+     * 是否系统内置。
+     */
     private final boolean builtIn;
 
     /**

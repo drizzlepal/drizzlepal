@@ -8,26 +8,59 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 public class OrganizationAppDto implements ApplicationDto {
 
+    /**
+     * 组织ID
+     */
     private final String id;
 
+    /**
+     * 组织名称
+     */
     private final String name;
 
+    /**
+     * 父组织ID
+     */
     private final String parentId;
 
+    /**
+     * 排序值
+     */
     private final Integer sort;
 
+    /**
+     * 组织状态
+     */
     private final OrganizationStatusDomainEnum status;
 
+    /**
+     * 描述
+     */
     private final String description;
 
+    /**
+     * 标签ID列表
+     */
     private final List<String> tagIds;
 
+    /**
+     * 创建时间
+     */
     private final LocalDateTime createdAt;
 
+    /**
+     * 更新时间
+     */
     private final LocalDateTime updatedAt;
 
+    /**
+     * 创建人
+     */
     private final String createdBy;
 
+    /**
+     * 更新人
+     */
     private final String updatedBy;
 
     /**

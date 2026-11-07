@@ -10,36 +10,47 @@ import io.swagger.v3.oas.annotations.media.Schema;
 @Schema(description = "组织响应")
 public class OrganizationInfraResult implements InfrastructureResponse {
 
+    /** 组织编码。 */
     @Schema(description = "组织编码")
     private String id;
 
+    /** 组织名称。 */
     @Schema(description = "组织名称")
     private String name;
 
+    /** 父组织编码。 */
     @Schema(description = "父组织编码")
     private String parentId;
 
+    /** 排序号。 */
     @Schema(description = "排序号")
     private Integer sort;
 
+    /** 状态。 */
     @Schema(description = "状态")
     private String status;
 
+    /** 描述。 */
     @Schema(description = "描述")
     private String description;
 
+    /** 标签ID列表。 */
     @Schema(description = "标签ID列表")
     private List<String> tagIds;
 
+    /** 创建人。 */
     @Schema(description = "创建人")
     private String createdBy;
 
+    /** 更新人。 */
     @Schema(description = "更新人")
     private String updatedBy;
 
+    /** 创建时间。 */
     @Schema(description = "创建时间")
     private LocalDateTime createdAt;
 
+    /** 更新时间。 */
     @Schema(description = "更新时间")
     private LocalDateTime updatedAt;
 

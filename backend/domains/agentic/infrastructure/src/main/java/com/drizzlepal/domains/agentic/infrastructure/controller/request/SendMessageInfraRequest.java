@@ -5,8 +5,13 @@ import com.drizzlepal.domains.common.infrastructure.controller.request.Infrastru
 /** 发送消息请求。 */
 public class SendMessageInfraRequest implements InfrastructureRequest {
 
+    /** 关联的提供商 ID。 */
     private String providerId;
+
+    /** 模型名称。 */
     private String model;
+
+    /** 消息内容。 */
     private String content;
 
     public String getProviderId() {

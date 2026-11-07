@@ -18,8 +18,17 @@ import com.drizzlepal.domains.tag.application.port.TagCacheAppPort;
 @Component
 public class TagApplicationCacheInfraPort implements TagCacheAppPort, InfrastructurePort {
 
+    /**
+     * 标签单项缓存。
+     */
     private final Cache cache;
+    /**
+     * 标签类别树缓存。
+     */
     private final Cache categoryTreeCache;
+    /**
+     * 标签树缓存。
+     */
     private final Cache tagTreeCache;
 
     public TagApplicationCacheInfraPort(CacheManager cacheManager) {

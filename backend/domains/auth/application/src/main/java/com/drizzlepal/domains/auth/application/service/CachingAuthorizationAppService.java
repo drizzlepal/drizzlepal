@@ -17,8 +17,14 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
  */
 public class CachingAuthorizationAppService implements AuthorizationAppService, ApplicationService {
 
+    /**
+     * 授权服务委托
+     */
     private final AuthorizationAppService delegate;
 
+    /**
+     * 缓存端口
+     */
     private final CacheableAppPort cacheablePort;
 
     public CachingAuthorizationAppService(AuthorizationAppService delegate, CacheableAppPort cacheablePort) {

@@ -31,7 +31,10 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 public class UserInfraRepository extends BaseMybatisPlusRepository<UserInfraMapper, UserInfraDataObj>
         implements UserRepositoryDomainRepository, InfrastructureRepository {
 
+    /** 用户角色关系 Mapper。 */
     private final UserRoleInfraMapper userRoleMapper;
+
+    /** 令牌上下文提供者（用于审计操作人）。 */
     private final TokenContextProvider tokenContextProvider;
 
     /**

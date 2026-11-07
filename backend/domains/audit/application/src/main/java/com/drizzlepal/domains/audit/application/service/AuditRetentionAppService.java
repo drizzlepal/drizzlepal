@@ -12,16 +12,22 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
  */
 public class AuditRetentionAppService implements ApplicationService {
 
+    /** 操作审计仓储。 */
     private final OperationAuditRecordRepositoryDomainRepository operationRepository;
 
+    /** 认证审计仓储。 */
     private final LoginAuditRecordRepositoryDomainRepository loginRepository;
 
+    /** 运行日志仓储。 */
     private final RuntimeLogRecordRepositoryDomainRepository runtimeRepository;
 
+    /** 操作日志保留天数。 */
     private final int operationDays;
 
+    /** 登录日志保留天数。 */
     private final int loginDays;
 
+    /** 运行日志保留天数。 */
     private final int runtimeDays;
 
     /**

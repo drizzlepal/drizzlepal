@@ -6,24 +6,34 @@ import java.util.List;
 
 public class ToolInfraResult implements InfrastructureResponse {
 
+    /** 工具标识。 */
     private String id;
 
+    /** 工具编码。 */
     private String code;
 
+    /** 工具名称。 */
     private String name;
 
+    /** 工具描述。 */
     private String description;
 
+    /** 工具分类。 */
     private String category;
 
+    /** 工具图标地址。 */
     private String icon;
 
+    /** 是否启用。 */
     private boolean enabled;
 
+    /** 排序序号。 */
     private int sortOrder;
 
+    /** 是否内置工具。 */
     private boolean builtIn;
 
+    /** 关联标签列表。 */
     private List<ToolTagInfraResult> tags;
 
     public ToolInfraResult() {}

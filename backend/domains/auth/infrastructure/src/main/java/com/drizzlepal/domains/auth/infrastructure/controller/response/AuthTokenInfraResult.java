@@ -8,21 +8,27 @@ import com.drizzlepal.domains.common.infrastructure.controller.response.Infrastr
 @Schema(description = "认证令牌响应")
 public class AuthTokenInfraResult implements InfrastructureResponse {
 
+    /** 用户 ID。 */
     @Schema(description = "用户 ID")
     private String userId;
 
+    /** 会话 ID。 */
     @Schema(description = "会话 ID")
     private String sessionId;
 
+    /** 访问令牌。 */
     @Schema(description = "访问令牌")
     private String accessToken;
 
+    /** 访问令牌过期时间。 */
     @Schema(description = "访问令牌过期时间")
     private LocalDateTime accessTokenExpiresAt;
 
+    /** 刷新令牌。 */
     @Schema(description = "刷新令牌")
     private String refreshToken;
 
+    /** 刷新令牌过期时间。 */
     @Schema(description = "刷新令牌过期时间")
     private LocalDateTime refreshTokenExpiresAt;
 

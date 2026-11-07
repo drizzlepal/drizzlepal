@@ -10,14 +10,17 @@ import jakarta.validation.constraints.NotBlank;
 @Schema(description = "创建权限请求")
 public class PermissionCreateInfraRequest implements InfrastructureRequest {
 
+    /** 权限编码。 */
     @NotBlank(message = "权限编码不能为空")
     @Schema(description = "权限编码", requiredMode = Schema.RequiredMode.REQUIRED)
     private String id;
 
+    /** 权限名称。 */
     @NotBlank(message = "权限名称不能为空")
     @Schema(description = "权限名称", requiredMode = Schema.RequiredMode.REQUIRED)
     private String name;
 
+    /** 资源编码集合。 */
     @Schema(description = "资源编码集合")
     private Set<String> resourceIds;
 

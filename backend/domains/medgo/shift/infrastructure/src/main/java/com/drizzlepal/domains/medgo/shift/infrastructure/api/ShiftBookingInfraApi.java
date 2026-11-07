@@ -26,8 +26,14 @@ import com.drizzlepal.domains.medgo.shared.domain.model.valueobject.StaffingDoct
 @DubboService
 public class ShiftBookingInfraApi implements ShiftRpcApi, InfrastructureApi {
 
+    /**
+     * 号源排班仓储
+     */
     private final DoctorShiftRepositoryDomainRepository doctorShiftRepository;
 
+    /**
+     * 科室医生查询端口
+     */
     private final StaffingQueryPortDomainPort staffingQueryPort;
 
     /**

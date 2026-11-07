@@ -8,12 +8,16 @@ import com.drizzlepal.domains.message.application.dto.CommentCreateAppDto;
 /** 发表评论/回复请求 DTO。 */
 public class CommentCreateInfraRequest implements InfrastructureRequest {
 
+    /** 目标资源类型。 */
     private String targetType;
 
+    /** 目标资源主键 ID。 */
     private String targetId;
 
+    /** 父评论 ID，可为空。 */
     private String parentId;
 
+    /** 评论内容。 */
     private String content;
 
     public CommentCreateInfraRequest() {}

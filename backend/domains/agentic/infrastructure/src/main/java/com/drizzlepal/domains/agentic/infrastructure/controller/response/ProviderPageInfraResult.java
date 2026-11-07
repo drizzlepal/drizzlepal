@@ -9,15 +9,19 @@ import java.util.List;
 @Schema(description = "提供商分页响应")
 public class ProviderPageInfraResult implements InfrastructureResponse {
 
+    /** 提供商列表。 */
     @Schema(description = "提供商列表")
     private List<ProviderInfraResult> records;
 
+    /** 总记录数。 */
     @Schema(description = "总记录数")
     private long total;
 
+    /** 当前页码。 */
     @Schema(description = "当前页码")
     private int page;
 
+    /** 每页大小。 */
     @Schema(description = "每页大小")
     private int size;
 

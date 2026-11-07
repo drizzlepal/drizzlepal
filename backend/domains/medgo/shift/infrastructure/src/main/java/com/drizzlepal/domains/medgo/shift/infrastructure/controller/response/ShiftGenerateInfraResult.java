@@ -5,6 +5,9 @@ import com.drizzlepal.domains.common.infrastructure.controller.response.Infrastr
 /** 生成排班响应。 */
 public class ShiftGenerateInfraResult implements InfrastructureResponse {
 
+    /**
+     * 本次实际生成数量
+     */
     private final int created;
 
     /**

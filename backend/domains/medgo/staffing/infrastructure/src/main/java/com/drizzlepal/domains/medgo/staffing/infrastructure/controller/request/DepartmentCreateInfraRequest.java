@@ -7,13 +7,25 @@ import jakarta.validation.constraints.NotBlank;
 /** 创建科室请求。 */
 public class DepartmentCreateInfraRequest implements InfrastructureRequest {
 
+    /**
+     * 科室名称
+     */
     @NotBlank(message = "科室名称不能为空")
     private String name;
 
+    /**
+     * 科室别名
+     */
     private String alias;
 
+    /**
+     * 科室描述
+     */
     private String description;
 
+    /**
+     * 排序值
+     */
     private int sort;
 
     public String getName() {

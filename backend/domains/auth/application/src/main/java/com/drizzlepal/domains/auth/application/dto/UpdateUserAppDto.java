@@ -6,12 +6,24 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 public class UpdateUserAppDto implements ApplicationDto {
 
+    /**
+     * 用户ID
+     */
     private final String id;
 
+    /**
+     * 邮箱
+     */
     private final String email;
 
+    /**
+     * 手机号
+     */
     private final String mobile;
 
+    /**
+     * 角色ID集合
+     */
     private final Set<String> roleIds;
 
     /**

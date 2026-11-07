@@ -22,12 +22,24 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 /** 设置值服务实现。 */
 public class SettingValueAppServiceImpl implements SettingValueAppService, ApplicationService {
 
+    /**
+     * 设置仓储
+     */
     private final SettingRepositoryDomainRepository settingRepository;
 
+    /**
+     * 设置值仓储
+     */
     private final SettingValueRepositoryDomainRepository settingValueRepository;
 
+    /**
+     * 领域日志
+     */
     private final DomainLogger domainLogger;
 
+    /**
+     * JSON对象映射器
+     */
     private final ObjectMapper objectMapper;
 
     /**

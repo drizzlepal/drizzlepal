@@ -9,14 +9,29 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
 @TableName("knowledge_entry")
 public class KnowledgeEntryInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
 
+    /**
+     * 拥有者用户 ID。
+     */
     private String ownerId;
 
+    /**
+     * 知识条目标题。
+     */
     private String title;
 
+    /**
+     * 知识条目摘要。
+     */
     private String summary;
 
+    /**
+     * 知识条目正文内容。
+     */
     private String body;
 
+    /**
+     * 正文格式（如 markdown/plaintext）。
+     */
     private String bodyFormat;
 
     public String getOwnerId() {

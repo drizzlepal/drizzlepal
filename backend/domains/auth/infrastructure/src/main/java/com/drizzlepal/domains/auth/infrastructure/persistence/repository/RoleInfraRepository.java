@@ -31,7 +31,10 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 public class RoleInfraRepository extends BaseMybatisPlusRepository<RoleInfraMapper, RoleInfraDataObj>
         implements RoleRepositoryDomainRepository, InfrastructureRepository {
 
+    /** 角色权限关系 Mapper。 */
     private final RolePermissionInfraMapper rolePermissionMapper;
+
+    /** 令牌上下文提供者（用于审计操作人）。 */
     private final TokenContextProvider tokenContextProvider;
 
     /**

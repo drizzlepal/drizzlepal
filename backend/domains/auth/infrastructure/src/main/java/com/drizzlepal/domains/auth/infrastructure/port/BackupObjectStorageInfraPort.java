@@ -30,10 +30,13 @@ import io.minio.messages.Item;
 @Component
 public class BackupObjectStorageInfraPort implements BackupObjectStoragePortDomainPort, InfrastructurePort {
 
+    /** 默认内容类型。 */
     private static final String DEFAULT_CONTENT_TYPE = "application/octet-stream";
 
+    /** MinIO 客户端。 */
     private final MinioClient minioClient;
 
+    /** 备份存储桶名称。 */
     private final String backupBucket;
 
     /**

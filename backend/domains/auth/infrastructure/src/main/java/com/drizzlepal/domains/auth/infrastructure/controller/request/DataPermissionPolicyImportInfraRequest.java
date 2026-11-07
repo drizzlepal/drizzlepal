@@ -11,6 +11,7 @@ import jakarta.validation.constraints.NotEmpty;
 @Schema(description = "批量导入数据权限策略请求")
 public class DataPermissionPolicyImportInfraRequest implements InfrastructureRequest {
 
+    /** 待导入的策略列表。 */
     @Valid
     @NotEmpty(message = "策略列表不能为空")
     @Schema(description = "待导入的策略列表", requiredMode = Schema.RequiredMode.REQUIRED)

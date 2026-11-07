@@ -8,10 +8,13 @@ import java.time.LocalDateTime;
 
 public class UserRoleRelationInfraDataObj extends BaseDO implements InfrastructureDataObject {
 
+    /** 用户 ID。 */
     private String userId;
 
+    /** 角色 ID。 */
     private String roleId;
 
+    /** 创建时间。 */
     private LocalDateTime createdAt;
 
     public String getUserId() {

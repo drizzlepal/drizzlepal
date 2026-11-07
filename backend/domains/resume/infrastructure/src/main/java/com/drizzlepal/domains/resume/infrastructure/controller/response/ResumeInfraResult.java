@@ -8,24 +8,54 @@ import com.drizzlepal.domains.common.infrastructure.controller.response.Infrastr
 /** 简历详情响应（含装配好的技能/项目列表与模板名称）。 */
 public class ResumeInfraResult implements InfrastructureResponse {
 
+    /**
+     * 简历 ID。
+     */
     private final String id;
 
+    /**
+     * 简历名称。
+     */
     private final String name;
 
+    /**
+     * 目标岗位。
+     */
     private final String targetPosition;
 
+    /**
+     * 状态。
+     */
     private final String status;
 
+    /**
+     * 模板 ID。
+     */
     private final String templateId;
 
+    /**
+     * 模板名称。
+     */
     private final String templateName;
 
+    /**
+     * 个人档案 JSON 字符串。
+     */
     private final String profile;
 
+    /**
+     * 技能列表。
+     */
     private final List<SkillInfraResult> skills;
 
+    /**
+     * 项目经历列表。
+     */
     private final List<ProjectInfraResult> projects;
 
+    /**
+     * 创建时间。
+     */
     private final LocalDateTime createdAt;
 
     /**

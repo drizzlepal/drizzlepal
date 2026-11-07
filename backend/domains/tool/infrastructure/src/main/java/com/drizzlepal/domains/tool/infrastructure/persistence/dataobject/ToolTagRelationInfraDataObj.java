@@ -9,10 +9,13 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseD
 /** 工具-标签关联表数据对象。 */
 public class ToolTagRelationInfraDataObj extends BaseDO implements InfrastructureDataObject {
 
+    /** 工具标识。 */
     private String toolId;
 
+    /** 标签标识。 */
     private String tagId;
 
+    /** 关联创建时间。 */
     private LocalDateTime createdAt;
 
     public String getToolId() {

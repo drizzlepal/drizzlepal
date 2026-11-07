@@ -8,20 +8,44 @@ import com.drizzlepal.domains.common.infrastructure.controller.response.Infrastr
 /** 技能响应。 */
 public class SkillInfraResult implements InfrastructureResponse {
 
+    /**
+     * 技能 ID。
+     */
     private final String id;
 
+    /**
+     * 技能名称。
+     */
     private final String name;
 
+    /**
+     * 技能类别。
+     */
     private final String category;
 
+    /**
+     * 熟练度（1~5）。
+     */
     private final int proficiency;
 
+    /**
+     * 使用年限。
+     */
     private final Integer years;
 
+    /**
+     * 描述。
+     */
     private final String description;
 
+    /**
+     * 关联知识条目 ID 列表。
+     */
     private final List<String> knowledgeIds;
 
+    /**
+     * 创建时间。
+     */
     private final LocalDateTime createdAt;
 
     /**

@@ -18,6 +18,9 @@ import ch.qos.logback.core.Context;
 
 public class AuditLogOutputStrategyInfraConfig implements InfrastructureConfig, LogOutputStrategy {
 
+    /**
+     * 审计入库应用服务
+     */
     private final AuditIngestAppService auditIngestService;
 
     public AuditLogOutputStrategyInfraConfig(AuditIngestAppService auditIngestService) {

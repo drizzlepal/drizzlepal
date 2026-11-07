@@ -19,8 +19,10 @@ public class ContentRevisionInfraRepository
         extends BaseMybatisPlusRepository<ContentRevisionInfraMapper, ContentRevisionInfraDataObj>
         implements ContentRevisionRepositoryDomainRepository, InfrastructureRepository {
 
+    /** 内容修订 Mapper。 */
     private final ContentRevisionInfraMapper contentRevisionMapper;
 
+    /** 内容修订装配器。 */
     private final ContentRevisionInfraAssembler contentRevisionAssembler;
 
     /**

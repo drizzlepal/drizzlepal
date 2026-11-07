@@ -9,6 +9,9 @@ import com.drizzlepal.domains.common.infrastructure.controller.response.Infrastr
  */
 public class AuditRegionStatsInfraResult implements InfrastructureResponse {
 
+    /**
+     * 地域统计列表
+     */
     private List<RegionStatInfraResult> stats;
 
     /** 无参构造。 */

@@ -26,8 +26,14 @@ public abstract class AbstractDomainSpringDocConfig implements InfrastructureCon
     /** OpenAPI 安全方案名称（HTTP Bearer JWT），Swagger UI 的 Authorize 按钮对应此方案。 */
     private static final String BEARER_SECURITY_SCHEME = "bearerAuth";
 
+    /**
+     * 本域 OpenAPI 分组名。
+     */
     private final String domainGroup;
 
+    /**
+     * 本域 OpenAPI 扫描的包前缀。
+     */
     private final String basePackage;
 
     /** 网关监听端口（与 gateway 服务共用 {@code GATEWAY_SERVER_PORT} 环境变量）。 */

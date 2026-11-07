@@ -26,10 +26,13 @@ import io.minio.http.Method;
 @Component
 public class BackupStorageInfraPort implements BackupStoragePortDomainPort, InfrastructurePort {
 
+    /** MinIO 客户端。 */
     private final MinioClient minioClient;
 
+    /** 备份存储桶名称。 */
     private final String bucket;
 
+    /** 预签名链接有效期（秒）。 */
     private final int presignedExpirySeconds;
 
     /**

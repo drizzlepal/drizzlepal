@@ -60,7 +60,13 @@ import com.drizzlepal.domains.port.domain.model.enums.PortTypeDomainEnum;
 @Component
 public class RsaInfraPort extends AbstractCryptoInfraPort implements InfrastructurePort {
 
+    /**
+     * RSA 算法名称。
+     */
     private static final String RSA = "RSA";
+    /**
+     * 默认密钥长度（位）。
+     */
     private static final int DEFAULT_KEY_SIZE = 2048;
 
     @Override

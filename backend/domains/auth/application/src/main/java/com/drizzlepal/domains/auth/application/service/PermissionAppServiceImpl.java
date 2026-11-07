@@ -23,12 +23,24 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 public class PermissionAppServiceImpl implements PermissionAppService, ApplicationService {
 
+    /**
+     * 权限仓储
+     */
     private final PermissionRepositoryDomainRepository permissionRepository;
 
+    /**
+     * 授权服务
+     */
     private final AuthorizationAppService authorizationService;
 
+    /**
+     * 权限缓存端口
+     */
     private final PermissionCachePortDomainPort permissionCachePort;
 
+    /**
+     * 领域日志
+     */
     private final DomainLogger domainLogger;
 
     public PermissionAppServiceImpl(PermissionRepositoryDomainRepository permissionRepository,

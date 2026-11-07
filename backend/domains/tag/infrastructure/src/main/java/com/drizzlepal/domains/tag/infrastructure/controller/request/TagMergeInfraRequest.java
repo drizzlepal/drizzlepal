@@ -6,9 +6,15 @@ import jakarta.validation.constraints.NotBlank;
 
 public class TagMergeInfraRequest implements InfrastructureRequest {
 
+    /**
+     * 待合并的源标签ID。
+     */
     @NotBlank
     private String sourceId;
 
+    /**
+     * 合并的目标标签ID。
+     */
     @NotBlank
     private String targetId;
 

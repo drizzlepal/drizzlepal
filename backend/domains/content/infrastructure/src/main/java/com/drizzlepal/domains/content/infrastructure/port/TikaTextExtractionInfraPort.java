@@ -13,6 +13,7 @@ import com.drizzlepal.domains.content.domain.port.TextExtractionPortDomainPort;
 @Component
 public class TikaTextExtractionInfraPort implements TextExtractionPortDomainPort, InfrastructurePort {
 
+    /** Tika 文本抽取器实例。 */
     private final Tika tika = new Tika();
 
     @Override
