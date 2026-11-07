@@ -26,7 +26,7 @@ pipeline {
         }
         stage('Compile & Checkstyle') {
             steps {
-                sh "rm -rf backend && ln -sf . backend && mvn -s settings/settings.xml -B -q -Pchecks -pl ${env.SVC_CTX} -am clean compile"
+                sh "rm -rf backend && ln -sf . backend && mvn -s settings/settings.xml -B -Pchecks -pl ${env.SVC_CTX} -am clean compile"
             }
         }
         stage('Unit Tests') {
