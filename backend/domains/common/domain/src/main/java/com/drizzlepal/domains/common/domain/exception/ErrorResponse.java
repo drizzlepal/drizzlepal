@@ -30,6 +30,14 @@ public class ErrorResponse {
      */
     private final String traceId;
 
+    /**
+     * 构造统一错误响应体。
+     *
+     * @param code    错误代码，由异常处理器统一映射
+     * @param type    错误类型，标识异常所属层级或业务品类
+     * @param message 错误消息，面向最终用户的可读说明
+     * @param traceId 链路追踪 ID，用于定位请求与问题排查
+     */
     public ErrorResponse(String code, String type, String message, String traceId) {
         this.code = code;
         this.type = type;
