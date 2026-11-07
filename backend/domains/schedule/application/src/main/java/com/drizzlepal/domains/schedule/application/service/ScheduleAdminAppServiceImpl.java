@@ -39,6 +39,14 @@ public class ScheduleAdminAppServiceImpl implements ScheduleAdminAppService, App
      */
     private final ScheduleAuthorizationAppPort scheduleAuthorizationPort;
 
+    /**
+     * 构造日程管理应用服务。
+     *
+     * @param scheduleRepository         日程仓储
+     * @param domainLogger               领域日志端口
+     * @param tagQueryPort               标签查询端口
+     * @param scheduleAuthorizationPort  日程授权应用端口
+     */
     public ScheduleAdminAppServiceImpl(ScheduleRepositoryDomainRepository scheduleRepository, DomainLogger domainLogger,
             TagQueryPortDomainPort tagQueryPort, ScheduleAuthorizationAppPort scheduleAuthorizationPort) {
         this.scheduleRepository = scheduleRepository;
