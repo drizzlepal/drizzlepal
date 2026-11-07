@@ -28,6 +28,14 @@ public class TableMetadataDomainValueObj implements DomainValueObject {
     /** 外键引用的父表列表。 */
     private final List<TableIdentityDomainValueObj> referencedTables;
 
+    /**
+     * 构造备份表元数据。
+     *
+     * @param table            备份表标识（schema + 表名）
+     * @param columns          列名列表（按物理列顺序）
+     * @param primaryKeyColumns 主键列列表
+     * @param referencedTables 外键引用的父表列表
+     */
     public TableMetadataDomainValueObj(TableIdentityDomainValueObj table, List<String> columns,
             List<String> primaryKeyColumns,
             List<TableIdentityDomainValueObj> referencedTables) {
@@ -71,6 +79,12 @@ public class TableMetadataDomainValueObj implements DomainValueObject {
     /** 单条 INSERT 语句的最大字节数（UTF-8）。 */
     public static final int MAX_BYTES_PER_STATEMENT = 500 * 1024;
 
+    /**
+     * 将多行数据分批生成 INSERT 语句。
+     *
+     * @param rows 行数据列表，每行是一个 Object[] 数组
+     * @return INSERT 语句列表
+     */
     public List<String> generateInserts(List<Object[]> rows) {
         List<String> statements = new ArrayList<>();
         if (rows == null || rows.isEmpty()) {
@@ -95,6 +109,12 @@ public class TableMetadataDomainValueObj implements DomainValueObject {
         return statements;
     }
 
+    /**
+     * 将一批行数据生成单条 INSERT 语句。
+     *
+     * @param batch 批量行数据
+     * @return INSERT 语句
+     */
     public String generateInsert(List<Object[]> batch) {
         if (this == null || this.getColumns().isEmpty()) {
             throw new IllegalArgumentException("表元数据或列信息不能为空");

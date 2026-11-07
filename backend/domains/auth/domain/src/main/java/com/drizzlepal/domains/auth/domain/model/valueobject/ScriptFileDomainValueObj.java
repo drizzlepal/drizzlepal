@@ -16,6 +16,12 @@ public class ScriptFileDomainValueObj implements DomainValueObject {
     /** 拆分后的 SQL 语句列表（按原文件顺序）。 */
     private final List<String> statements;
 
+    /**
+     * 构造备份脚本文件条目。
+     *
+     * @param name       脚本文件名（zip 内条目名）
+     * @param statements 拆分后的 SQL 语句列表（按原文件顺序）
+     */
     public ScriptFileDomainValueObj(String name, List<String> statements) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("脚本文件名不能为空");

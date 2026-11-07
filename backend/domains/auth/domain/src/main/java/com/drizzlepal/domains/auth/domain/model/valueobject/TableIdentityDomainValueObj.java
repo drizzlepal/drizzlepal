@@ -14,6 +14,12 @@ public class TableIdentityDomainValueObj implements DomainValueObject {
     /** 备份表名。 */
     private final String table;
 
+    /**
+     * 构造备份表标识。
+     *
+     * @param schema 备份表所属 schema 名
+     * @param table  备份表名
+     */
     public TableIdentityDomainValueObj(String schema, String table) {
         if (schema == null || schema.isBlank()) {
             throw new IllegalArgumentException("schema 名不能为空");
