@@ -7,10 +7,19 @@ import com.fasterxml.jackson.databind.ObjectMapper;
  */
 public class CacheInvalidationPublisher {
 
+    /**
+     * Redis 模板，key 为 String，value 为 byte[]，用于发布失效广播。
+     */
     private final org.springframework.data.redis.core.RedisTemplate<String, byte[]> redisTemplate;
 
+    /**
+     * JSON 对象映射器，用于序列化失效消息。
+     */
     private final ObjectMapper objectMapper = new ObjectMapper();
 
+    /**
+     * 失效广播频道名。
+     */
     private final String channel;
 
     /**

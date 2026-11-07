@@ -9,6 +9,7 @@ import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValu
  */
 public class TagAliasDomainValueObj extends AbstractDomainValueObject {
 
+    /** 标签别名文本。 */
     private final String value;
 
     /**

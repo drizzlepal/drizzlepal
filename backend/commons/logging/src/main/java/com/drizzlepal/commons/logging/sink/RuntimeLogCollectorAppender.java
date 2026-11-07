@@ -17,10 +17,13 @@ import ch.qos.logback.core.UnsynchronizedAppenderBase;
  */
 public class RuntimeLogCollectorAppender extends UnsynchronizedAppenderBase<ILoggingEvent> {
 
+    /** 异常堆栈截断的最大长度。 */
     private static final int MAX_EXCEPTION_LENGTH = 8192;
 
+    /** 运行日志有界缓冲，用于批量落库。 */
     private final RuntimeLogBuffer buffer;
 
+    /** 当前服务标识（spring.application.name）。 */
     private final String serviceName;
 
     /**

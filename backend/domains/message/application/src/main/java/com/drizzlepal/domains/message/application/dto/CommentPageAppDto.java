@@ -5,12 +5,24 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 /** 查询评论列表分页命令。 */
 public class CommentPageAppDto implements ApplicationDto {
 
+    /**
+     * 目标资源类型
+     */
     private final String targetType;
 
+    /**
+     * 目标资源主键 ID
+     */
     private final String targetId;
 
+    /**
+     * 页码，从 1 开始
+     */
     private final int page;
 
+    /**
+     * 每页大小
+     */
     private final int size;
 
     /**

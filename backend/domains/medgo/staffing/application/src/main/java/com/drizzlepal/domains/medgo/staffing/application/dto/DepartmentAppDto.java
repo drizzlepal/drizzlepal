@@ -5,14 +5,29 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 /** 科室查询结果。 */
 public class DepartmentAppDto implements ApplicationDto {
 
+    /**
+     * 科室标识
+     */
     private final String id;
 
+    /**
+     * 科室名称
+     */
     private final String name;
 
+    /**
+     * 科室别名
+     */
     private final String alias;
 
+    /**
+     * 科室简介
+     */
     private final String description;
 
+    /**
+     * 排序值
+     */
     private final int sort;
 
     /**

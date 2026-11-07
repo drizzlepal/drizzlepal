@@ -8,24 +8,34 @@ import com.drizzlepal.domains.content.domain.model.enums.VisibilityDomainEnum;
 
 public class UpdateContentAppDto implements ApplicationDto {
 
+    /** 内容ID。 */
     private final String id;
 
+    /** 内容类型。 */
     private final ContentTypeDomainEnum type;
 
+    /** 标题。 */
     private final String title;
 
+    /** 摘要。 */
     private final String summary;
 
+    /** 正文格式。 */
     private final String bodyFormat;
 
+    /** 正文。 */
     private final String body;
 
+    /** 可见性。 */
     private final VisibilityDomainEnum visibility;
 
+    /** 封面对象键。 */
     private final String coverObjectKey;
 
+    /** 标签ID列表。 */
     private final List<String> tagIds;
 
+    /** 变更说明。 */
     private final String changeNote;
 
     /**

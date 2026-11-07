@@ -5,6 +5,9 @@ import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValu
 /** 简历标识。 */
 public final class ResumeIdDomainValueObj extends AbstractDomainValueObject {
 
+    /**
+     * 简历标识值
+     */
     private final String value;
 
     /**

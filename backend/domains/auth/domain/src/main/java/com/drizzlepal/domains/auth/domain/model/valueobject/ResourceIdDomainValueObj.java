@@ -6,6 +6,7 @@ import java.util.Objects;
 
 public class ResourceIdDomainValueObj extends AbstractDomainValueObject {
 
+    /** 资源 ID 值。 */
     private final String value;
 
     /**

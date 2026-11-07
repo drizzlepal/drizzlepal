@@ -6,12 +6,24 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 /** 更新排班命令。 */
 public class UpdateShiftAppDto implements ApplicationDto {
 
+    /**
+     * 号源排班标识
+     */
     private final String id;
 
+    /**
+     * 时段描述
+     */
     private final String timeRange;
 
+    /**
+     * 挂号费用
+     */
     private final BigDecimal fee;
 
+    /**
+     * 总号源数
+     */
     private final int totalQuota;
 
     /**

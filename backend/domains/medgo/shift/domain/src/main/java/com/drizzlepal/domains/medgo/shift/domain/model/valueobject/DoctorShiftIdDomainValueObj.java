@@ -7,6 +7,7 @@ import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValu
 /** 号源排班标识。 */
 public final class DoctorShiftIdDomainValueObj extends AbstractDomainValueObject {
 
+    /** 标识值。 */
     private final String value;
 
     /**

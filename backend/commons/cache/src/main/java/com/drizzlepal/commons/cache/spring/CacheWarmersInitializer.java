@@ -14,8 +14,14 @@ import com.drizzlepal.commons.cache.api.CacheWarmer;
  */
 public class CacheWarmersInitializer implements InitializingBean {
 
+    /**
+     * 缓存管理器，用于获取待预热的缓存实例。
+     */
     private final CacheManager cacheManager;
 
+    /**
+     * 预热实现集合，按 order 升序执行。
+     */
     private final List<CacheWarmer> warmers;
 
     /**

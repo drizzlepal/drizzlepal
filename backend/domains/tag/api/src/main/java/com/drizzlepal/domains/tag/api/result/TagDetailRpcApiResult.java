@@ -12,20 +12,28 @@ public class TagDetailRpcApiResult implements RpcApiResult {
 
     private static final long serialVersionUID = 1L;
 
+    /** 标识。 */
     private final String id;
 
+    /** 名称。 */
     private final String name;
 
+    /** URL 友好标识。 */
     private final String slug;
 
+    /** 所属类别标识列表。 */
     private final List<String> categoryIds;
 
+    /** 颜色。 */
     private final String color;
 
+    /** 描述。 */
     private final String description;
 
+    /** 别名列表。 */
     private final List<String> aliases;
 
+    /** 使用次数。 */
     private final int usageCount;
 
     /**

@@ -22,16 +22,34 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 /** 工具用户侧应用服务实现。 */
 public class ToolAppServiceImpl implements ToolAppService, ApplicationService {
 
+    /**
+     * 工具分页资源权限编码
+     */
     private static final String RESOURCE_PAGE = "api.tools.page";
 
+    /**
+     * 工具执行资源权限编码
+     */
     private static final String RESOURCE_EXECUTE = "api.tools.execute";
 
+    /**
+     * 工具仓储
+     */
     private final ToolRepositoryDomainRepository toolRepository;
 
+    /**
+     * 工具执行端口
+     */
     private final ToolExecutionAppPort toolExecutionPort;
 
+    /**
+     * 标签查询端口
+     */
     private final TagQueryPortDomainPort tagQueryPort;
 
+    /**
+     * 工具授权应用端口
+     */
     private final ToolAuthorizationAppPort toolAuthorizationPort;
 
     public ToolAppServiceImpl(ToolRepositoryDomainRepository toolRepository, ToolExecutionAppPort toolExecutionPort,

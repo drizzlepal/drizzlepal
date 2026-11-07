@@ -13,16 +13,22 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
  */
 public class TagDataScopeAppDto implements ApplicationDto {
 
+    /** 操作人ID。 */
     private final String operatorId;
 
+    /** 是否仅限自有数据。 */
     private final boolean selfOnly;
 
+    /** 类别白名单。 */
     private final Set<String> categoryWhitelist;
 
+    /** 类别黑名单。 */
     private final Set<String> categoryBlacklist;
 
+    /** 标签白名单。 */
     private final Set<String> tagWhitelist;
 
+    /** 标签黑名单。 */
     private final Set<String> tagBlacklist;
 
     /**

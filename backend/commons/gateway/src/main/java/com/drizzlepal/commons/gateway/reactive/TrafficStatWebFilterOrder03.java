@@ -19,6 +19,9 @@ import reactor.core.publisher.SignalType;
  */
 public class TrafficStatWebFilterOrder03 implements WebFilter, Ordered {
 
+    /**
+     * Reactive 流量统计服务，用于将请求的方法/路径/状态码上报到 Redis 计数。
+     */
     private final ReactiveTrafficStatisticsService statisticsService;
 
     public TrafficStatWebFilterOrder03(ReactiveTrafficStatisticsService statisticsService) {

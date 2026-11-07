@@ -9,30 +9,69 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 /** 医生查询结果。 */
 public class DoctorAppDto implements ApplicationDto {
 
+    /**
+     * 医生标识
+     */
     private final String id;
 
+    /**
+     * 科室标识
+     */
     private final String deptId;
 
+    /**
+     * 科室名称
+     */
     private final String deptName;
 
+    /**
+     * 医生姓名
+     */
     private final String name;
 
+    /**
+     * 医生职称
+     */
     private final DoctorTitleDomainEnum title;
 
+    /**
+     * 医生职称中文名
+     */
     private final String titleLabel;
 
+    /**
+     * 擅长技能
+     */
     private final List<String> skills;
 
+    /**
+     * 医生简介
+     */
     private final String intro;
 
+    /**
+     * 头像地址
+     */
     private final String avatar;
 
+    /**
+     * 评分
+     */
     private final BigDecimal rating;
 
+    /**
+     * 浏览计数
+     */
     private final int browseCount;
 
+    /**
+     * 是否接诊
+     */
     private final boolean accepting;
 
+    /**
+     * 名医工作室标识
+     */
     private final String studioId;
 
     /**

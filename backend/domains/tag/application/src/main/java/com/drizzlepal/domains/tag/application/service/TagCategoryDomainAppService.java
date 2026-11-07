@@ -13,6 +13,7 @@ import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepositoryDomainR
 /** 标签类别领域服务，负责树结构约束。 */
 public class TagCategoryDomainAppService implements ApplicationService {
 
+    /** 标签类别仓储。 */
     private final TagCategoryRepositoryDomainRepository tagCategoryRepository;
 
     /**

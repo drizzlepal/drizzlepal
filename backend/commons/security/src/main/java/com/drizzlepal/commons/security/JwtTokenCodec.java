@@ -21,10 +21,19 @@ import com.fasterxml.jackson.databind.ObjectMapper;
  */
 public class JwtTokenCodec implements TokenCodec {
 
+    /**
+     * JWT 签名算法名称。
+     */
     private static final String HMAC_ALGORITHM = "HmacSHA256";
 
+    /**
+     * JWT 载荷 JSON 对象映射器，用于载荷的序列化与反序列化。
+     */
     private final ObjectMapper objectMapper;
 
+    /**
+     * JWT 签名与验证密钥。
+     */
     private final String tokenSecret;
 
     public JwtTokenCodec(ObjectMapper objectMapper, String tokenSecret) {

@@ -7,6 +7,7 @@ import java.util.Objects;
 /** 白名单 ID 值对象。 */
 public class RiskWhitelistIdDomainValueObj extends AbstractDomainValueObject {
 
+    /** 白名单 ID 值。 */
     private final String value;
 
     /** 构造白名单 ID。 */

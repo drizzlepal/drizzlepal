@@ -14,18 +14,39 @@ import java.time.LocalDateTime;
  */
 public abstract class AbstractAuditableAggregate extends AbstractDomainAggregate implements Auditable {
 
+    /**
+     * 创建人标识，记录聚合根的创建操作者。
+     */
     private String createdBy;
 
+    /**
+     * 更新人标识，记录聚合根的最近一次更新操作者。
+     */
     private String updatedBy;
 
+    /**
+     * 删除人标识，记录聚合根的软删除操作者。
+     */
     private String deletedBy;
 
+    /**
+     * 软删除标志，true 表示聚合根已被逻辑删除。
+     */
     private boolean deleted;
 
+    /**
+     * 创建时间，记录聚合根的初始写入时刻。
+     */
     private LocalDateTime createdAt;
 
+    /**
+     * 更新时间，记录聚合根的最近一次修改时刻。
+     */
     private LocalDateTime updatedAt;
 
+    /**
+     * 删除时间，记录聚合根的软删除时刻。
+     */
     private LocalDateTime deletedAt;
 
     public String getCreatedBy() {

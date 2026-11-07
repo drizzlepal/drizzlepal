@@ -8,6 +8,7 @@ import java.util.UUID;
 /** 消息标识值对象。 */
 public class MessageIdDomainValueObj extends AbstractDomainValueObject {
 
+    /** 消息 ID 值。 */
     private final UUID value;
 
     /**

@@ -5,24 +5,54 @@ import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValu
 /** 内容全文索引条目（供搜索引擎索引）。 */
 public final class ContentIndexEntryDomainValueObj extends AbstractDomainValueObject {
 
+    /**
+     * 内容标识
+     */
     private final String contentId;
 
+    /**
+     * 归属用户标识
+     */
     private final String ownerId;
 
+    /**
+     * 内容类型
+     */
     private final String type;
 
+    /**
+     * 标题
+     */
     private final String title;
 
+    /**
+     * 摘要
+     */
     private final String summary;
 
+    /**
+     * 正文
+     */
     private final String body;
 
+    /**
+     * 附件提取文本
+     */
     private final String attachmentText;
 
+    /**
+     * 内容状态
+     */
     private final String status;
 
+    /**
+     * 可见性
+     */
     private final String visibility;
 
+    /**
+     * 最后更新时间戳
+     */
     private final long updatedAt;
 
     /**

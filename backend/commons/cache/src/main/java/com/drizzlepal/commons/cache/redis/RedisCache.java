@@ -26,18 +26,39 @@ public class RedisCache implements Cache {
     /** 失效广播频道。 */
     public static final String INVALIDATION_CHANNEL = "drizzlepal:cache:invalidate";
 
+    /**
+     * 远程缓存规格（名称、键前缀、默认 TTL 等）。
+     */
     private final RedisCacheConfig config;
 
+    /**
+     * Redis 模板，key 为 String，value 为 byte[]。
+     */
     private final org.springframework.data.redis.core.RedisTemplate<String, byte[]> redisTemplate;
 
+    /**
+     * JSON 对象映射器，用于值的序列化与反序列化。
+     */
     private final ObjectMapper objectMapper;
 
+    /**
+     * 缓存命中次数计数器。
+     */
     private final LongAdder hits = new LongAdder();
 
+    /**
+     * 缓存未命中次数计数器。
+     */
     private final LongAdder misses = new LongAdder();
 
+    /**
+     * 回源加载成功次数计数器。
+     */
     private final AtomicLong loadSuccess = new AtomicLong();
 
+    /**
+     * 回源加载失败次数计数器。
+     */
     private final AtomicLong loadFailure = new AtomicLong();
 
     /**
@@ -188,6 +209,9 @@ public class RedisCache implements Cache {
         }
     }
 
+    /**
+     * 按 key 互斥的监视器池，用于同 key 并发回源时只允许一次回源（防击穿）。
+     */
     private final ConcurrentHashMap<String, Object> monitors = new ConcurrentHashMap<>();
 
     private Object internedMonitor(String key) {

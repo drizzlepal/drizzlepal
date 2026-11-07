@@ -29,8 +29,14 @@ import com.drizzlepal.commons.logging.LogUtils;
 @Activate(group = CommonConstants.PROVIDER)
 public class DrizzlepalExceptionFilter implements Filter, Filter.Listener {
 
+    /**
+     * drizzlepal 业务包名前缀，用于判断异常类是否属于 drizzlepal 业务异常并原样透出
+     */
     private static final String DRIZZLEPAL_PACKAGE_PREFIX = "com.drizzlepal.";
 
+    /**
+     * 当前类的 Dubbo 错误类型感知日志记录器，用于记录提供方未声明或未捕获的异常
+     */
     private ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(DrizzlepalExceptionFilter.class);
 
     @Override

@@ -7,28 +7,40 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 /** 标签类别树节点（含该类别下的标签列表）。 */
 public class TagCategoryTagNodeAppDto implements ApplicationDto {
 
+    /** 类别ID。 */
     private final String id;
 
+    /** 类别名称。 */
     private final String name;
 
+    /** 父类别ID。 */
     private final String parentId;
 
+    /** 排序。 */
     private final int sort;
 
+    /** 描述。 */
     private final String description;
 
+    /** 创建人。 */
     private final String createdBy;
 
+    /** 更新人。 */
     private final String updatedBy;
 
+    /** 创建时间。 */
     private final LocalDateTime createdAt;
 
+    /** 更新时间。 */
     private final LocalDateTime updatedAt;
 
+    /** 是否系统内置。 */
     private final boolean builtIn;
 
+    /** 子节点列表。 */
     private final List<TagCategoryTagNodeAppDto> children;
 
+    /** 标签列表。 */
     private final List<TagAppDto> tags;
 
     /**

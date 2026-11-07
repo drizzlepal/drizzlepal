@@ -11,8 +11,10 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
  */
 public class MergeTagAppDto implements ApplicationDto {
 
+    /** 源标签ID（被合并方）。 */
     private final String sourceId;
 
+    /** 目标标签ID（存留方）。 */
     private final String targetId;
 
     /**

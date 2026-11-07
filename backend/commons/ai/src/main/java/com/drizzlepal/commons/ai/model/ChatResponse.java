@@ -109,8 +109,11 @@ public class ChatResponse {
      */
     public static class Usage {
 
+        /** 提示词 Token 数 */
         private int promptTokens;
+        /** 完成 Token 数 */
         private int completionTokens;
+        /** 总 Token 数 */
         private int totalTokens;
 
         public Usage() {}

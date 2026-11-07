@@ -7,14 +7,19 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 /** 创建知识条目命令。 */
 public class CreateKnowledgeAppDto implements ApplicationDto {
 
+    /** 标题。 */
     private final String title;
 
+    /** 摘要。 */
     private final String summary;
 
+    /** 正文。 */
     private final String body;
 
+    /** 正文格式。 */
     private final String bodyFormat;
 
+    /** 关联技能标识列表。 */
     private final List<String> skillIds;
 
     /**

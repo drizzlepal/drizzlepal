@@ -11,6 +11,9 @@ package com.drizzlepal.domains.common.application.exception;
  */
 public abstract class ApplicationException extends RuntimeException implements ApplicationExceptionContract {
 
+    /**
+     * 错误编码，由具体子类类名派生
+     */
     private final String errorCode;
 
     protected ApplicationException(String message) {

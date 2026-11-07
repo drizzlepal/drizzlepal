@@ -12,6 +12,9 @@ public class ResourceAccessDecisionRpcApiResult implements RpcApiResult {
 
     private static final long serialVersionUID = 1L;
 
+    /**
+     * 是否允许访问该资源。
+     */
     private final boolean allowed;
 
     /**

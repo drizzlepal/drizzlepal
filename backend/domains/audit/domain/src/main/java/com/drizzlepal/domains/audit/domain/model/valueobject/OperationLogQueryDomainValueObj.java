@@ -9,24 +9,34 @@ import java.time.LocalDateTime;
  */
 public class OperationLogQueryDomainValueObj implements DomainValueObject {
 
+    /** 分页页码，从 1 开始。 */
     private final int page;
 
+    /** 分页大小，每页记录数。 */
     private final int size;
 
+    /** 开始时间（含），为空则不过滤。 */
     private final LocalDateTime timeFrom;
 
+    /** 结束时间（含），为空则不过滤。 */
     private final LocalDateTime timeTo;
 
+    /** 用户 ID 过滤条件。 */
     private final String userId;
 
+    /** 模块名过滤条件。 */
     private final String module;
 
+    /** 操作动作过滤条件。 */
     private final String action;
 
+    /** 操作结果过滤条件。 */
     private final String result;
 
+    /** 链路 ID 过滤条件。 */
     private final String traceId;
 
+    /** 关键字过滤条件。 */
     private final String keyword;
 
     public OperationLogQueryDomainValueObj(int page, int size, LocalDateTime timeFrom, LocalDateTime timeTo,

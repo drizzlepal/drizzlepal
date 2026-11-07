@@ -7,6 +7,7 @@ import java.util.Objects;
 /** 设置项编码值对象。 */
 public final class SettingCodeDomainValueObj implements DomainValueObject {
 
+    /** 设置项编码值。 */
     private final String value;
 
     /**

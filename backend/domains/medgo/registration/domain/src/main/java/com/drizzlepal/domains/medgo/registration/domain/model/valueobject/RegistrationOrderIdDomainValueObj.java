@@ -7,6 +7,7 @@ import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValu
 /** 挂号单标识。 */
 public final class RegistrationOrderIdDomainValueObj extends AbstractDomainValueObject {
 
+    /** 标识值。 */
     private final String value;
 
     /**

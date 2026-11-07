@@ -13,10 +13,19 @@ import com.drizzlepal.commons.cache.api.CacheManager;
  */
 public class LocalCacheManager implements CacheManager {
 
+    /**
+     * 默认缓存规格，未命中自定义规格的区域时使用。
+     */
     private final LocalCacheConfig defaultConfig;
 
+    /**
+     * 按区域名覆盖的缓存规格映射，key 为区域名。
+     */
     private final Map<String, LocalCacheConfig> specs;
 
+    /**
+     * 按区域名缓存的 LocalCache 实例池，用于复用已创建的缓存。
+     */
     private final ConcurrentMap<String, LocalCache> caches = new ConcurrentHashMap<>();
 
     /**

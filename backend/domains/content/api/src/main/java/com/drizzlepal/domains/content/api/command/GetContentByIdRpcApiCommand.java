@@ -7,6 +7,9 @@ public class GetContentByIdRpcApiCommand implements RpcApiCommand {
 
     private static final long serialVersionUID = 1L;
 
+    /**
+     * 内容标识
+     */
     private final String id;
 
     public GetContentByIdRpcApiCommand(String id) {

@@ -29,24 +29,54 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 /** 工具管理应用服务实现。 */
 public class ToolAdminAppServiceImpl implements ToolAdminAppService, ApplicationService {
 
+    /**
+     * 工具创建资源权限编码
+     */
     private static final String RESOURCE_CREATE = "api.admin.tools.create";
 
+    /**
+     * 工具更新资源权限编码
+     */
     private static final String RESOURCE_UPDATE = "api.admin.tools.update";
 
+    /**
+     * 工具详情资源权限编码
+     */
     private static final String RESOURCE_DETAIL = "api.admin.tools.detail";
 
+    /**
+     * 工具分页资源权限编码
+     */
     private static final String RESOURCE_PAGE = "api.admin.tools.page";
 
+    /**
+     * 工具删除资源权限编码
+     */
     private static final String RESOURCE_DELETE = "api.admin.tools.delete";
 
+    /**
+     * 内置工具删除按钮权限编码
+     */
     private static final String BUTTON_BUILTIN_DELETE = "button.admin.builtin.delete";
 
+    /**
+     * 工具仓储
+     */
     private final ToolRepositoryDomainRepository toolRepository;
 
+    /**
+     * 域日志器
+     */
     private final DomainLogger domainLogger;
 
+    /**
+     * 标签查询端口
+     */
     private final TagQueryPortDomainPort tagQueryPort;
 
+    /**
+     * 工具授权应用端口
+     */
     private final ToolAuthorizationAppPort toolAuthorizationPort;
 
     public ToolAdminAppServiceImpl(ToolRepositoryDomainRepository toolRepository, DomainLogger domainLogger,

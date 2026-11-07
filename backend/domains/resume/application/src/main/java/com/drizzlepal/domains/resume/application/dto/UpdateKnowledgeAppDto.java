@@ -7,16 +7,22 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 /** 更新知识条目命令。 */
 public class UpdateKnowledgeAppDto implements ApplicationDto {
 
+    /** 知识条目 ID。 */
     private final String id;
 
+    /** 标题。 */
     private final String title;
 
+    /** 摘要。 */
     private final String summary;
 
+    /** 正文。 */
     private final String body;
 
+    /** 正文格式。 */
     private final String bodyFormat;
 
+    /** 关联技能标识列表。 */
     private final List<String> skillIds;
 
     /**

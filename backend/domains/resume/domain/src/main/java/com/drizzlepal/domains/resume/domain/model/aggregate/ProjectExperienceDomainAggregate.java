@@ -6,24 +6,54 @@ import com.drizzlepal.domains.resume.domain.model.valueobject.ProjectExperienceI
 /** 项目经历聚合：个人项目/工作经历条目，起止时间按 yyyy-MM 存储，结束时间为空表示至今。 */
 public class ProjectExperienceDomainAggregate extends AbstractAuditableAggregate {
 
+    /**
+     * 项目经历标识
+     */
     private final ProjectExperienceIdDomainValueObj id;
 
+    /**
+     * 归属用户标识
+     */
     private final String ownerId;
 
+    /**
+     * 项目名称
+     */
     private String name;
 
+    /**
+     * 所属组织
+     */
     private String organization;
 
+    /**
+     * 担任角色
+     */
     private String role;
 
+    /**
+     * 开始时间（yyyy-MM）
+     */
     private String startDate;
 
+    /**
+     * 结束时间（yyyy-MM，为空表示至今）
+     */
     private String endDate;
 
+    /**
+     * 技术栈
+     */
     private String techStack;
 
+    /**
+     * 亮点
+     */
     private String highlights;
 
+    /**
+     * 描述
+     */
     private String description;
 
     /**

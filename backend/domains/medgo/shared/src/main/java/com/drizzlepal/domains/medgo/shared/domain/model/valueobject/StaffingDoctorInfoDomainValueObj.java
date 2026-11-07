@@ -7,18 +7,39 @@ import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValu
  */
 public final class StaffingDoctorInfoDomainValueObj extends AbstractDomainValueObject {
 
+    /**
+     * 医生标识
+     */
     private final String id;
 
+    /**
+     * 科室标识
+     */
     private final String deptId;
 
+    /**
+     * 科室名称
+     */
     private final String deptName;
 
+    /**
+     * 医生姓名
+     */
     private final String name;
 
+    /**
+     * 医生职称
+     */
     private final String title;
 
+    /**
+     * 医生简介
+     */
     private final String intro;
 
+    /**
+     * 是否接诊
+     */
     private final boolean accepting;
 
     /**

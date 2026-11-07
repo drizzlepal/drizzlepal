@@ -15,8 +15,14 @@ public class TrafficStatisticsService {
     /** Redis key 前缀。 */
     public static final String KEY_PREFIX = "gateway:stat";
 
+    /**
+     * 分钟粒度的时间格式化器，用于生成 Redis 流量统计 key 的时间桶。
+     */
     private static final DateTimeFormatter MINUTE_FORMAT = DateTimeFormatter.ofPattern("yyyyMMddHHmm");
 
+    /**
+     * Redis 连接模板，用于执行 Hash 计数与 key 过期操作。
+     */
     private final StringRedisTemplate redis;
 
     public TrafficStatisticsService(StringRedisTemplate redis) {

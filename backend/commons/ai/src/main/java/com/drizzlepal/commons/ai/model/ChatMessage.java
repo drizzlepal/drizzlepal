@@ -15,6 +15,7 @@ import java.util.List;
  */
 public class ChatMessage {
 
+    /** 聊天角色（user/assistant/tool/system） */
     private ChatRole role;
 
     /** 简单文本内容 */
@@ -23,6 +24,7 @@ public class ChatMessage {
     /** 多模态内容（text + image_url 等） */
     private List<ContentPart> contentParts;
 
+    /** 消息名称（tool 角色消息时为工具调用 ID） */
     private String name;
 
     public ChatMessage() {}

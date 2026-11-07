@@ -5,6 +5,9 @@ import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValu
 /** 项目经历标识。 */
 public final class ProjectExperienceIdDomainValueObj extends AbstractDomainValueObject {
 
+    /**
+     * 项目经历标识值
+     */
     private final String value;
 
     /**

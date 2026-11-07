@@ -7,14 +7,41 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 /** 提供商结果。 */
 public class ProviderAppDto implements ApplicationDto {
 
+    /**
+     * 提供商ID
+     */
     private final UUID id;
+    /**
+     * 提供商名称
+     */
     private final String name;
+    /**
+     * 提供商 Base URL
+     */
     private final String baseUrl;
+    /**
+     * 默认模型
+     */
     private final String defaultModel;
+    /**
+     * 是否启用
+     */
     private final Boolean enabled;
+    /**
+     * 创建人
+     */
     private final String createdBy;
+    /**
+     * 创建时间
+     */
     private final LocalDateTime createdAt;
+    /**
+     * 更新人
+     */
     private final String updatedBy;
+    /**
+     * 更新时间
+     */
     private final LocalDateTime updatedAt;
 
     /**

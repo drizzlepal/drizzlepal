@@ -58,20 +58,33 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 public class ContentAppServiceImpl implements ContentAppService, ApplicationService {
 
+    /** 公开分享链接路径前缀。 */
     private static final String SHARE_PATH = "/api/public/share/";
 
+    /** 公开分享默认有效天数。 */
     private static final int SHARE_DAYS = 30;
 
+    /** 内容仓储。 */
     private final ContentRepositoryDomainRepository contentRepository;
+    /** 内容修订仓储。 */
     private final ContentRevisionRepositoryDomainRepository revisionRepository;
+    /** 内容附件仓储。 */
     private final ContentAttachmentRepositoryDomainRepository attachmentRepository;
+    /** 内容分享仓储。 */
     private final ContentShareRepositoryDomainRepository shareRepository;
+    /** 标签查询端口。 */
     private final TagQueryPortDomainPort tagQueryPort;
+    /** 对象存储端口。 */
     private final ObjectStoragePortDomainPort objectStoragePort;
+    /** 内容索引端口。 */
     private final ContentIndexPortDomainPort contentIndexPort;
+    /** 文本提取端口。 */
     private final TextExtractionPortDomainPort textExtractionPort;
+    /** 内容授权端口。 */
     private final ContentAuthorizationAppPort authorizationPort;
+    /** 内容作者端口。 */
     private final ContentAuthorPortDomainPort contentAuthorPort;
+    /** 领域日志器。 */
     private final DomainLogger domainLogger;
 
     public ContentAppServiceImpl(ContentRepositoryDomainRepository contentRepository,

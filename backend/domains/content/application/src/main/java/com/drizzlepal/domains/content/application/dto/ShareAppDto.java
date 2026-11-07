@@ -6,9 +6,13 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 /** 内容公开分享结果。 */
 public class ShareAppDto implements ApplicationDto {
 
+    /** 分享令牌。 */
     private final String token;
+    /** 内容ID。 */
     private final String contentId;
+    /** 过期时间。 */
     private final LocalDateTime expiresAt;
+    /** 分享链接。 */
     private final String shareUrl;
 
     /**

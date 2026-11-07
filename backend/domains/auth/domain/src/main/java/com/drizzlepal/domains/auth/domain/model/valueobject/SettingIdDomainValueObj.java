@@ -7,6 +7,7 @@ import java.util.Objects;
 /** 设置项 ID 值对象。 */
 public final class SettingIdDomainValueObj implements DomainValueObject {
 
+    /** 设置项 ID 值。 */
     private final String value;
 
     /**

@@ -37,11 +37,15 @@ import org.slf4j.LoggerFactory;
  */
 public class FileSessionStore {
 
+    /** 日志记录器。 */
     private static final Logger log = LoggerFactory.getLogger(FileSessionStore.class);
+    /** 通用 JSON 对象类型引用，用于反序列化任意 JSON 对象。 */
     private static final TypeReference<Map<String, Object>> MAP_TYPE = new TypeReference<>() {
     };
 
+    /** 会话文件存储的根目录。 */
     private final Path baseDir;
+    /** JSON 对象映射器，用于会话记录的序列化与反序列化。 */
     private final ObjectMapper objectMapper;
 
     /**

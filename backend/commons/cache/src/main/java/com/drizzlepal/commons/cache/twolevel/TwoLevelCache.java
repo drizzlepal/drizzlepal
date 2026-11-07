@@ -21,14 +21,29 @@ import com.drizzlepal.commons.cache.redis.RedisCache;
  */
 public class TwoLevelCache implements Cache {
 
+    /**
+     * 缓存区域名，与 L1/L2 缓存的名称保持一致。
+     */
     private final String name;
 
+    /**
+     * 一级本地缓存（L1），短 TTL，优先读取。
+     */
     private final LocalCache level1;
 
+    /**
+     * 二级远程缓存（L2），Redis 缓存，L1 未命中时回源。
+     */
     private final RedisCache level2;
 
+    /**
+     * 失效广播发布器，用于向其它实例广播 L1 失效消息。
+     */
     private final CacheInvalidationPublisher publisher;
 
+    /**
+     * 本实例标识，用于忽略发送方为本实例的广播消息。
+     */
     private final String selfId;
 
     /**
@@ -174,6 +189,9 @@ public class TwoLevelCache implements Cache {
         return level2;
     }
 
+    /**
+     * 按 key 互斥的监视器池，用于同 key 并发回源时只允许一次回源（防击穿）。
+     */
     private final ConcurrentHashMap<String, Object> monitors = new ConcurrentHashMap<>();
 
     private Object internedMonitor(String key) {

@@ -20,10 +20,19 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 /** 挂号管理服务实现（后台管理端）。 */
 public class RegistrationAdminAppServiceImpl implements RegistrationAdminAppService, ApplicationService {
 
+    /**
+     * 挂号单仓储
+     */
     private final RegistrationOrderRepositoryDomainRepository registrationOrderRepository;
 
+    /**
+     * 号源预约端口
+     */
     private final ShiftBookingPortDomainPort shiftBookingPort;
 
+    /**
+     * 领域日志器
+     */
     private final DomainLogger domainLogger;
 
     public RegistrationAdminAppServiceImpl(RegistrationOrderRepositoryDomainRepository registrationOrderRepository,

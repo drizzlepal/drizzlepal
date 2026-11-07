@@ -7,8 +7,14 @@ public class UserBriefRpcApiResult implements RpcApiResult {
 
     private static final long serialVersionUID = 1L;
 
+    /**
+     * 用户 ID，唯一标识用户。
+     */
     private final String id;
 
+    /**
+     * 用户名，用于展示与识别。
+     */
     private final String username;
 
     /**

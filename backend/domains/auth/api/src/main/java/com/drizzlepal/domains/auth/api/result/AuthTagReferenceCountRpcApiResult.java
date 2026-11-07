@@ -14,10 +14,19 @@ public class AuthTagReferenceCountRpcApiResult implements RpcApiResult {
 
     private static final long serialVersionUID = 1L;
 
+    /**
+     * 资源标签引用次数。
+     */
     private final long resourceReferences;
 
+    /**
+     * 组织标签引用次数。
+     */
     private final long organizationReferences;
 
+    /**
+     * 数据权限策略标签引用次数。
+     */
     private final long dataPolicyReferences;
 
     /**

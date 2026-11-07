@@ -5,6 +5,9 @@ import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValu
 /** 知识条目标识。 */
 public final class KnowledgeEntryIdDomainValueObj extends AbstractDomainValueObject {
 
+    /**
+     * 知识条目标识值
+     */
     private final String value;
 
     /**

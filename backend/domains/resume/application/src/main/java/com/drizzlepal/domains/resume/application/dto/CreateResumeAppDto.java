@@ -5,12 +5,16 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 /** 创建简历命令。 */
 public class CreateResumeAppDto implements ApplicationDto {
 
+    /** 简历名称。 */
     private final String name;
 
+    /** 目标岗位。 */
     private final String targetPosition;
 
+    /** 模板标识。 */
     private final String templateId;
 
+    /** 个人档案 JSON 字符串。 */
     private final String profile;
 
     /**

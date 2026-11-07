@@ -34,30 +34,43 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 public class TagCategoryAppServiceImpl implements TagCategoryAppService, ApplicationService {
 
+    /** 创建标签类别资源权限编码。 */
     private static final String RESOURCE_CREATE = "api.admin.tag-categories.create";
 
+    /** 更新标签类别资源权限编码。 */
     private static final String RESOURCE_UPDATE = "api.admin.tag-categories.update";
 
+    /** 删除标签类别资源权限编码。 */
     private static final String RESOURCE_DELETE = "api.admin.tag-categories.delete";
 
+    /** 标签类别详情资源权限编码。 */
     private static final String RESOURCE_DETAIL = "api.admin.tag-categories.detail";
 
+    /** 标签类别分页资源权限编码。 */
     private static final String RESOURCE_PAGE = "api.admin.tag-categories.page";
 
+    /** 标签类别树资源权限编码。 */
     private static final String RESOURCE_TREE = "api.admin.tag-categories.tree";
 
+    /** 内置删除按钮权限编码。 */
     private static final String BUTTON_BUILTIN_DELETE = "button.admin.builtin.delete";
 
+    /** 标签类别仓储。 */
     private final TagCategoryRepositoryDomainRepository tagCategoryRepository;
 
+    /** 标签仓储。 */
     private final TagRepositoryDomainRepository tagRepository;
 
+    /** 标签类别领域服务。 */
     private final TagCategoryDomainAppService tagCategoryDomainService;
 
+    /** 标签缓存端口。 */
     private final TagCachePortDomainPort tagCachePort;
 
+    /** 领域日志。 */
     private final DomainLogger domainLogger;
 
+    /** 标签授权端口。 */
     private final TagAuthorizationAppPort tagAuthorizationPort;
 
     public TagCategoryAppServiceImpl(TagCategoryRepositoryDomainRepository tagCategoryRepository,

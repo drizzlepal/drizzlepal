@@ -9,25 +9,43 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 /** 内容结果（含已装配的标签与附件信息）。 */
 public class ContentAppDto implements ApplicationDto {
 
+    /** 内容ID。 */
     private final String id;
+    /** 拥有者ID。 */
     private final String ownerId;
+    /** 内容类型。 */
     private final String type;
+    /** 标题。 */
     private final String title;
+    /** 摘要。 */
     private final String summary;
+    /** 正文格式。 */
     private final String bodyFormat;
+    /** 正文。 */
     private final String body;
+    /** 内容状态。 */
     private final String status;
+    /** 可见性。 */
     private final String visibility;
+    /** 封面对象键。 */
     private final String coverObjectKey;
     /** 阅读热度（GET /api/contents/{id} 命中时自增）。 */
     private final Integer heatScore;
+    /** 标签列表。 */
     private final List<TagInfoDomainValueObj> tags;
+    /** 附件列表。 */
     private final List<AttachmentAppDto> attachments;
+    /** 检索高亮结果。 */
     private final ContentHighlightAppDto highlight;
+    /** 创建人。 */
     private final String createdBy;
+    /** 更新人。 */
     private final String updatedBy;
+    /** 创建时间。 */
     private final LocalDateTime createdAt;
+    /** 更新时间。 */
     private final LocalDateTime updatedAt;
+    /** 作者展示名（可为 null）。 */
     private final String authorName;
 
     /**

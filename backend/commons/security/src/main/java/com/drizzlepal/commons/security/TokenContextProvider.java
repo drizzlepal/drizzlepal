@@ -8,8 +8,14 @@ import java.util.Optional;
  */
 public class TokenContextProvider {
 
+    /**
+     * 当前访问令牌提供器，用于从请求或 RPC 上下文获取令牌字符串。
+     */
     private final CurrentAccessTokenProvider currentAccessTokenProvider;
 
+    /**
+     * 访问令牌编解码器，用于解析令牌字符串为载荷。
+     */
     private final TokenCodec tokenCodec;
 
     public TokenContextProvider(CurrentAccessTokenProvider currentAccessTokenProvider, TokenCodec tokenCodec) {

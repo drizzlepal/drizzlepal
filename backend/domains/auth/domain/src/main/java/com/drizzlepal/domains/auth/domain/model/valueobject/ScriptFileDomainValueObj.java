@@ -10,8 +10,10 @@ import java.util.List;
  */
 public class ScriptFileDomainValueObj implements DomainValueObject {
 
+    /** 脚本文件名（zip 内条目名）。 */
     private final String name;
 
+    /** 拆分后的 SQL 语句列表（按原文件顺序）。 */
     private final List<String> statements;
 
     public ScriptFileDomainValueObj(String name, List<String> statements) {

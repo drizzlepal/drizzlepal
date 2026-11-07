@@ -28,10 +28,13 @@ import org.slf4j.LoggerFactory;
  */
 public class OpenAiAdapter implements AiAdapter {
 
+    /** 日志记录器 */
     private static final Logger log = LoggerFactory.getLogger(OpenAiAdapter.class);
+    /** Jackson 通用 Map 类型引用，用于反序列化 provider 原始响应 */
     private static final TypeReference<Map<String, Object>> MAP_TYPE = new TypeReference<>() {
     };
 
+    /** JSON 序列化/反序列化工具 */
     private final ObjectMapper objectMapper;
 
     public OpenAiAdapter(ObjectMapper objectMapper) {

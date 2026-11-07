@@ -5,14 +5,19 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 /** 创建技能命令。 */
 public class CreateSkillAppDto implements ApplicationDto {
 
+    /** 技能名称。 */
     private final String name;
 
+    /** 技能类别。 */
     private final String category;
 
+    /** 熟练度（1~5）。 */
     private final int proficiency;
 
+    /** 使用年限。 */
     private final Integer years;
 
+    /** 描述。 */
     private final String description;
 
     /**

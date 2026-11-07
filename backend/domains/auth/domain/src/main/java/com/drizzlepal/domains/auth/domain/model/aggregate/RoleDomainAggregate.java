@@ -10,12 +10,16 @@ import java.util.Set;
 
 public class RoleDomainAggregate extends AbstractAuditableAggregate {
 
+    /** 角色 ID。 */
     private RoleIdDomainValueObj id;
 
+    /** 角色名称。 */
     private String name;
 
+    /** 角色状态。 */
     private RoleStatusDomainEnum status;
 
+    /** 关联权限 ID 集合。 */
     private Set<PermissionIdDomainValueObj> permissionIds;
 
     /**

@@ -5,6 +5,9 @@ import com.drizzlepal.domains.common.domain.model.valueobject.DomainValueObject;
 /** 端口标识。 */
 public class PortIdDomainValueObj implements DomainValueObject {
 
+    /**
+     * 标识值
+     */
     private final String value;
 
     /**

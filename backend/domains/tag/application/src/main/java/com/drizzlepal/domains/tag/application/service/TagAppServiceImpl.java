@@ -36,30 +36,43 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 public class TagAppServiceImpl implements TagAppService, ApplicationService {
 
+    /** 创建标签资源权限编码。 */
     private static final String RESOURCE_CREATE = "api.admin.tags.create";
 
+    /** 更新标签资源权限编码。 */
     private static final String RESOURCE_UPDATE = "api.admin.tags.update";
 
+    /** 删除标签资源权限编码。 */
     private static final String RESOURCE_DELETE = "api.admin.tags.delete";
 
+    /** 标签详情资源权限编码。 */
     private static final String RESOURCE_DETAIL = "api.admin.tags.detail";
 
+    /** 标签分页资源权限编码。 */
     private static final String RESOURCE_PAGE = "api.admin.tags.page";
 
+    /** 标签全量资源权限编码。 */
     private static final String RESOURCE_ALL = "api.admin.tags.all";
 
+    /** 内置删除按钮权限编码。 */
     private static final String BUTTON_BUILTIN_DELETE = "button.admin.builtin.delete";
 
+    /** 标签仓储。 */
     private final TagRepositoryDomainRepository tagRepository;
 
+    /** 标签类别仓储。 */
     private final TagCategoryRepositoryDomainRepository tagCategoryRepository;
 
+    /** 标签缓存端口。 */
     private final TagCachePortDomainPort tagCachePort;
 
+    /** 领域日志。 */
     private final DomainLogger domainLogger;
 
+    /** 标签授权端口。 */
     private final TagAuthorizationAppPort tagAuthorizationPort;
 
+    /** 标签跨域引用端口。 */
     private final TagReferenceAppPort tagReferencePort;
 
     /**

@@ -165,6 +165,7 @@ public class LogContext {
         return Optional.ofNullable(MDC.get(HEADER)).map(s -> JSON.parseObject(s, Map.class));
     }
 
+    /** 时间戳上下文键。 */
     private static final String TIMESTAMP = LogContext.class.getSimpleName() + ".timestamp";
 
     public static Map<String, String> getAll() {

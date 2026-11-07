@@ -9,18 +9,39 @@ public class StaffingDoctorInfoRpcApiResult implements RpcApiResult {
 
     private static final long serialVersionUID = 1L;
 
+    /**
+     * 医生标识
+     */
     private String id;
 
+    /**
+     * 科室标识
+     */
     private String deptId;
 
+    /**
+     * 科室名称
+     */
     private String deptName;
 
+    /**
+     * 医生姓名
+     */
     private String name;
 
+    /**
+     * 医生职称
+     */
     private String title;
 
+    /**
+     * 医生简介
+     */
     private String intro;
 
+    /**
+     * 是否接诊
+     */
     private boolean accepting;
 
     /**

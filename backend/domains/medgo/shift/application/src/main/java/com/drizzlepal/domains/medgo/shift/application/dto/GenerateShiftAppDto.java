@@ -10,18 +10,39 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 /** 生成排班命令。 */
 public class GenerateShiftAppDto implements ApplicationDto {
 
+    /**
+     * 医生标识
+     */
     private final String doctorId;
 
+    /**
+     * 起始日期
+     */
     private final LocalDate startDate;
 
+    /**
+     * 生成天数
+     */
     private final int days;
 
+    /**
+     * 出诊午别
+     */
     private final List<SlotPeriodDomainEnum> periods;
 
+    /**
+     * 时段描述
+     */
     private final String timeRange;
 
+    /**
+     * 挂号费用
+     */
     private final BigDecimal fee;
 
+    /**
+     * 总号源数
+     */
     private final int totalQuota;
 
     /**

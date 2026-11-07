@@ -6,28 +6,40 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 /** 内容附件结果（含对象存储预签名访问链接）。 */
 public class AttachmentAppDto implements ApplicationDto {
 
+    /** 附件ID。 */
     private final String id;
 
+    /** 内容ID。 */
     private final String contentId;
 
+    /** 文件名。 */
     private final String fileName;
 
+    /** MIME类型。 */
     private final String mimeType;
 
+    /** 文件大小（字节）。 */
     private final long sizeBytes;
 
+    /** 附件种类。 */
     private final String kind;
 
+    /** 预签名访问链接。 */
     private final String url;
 
+    /** 是否已归档。 */
     private final Boolean archived;
 
+    /** 归档时间。 */
     private final LocalDateTime archivedAt;
 
+    /** 彻底删除时限。 */
     private final LocalDateTime purgeAt;
 
+    /** 记录创建时间。 */
     private final LocalDateTime createdAt;
 
+    /** 关联内容标题。 */
     private final String contentTitle;
 
     /**

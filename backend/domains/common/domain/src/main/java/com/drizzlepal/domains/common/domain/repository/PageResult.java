@@ -4,12 +4,24 @@ import java.util.List;
 
 public class PageResult<T> {
 
+    /**
+     * 当前页数据列表。
+     */
     private final List<T> records;
 
+    /**
+     * 总记录数。
+     */
     private final long total;
 
+    /**
+     * 当前页码（从 1 开始）。
+     */
     private final int page;
 
+    /**
+     * 每页大小。
+     */
     private final int size;
 
     /**

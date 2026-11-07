@@ -12,6 +12,9 @@ import org.springframework.core.type.AnnotatedTypeMetadata;
  */
 public abstract class CacheTypeCondition implements Condition {
 
+    /**
+     * 期望匹配的缓存策略类型（LOCAL/REDIS/TWO_LEVEL）。
+     */
     private final String expectedType;
 
     /** 构造策略条件。 */

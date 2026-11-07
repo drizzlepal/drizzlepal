@@ -13,14 +13,19 @@ import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryIdDomainVa
  */
 public class TagCategoryDomainAggregate extends AbstractAuditableAggregate {
 
+    /** 类别标识。 */
     private final TagCategoryIdDomainValueObj id;
 
+    /** 名称。 */
     private String name;
 
+    /** 父类别标识。 */
     private TagCategoryIdDomainValueObj parentId;
 
+    /** 排序值。 */
     private int sort;
 
+    /** 描述。 */
     private String description;
 
     /**

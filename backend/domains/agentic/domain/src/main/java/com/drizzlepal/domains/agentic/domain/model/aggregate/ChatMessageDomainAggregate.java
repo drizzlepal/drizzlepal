@@ -22,16 +22,22 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode(callSuper = true)
 public class ChatMessageDomainAggregate extends AbstractAuditableAggregate {
 
+    /** 消息 ID。 */
     private MessageIdDomainValueObj id;
 
+    /** 所属会话 ID。 */
     private SessionIdDomainValueObj sessionId;
 
+    /** 消息角色（user/assistant/system）。 */
     private MessageRoleDomainValueObj role;
 
+    /** 消息正文内容。 */
     private String content;
 
+    /** 消耗的 token 数量。 */
     private Integer tokens;
 
+    /** 扩展元数据（JSON 字符串）。 */
     private String metadata;
 
     /**

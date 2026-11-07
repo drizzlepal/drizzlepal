@@ -5,6 +5,9 @@ public final class AuthorizationHeaderUtils {
     /** HTTP Authorization 请求头名称。 */
     public static final String HTTP_HEADER = "Authorization";
 
+    /**
+     * HTTP Authorization 头 Bearer 前缀字符串。
+     */
     private static final String BEARER_PREFIX = "Bearer ";
 
     private AuthorizationHeaderUtils() {}

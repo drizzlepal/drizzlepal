@@ -6,24 +6,34 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 /** 项目经历结果。 */
 public class ProjectAppDto implements ApplicationDto {
 
+    /** 项目经历 ID。 */
     private final String id;
 
+    /** 项目名称。 */
     private final String name;
 
+    /** 所属组织。 */
     private final String organization;
 
+    /** 担任角色。 */
     private final String role;
 
+    /** 开始时间（yyyy-MM）。 */
     private final String startDate;
 
+    /** 结束时间（yyyy-MM，可空表示至今）。 */
     private final String endDate;
 
+    /** 技术栈。 */
     private final String techStack;
 
+    /** 亮点。 */
     private final String highlights;
 
+    /** 描述。 */
     private final String description;
 
+    /** 创建时间。 */
     private final LocalDateTime createdAt;
 
     /**

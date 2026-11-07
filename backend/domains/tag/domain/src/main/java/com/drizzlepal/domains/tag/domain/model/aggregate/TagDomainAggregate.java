@@ -21,14 +21,19 @@ import com.drizzlepal.domains.tag.domain.model.valueobject.TagIdDomainValueObj;
  */
 public class TagDomainAggregate extends AbstractAuditableAggregate {
 
+    /** 标签标识。 */
     private final TagIdDomainValueObj id;
 
+    /** 名称。 */
     private String name;
 
+    /** URL 友好标识。 */
     private String slug;
 
+    /** 颜色。 */
     private String color;
 
+    /** 描述。 */
     private String description;
 
     /**

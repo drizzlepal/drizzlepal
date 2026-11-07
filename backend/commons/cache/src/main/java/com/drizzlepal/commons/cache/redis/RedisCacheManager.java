@@ -14,12 +14,24 @@ import com.drizzlepal.commons.cache.api.CacheManager;
  */
 public class RedisCacheManager implements CacheManager {
 
+    /**
+     * Redis 模板，key 为 String，value 为 byte[]。
+     */
     private final RedisTemplate<String, byte[]> redisTemplate;
 
+    /**
+     * 默认缓存规格，未命中自定义规格的区域时使用。
+     */
     private final RedisCacheConfig defaultConfig;
 
+    /**
+     * 按区域名覆盖的缓存规格映射，key 为区域名。
+     */
     private final Map<String, RedisCacheConfig> specs;
 
+    /**
+     * 按区域名缓存的 RedisCache 实例池，用于复用已创建的缓存。
+     */
     private final ConcurrentHashMap<String, RedisCache> caches = new ConcurrentHashMap<>();
 
     /**

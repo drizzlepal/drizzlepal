@@ -5,6 +5,9 @@ import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValu
 /** 内容标识。 */
 public final class ContentIdDomainValueObj extends AbstractDomainValueObject {
 
+    /**
+     * 标识值，不能为空或空白
+     */
     private final String value;
 
     /**

@@ -10,15 +10,19 @@ import com.drizzlepal.domains.tool.domain.model.valueobject.ToolIdDomainValueObj
 /** 工具聚合：系统内置工具的元信息（编码/加解密/格式化/图片等）。 */
 public class ToolDomainAggregate extends AbstractAuditableAggregate {
 
+    /** 工具标识。 */
     private final ToolIdDomainValueObj id;
 
     /** 稳定工具编码（前端据以选择实现与后端执行器路由，唯一）。 */
     private final String code;
 
+    /** 工具名。 */
     private String name;
 
+    /** 描述。 */
     private String description;
 
+    /** 类别。 */
     private ToolCategoryDomainEnum category;
 
     /** 图标：内容管理附件引用（{@code att:<attachmentId>}）或外链 URL。 */
@@ -33,6 +37,7 @@ public class ToolDomainAggregate extends AbstractAuditableAggregate {
     /** 系统内置工具不可删除、编码不可变。 */
     private boolean builtIn;
 
+    /** 标签标识列表。 */
     private List<String> tagIds;
 
     /**

@@ -16,6 +16,7 @@ import com.drizzlepal.commons.ai.model.ToolDefinition;
  */
 public class ToolRegistry {
 
+    /** 工具映射，键为工具名称，值为工具实例。 */
     private final Map<String, Tool> tools = new LinkedHashMap<>();
 
     /**

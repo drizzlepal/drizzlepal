@@ -20,8 +20,10 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
  */
 public class CachingTagAppService implements TagAppService, ApplicationService {
 
+    /** 真实标签管理服务。 */
     private final TagAppService delegate;
 
+    /** 标签缓存端口。 */
     private final TagCacheAppPort tagItemCachePort;
 
     /**

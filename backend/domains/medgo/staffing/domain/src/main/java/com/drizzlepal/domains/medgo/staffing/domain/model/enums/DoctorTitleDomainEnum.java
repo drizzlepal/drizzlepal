@@ -14,6 +14,7 @@ public enum DoctorTitleDomainEnum implements DomainEnum {
     /** 住院医师。 */
     RESIDENT("住院医师");
 
+    /** 职称中文名。 */
     private final String label;
 
     DoctorTitleDomainEnum(String label) {

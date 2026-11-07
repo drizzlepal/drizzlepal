@@ -5,12 +5,16 @@ import com.drizzlepal.domains.common.application.model.ApplicationModel;
 /** 简历分页查询条件：页码/每页大小/关键字/状态。 */
 public class ResumeQueryAppModel implements ApplicationModel {
 
+    /** 页码（从 1 开始）。 */
     private final int page;
 
+    /** 每页大小。 */
     private final int size;
 
+    /** 关键字（匹配名称/目标岗位）。 */
     private final String keyword;
 
+    /** 简历状态，可空。 */
     private final String status;
 
     /**

@@ -25,10 +25,14 @@ import org.slf4j.LoggerFactory;
  */
 public class ModelCatalogService {
 
+    /** 日志记录器 */
     private static final Logger log = LoggerFactory.getLogger(ModelCatalogService.class);
 
+    /** 模型发现服务 */
     private final ModelDiscoveryService discoveryService;
+    /** AI 模块配置属性 */
     private final AiProperties properties;
+    /** JSON 序列化器 */
     private final ObjectMapper objectMapper;
 
     /**

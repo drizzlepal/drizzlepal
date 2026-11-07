@@ -8,11 +8,17 @@ public class TagCategoryTreeNodeRpcApiResult implements RpcApiResult {
 
     private static final long serialVersionUID = 1L;
 
+    /** 标识。 */
     private final String id;
+    /** 名称。 */
     private final String name;
+    /** 父节点标识。 */
     private final String parentId;
+    /** 排序值。 */
     private final int sort;
+    /** 描述。 */
     private final String description;
+    /** 子节点列表。 */
     private final List<TagCategoryTreeNodeRpcApiResult> children;
 
     /**

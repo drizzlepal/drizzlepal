@@ -8,22 +8,49 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 /** 更新医生命令。 */
 public class UpdateDoctorAppDto implements ApplicationDto {
 
+    /**
+     * 医生标识
+     */
     private final String id;
 
+    /**
+     * 科室标识
+     */
     private final String deptId;
 
+    /**
+     * 医生姓名
+     */
     private final String name;
 
+    /**
+     * 医生职称
+     */
     private final DoctorTitleDomainEnum title;
 
+    /**
+     * 擅长技能
+     */
     private final List<String> skills;
 
+    /**
+     * 医生简介
+     */
     private final String intro;
 
+    /**
+     * 头像地址
+     */
     private final String avatar;
 
+    /**
+     * 是否接诊
+     */
     private final boolean accepting;
 
+    /**
+     * 名医工作室标识
+     */
     private final String studioId;
 
     /**

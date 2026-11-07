@@ -9,9 +9,21 @@ public class ContentTagRpcApiResult implements RpcApiResult {
 
     private static final long serialVersionUID = 1L;
 
+    /**
+     * 标签标识
+     */
     private final String id;
+    /**
+     * 标签名称
+     */
     private final String name;
+    /**
+     * 所属类别标识列表（可同时属于多个类别）
+     */
     private final List<String> categoryIds;
+    /**
+     * 标签颜色
+     */
     private final String color;
 
     /**

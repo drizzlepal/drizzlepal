@@ -4,6 +4,7 @@ import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValu
 
 public class DataPermissionPolicyIdDomainValueObj extends AbstractDomainValueObject {
 
+    /** 数据权限策略 ID 值。 */
     private final String value;
 
     /**

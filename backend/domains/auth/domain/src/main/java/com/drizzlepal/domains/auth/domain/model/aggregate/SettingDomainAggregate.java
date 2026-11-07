@@ -10,23 +10,31 @@ import com.drizzlepal.domains.common.domain.model.aggregate.AbstractAuditableAgg
 /** 设置项聚合根。 */
 public class SettingDomainAggregate extends AbstractAuditableAggregate {
 
+    /** 设置项 ID。 */
     private final SettingIdDomainValueObj id;
 
+    /** 设置项编码。 */
     private final SettingCodeDomainValueObj code;
 
+    /** 设置项名称。 */
     private String name;
 
+    /** 设置项描述。 */
     private String description;
 
+    /** 设置项类型。 */
     private final SettingTypeDomainEnum settingType;
 
     /** SELECT 类型的选项列表，JSON 字符串格式 */
     private String options;
 
+    /** 占位提示文本。 */
     private String placeholder;
 
+    /** 是否必填。 */
     private boolean required;
 
+    /** 排序值。 */
     private int sort;
 
     /** 关联的标签 ID 列表（内存态，不持久化到 setting 表） */

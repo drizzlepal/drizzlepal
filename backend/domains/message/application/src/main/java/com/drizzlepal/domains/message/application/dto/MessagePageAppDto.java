@@ -5,12 +5,24 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 /** 查询我的消息分页命令。 */
 public class MessagePageAppDto implements ApplicationDto {
 
+    /**
+     * 页码，从 1 开始
+     */
     private final int page;
 
+    /**
+     * 每页大小
+     */
     private final int size;
 
+    /**
+     * 已读状态过滤标志，不传则查全部
+     */
     private final Boolean readStatus;
 
+    /**
+     * 关联业务 ID，按此过滤消息
+     */
     private final String relatedId;
 
     /**

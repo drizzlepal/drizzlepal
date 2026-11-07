@@ -6,18 +6,25 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 public class UpdateTagAppDto implements ApplicationDto {
 
+    /** 标签ID。 */
     private final String id;
 
+    /** 标签名称。 */
     private final String name;
 
+    /** URL 友好标识（可空）。 */
     private final String slug;
 
+    /** 所属类别ID列表（至少一个）。 */
     private final List<String> categoryIds;
 
+    /** 标签颜色。 */
     private final String color;
 
+    /** 描述。 */
     private final String description;
 
+    /** 别名列表（可空，全局唯一）。 */
     private final List<String> aliases;
 
     /**

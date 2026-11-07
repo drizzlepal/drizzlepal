@@ -5,12 +5,16 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 /** 更新自定义简历模板命令。 */
 public class UpdateTemplateAppDto implements ApplicationDto {
 
+    /** 模板 ID。 */
     private final String id;
 
+    /** 模板名称。 */
     private final String name;
 
+    /** 模板描述。 */
     private final String description;
 
+    /** 布局 JSON 字符串。 */
     private final String layout;
 
     /**

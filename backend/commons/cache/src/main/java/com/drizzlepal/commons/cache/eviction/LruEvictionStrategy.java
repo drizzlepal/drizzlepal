@@ -9,6 +9,9 @@ import java.util.Map;
  */
 public class LruEvictionStrategy implements EvictionStrategy {
 
+    /**
+     * 记录键访问先后顺序的映射，键为缓存键，值为上次访问时刻，LRU 淘汰时取最早访问者。
+     */
     private final Map<String, Long> accessOrder;
 
     /** 构造 LRU 策略。 */

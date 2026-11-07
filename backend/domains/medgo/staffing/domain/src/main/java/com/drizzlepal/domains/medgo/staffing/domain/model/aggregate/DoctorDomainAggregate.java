@@ -11,26 +11,37 @@ import com.drizzlepal.domains.medgo.staffing.domain.model.valueobject.DoctorIdDo
 /** 医生聚合。 */
 public class DoctorDomainAggregate extends AbstractAuditableAggregate {
 
+    /** 医生标识。 */
     private final DoctorIdDomainValueObj id;
 
+    /** 科室标识。 */
     private final String deptId;
 
+    /** 医生姓名。 */
     private String name;
 
+    /** 医生职称。 */
     private DoctorTitleDomainEnum title;
 
+    /** 擅长技能。 */
     private List<String> skills;
 
+    /** 医生简介。 */
     private String intro;
 
+    /** 头像地址。 */
     private String avatar;
 
+    /** 医生评分。 */
     private BigDecimal rating;
 
+    /** 浏览次数。 */
     private int browseCount;
 
+    /** 是否接诊。 */
     private boolean accepting;
 
+    /** 名医工作室标识。 */
     private String studioId;
 
     /**

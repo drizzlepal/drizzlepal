@@ -10,18 +10,39 @@ import java.util.Map;
 /** 端口聚合。 */
 public class PortDomainAggregate extends AbstractAuditableAggregate {
 
+    /**
+     * 端口标识
+     */
     private final PortIdDomainValueObj id;
 
+    /**
+     * 端口名称
+     */
     private String name;
 
+    /**
+     * 端口代码
+     */
     private String code;
 
+    /**
+     * 端口类型
+     */
     private PortTypeDomainEnum type;
 
+    /**
+     * 端口分类
+     */
     private PortCategoryDomainEnum category;
 
+    /**
+     * 配置 JSON
+     */
     private String configJson;
 
+    /**
+     * 是否启用
+     */
     private Boolean enabled;
 
     /**

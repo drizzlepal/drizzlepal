@@ -15,6 +15,7 @@ import ch.qos.logback.core.util.OptionHelper;
  */
 public final class LogOutputStrategies {
 
+    /** 日志输出策略注册表，按策略名缓存策略实例。 */
     private static final Map<String, LogOutputStrategy> REGISTRY = new ConcurrentHashMap<>();
 
     private LogOutputStrategies() {}

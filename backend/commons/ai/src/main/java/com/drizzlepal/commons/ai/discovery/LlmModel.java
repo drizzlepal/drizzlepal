@@ -11,46 +11,66 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class LlmModel {
 
+    /** 模型 ID */
     private String id;
+    /** 模型显示名称 */
     private String name;
+    /** 模型描述 */
     private String description;
+    /** 是否支持附件（多模态输入） */
     private boolean attachment;
+    /** 是否支持推理模式 */
     private boolean reasoning;
 
+    /** 是否支持工具调用 */
     @JsonProperty("tool_call")
     private boolean toolCall;
 
+    /** 是否支持 temperature 参数 */
     private boolean temperature;
 
+    /** 发布日期 */
     @JsonProperty("release_date")
     private String releaseDate;
 
+    /** 最后更新日期 */
     @JsonProperty("last_updated")
     private String lastUpdated;
 
+    /** 输入/输出模态 */
     private Modalities modalities;
 
+    /** 是否开放权重 */
     @JsonProperty("open_weights")
     private boolean openWeights;
 
+    /** 额度限制 */
     private Limit limit;
+    /** 模型系列 */
     private String family;
+    /** 知识截止日期 */
     private String knowledge;
 
+    /** 是否支持结构化输出 */
     @JsonProperty("structured_output")
     private boolean structuredOutput;
 
+    /** 推理选项列表 */
     @JsonProperty("reasoning_options")
     private List<ReasoningOption> reasoningOptions;
 
+    /** Token 成本信息 */
     private Cost cost;
+    /** 模型状态 */
     private String status;
 
     // --- 嵌套类型 ---
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class Modalities {
+        /** 输入模态列表 */
         private List<String> input;
+        /** 输出模态列表 */
         private List<String> output;
 
         public List<String> getInput() {
@@ -72,8 +92,11 @@ public class LlmModel {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class Limit {
+        /** 上下文窗口大小 */
         private long context;
+        /** 输入 Token 额度 */
         private long input;
+        /** 输出 Token 额度 */
         private long output;
 
         public long getContext() {
@@ -103,9 +126,13 @@ public class LlmModel {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class ReasoningOption {
+        /** 推理类型 */
         private String type;
+        /** 推理类型可选值 */
         private List<String> values;
+        /** 最小推理 budget */
         private Integer min;
+        /** 最大推理 budget */
         private Integer max;
 
         public String getType() {
@@ -143,12 +170,16 @@ public class LlmModel {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class Cost {
+        /** 输入 Token 单价 */
         private double input;
+        /** 输出 Token 单价 */
         private double output;
 
+        /** 缓存读 Token 单价 */
         @JsonProperty("cache_read")
         private Double cacheRead;
 
+        /** 缓存写 Token 单价 */
         @JsonProperty("cache_write")
         private Double cacheWrite;
 

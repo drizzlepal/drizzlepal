@@ -19,16 +19,22 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode(callSuper = true)
 public class ProviderDomainAggregate extends AbstractAuditableAggregate {
 
+    /** 提供商 ID。 */
     private ProviderIdDomainValueObj id;
 
+    /** 提供商名称。 */
     private String name;
 
+    /** 服务基础地址。 */
     private String baseUrl;
 
+    /** 密文 api_key。 */
     private String apiKeyEncrypted;
 
+    /** 默认模型。 */
     private String defaultModel;
 
+    /** 是否启用。 */
     private Boolean enabled;
 
     /**

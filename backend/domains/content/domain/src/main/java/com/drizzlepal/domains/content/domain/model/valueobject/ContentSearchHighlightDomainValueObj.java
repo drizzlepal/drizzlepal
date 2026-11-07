@@ -5,12 +5,24 @@ import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValu
 /** 内容全文检索高亮片段。 */
 public final class ContentSearchHighlightDomainValueObj extends AbstractDomainValueObject {
 
+    /**
+     * 标题高亮
+     */
     private final String title;
 
+    /**
+     * 摘要高亮
+     */
     private final String summary;
 
+    /**
+     * 正文高亮
+     */
     private final String body;
 
+    /**
+     * 附件文本高亮
+     */
     private final String attachmentText;
 
     /**

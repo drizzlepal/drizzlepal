@@ -9,22 +9,31 @@ import java.time.LocalDateTime;
  */
 public class LoginLogQueryDomainValueObj implements DomainValueObject {
 
+    /** 分页页码，从 1 开始。 */
     private final int page;
 
+    /** 分页大小，每页记录数。 */
     private final int size;
 
+    /** 开始时间（含），为空则不过滤。 */
     private final LocalDateTime timeFrom;
 
+    /** 结束时间（含），为空则不过滤。 */
     private final LocalDateTime timeTo;
 
+    /** 登录事件类型过滤条件。 */
     private final String eventType;
 
+    /** 登录标识（账号/手机号等）过滤条件。 */
     private final String identifier;
 
+    /** 终端类型过滤条件。 */
     private final String terminal;
 
+    /** 链路 ID 过滤条件。 */
     private final String traceId;
 
+    /** 关键字过滤条件。 */
     private final String keyword;
 
     public LoginLogQueryDomainValueObj(int page, int size, LocalDateTime timeFrom, LocalDateTime timeTo,

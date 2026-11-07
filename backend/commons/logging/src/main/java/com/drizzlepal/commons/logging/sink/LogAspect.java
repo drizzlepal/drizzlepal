@@ -32,6 +32,7 @@ import io.swagger.v3.oas.annotations.Operation;
 @Component
 public class LogAspect {
 
+    /** 操作审计策略检查器，用于判断是否应记录操作审计日志。 */
     private RecordPolicyChecker recordPolicyChecker;
 
     public LogAspect(RecordPolicyChecker recordPolicyChecker) {
@@ -134,8 +135,10 @@ public class LogAspect {
         return false;
     }
 
+    /** 是否存在 Servlet 容器类（jakarta.servlet.http.HttpServletRequest）。 */
     private static final boolean SERVLET_PRESENT = ClassUtils.isPresent("jakarta.servlet.http.HttpServletRequest",
             LogAspect.class.getClassLoader());
+    /** 是否存在 Dubbo 类（org.apache.dubbo.rpc.RpcContext）。 */
     private static final boolean DUBBO_PRESENT = ClassUtils.isPresent("org.apache.dubbo.rpc.RpcContext",
             LogAspect.class.getClassLoader());
 

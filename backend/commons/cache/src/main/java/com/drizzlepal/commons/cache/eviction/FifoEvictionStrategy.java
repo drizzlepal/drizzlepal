@@ -9,6 +9,9 @@ import java.util.Set;
  */
 public class FifoEvictionStrategy implements EvictionStrategy {
 
+    /**
+     * 记录键写入先后顺序的集合，FIFO 淘汰时取队首作为候选。
+     */
     private final Set<String> insertionOrder = new LinkedHashSet<>();
 
     /** 构造 FIFO 策略。 */

@@ -19,10 +19,19 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
  */
 public class PortAppServiceImpl implements PortAppService, ApplicationService {
 
+    /**
+     * 端口仓储
+     */
     private final PortRepositoryDomainRepository portRepository;
 
+    /**
+     * 端口类型注册应用端口
+     */
     private final PortTypeRegistryAppPort portTypeRegistry;
 
+    /**
+     * 事务端口
+     */
     private final TransactionPort transactionPort;
 
     public PortAppServiceImpl(PortRepositoryDomainRepository portRepository, PortTypeRegistryAppPort portTypeRegistry,

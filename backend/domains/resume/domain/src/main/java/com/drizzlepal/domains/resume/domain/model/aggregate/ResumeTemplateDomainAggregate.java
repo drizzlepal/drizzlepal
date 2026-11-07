@@ -6,16 +6,34 @@ import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeTemplateIdDo
 /** 简历模板聚合：布局 JSON + 展示配置；内置模板归属用户为空且 builtin 为 true，不可修改。 */
 public class ResumeTemplateDomainAggregate extends AbstractAuditableAggregate {
 
+    /**
+     * 模板标识
+     */
     private final ResumeTemplateIdDomainValueObj id;
 
+    /**
+     * 归属用户标识；内置模板为 null
+     */
     private final String ownerId;
 
+    /**
+     * 模板名称
+     */
     private String name;
 
+    /**
+     * 模板描述
+     */
     private String description;
 
+    /**
+     * 布局 JSON 字符串
+     */
     private String layoutJson;
 
+    /**
+     * 是否内置模板
+     */
     private boolean builtin;
 
     /**

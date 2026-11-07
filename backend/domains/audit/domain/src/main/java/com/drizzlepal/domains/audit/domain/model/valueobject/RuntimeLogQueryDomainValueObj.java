@@ -9,22 +9,31 @@ import java.time.LocalDateTime;
  */
 public class RuntimeLogQueryDomainValueObj implements DomainValueObject {
 
+    /** 分页页码，从 1 开始。 */
     private final int page;
 
+    /** 分页大小，每页记录数。 */
     private final int size;
 
+    /** 开始时间（含），为空则不过滤。 */
     private final LocalDateTime timeFrom;
 
+    /** 结束时间（含），为空则不过滤。 */
     private final LocalDateTime timeTo;
 
+    /** 日志级别过滤条件，如 WARN/ERROR。 */
     private final String level;
 
+    /** 服务名过滤条件。 */
     private final String service;
 
+    /** 链路 ID 过滤条件。 */
     private final String traceId;
 
+    /** 日志器关键字过滤条件。 */
     private final String loggerKeyword;
 
+    /** 消息关键字过滤条件。 */
     private final String messageKeyword;
 
     public RuntimeLogQueryDomainValueObj(int page, int size, LocalDateTime timeFrom, LocalDateTime timeTo,

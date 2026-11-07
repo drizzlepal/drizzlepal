@@ -10,16 +10,22 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.SessionIdDomainValue
 
 public class RefreshTokenDomainAggregate extends AbstractAuditableAggregate {
 
+    /** 刷新令牌 ID。 */
     private RefreshTokenIdDomainValueObj id;
 
+    /** 关联会话 ID。 */
     private SessionIdDomainValueObj sessionId;
 
+    /** 令牌哈希值。 */
     private String tokenHash;
 
+    /** 过期时间。 */
     private LocalDateTime expiresAt;
 
+    /** 上一轮令牌 ID。 */
     private RefreshTokenIdDomainValueObj rotatedFromId;
 
+    /** 撤销时间。 */
     private LocalDateTime revokedAt;
 
     /**

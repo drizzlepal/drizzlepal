@@ -7,6 +7,9 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 /** 标记全部已读命令，可选指定消息 ID 列表。 */
 public class MessageReadAllAppDto implements ApplicationDto {
 
+    /**
+     * 可选消息 ID 列表，为空或 null 表示标记当前用户全部未读消息
+     */
     private final List<String> messageIds;
 
     /**

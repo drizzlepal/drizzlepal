@@ -14,6 +14,7 @@ import com.drizzlepal.commons.logging.sink.LogOutputStrategy;
  */
 public class LogOutputStrategyBeanRegistrar implements SmartInitializingSingleton {
 
+    /** 容器中所有的 LogOutputStrategy Bean 列表，用于批量注册。 */
     private final List<LogOutputStrategy> strategies;
 
     public LogOutputStrategyBeanRegistrar(List<LogOutputStrategy> strategies) {

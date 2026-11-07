@@ -2,8 +2,14 @@ package com.drizzlepal.domains.common.domain.repository;
 
 public class Pageable {
 
+    /**
+     * 当前页码（从 1 开始）。
+     */
     private final int page;
 
+    /**
+     * 每页大小。
+     */
     private final int size;
 
     public Pageable(int page, int size) {

@@ -6,20 +6,44 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 /** 站内消息响应 DTO。 */
 public class MessageAppDto implements ApplicationDto {
 
+    /**
+     * 消息主键 ID
+     */
     private final String id;
 
+    /**
+     * 接收方用户 ID
+     */
     private final String receiverId;
 
+    /**
+     * 发送方用户 ID
+     */
     private final String senderId;
 
+    /**
+     * 消息内容
+     */
     private final String content;
 
+    /**
+     * 消息类型
+     */
     private final String type;
 
+    /**
+     * 是否已读
+     */
     private final Boolean readStatus;
 
+    /**
+     * 关联业务主键 ID
+     */
     private final String relatedId;
 
+    /**
+     * 创建时间
+     */
     private final LocalDateTime createdAt;
 
     /**

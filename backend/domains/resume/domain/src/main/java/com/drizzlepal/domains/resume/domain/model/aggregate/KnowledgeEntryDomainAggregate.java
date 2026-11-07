@@ -9,20 +9,44 @@ import com.drizzlepal.domains.resume.domain.model.valueobject.KnowledgeEntryIdDo
 /** 知识条目聚合：个人知识沉淀，可被多个技能引用。 */
 public class KnowledgeEntryDomainAggregate extends AbstractAuditableAggregate {
 
+    /**
+     * 默认正文格式
+     */
     private static final String DEFAULT_BODY_FORMAT = "MARKDOWN";
 
+    /**
+     * 知识条目标识
+     */
     private final KnowledgeEntryIdDomainValueObj id;
 
+    /**
+     * 归属用户标识
+     */
     private final String ownerId;
 
+    /**
+     * 标题
+     */
     private String title;
 
+    /**
+     * 摘要
+     */
     private String summary;
 
+    /**
+     * 正文
+     */
     private String body;
 
+    /**
+     * 正文格式
+     */
     private String bodyFormat;
 
+    /**
+     * 关联技能标识列表
+     */
     private List<String> skillIds;
 
     /**

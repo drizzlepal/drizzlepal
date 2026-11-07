@@ -38,9 +38,8 @@
             <property name="severity" value="warning" />
         </module>
 
-        <!-- 公开/受保护字段必须有 Javadoc（package 级别） -->
+        <!-- 所有可见度字段必须有 Javadoc（包含 private） -->
         <module name="JavadocVariable">
-            <property name="scope" value="package" />
             <property name="severity" value="error" />
         </module>
 

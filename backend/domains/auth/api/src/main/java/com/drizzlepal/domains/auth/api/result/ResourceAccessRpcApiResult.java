@@ -8,30 +8,69 @@ public class ResourceAccessRpcApiResult implements RpcApiResult {
 
     private static final long serialVersionUID = 1L;
 
+    /**
+     * 是否已授权访问该资源。
+     */
     private final boolean granted;
 
+    /**
+     * 是否已配置数据范围策略。
+     */
     private final boolean scopeConfigured;
 
+    /**
+     * 是否仅允许访问自有数据。
+     */
     private final boolean selfOnly;
 
+    /**
+     * 标签类别白名单，命中即允许访问对应类别资源。
+     */
     private final List<String> categoryWhitelist;
 
+    /**
+     * 标签类别黑名单，命中即拒绝访问对应类别资源。
+     */
     private final List<String> categoryBlacklist;
 
+    /**
+     * 标签白名单，命中即允许访问对应标签资源。
+     */
     private final List<String> tagWhitelist;
 
+    /**
+     * 标签黑名单，命中即拒绝访问对应标签资源。
+     */
     private final List<String> tagBlacklist;
 
+    /**
+     * 组织白名单，命中即允许访问对应组织资源。
+     */
     private final List<String> organizationWhitelist;
 
+    /**
+     * 组织黑名单，命中即拒绝访问对应组织资源。
+     */
     private final List<String> organizationBlacklist;
 
+    /**
+     * 所有者白名单，命中即允许访问对应所有者资源。
+     */
     private final List<String> ownerWhitelist;
 
+    /**
+     * 所有者黑名单，命中即拒绝访问对应所有者资源。
+     */
     private final List<String> ownerBlacklist;
 
+    /**
+     * 资源类型白名单，命中即允许访问对应类型资源。
+     */
     private final List<String> resourceTypeWhitelist;
 
+    /**
+     * 资源类型黑名单，命中即拒绝访问对应类型资源。
+     */
     private final List<String> resourceTypeBlacklist;
 
     /**

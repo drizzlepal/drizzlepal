@@ -25,6 +25,7 @@ import ch.qos.logback.classic.Logger;
  */
 public final class LogUtils {
 
+    /** 堆栈回溯时需跳过的自身类集合，避免将工具类自身误判为调用方。 */
     private static final Set<Class<?>> SELF_FRAMES = Set.of(LogUtils.class);
 
     private LogUtils() {}

@@ -6,6 +6,7 @@ import java.util.Objects;
 
 public class PermissionIdDomainValueObj extends AbstractDomainValueObject {
 
+    /** 权限 ID 值。 */
     private final String value;
 
     /**

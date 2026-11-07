@@ -12,30 +12,69 @@ public class ShiftBookingInfoRpcApiResult implements RpcApiResult {
 
     private static final long serialVersionUID = 1L;
 
+    /**
+     * 号源排班标识
+     */
     private String shiftId;
 
+    /**
+     * 医生标识
+     */
     private String doctorId;
 
+    /**
+     * 医生姓名
+     */
     private String doctorName;
 
+    /**
+     * 医生职称
+     */
     private String doctorTitle;
 
+    /**
+     * 科室标识
+     */
     private String deptId;
 
+    /**
+     * 科室名称
+     */
     private String deptName;
 
+    /**
+     * 出诊日期
+     */
     private LocalDate date;
 
+    /**
+     * 出诊午别
+     */
     private String period;
 
+    /**
+     * 时段描述
+     */
     private String timeRange;
 
+    /**
+     * 挂号费用
+     */
     private BigDecimal fee;
 
+    /**
+     * 总号源数
+     */
     private int totalQuota;
 
+    /**
+     * 已约号源数
+     */
     private int bookedQuota;
 
+    /**
+     * 排班状态
+     */
     private String status;
 
     /**

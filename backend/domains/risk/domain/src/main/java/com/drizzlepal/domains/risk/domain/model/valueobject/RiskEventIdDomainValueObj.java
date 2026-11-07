@@ -7,6 +7,7 @@ import java.util.Objects;
 /** 风险事件 ID 值对象。 */
 public class RiskEventIdDomainValueObj extends AbstractDomainValueObject {
 
+    /** 风险事件 ID 值。 */
     private final String value;
 
     /** 构造风控事件 ID。 */

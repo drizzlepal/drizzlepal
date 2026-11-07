@@ -7,6 +7,7 @@ import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValu
 /** 医生标识。 */
 public final class DoctorIdDomainValueObj extends AbstractDomainValueObject {
 
+    /** 标识值。 */
     private final String value;
 
     /**

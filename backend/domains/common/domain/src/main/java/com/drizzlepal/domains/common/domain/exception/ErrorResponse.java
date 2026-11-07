@@ -10,12 +10,24 @@ package com.drizzlepal.domains.common.domain.exception;
  */
 public class ErrorResponse {
 
+    /**
+     * 错误代码，由异常处理器统一映射。
+     */
     private final String code;
 
+    /**
+     * 错误类型，标识异常所属层级或业务品类。
+     */
     private final String type;
 
+    /**
+     * 错误消息，面向最终用户的可读说明。
+     */
     private final String message;
 
+    /**
+     * 链路追踪 ID，用于定位请求与问题排查。
+     */
     private final String traceId;
 
     public ErrorResponse(String code, String type, String message, String traceId) {

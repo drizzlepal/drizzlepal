@@ -10,18 +10,25 @@ import com.drizzlepal.domains.common.domain.model.aggregate.AbstractAuditableAgg
 
 public class OrganizationDomainAggregate extends AbstractAuditableAggregate {
 
+    /** 组织 ID。 */
     private OrganizationIdDomainValueObj id;
 
+    /** 组织名称。 */
     private String name;
 
+    /** 父组织 ID（顶层组织可为空）。 */
     private OrganizationIdDomainValueObj parentId;
 
+    /** 排序值。 */
     private Integer sort;
 
+    /** 组织状态。 */
     private OrganizationStatusDomainEnum status;
 
+    /** 描述。 */
     private String description;
 
+    /** 标签 ID 列表。 */
     private List<String> tagIds;
 
     /**

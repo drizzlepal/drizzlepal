@@ -26,9 +26,21 @@ import java.util.stream.Collectors;
 /** 会话管理服务实现。 */
 public class SessionAppServiceImpl implements SessionAppService {
 
+    /**
+     * 会话仓储
+     */
     private final SessionRepositoryDomainRepository sessionRepository;
+    /**
+     * 消息仓储
+     */
     private final ChatMessageRepositoryDomainRepository messageRepository;
+    /**
+     * 授权端口
+     */
     private final AgenticAuthorizationAppPort authorizationPort;
+    /**
+     * 领域日志
+     */
     private final DomainLogger domainLogger;
 
     /**

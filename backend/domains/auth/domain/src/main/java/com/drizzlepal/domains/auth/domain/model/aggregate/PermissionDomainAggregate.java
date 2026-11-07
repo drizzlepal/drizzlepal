@@ -8,10 +8,13 @@ import java.util.Set;
 
 public class PermissionDomainAggregate extends AbstractAuditableAggregate {
 
+    /** 权限 ID。 */
     private PermissionIdDomainValueObj id;
 
+    /** 权限名称。 */
     private String name;
 
+    /** 关联资源 ID 集合。 */
     private Set<ResourceIdDomainValueObj> resourceIds;
 
     /**

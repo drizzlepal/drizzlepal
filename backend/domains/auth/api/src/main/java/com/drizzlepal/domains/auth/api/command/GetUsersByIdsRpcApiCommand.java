@@ -9,6 +9,9 @@ public class GetUsersByIdsRpcApiCommand implements RpcApiCommand {
 
     private static final long serialVersionUID = 1L;
 
+    /**
+     * 用户 ID 列表，用于批量查询用户。
+     */
     private final List<String> userIds;
 
     /**

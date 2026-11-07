@@ -22,22 +22,49 @@ import com.drizzlepal.commons.cache.eviction.EvictionStrategyFactory;
  */
 public class LocalCache implements Cache {
 
+    /**
+     * 缓存规格（容量、过期时间、淘汰策略等）。
+     */
     private final LocalCacheConfig config;
 
+    /**
+     * 缓存淘汰策略实例（LRU/LFU/FIFO/TTL 之一）。
+     */
     private final EvictionStrategy strategy;
 
+    /**
+     * 缓存存储，key 为缓存键，value 为条目 Entry。
+     */
     private final ConcurrentMap<String, Entry> store = new ConcurrentHashMap<>();
 
+    /**
+     * 缓存命中次数计数器。
+     */
     private final LongAdder hits = new LongAdder();
 
+    /**
+     * 缓存未命中次数计数器。
+     */
     private final LongAdder misses = new LongAdder();
 
+    /**
+     * 缓存淘汰次数计数器。
+     */
     private final LongAdder evictions = new LongAdder();
 
+    /**
+     * 回源加载成功次数计数器。
+     */
     private final AtomicLong loadSuccess = new AtomicLong();
 
+    /**
+     * 回源加载失败次数计数器。
+     */
     private final AtomicLong loadFailure = new AtomicLong();
 
+    /**
+     * 容量淘汰操作的互斥锁，保证淘汰与同 key 回源串行。
+     */
     private final ReentrantLock evictionLock = new ReentrantLock();
 
     /**
@@ -219,6 +246,9 @@ public class LocalCache implements Cache {
         return internedMonitor.computeIfAbsent(key, unused -> new Object());
     }
 
+    /**
+     * 按 key 互斥的监视器池，用于同 key 并发回源时只允许一次回源（防击穿）。
+     */
     private final ConcurrentMap<String, Object> internedMonitor = new ConcurrentHashMap<>();
 
     @SuppressWarnings("unchecked")
@@ -231,8 +261,14 @@ public class LocalCache implements Cache {
 
     private static final class Entry {
 
+        /**
+         * 缓存存储的值。
+         */
         private final Object value;
 
+        /**
+         * 条目过期时刻（毫秒时间戳），0 表示不过期。
+         */
         private volatile long expireAtMillis;
 
         private Entry(Object value, long expireAtMillis) {

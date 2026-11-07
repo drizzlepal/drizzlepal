@@ -7,8 +7,14 @@ import com.drizzlepal.domains.common.domain.exception.DomainException;
  */
 public class PortExecutionExceptionDomainException extends DomainException {
 
+    /**
+     * 错误码
+     */
     private final String errorCode;
 
+    /**
+     * 详细信息
+     */
     private final String details;
 
     /**

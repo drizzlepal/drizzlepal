@@ -28,10 +28,14 @@ import org.slf4j.LoggerFactory;
  */
 public class ModelRegistry {
 
+    /** 日志记录器 */
     private static final Logger log = LoggerFactory.getLogger(ModelRegistry.class);
+    /** models.dev 元数据接口地址 */
     private static final String MODELS_DEV_API = "https://models.dev/api.json";
 
+    /** JSON 序列化器 */
     private final ObjectMapper objectMapper;
+    /** HTTP 客户端（用于调用 models.dev 接口） */
     private final java.net.http.HttpClient httpClient;
 
     /** provider ID -> (model ID -> LlmModel) */

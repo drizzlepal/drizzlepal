@@ -8,12 +8,16 @@ import com.drizzlepal.domains.common.domain.model.valueobject.DomainValueObject;
  */
 public class BackupObjectEntryDomainValueObj implements DomainValueObject {
 
+    /** 备份对象所属存储桶名。 */
     private final String bucket;
 
+    /** 备份对象键（对象在桶中的路径/名称）。 */
     private final String objectKey;
 
+    /** 对象内容类型（MIME 类型）。 */
     private final String contentType;
 
+    /** 对象字节大小。 */
     private final long size;
 
     public BackupObjectEntryDomainValueObj(String bucket, String objectKey, String contentType,

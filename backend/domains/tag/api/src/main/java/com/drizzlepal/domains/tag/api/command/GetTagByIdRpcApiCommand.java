@@ -6,6 +6,7 @@ public class GetTagByIdRpcApiCommand implements RpcApiCommand {
 
     private static final long serialVersionUID = 1L;
 
+    /** 标签标识。 */
     private final String id;
 
     public GetTagByIdRpcApiCommand(String id) {

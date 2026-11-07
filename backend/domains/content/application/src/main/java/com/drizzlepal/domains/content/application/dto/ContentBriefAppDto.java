@@ -5,9 +5,13 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 /** 内容摘要结果（供跨域装配，不含正文与附件）。 */
 public class ContentBriefAppDto implements ApplicationDto {
 
+    /** 内容ID。 */
     private final String id;
+    /** 标题。 */
     private final String title;
+    /** 内容类型。 */
     private final String type;
+    /** 内容状态。 */
     private final String status;
 
     /**

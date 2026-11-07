@@ -6,12 +6,24 @@ import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValu
 /** 内容公开分享链接。 */
 public final class ContentShareDomainValueObj extends AbstractDomainValueObject {
 
+    /**
+     * 分享令牌
+     */
     private final String token;
 
+    /**
+     * 内容标识
+     */
     private final String contentId;
 
+    /**
+     * 过期时间，为 null 表示永不过期
+     */
     private final LocalDateTime expiresAt;
 
+    /**
+     * 创建时间
+     */
     private final LocalDateTime createdAt;
 
     /**

@@ -6,14 +6,19 @@ import com.drizzlepal.domains.common.domain.model.aggregate.AbstractAuditableAgg
 /** 设置值实体。 */
 public class SettingValueDomainAggregate extends AbstractAuditableAggregate {
 
+    /** 设置值 ID。 */
     private final String id;
 
+    /** 关联设置项 ID。 */
     private final String settingId;
 
+    /** 设置范围类型。 */
     private final SettingScopeTypeDomainEnum scopeType;
 
+    /** 作用域 ID（用户级时为用户 ID，系统级可为空）。 */
     private final String scopeId;
 
+    /** 设置值。 */
     private String value;
 
     /**

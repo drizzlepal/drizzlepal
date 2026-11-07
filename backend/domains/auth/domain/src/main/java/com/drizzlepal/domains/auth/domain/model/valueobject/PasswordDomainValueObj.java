@@ -6,6 +6,7 @@ import com.drizzlepal.domains.auth.domain.port.PasswordEncoderDomainPort;
 
 public class PasswordDomainValueObj extends AbstractDomainValueObject {
 
+    /** 密码密文值。 */
     private String value;
 
     public PasswordDomainValueObj(String encode) {

@@ -7,6 +7,7 @@ import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValu
 /** 日程标识。 */
 public final class ScheduleIdDomainValueObj extends AbstractDomainValueObject {
 
+    /** 日程标识值。 */
     private final String value;
 
     /**

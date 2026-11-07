@@ -13,6 +13,7 @@ public enum RiskDecisionDomainEnum implements DomainEnum {
     /** 待核验。 */
     CHALLENGE("待核验");
 
+    /** 标签描述。 */
     private final String label;
 
     RiskDecisionDomainEnum(String label) {

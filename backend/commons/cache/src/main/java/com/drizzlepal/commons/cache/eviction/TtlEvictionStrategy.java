@@ -10,8 +10,14 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class TtlEvictionStrategy implements EvictionStrategy {
 
+    /**
+     * 键到过期时刻的索引映射，用于快速校验堆项是否已过期或被更新。
+     */
     private final Map<String, Long> expireIndex = new ConcurrentHashMap<>();
 
+    /**
+     * 按过期时刻排序的最小堆，堆顶为最早到期的条目，TTL 淘汰时优先淘汰。
+     */
     private final PriorityQueue<Map.Entry<String, Long>> heap = new PriorityQueue<>(
             Comparator.comparingLong(Map.Entry::getValue));
 

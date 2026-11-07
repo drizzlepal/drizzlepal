@@ -13,6 +13,9 @@ import org.apache.dubbo.config.AbstractServiceConfig;
 @AutoConfiguration
 public class RpcAutoConfiguration {
 
+    /**
+     * Dubbo 提供方默认过滤器链：先启用 drizzlepal 业务异常过滤器，再禁用 Dubbo 默认异常过滤器
+     */
     private static final String PROVIDER_FILTER_CHAIN = "-exception,drizzlepalExceptionFilter";
 
     @Bean

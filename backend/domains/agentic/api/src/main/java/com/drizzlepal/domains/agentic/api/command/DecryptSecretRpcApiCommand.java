@@ -9,6 +9,9 @@ public class DecryptSecretRpcApiCommand implements RpcApiCommand {
 
     private static final long serialVersionUID = 1L;
 
+    /**
+     * 待解密密文（Base64）
+     */
     private final String ciphertext;
 
     /**

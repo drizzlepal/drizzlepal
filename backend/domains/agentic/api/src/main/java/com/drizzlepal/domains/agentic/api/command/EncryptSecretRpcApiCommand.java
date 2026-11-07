@@ -9,6 +9,9 @@ public class EncryptSecretRpcApiCommand implements RpcApiCommand {
 
     private static final long serialVersionUID = 1L;
 
+    /**
+     * 待加密明文
+     */
     private final String plaintext;
 
     /**

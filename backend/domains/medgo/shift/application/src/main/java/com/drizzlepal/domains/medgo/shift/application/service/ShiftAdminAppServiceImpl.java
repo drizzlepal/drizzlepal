@@ -22,10 +22,19 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 /** 号源排班管理服务实现。 */
 public class ShiftAdminAppServiceImpl implements ShiftAdminAppService, ApplicationService {
 
+    /**
+     * 号源排班仓储
+     */
     private final DoctorShiftRepositoryDomainRepository doctorShiftRepository;
 
+    /**
+     * 科室查询端口
+     */
     private final StaffingQueryPortDomainPort staffingQueryPort;
 
+    /**
+     * 领域日志器
+     */
     private final DomainLogger domainLogger;
 
     public ShiftAdminAppServiceImpl(DoctorShiftRepositoryDomainRepository doctorShiftRepository,

@@ -6,14 +6,19 @@ import com.drizzlepal.domains.medgo.staffing.domain.model.valueobject.Department
 /** 医院科室聚合。 */
 public class DepartmentDomainAggregate extends AbstractAuditableAggregate {
 
+    /** 科室标识。 */
     private final DepartmentIdDomainValueObj id;
 
+    /** 科室名称。 */
     private String name;
 
+    /** 科室别名。 */
     private String alias;
 
+    /** 科室简介。 */
     private String description;
 
+    /** 排序值（越小越靠前）。 */
     private int sort;
 
     /**

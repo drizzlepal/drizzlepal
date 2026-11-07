@@ -9,6 +9,9 @@ import com.drizzlepal.commons.cache.api.CacheManager;
  */
 public class SpringCacheManagerAdapter implements org.springframework.cache.CacheManager {
 
+    /**
+     * 被适配的项目缓存管理器，所有缓存操作均委托给它。
+     */
     private final CacheManager delegate;
 
     /**
@@ -35,6 +38,9 @@ public class SpringCacheManagerAdapter implements org.springframework.cache.Cach
      */
     static final class SpringCacheAdapter implements org.springframework.cache.Cache {
 
+        /**
+         * 被适配的项目缓存实例，所有缓存操作均委托给它。
+         */
         private final Cache delegate;
 
         private SpringCacheAdapter(Cache delegate) {

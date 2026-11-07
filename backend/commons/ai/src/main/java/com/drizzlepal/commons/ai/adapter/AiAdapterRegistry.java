@@ -17,9 +17,12 @@ import org.slf4j.LoggerFactory;
  */
 public class AiAdapterRegistry {
 
+    /** 日志记录器 */
     private static final Logger log = LoggerFactory.getLogger(AiAdapterRegistry.class);
 
+    /** 按 provider type 索引的适配器映射 */
     private final Map<String, AiAdapter> adapterByType = new ConcurrentHashMap<>();
+    /** OpenAI 兼容兜底适配器 */
     private AiAdapter openAiFallback;
 
     /**

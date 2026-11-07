@@ -6,6 +6,7 @@ import java.util.Objects;
 
 public class UserIdDomainValueObj extends AbstractDomainValueObject {
 
+    /** 用户 ID 值。 */
     private final String value;
 
     /**

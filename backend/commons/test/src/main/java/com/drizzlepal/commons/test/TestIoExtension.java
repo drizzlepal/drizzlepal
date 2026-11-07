@@ -31,9 +31,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
  */
 public class TestIoExtension implements InvocationInterceptor {
 
+    /** Jackson 对象映射器，用于测试输入输出序列化。 */
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
+    /** 并发控制锁。 */
     private final Object lock = new Object();
+
+    /** 测试输入输出落盘文件路径。 */
     private final Path outputFile = Paths.get(System.getProperty("test.io.dir", "target/test-io"), "test-io.json");
 
     @Override

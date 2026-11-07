@@ -15,6 +15,7 @@ public enum RiskLevelDomainEnum implements DomainEnum {
     /** 极高风险。 */
     CRITICAL("极高风险");
 
+    /** 标签描述。 */
     private final String label;
 
     RiskLevelDomainEnum(String label) {

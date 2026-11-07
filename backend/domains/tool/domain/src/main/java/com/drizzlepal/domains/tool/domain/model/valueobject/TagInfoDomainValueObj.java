@@ -7,14 +7,19 @@ import java.util.List;
 /** 跨域标签数据（供工具聚合装配标签展示）。 */
 public final class TagInfoDomainValueObj implements DomainValueObject {
 
+    /** 标识。 */
     private final String id;
 
+    /** 名称。 */
     private final String name;
 
+    /** 所属类别标识列表。 */
     private final List<String> categoryIds;
 
+    /** 颜色。 */
     private final String color;
 
+    /** 描述。 */
     private final String description;
 
     /**

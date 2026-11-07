@@ -13,26 +13,37 @@ import com.drizzlepal.domains.schedule.domain.model.valueobject.ScheduleIdDomain
 /** 日程聚合。 */
 public class ScheduleDomainAggregate extends AbstractAuditableAggregate {
 
+    /** 日程标识。 */
     private final ScheduleIdDomainValueObj id;
 
+    /** 归属用户标识。 */
     private final String ownerId;
 
+    /** 标题。 */
     private String title;
 
+    /** 描述。 */
     private String description;
 
+    /** 开始时间。 */
     private LocalDateTime startTime;
 
+    /** 结束时间。 */
     private LocalDateTime endTime;
 
+    /** 是否全天。 */
     private boolean allDay;
 
+    /** 地点。 */
     private String location;
 
+    /** 优先级。 */
     private SchedulePriorityDomainEnum priority;
 
+    /** 状态。 */
     private ScheduleStatusDomainEnum status;
 
+    /** 关联标签标识列表。 */
     private List<String> tagIds;
 
     /**

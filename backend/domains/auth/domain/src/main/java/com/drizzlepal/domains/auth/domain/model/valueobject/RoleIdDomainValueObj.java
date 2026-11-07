@@ -6,6 +6,7 @@ import java.util.Objects;
 
 public class RoleIdDomainValueObj extends AbstractDomainValueObject {
 
+    /** 角色 ID 值。 */
     private final String value;
 
     /**

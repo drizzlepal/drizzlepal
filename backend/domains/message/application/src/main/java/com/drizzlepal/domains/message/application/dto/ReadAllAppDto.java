@@ -5,8 +5,14 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 /** 标记全部已读的结果。 */
 public class ReadAllAppDto implements ApplicationDto {
 
+    /**
+     * 是否成功
+     */
     private final boolean success;
 
+    /**
+     * 实际标记已读的记录数
+     */
     private final int processedCount;
 
     /**

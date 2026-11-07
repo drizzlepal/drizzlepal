@@ -37,7 +37,9 @@ public class ModelCatalog {
      */
     public static class ProviderModels {
 
+        /** Provider 名称 */
         private String name;
+        /** 该 Provider 下的模型列表 */
         private List<ModelInfo> models = new ArrayList<>();
 
         public ProviderModels() {}

@@ -5,14 +5,29 @@ import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValu
 /** 内容检索条件。 */
 public final class ContentSearchCriteriaDomainValueObj extends AbstractDomainValueObject {
 
+    /**
+     * 检索关键词
+     */
     private final String keyword;
 
+    /**
+     * 归属用户标识
+     */
     private final String ownerId;
 
+    /**
+     * 内容类型
+     */
     private final String type;
 
+    /**
+     * 页码
+     */
     private final int page;
 
+    /**
+     * 每页大小
+     */
     private final int size;
 
     /** 公开域限定：true 时仅检索 PUBLISHED + PUBLIC 文档，忽略 ownerId 过滤（匿名公开检索语义）。 */

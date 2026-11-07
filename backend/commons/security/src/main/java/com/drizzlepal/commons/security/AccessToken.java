@@ -7,14 +7,29 @@ import java.time.LocalDateTime;
  */
 public class AccessToken {
 
+    /**
+     * 用户 ID。
+     */
     private final String userId;
 
+    /**
+     * 会话 ID。
+     */
     private final String sessionId;
 
+    /**
+     * 用户名。
+     */
     private final String username;
 
+    /**
+     * 令牌签发时间。
+     */
     private final LocalDateTime issuedAt;
 
+    /**
+     * 令牌过期时间。
+     */
     private final LocalDateTime expiresAt;
 
     /**

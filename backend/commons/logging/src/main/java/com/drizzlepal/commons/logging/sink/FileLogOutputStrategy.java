@@ -31,23 +31,37 @@ import ch.qos.logback.core.util.OptionHelper;
  */
 public class FileLogOutputStrategy implements LogOutputStrategy {
 
+    /** 默认日志格式模板，无 Marker 时使用。 */
     private static final String BASE_PATTERN = "%d{yyyy-MM-dd HH:mm:ss.SSS} %5p [%domain%] "
             + "[%t] [%X{traceId:-}] %-40.40logger{39} : %m%n%ex";
+    /** 带 Marker 分类标识的日志格式模板。 */
     private static final String MARKER_PATTERN = "%d{yyyy-MM-dd HH:mm:ss.SSS} %5p [%domain%] [%marker] "
             + "[%t] [%X{traceId:-}] %-40.40logger{39} : %m%n%ex";
 
+    /** 日志域，用于日志目录隔离。 */
     private final String domain;
+    /** 日志根路径。 */
     private final String logPath;
+    /** 默认日志文件名，不含扩展名。 */
     private final String fileName;
+    /** 单个日志文件最大体积。 */
     private final String maxFileSize;
+    /** 保留的历史天数。 */
     private final int maxHistory;
+    /** 总滚动体积上限。 */
     private final String totalSizeCap;
+    /** 自定义日志格式模板，null 则使用内置默认格式。 */
     private final String pattern;
+    /** 日志文件字符集。 */
     private final String charset;
 
+    /** Logback 上下文。 */
     private Context context;
+    /** 解析后的日志目录，即 logPath/domain。 */
     private String dir;
+    /** 解析后的默认日志文件名。 */
     private String baseFileName;
+    /** 按文件名缓存的滚动文件 Appender 映射。 */
     private final Map<String, RollingFileAppender<ILoggingEvent>> delegates = new ConcurrentHashMap<>();
 
     /**

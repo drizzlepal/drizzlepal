@@ -54,13 +54,19 @@ import org.slf4j.LoggerFactory;
  */
 public class AiClient {
 
+    /** 日志记录器 */
     private static final Logger log = LoggerFactory.getLogger(AiClient.class);
+    /** Jackson 通用 Map 类型引用，用于反序列化 provider 原始响应 */
     private static final TypeReference<Map<String, Object>> MAP_TYPE = new TypeReference<>() {
     };
 
+    /** JDK HTTP 客户端 */
     private final HttpClient httpClient;
+    /** 适配器注册中心 */
     private final AiAdapterRegistry registry;
+    /** AI 模块配置属性 */
     private final AiProperties properties;
+    /** JSON 序列化/反序列化工具 */
     private final ObjectMapper objectMapper;
 
     /**

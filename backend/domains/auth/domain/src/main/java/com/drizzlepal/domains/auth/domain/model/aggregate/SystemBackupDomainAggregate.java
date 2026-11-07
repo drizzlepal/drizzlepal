@@ -8,20 +8,28 @@ import com.drizzlepal.domains.common.domain.model.aggregate.AbstractAuditableAgg
  */
 public class SystemBackupDomainAggregate extends AbstractAuditableAggregate {
 
+    /** 备份 ID。 */
     private final String id;
 
+    /** 对象存储键。 */
     private final String objectKey;
 
+    /** 备份文件名。 */
     private final String fileName;
 
+    /** 文件大小（字节）。 */
     private final long fileSize;
 
+    /** 备份表数量。 */
     private final int tableCount;
 
+    /** 备份行总数。 */
     private final long rowCount;
 
+    /** 备份包含的对象存储对象数量。 */
     private final int objectCount;
 
+    /** 备份包含的对象存储字节总数。 */
     private final long objectBytes;
 
     /**

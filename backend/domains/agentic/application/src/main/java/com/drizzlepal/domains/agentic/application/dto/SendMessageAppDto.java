@@ -5,10 +5,25 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 /** 发送消息命令。 */
 public class SendMessageAppDto implements ApplicationDto {
 
+    /**
+     * 会话ID
+     */
     private final String sessionId;
+    /**
+     * 提供商ID
+     */
     private final String providerId;
+    /**
+     * 模型
+     */
     private final String model;
+    /**
+     * 消息内容
+     */
     private final String content;
+    /**
+     * 用户ID
+     */
     private final String userId;
 
     /**

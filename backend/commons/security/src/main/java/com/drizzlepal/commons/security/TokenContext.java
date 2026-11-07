@@ -7,6 +7,9 @@ import java.util.function.Supplier;
  */
 public final class TokenContext {
 
+    /**
+     * 当前线程的访问令牌载荷持有器，保证同一线程内令牌只解析一次。
+     */
     private static final ThreadLocal<AccessToken> HOLDER = new ThreadLocal<>();
 
     private TokenContext() {}

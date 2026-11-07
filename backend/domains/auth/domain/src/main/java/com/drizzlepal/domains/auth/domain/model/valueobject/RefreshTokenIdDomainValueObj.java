@@ -6,6 +6,7 @@ import java.util.Objects;
 
 public class RefreshTokenIdDomainValueObj extends AbstractDomainValueObject {
 
+    /** 刷新令牌 ID 值。 */
     private final String value;
 
     /**

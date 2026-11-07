@@ -13,28 +13,64 @@ public class LoginAuditRpcApiCommand implements RpcApiCommand {
 
     private static final long serialVersionUID = 1L;
 
+    /**
+     * 链路追踪标识
+     */
     private final String traceId;
 
+    /**
+     * 事件发生时间（ISO-8601）
+     */
     private final String occurredAt;
 
+    /**
+     * 事件类型（LOGIN_SUCCESS/LOGIN_FAIL/LOGIN_LOCKED/LOGOUT/LOGOUT_ALL/REFRESH_REJECT）
+     */
     private final String eventType;
 
+    /**
+     * 登录标识（用户名/用户编码，登出类事件可为空）
+     */
     private final String identifier;
 
+    /**
+     * 用户编码（登录失败且账号不存在时可为空）
+     */
     private final String userId;
 
+    /**
+     * 用户名（可为空）
+     */
     private final String username;
 
+    /**
+     * 会话标识（登出/刷新类事件携带）
+     */
     private final String sessionId;
 
+    /**
+     * 登录终端（WEB 等）
+     */
     private final String terminal;
 
+    /**
+     * 设备标识（可为空）
+     */
     private final String deviceId;
 
+    /**
+     * 客户端 IP
+     */
     private final String clientIp;
 
+    /**
+     * 浏览器 UA
+     */
     private final String userAgent;
 
+    /**
+     * 失败原因（成功事件为空）
+     */
     private final String failReason;
 
     /**

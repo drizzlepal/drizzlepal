@@ -9,20 +9,28 @@ import java.time.LocalDateTime;
  */
 public class RiskBlacklistDomainValueObj implements DomainValueObject {
 
+    /** 黑名单记录 ID。 */
     private String id;
 
+    /** 黑名单类型：IP/USER/DEVICE/FINGERPRINT。 */
     private String type;
 
+    /** 黑名单条目值。 */
     private String value;
 
+    /** 拉黑原因。 */
     private String reason;
 
+    /** 过期时间。 */
     private LocalDateTime expiredAt;
 
+    /** 创建时间。 */
     private LocalDateTime createdAt;
 
+    /** 创建人。 */
     private String createdBy;
 
+    /** 是否已逻辑删除。 */
     private boolean deleted;
 
     public RiskBlacklistDomainValueObj(String id, String type, String value, String reason,

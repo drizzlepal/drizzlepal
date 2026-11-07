@@ -8,8 +8,10 @@ import com.drizzlepal.domains.common.domain.model.valueobject.DomainValueObject;
  */
 public class TableIdentityDomainValueObj implements DomainValueObject {
 
+    /** 备份表所属 schema 名。 */
     private final String schema;
 
+    /** 备份表名。 */
     private final String table;
 
     public TableIdentityDomainValueObj(String schema, String table) {

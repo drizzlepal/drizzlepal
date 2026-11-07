@@ -6,18 +6,39 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 /** 创建挂号单命令。 */
 public class CreateRegistrationAppDto implements ApplicationDto {
 
+    /**
+     * 用户会话标识
+     */
     private final String sessionId;
 
+    /**
+     * 号源排班标识
+     */
     private final String shiftId;
 
+    /**
+     * 患者姓名
+     */
     private final String patientName;
 
+    /**
+     * 患者电话
+     */
     private final String patientPhone;
 
+    /**
+     * 患者身份证号
+     */
     private final String patientIdCard;
 
+    /**
+     * 患者性别
+     */
     private final GenderDomainEnum gender;
 
+    /**
+     * 备注
+     */
     private final String remark;
 
     /**

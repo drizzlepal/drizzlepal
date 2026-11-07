@@ -19,8 +19,10 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 /** 简历模板应用服务实现：内置 + 自定义模板列表，自定义模板 CRUD，内置模板只读。 */
 public class TemplateAppServiceImpl implements TemplateAppService, ApplicationService {
 
+    /** 模板仓储。 */
     private final ResumeTemplateRepositoryDomainRepository templateRepository;
 
+    /** 领域日志。 */
     private final DomainLogger domainLogger;
 
     /**

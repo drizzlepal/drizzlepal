@@ -31,31 +31,55 @@ import ch.qos.logback.core.util.OptionHelper;
  */
 public class AsyncLogAppender extends AppenderBase<ILoggingEvent> {
 
+    /** 默认日志事件队列容量。 */
     private static final int DEFAULT_QUEUE_SIZE = 1024;
+    /** 默认停止时刷新队列的最长等待时间（ms）。 */
     private static final long DEFAULT_MAX_FLUSH_TIME_MS = 1000L;
+    /** 策略解析重试的节流间隔（ms）。 */
     private static final long RESOLVE_RETRY_INTERVAL_MS = 1000L;
 
+    /** 日志域。 */
     private String domain;
+    /** 默认日志输出策略名。 */
     private String strategy = "file";
+    /** Marker 到策略名的映射配置，如 "AUDIT:db;OPERATION:mq"。 */
     private String markerStrategies;
+    /** 日志事件队列容量。 */
     private int queueSize = DEFAULT_QUEUE_SIZE;
+    /** 日志根路径。 */
     private String logPath = "logs";
+    /** 默认日志文件名，不含扩展名。 */
     private String fileName = "app";
+    /** 单个日志文件最大体积。 */
     private String maxFileSize = "100MB";
+    /** 保留的历史天数。 */
     private int maxHistory = 30;
+    /** 总滚动体积上限。 */
     private String totalSizeCap = "1GB";
+    /** 自定义日志格式模板，null 则使用内置默认格式。 */
     private String pattern;
+    /** 日志文件字符集。 */
     private String charset = StandardCharsets.UTF_8.name();
+    /** 停止时刷新队列的最长等待时间（ms）。 */
     private long maxFlushTimeMs = DEFAULT_MAX_FLUSH_TIME_MS;
 
+    /** 日志事件有界阻塞队列。 */
     private BlockingQueue<ILoggingEvent> queue;
+    /** 后台投递工作线程。 */
     private Thread worker;
+    /** Appender 是否运行中。 */
     private volatile boolean running;
+    /** 默认文件日志输出策略实例。 */
     private FileLogOutputStrategy fileStrategy;
+    /** Marker 到可选策略名集合的路由映射。 */
     private final Map<String, Set<String>> markerStrategyRoutes = new ConcurrentHashMap<>();
+    /** 已按名称解析并启动的策略缓存。 */
     private final Map<String, LogOutputStrategy> resolvedStrategies = new ConcurrentHashMap<>();
+    /** 上一次策略解析尝试的时间戳（ms）。 */
     private long lastResolveAttempt;
+    /** 已提示缺失策略的名称集合，避免重复告警。 */
     private final Map<String, Boolean> warnedStrategyMissing = new ConcurrentHashMap<>();
+    /** 因队列已满而丢弃的日志事件累计数。 */
     private long droppedCount;
 
     public void setDomain(String domain) {

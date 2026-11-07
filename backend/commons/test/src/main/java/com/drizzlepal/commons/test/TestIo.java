@@ -13,7 +13,10 @@ import java.util.Map;
  */
 public final class TestIo {
 
+    /** 测试输入记录（key -> 输入值字符串）。 */
     private static final ThreadLocal<Map<String, String>> INPUTS = new ThreadLocal<>();
+
+    /** 测试输出记录（key -> 输出值字符串）。 */
     private static final ThreadLocal<Map<String, String>> OUTPUTS = new ThreadLocal<>();
 
     private TestIo() {}

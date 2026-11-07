@@ -8,6 +8,9 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "drizzlepal.security")
 public class TokenProperties {
 
+    /**
+     * 访问令牌签发与解析密钥。
+     */
     private String tokenSecret = "change-me-auth-access-token-secret";
 
     public String getTokenSecret() {

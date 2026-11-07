@@ -7,6 +7,7 @@ import java.util.Objects;
 /** 运行日志记录 ID 值对象。 */
 public class RuntimeLogIdDomainValueObj extends AbstractDomainValueObject {
 
+    /** 运行日志记录 ID 值。 */
     private final Long value;
 
     /** 构造运行日志记录 ID。 */

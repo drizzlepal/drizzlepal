@@ -13,18 +13,39 @@ public class RiskJudgeRpcApiCommand implements RpcApiCommand {
 
     private static final long serialVersionUID = 1L;
 
+    /**
+     * 风控场景码，用于匹配对应场景的风控规则
+     */
     private final String scene;
 
+    /**
+     * 用户唯一标识
+     */
     private final String userId;
 
+    /**
+     * 用户身份标识符
+     */
     private final String identifier;
 
+    /**
+     * 客户端 IP 地址
+     */
     private final String ip;
 
+    /**
+     * 设备唯一标识
+     */
     private final String deviceId;
 
+    /**
+     * 调用链追踪 ID
+     */
     private final String traceId;
 
+    /**
+     * 扩展参数，JSON 格式
+     */
     private final String extraParams;
 
     public RiskJudgeRpcApiCommand(String scene, String userId, String identifier, String ip, String deviceId,

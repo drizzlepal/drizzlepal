@@ -14,46 +14,67 @@ import com.drizzlepal.domains.medgo.shared.domain.model.enums.SlotPeriodDomainEn
 /** 挂号单聚合。 */
 public class RegistrationOrderDomainAggregate extends AbstractAuditableAggregate {
 
+    /** 挂号单标识。 */
     private final RegistrationOrderIdDomainValueObj id;
 
+    /** 挂号流水号。 */
     private final String serialNo;
 
+    /** 用户会话标识。 */
     private final String sessionId;
 
+    /** 患者姓名。 */
     private final String patientName;
 
+    /** 患者电话。 */
     private final String patientPhone;
 
+    /** 患者身份证号。 */
     private final String patientIdCard;
 
+    /** 患者性别。 */
     private final GenderDomainEnum gender;
 
+    /** 科室标识。 */
     private final String deptId;
 
+    /** 科室名称。 */
     private final String deptName;
 
+    /** 医生标识。 */
     private final String doctorId;
 
+    /** 医生姓名。 */
     private final String doctorName;
 
+    /** 医生职称。 */
     private final String doctorTitle;
 
+    /** 号源排班标识。 */
     private final String shiftId;
 
+    /** 出诊日期。 */
     private final LocalDate shiftDate;
 
+    /** 出诊午别。 */
     private final SlotPeriodDomainEnum period;
 
+    /** 挂号费用。 */
     private final BigDecimal fee;
 
+    /** 挂号单状态。 */
     private RegistrationStatusDomainEnum status;
 
+    /** 支付渠道。 */
     private String payChannel;
 
+    /** 备注。 */
     private String remark;
 
+    /** 支付时间。 */
     private LocalDateTime paidAt;
 
+    /** 取消时间。 */
     private LocalDateTime cancelledAt;
 
     /**

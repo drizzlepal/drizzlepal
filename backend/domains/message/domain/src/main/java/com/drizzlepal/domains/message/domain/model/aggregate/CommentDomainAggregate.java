@@ -5,21 +5,45 @@ import com.drizzlepal.domains.common.domain.model.aggregate.AbstractAuditableAgg
 /** 评论聚合根，支持嵌套回复（最多两层：顶层评论 + 一级回复）。 */
 public class CommentDomainAggregate extends AbstractAuditableAggregate {
 
-    private final String id; // 评论主键
+    /**
+     * 评论主键
+     */
+    private final String id;
 
-    private String targetType; // 目标资源类型
+    /**
+     * 目标资源类型
+     */
+    private String targetType;
 
-    private String targetId; // 目标资源主键 ID
+    /**
+     * 目标资源主键 ID
+     */
+    private String targetId;
 
-    private String authorId; // 评论作者用户 ID
+    /**
+     * 评论作者用户 ID
+     */
+    private String authorId;
 
-    private String parentId; // 父评论 ID，顶层评论为 null
+    /**
+     * 父评论 ID，顶层评论为 null
+     */
+    private String parentId;
 
-    private String content; // 评论内容
+    /**
+     * 评论内容
+     */
+    private String content;
 
-    private Integer likeCount; // 点赞数
+    /**
+     * 点赞数
+     */
+    private Integer likeCount;
 
-    private String status; // 评论状态
+    /**
+     * 评论状态
+     */
+    private String status;
 
     /**
      * 构造评论聚合根。

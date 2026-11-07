@@ -27,7 +27,13 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 public class ScheduleAppServiceImpl implements ScheduleAppService, ApplicationService {
 
+    /**
+     * 日程仓储
+     */
     private final ScheduleRepositoryDomainRepository scheduleRepository;
+    /**
+     * 领域日志
+     */
     private final DomainLogger domainLogger;
     private final TagQueryPortDomainPort tagQueryPort;
 

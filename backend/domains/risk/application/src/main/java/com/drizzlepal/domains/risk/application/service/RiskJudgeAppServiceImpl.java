@@ -15,8 +15,17 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
  */
 public class RiskJudgeAppServiceImpl implements RiskJudgeAppService, ApplicationService {
 
+    /**
+     * 风险引擎域服务
+     */
     private final RiskEngineDomainService riskEngine;
+    /**
+     * 风险事件仓储
+     */
     private final RiskEventRepositoryDomainRepository eventRepository;
+    /**
+     * Jackson 对象映射器
+     */
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     public RiskJudgeAppServiceImpl(RiskEngineDomainService riskEngine,

@@ -9,6 +9,9 @@ public class CryptoRpcApiResult implements RpcApiResult {
 
     private static final long serialVersionUID = 1L;
 
+    /**
+     * 结果值（加密时为密文 Base64，解密时为明文）
+     */
     private final String value;
 
     /**

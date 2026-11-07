@@ -17,11 +17,15 @@ import org.slf4j.LoggerFactory;
  */
 public class ToolExecutor {
 
+    /** 日志记录器。 */
     private static final Logger log = LoggerFactory.getLogger(ToolExecutor.class);
+    /** 通用 JSON 对象类型引用，用于反序列化任意 JSON 对象。 */
     private static final TypeReference<Map<String, Object>> MAP_TYPE = new TypeReference<>() {
     };
 
+    /** 工具注册中心，用于按名称查找已注册的工具。 */
     private final ToolRegistry registry;
+    /** JSON 对象映射器，用于工具参数的反序列化。 */
     private final ObjectMapper objectMapper;
 
     /**

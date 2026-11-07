@@ -7,18 +7,25 @@ import java.util.List;
 /** 标签类别树节点（供工具标签树展示）。 */
 public final class TagCategoryNodeDomainValueObj implements DomainValueObject {
 
+    /** 标识。 */
     private final String id;
 
+    /** 名称。 */
     private final String name;
 
+    /** 父节点标识。 */
     private final String parentId;
 
+    /** 排序值。 */
     private final int sort;
 
+    /** 描述。 */
     private final String description;
 
+    /** 子节点列表。 */
     private final List<TagCategoryNodeDomainValueObj> children;
 
+    /** 标签信息列表。 */
     private final List<TagInfoDomainValueObj> tags;
 
     /**

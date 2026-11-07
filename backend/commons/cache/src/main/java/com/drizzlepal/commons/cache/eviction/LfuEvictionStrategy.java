@@ -12,10 +12,19 @@ import java.util.Map;
  */
 public class LfuEvictionStrategy implements EvictionStrategy {
 
+    /**
+     * 每个缓存键的当前访问频次计数。
+     */
     private final Map<String, Long> frequency = new HashMap<>();
 
+    /**
+     * 频次桶，频次值 -> 该频次下的键集合（桶内按 FIFO 组织），用于同频次键的淘汰。
+     */
     private final Map<Long, LinkedHashSet<String>> buckets = new HashMap<>();
 
+    /**
+     * 当前最小访问频次，用于快速定位应淘汰的桶。
+     */
     private long minFrequency;
 
     /** 构造 LFU 策略。 */

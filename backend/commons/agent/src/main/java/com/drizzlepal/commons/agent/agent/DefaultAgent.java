@@ -36,12 +36,18 @@ import org.slf4j.LoggerFactory;
  */
 public class DefaultAgent implements Agent {
 
+    /** 日志记录器。 */
     private static final Logger log = LoggerFactory.getLogger(DefaultAgent.class);
 
+    /** AI 客户端，用于与大模型服务进行对话。 */
     private final AiClient aiClient;
+    /** 工具注册中心，提供可用工具的查找与工具定义导出。 */
     private final ToolRegistry toolRegistry;
+    /** 工具执行器，负责反序列化参数并执行具体工具调用。 */
     private final ToolExecutor toolExecutor;
+    /** Agent 配置，包含模型、温度、最大迭代次数等运行参数。 */
     private final AgentConfig config;
+    /** 会话持久化存储，为 null 时不进行会话持久化。 */
     private final FileSessionStore sessionStore;
 
     /**

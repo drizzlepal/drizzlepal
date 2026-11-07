@@ -8,6 +8,7 @@ import java.util.UUID;
 /** 会话标识值对象。 */
 public class SessionIdDomainValueObj extends AbstractDomainValueObject {
 
+    /** 会话 ID 值。 */
     private final UUID value;
 
     /**

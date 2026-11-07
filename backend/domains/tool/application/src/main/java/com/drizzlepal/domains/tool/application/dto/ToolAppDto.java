@@ -8,24 +8,54 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 /** 工具结果（供控制器/API 装配跨域标签）。 */
 public class ToolAppDto implements ApplicationDto {
 
+    /**
+     * 工具标识
+     */
     private final String id;
 
+    /**
+     * 工具编码
+     */
     private final String code;
 
+    /**
+     * 工具名
+     */
     private final String name;
 
+    /**
+     * 描述
+     */
     private final String description;
 
+    /**
+     * 类别
+     */
     private final String category;
 
+    /**
+     * 图标引用
+     */
     private final String icon;
 
+    /**
+     * 是否启用
+     */
     private final boolean enabled;
 
+    /**
+     * 排序值
+     */
     private final int sortOrder;
 
+    /**
+     * 是否系统内置
+     */
     private final boolean builtIn;
 
+    /**
+     * 标签列表
+     */
     private final List<TagInfoDomainValueObj> tags;
 
     /**

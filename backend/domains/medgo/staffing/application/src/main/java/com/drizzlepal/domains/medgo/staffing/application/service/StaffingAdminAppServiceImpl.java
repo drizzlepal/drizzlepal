@@ -31,16 +31,34 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 /** 科室与医生管理服务实现。 */
 public class StaffingAdminAppServiceImpl implements StaffingAdminAppService, ApplicationService {
 
+    /**
+     * 科室仓储
+     */
     private final DepartmentRepositoryDomainRepository departmentRepository;
 
+    /**
+     * 医生仓储
+     */
     private final DoctorRepositoryDomainRepository doctorRepository;
 
+    /**
+     * 挂号查询服务
+     */
     private final StaffingRepositoryDomainRepository staffingQueryService;
 
+    /**
+     * 领域日志器
+     */
     private final DomainLogger domainLogger;
 
+    /**
+     * 科室 DTO 装配器
+     */
     private final DepartmentAppAssembler departmentAssembler;
 
+    /**
+     * 医生 DTO 装配器
+     */
     private final DoctorAppAssembler doctorAssembler;
 
     public StaffingAdminAppServiceImpl(DepartmentRepositoryDomainRepository departmentRepository,

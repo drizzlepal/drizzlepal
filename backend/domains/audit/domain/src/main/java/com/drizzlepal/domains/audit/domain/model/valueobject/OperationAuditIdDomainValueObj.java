@@ -7,6 +7,7 @@ import java.util.Objects;
 /** 操作审计记录 ID 值对象。 */
 public class OperationAuditIdDomainValueObj extends AbstractDomainValueObject {
 
+    /** 操作审计记录 ID 值。 */
     private final String value;
 
     /** 构造操作审计 ID。 */

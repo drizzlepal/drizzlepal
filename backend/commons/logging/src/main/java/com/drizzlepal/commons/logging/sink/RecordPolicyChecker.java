@@ -18,6 +18,7 @@ import com.drizzlepal.commons.logging.annotation.TraceLog;
  */
 public class RecordPolicyChecker {
 
+    /** 各请求路径最后记录操作审计日志的时间戳，用于按路径限速。 */
     private final ConcurrentMap<String, Long> lastRecordTime = new ConcurrentHashMap<>();
 
     public boolean shouldRecord(TraceLog annotation, Signature signature) {

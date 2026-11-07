@@ -14,12 +14,24 @@ import com.fasterxml.jackson.databind.ObjectMapper;
  */
 public class CacheInvalidationListener implements MessageListener {
 
+    /**
+     * Redis 模板，key 为 String，value 为 byte[]，用于订阅失效广播频道。
+     */
     private final RedisTemplate<String, byte[]> redisTemplate;
 
+    /**
+     * 本地失效处理回调，收到广播后执行本地 L1 失效动作。
+     */
     private final Consumer<CacheInvalidationMessage> handler;
 
+    /**
+     * JSON 对象映射器，用于反序列化收到的失效消息。
+     */
     private final ObjectMapper objectMapper = new ObjectMapper();
 
+    /**
+     * 本实例标识，用于忽略发送方为本实例的广播消息（避免自我失效）。
+     */
     private final String selfId;
 
     /**

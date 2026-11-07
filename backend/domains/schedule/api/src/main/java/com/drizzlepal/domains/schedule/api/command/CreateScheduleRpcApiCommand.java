@@ -10,15 +10,45 @@ public class CreateScheduleRpcApiCommand implements RpcApiCommand {
 
     private static final long serialVersionUID = 1L;
 
+    /**
+     * 归属用户标识。
+     */
     private final String ownerId;
+    /**
+     * 标题。
+     */
     private final String title;
+    /**
+     * 描述。
+     */
     private final String description;
+    /**
+     * 开始时间。
+     */
     private final LocalDateTime startTime;
+    /**
+     * 结束时间。
+     */
     private final LocalDateTime endTime;
+    /**
+     * 是否全天。
+     */
     private final boolean allDay;
+    /**
+     * 地点。
+     */
     private final String location;
+    /**
+     * 优先级。
+     */
     private final String priority;
+    /**
+     * 状态。
+     */
     private final String status;
+    /**
+     * 关联标签标识列表。
+     */
     private final List<String> tagIds;
 
     /**

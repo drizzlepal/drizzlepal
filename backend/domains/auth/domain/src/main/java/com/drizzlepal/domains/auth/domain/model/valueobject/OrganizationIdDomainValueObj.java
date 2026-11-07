@@ -6,6 +6,7 @@ import java.util.Objects;
 
 public class OrganizationIdDomainValueObj extends AbstractDomainValueObject {
 
+    /** 组织 ID 值。 */
     private final String value;
 
     /**

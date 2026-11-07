@@ -6,12 +6,19 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 /** 内容修订版本结果。 */
 public class RevisionAppDto implements ApplicationDto {
 
+    /** 版本号。 */
     private final int revNo;
+    /** 标题。 */
     private final String title;
+    /** 摘要。 */
     private final String summary;
+    /** 正文。 */
     private final String body;
+    /** 变更说明。 */
     private final String changeNote;
+    /** 更新人。 */
     private final String updatedBy;
+    /** 创建时间。 */
     private final LocalDateTime createdAt;
 
     /**

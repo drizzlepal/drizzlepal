@@ -24,10 +24,14 @@ import org.slf4j.LoggerFactory;
  */
 public class ModelDiscoveryService {
 
+    /** 日志记录器 */
     private static final Logger log = LoggerFactory.getLogger(ModelDiscoveryService.class);
 
+    /** 适配器注册中心 */
     private final AiAdapterRegistry registry;
+    /** AI 模块配置属性 */
     private final AiProperties properties;
+    /** 模型注册中心 */
     private final ModelRegistry modelRegistry;
 
     /**

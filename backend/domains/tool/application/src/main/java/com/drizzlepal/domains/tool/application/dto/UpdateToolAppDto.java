@@ -6,20 +6,44 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 /** 更新工具命令。 */
 public final class UpdateToolAppDto implements ApplicationDto {
 
+    /**
+     * 工具标识
+     */
     private final String id;
 
+    /**
+     * 工具名
+     */
     private final String name;
 
+    /**
+     * 描述
+     */
     private final String description;
 
+    /**
+     * 类别
+     */
     private final String category;
 
+    /**
+     * 图标引用
+     */
     private final String icon;
 
+    /**
+     * 是否启用
+     */
     private final Boolean enabled;
 
+    /**
+     * 排序值
+     */
     private final Integer sortOrder;
 
+    /**
+     * 标签标识列表
+     */
     private final List<String> tagIds;
 
     /**

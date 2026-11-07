@@ -13,40 +13,58 @@ import java.time.LocalDateTime;
  */
 public class OperationAuditRecordDomainValueObj implements DomainValueObject {
 
+    /** 操作审计记录 ID。 */
     private final String id;
 
+    /** 链路 ID。 */
     private final String traceId;
 
+    /** 操作发生时间。 */
     private final LocalDateTime occurredAt;
 
+    /** 操作用户 ID。 */
     private final String userId;
 
+    /** 操作用户名。 */
     private final String username;
 
+    /** 操作所属模块。 */
     private final String module;
 
+    /** 操作动作。 */
     private final String action;
 
+    /** 请求 HTTP 方法。 */
     private final String method;
 
+    /** 请求路径。 */
     private final String path;
 
+    /** 目标资源类型。 */
     private final String targetType;
 
+    /** 目标资源 ID。 */
     private final String targetId;
 
+    /** 请求参数脱敏摘要。 */
     private final String paramsDigest;
 
+    /** 操作结果。 */
     private final String result;
 
+    /** 错误码，失败时填充。 */
     private final String errorCode;
 
+    /** 客户端 IP。 */
     private final String clientIp;
 
+    /** 用户代理字符串。 */
     private final String userAgent;
 
+    /** 设备 ID。 */
     private final String deviceId;
 
+    /** 耗时（毫秒）。 */
     private final int costMs;
 
     public OperationAuditRecordDomainValueObj(String id, String traceId, LocalDateTime occurredAt, String userId,

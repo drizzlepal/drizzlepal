@@ -6,6 +6,7 @@ import java.util.Objects;
 /** 标签类别标识。 */
 public final class TagCategoryIdDomainValueObj extends AbstractDomainValueObject {
 
+    /** 标签类别标识值。 */
     private final String value;
 
     /**

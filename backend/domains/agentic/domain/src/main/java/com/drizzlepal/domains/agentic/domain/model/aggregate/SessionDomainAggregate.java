@@ -25,20 +25,28 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode(callSuper = true)
 public class SessionDomainAggregate extends AbstractAuditableAggregate {
 
+    /** 会话 ID。 */
     private SessionIdDomainValueObj id;
 
+    /** 会话标题。 */
     private String title;
 
+    /** 关联的提供商 ID。 */
     private ProviderIdDomainValueObj providerId;
 
+    /** 默认模型。 */
     private String model;
 
+    /** 用户 ID。 */
     private String userId;
 
+    /** 会话状态。 */
     private SessionStatusDomainAggregate status;
 
+    /** 消息总数。 */
     private int messageCount;
 
+    /** 会话消息列表（仅追加）。 */
     private final List<ChatMessageDomainAggregate> messages = new ArrayList<>();
 
     /**

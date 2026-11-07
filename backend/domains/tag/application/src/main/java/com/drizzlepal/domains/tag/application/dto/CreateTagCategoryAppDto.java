@@ -4,12 +4,16 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 public class CreateTagCategoryAppDto implements ApplicationDto {
 
+    /** 类别名称。 */
     private final String name;
 
+    /** 父类别ID。 */
     private final String parentId;
 
+    /** 排序。 */
     private final int sort;
 
+    /** 描述。 */
     private final String description;
 
     /**

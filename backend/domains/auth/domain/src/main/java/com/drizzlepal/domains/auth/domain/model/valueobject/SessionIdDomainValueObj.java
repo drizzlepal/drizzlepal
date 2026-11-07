@@ -6,6 +6,7 @@ import java.util.Objects;
 
 public class SessionIdDomainValueObj extends AbstractDomainValueObject {
 
+    /** 会话 ID 值。 */
     private final String value;
 
     /**

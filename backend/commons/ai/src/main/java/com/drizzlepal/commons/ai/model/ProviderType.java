@@ -19,6 +19,7 @@ public enum ProviderType {
     /** Google Gemini */
     GOOGLE("google");
 
+    /** Provider 标识码（如 openai/anthropic/google） */
     private final String code;
 
     ProviderType(String code) {

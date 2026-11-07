@@ -9,16 +9,34 @@ public class RiskJudgeRpcApiResult implements RpcApiResult {
 
     private static final long serialVersionUID = 1L;
 
+    /**
+     * 风险判定决策，如 PASS/REJECT
+     */
     private final String decision;
 
+    /**
+     * 风险等级
+     */
     private final String level;
 
+    /**
+     * 风险分数
+     */
     private final int score;
 
+    /**
+     * 命中规则码 JSON 数组
+     */
     private final String hitRuleCodesJson;
 
+    /**
+     * 结果消息或拒绝原因
+     */
     private final String message;
 
+    /**
+     * 调用链追踪 ID
+     */
     private final String traceId;
 
     public RiskJudgeRpcApiResult(String decision, String level, int score, String hitRuleCodesJson, String message,

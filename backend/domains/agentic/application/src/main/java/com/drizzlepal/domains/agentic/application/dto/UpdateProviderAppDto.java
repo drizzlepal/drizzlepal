@@ -5,10 +5,25 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 /** 更新提供商命令。 */
 public class UpdateProviderAppDto implements ApplicationDto {
 
+    /**
+     * 提供商ID
+     */
     private final String id;
+    /**
+     * 提供商名称
+     */
     private final String name;
+    /**
+     * 提供商 Base URL
+     */
     private final String baseUrl;
+    /**
+     * API Key
+     */
     private final String apiKey;
+    /**
+     * 默认模型
+     */
     private final String defaultModel;
 
     /**

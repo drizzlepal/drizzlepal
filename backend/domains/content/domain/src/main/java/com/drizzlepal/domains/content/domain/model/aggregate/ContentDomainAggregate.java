@@ -13,29 +13,62 @@ import com.drizzlepal.domains.content.domain.model.valueobject.ContentIdDomainVa
 /** 内容聚合：笔记/文章/文档/多媒体等统一抽象，正文存原文（markdown），不做渲染。 */
 public class ContentDomainAggregate extends AbstractAuditableAggregate {
 
+    /**
+     * 内容标识
+     */
     private final ContentIdDomainValueObj id;
 
+    /**
+     * 归属用户标识
+     */
     private final String ownerId;
 
+    /**
+     * 内容类型
+     */
     private ContentTypeDomainEnum type;
 
+    /**
+     * 标题
+     */
     private String title;
 
+    /**
+     * 摘要
+     */
     private String summary;
 
+    /**
+     * 正文格式；不支持正文的类型恒为 null，支持正文的类型缺省取类型默认格式（MARKDOWN）
+     */
     private String bodyFormat;
 
+    /**
+     * 正文内容
+     */
     private String body;
 
+    /**
+     * 内容状态，默认 DRAFT
+     */
     private ContentStatusDomainEnum status;
 
+    /**
+     * 可见性，默认 PRIVATE
+     */
     private VisibilityDomainEnum visibility;
 
+    /**
+     * 封面对象存储键
+     */
     private String coverObjectKey;
 
     /** 阅读热度（GET /api/contents/{id} 命中时自增，供公开列表按热度排序）。 */
     private Integer heatScore;
 
+    /**
+     * 标签标识列表
+     */
     private List<String> tagIds;
 
     public ContentDomainAggregate(ContentIdDomainValueObj id, String ownerId, ContentTypeDomainEnum type, String title,

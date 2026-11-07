@@ -6,18 +6,39 @@ import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValu
 /** 标签类别树节点（含该类别下的标签列表，数据来自标签领域）。 */
 public final class TagCategoryNodeDomainValueObj extends AbstractDomainValueObject {
 
+    /**
+     * 类别标识
+     */
     private final String id;
 
+    /**
+     * 类别名称
+     */
     private final String name;
 
+    /**
+     * 父类别标识，为 null 表示根节点
+     */
     private final String parentId;
 
+    /**
+     * 排序序号
+     */
     private final int sort;
 
+    /**
+     * 类别描述
+     */
     private final String description;
 
+    /**
+     * 子类别节点列表
+     */
     private final List<TagCategoryNodeDomainValueObj> children;
 
+    /**
+     * 该类别下的标签列表
+     */
     private final List<TagInfoDomainValueObj> tags;
 
     /**

@@ -7,26 +7,59 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 /** 评论响应 DTO。 */
 public class CommentAppDto implements ApplicationDto {
 
+    /**
+     * 评论主键 ID
+     */
     private final String id;
 
+    /**
+     * 目标资源类型
+     */
     private final String targetType;
 
+    /**
+     * 目标资源主键 ID
+     */
     private final String targetId;
 
+    /**
+     * 评论作者用户 ID
+     */
     private final String authorId;
 
+    /**
+     * 评论作者昵称/展示名
+     */
     private final String authorName;
 
+    /**
+     * 父评论 ID，顶层评论为 null
+     */
     private final String parentId;
 
+    /**
+     * 评论内容
+     */
     private final String content;
 
+    /**
+     * 点赞数
+     */
     private final Integer likeCount;
 
+    /**
+     * 评论状态
+     */
     private final String status;
 
+    /**
+     * 创建时间
+     */
     private final LocalDateTime createdAt;
 
+    /**
+     * 嵌套子评论
+     */
     private final List<CommentAppDto> children;
 
     /**

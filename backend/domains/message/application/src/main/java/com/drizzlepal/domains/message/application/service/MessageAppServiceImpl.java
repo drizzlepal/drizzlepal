@@ -31,8 +31,14 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 /** 消息与评论应用服务实现。 */
 public class MessageAppServiceImpl implements MessageAppService, ApplicationService {
 
+    /**
+     * 站内消息仓储
+     */
     private final MessageRepositoryDomainRepository messageRepository;
 
+    /**
+     * 评论仓储
+     */
     private final CommentRepositoryDomainRepository commentRepository;
 
     /**

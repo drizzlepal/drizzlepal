@@ -11,6 +11,7 @@ public class GetTagCategoryTagTreeRpcApiCommand implements RpcApiCommand {
 
     private static final long serialVersionUID = 1L;
 
+    /** 类别标识列表（为空返回全量树）。 */
     private final List<String> categoryIds;
 
     public GetTagCategoryTagTreeRpcApiCommand(List<String> categoryIds) {

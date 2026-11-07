@@ -13,24 +13,34 @@ import com.drizzlepal.domains.medgo.shift.domain.model.valueobject.DoctorShiftId
 /** 医生号源排班聚合。 */
 public class DoctorShiftDomainAggregate extends AbstractAuditableAggregate {
 
+    /** 号源排班标识。 */
     private final DoctorShiftIdDomainValueObj id;
 
+    /** 医生标识。 */
     private final String doctorId;
 
+    /** 科室标识。 */
     private final String deptId;
 
+    /** 出诊日期。 */
     private final LocalDate date;
 
+    /** 出诊午别。 */
     private final SlotPeriodDomainEnum period;
 
+    /** 时段描述。 */
     private String timeRange;
 
+    /** 挂号费用。 */
     private BigDecimal fee;
 
+    /** 总号源数。 */
     private int totalQuota;
 
+    /** 已约号源数。 */
     private int bookedQuota;
 
+    /** 排班状态。 */
     private ShiftStatusDomainEnum status;
 
     /**

@@ -18,12 +18,18 @@ import com.fasterxml.jackson.databind.JavaType;
  */
 public class RiskEngineImplDomainService implements RiskEngineDomainService {
 
+    /** 拦截阈值分。 */
     private static final int SCORE_BLOCK_THRESHOLD = 80;
+    /** 待核验阈值分。 */
     private static final int SCORE_CHALLENGE_THRESHOLD = 50;
 
+    /** 风控规则列表。 */
     private final List<RiskRuleDomainValueObj> rules;
+    /** 白名单列表。 */
     private final List<RiskWhitelistDomainValueObj> whitelists;
+    /** 黑名单列表。 */
     private final List<RiskBlacklistDomainValueObj> blacklists;
+    /** Jackson 对象映射器。 */
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     /** 构造风险判定引擎：装配规则集与黑白名单数据。 */

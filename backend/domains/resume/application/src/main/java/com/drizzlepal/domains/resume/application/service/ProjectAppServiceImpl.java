@@ -18,8 +18,10 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 /** 项目经历应用服务实现：项目经历 CRUD 与属主列表。 */
 public class ProjectAppServiceImpl implements ProjectAppService, ApplicationService {
 
+    /** 项目经历仓储。 */
     private final ProjectExperienceRepositoryDomainRepository projectRepository;
 
+    /** 领域日志。 */
     private final DomainLogger domainLogger;
 
     /**

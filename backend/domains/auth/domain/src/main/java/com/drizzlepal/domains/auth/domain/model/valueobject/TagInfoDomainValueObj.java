@@ -9,14 +9,19 @@ import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValu
 /** 标签信息（数据来自标签领域）。标签可同时属于多个类别。 */
 public final class TagInfoDomainValueObj extends AbstractDomainValueObject implements DomainValueObject {
 
+    /** 标签 ID。 */
     private final String id;
 
+    /** 标签名称。 */
     private final String name;
 
+    /** 所属类别 ID 列表（可同时属于多个类别）。 */
     private final List<String> categoryIds;
 
+    /** 标签颜色。 */
     private final String color;
 
+    /** 标签描述。 */
     private final String description;
 
     /**

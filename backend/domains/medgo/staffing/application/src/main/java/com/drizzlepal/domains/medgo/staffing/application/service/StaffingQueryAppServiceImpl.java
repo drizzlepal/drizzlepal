@@ -18,12 +18,24 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 public class StaffingQueryAppServiceImpl implements StaffingQueryAppService, ApplicationService {
 
+    /**
+     * 挂号仓储
+     */
     private final StaffingRepositoryDomainRepository staffingRepository;
 
+    /**
+     * 科室仓储
+     */
     private final DepartmentRepositoryDomainRepository departmentRepository;
 
+    /**
+     * 科室 DTO 装配器
+     */
     private final DepartmentAppAssembler departmentAssember;
 
+    /**
+     * 医生 DTO 装配器
+     */
     private final DoctorAppAssembler doctorAssember;
 
     public StaffingQueryAppServiceImpl(StaffingRepositoryDomainRepository staffingRepository,

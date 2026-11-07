@@ -27,8 +27,17 @@ import reactor.core.publisher.Mono;
  */
 public class RateLimitWebFilterOrder04 implements WebFilter, Ordered {
 
+    /**
+     * Reactive 限流服务，执行基于 Redis ZSet 滑动窗口的请求配额判断。
+     */
     private final ReactiveRateLimitService rateLimitService;
+    /**
+     * 限流配置，包含限制阈值、窗口长度与排除路径等。
+     */
     private final RateLimit config;
+    /**
+     * Jackson 对象映射器，用于将 429 响应体序列化为统一的 ErrorResponse JSON。
+     */
     private final ObjectMapper objectMapper;
 
     /**

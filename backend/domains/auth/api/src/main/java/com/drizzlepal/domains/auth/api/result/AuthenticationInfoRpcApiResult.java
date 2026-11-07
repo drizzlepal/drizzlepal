@@ -8,16 +8,34 @@ public class AuthenticationInfoRpcApiResult implements RpcApiResult {
 
     private static final long serialVersionUID = 1L;
 
+    /**
+     * 用户 ID，标识当前登录用户。
+     */
     private final String userId;
 
+    /**
+     * 用户名，用于展示与识别。
+     */
     private final String username;
 
+    /**
+     * 会话 ID，标识当前认证会话。
+     */
     private final String sessionId;
 
+    /**
+     * 用户拥有的角色 ID 集合。
+     */
     private final Set<String> roleIds;
 
+    /**
+     * 用户拥有的权限 ID 集合。
+     */
     private final Set<String> permissionIds;
 
+    /**
+     * 用户可访问的资源 ID 集合。
+     */
     private final Set<String> resourceIds;
 
     /**

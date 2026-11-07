@@ -8,15 +8,45 @@ public class ContentRpcApiResult implements RpcApiResult {
 
     private static final long serialVersionUID = 1L;
 
+    /**
+     * 内容标识
+     */
     private final String id;
+    /**
+     * 归属用户标识
+     */
     private final String ownerId;
+    /**
+     * 内容类型
+     */
     private final String type;
+    /**
+     * 标题
+     */
     private final String title;
+    /**
+     * 摘要
+     */
     private final String summary;
+    /**
+     * 正文格式
+     */
     private final String bodyFormat;
+    /**
+     * 正文内容
+     */
     private final String body;
+    /**
+     * 状态
+     */
     private final String status;
+    /**
+     * 可见性
+     */
     private final String visibility;
+    /**
+     * 标签列表
+     */
     private final List<ContentTagRpcApiResult> tags;
 
     /**

@@ -5,8 +5,17 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 /** 更新会话命令。 */
 public class UpdateSessionAppDto implements ApplicationDto {
 
+    /**
+     * 会话ID
+     */
     private final String id;
+    /**
+     * 会话标题
+     */
     private final String title;
+    /**
+     * 模型
+     */
     private final String model;
 
     /**

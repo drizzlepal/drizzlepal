@@ -7,6 +7,7 @@ import java.util.Objects;
 /** 认证审计记录 ID 值对象。 */
 public class LoginAuditIdDomainValueObj extends AbstractDomainValueObject {
 
+    /** 登录审计记录 ID 值。 */
     private final String value;
 
     /** 构造登录审计 ID。 */

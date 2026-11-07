@@ -11,6 +11,9 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
  */
 public class RiskEventQueryAppServiceImpl implements RiskEventQueryAppService, ApplicationService {
 
+    /**
+     * 风险事件仓储
+     */
     private final RiskEventRepositoryDomainRepository eventRepository;
 
     public RiskEventQueryAppServiceImpl(RiskEventRepositoryDomainRepository eventRepository) {

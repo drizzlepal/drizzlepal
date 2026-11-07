@@ -11,26 +11,37 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.UserIdDomainValueObj
 
 public class SessionDomainAggregate extends AbstractAuditableAggregate {
 
+    /** 会话 ID。 */
     private SessionIdDomainValueObj id;
 
+    /** 用户 ID。 */
     private UserIdDomainValueObj userId;
 
+    /** 设备类型。 */
     private String deviceType;
 
+    /** 设备标识。 */
     private String deviceId;
 
+    /** 客户端 IP。 */
     private String clientIp;
 
+    /** 用户代理字符串。 */
     private String userAgent;
 
+    /** 会话状态。 */
     private SessionStatusDomainValueObj status;
 
+    /** 签发时间。 */
     private LocalDateTime issuedAt;
 
+    /** 最近访问时间。 */
     private LocalDateTime lastAccessAt;
 
+    /** 过期时间。 */
     private LocalDateTime expiresAt;
 
+    /** 撤销时间。 */
     private LocalDateTime revokedAt;
 
     /**

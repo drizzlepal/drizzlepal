@@ -26,6 +26,7 @@ public final class LogMarkers {
     /** 审计日志 Marker。 */
     public static final Marker AUDIT = MarkerFactory.getMarker(AUDIT_NAME);
 
+    /** 已知的日志分类名称集合，用于 Marker 类型判断。 */
     private static final Set<String> KNOWN_CATEGORIES = new HashSet<>();
 
     static {

@@ -6,10 +6,13 @@ import com.drizzlepal.domains.common.domain.model.aggregate.AbstractAuditableAgg
 
 public class ResourceDomainAggregate extends AbstractAuditableAggregate {
 
+    /** 资源 ID。 */
     private ResourceIdDomainValueObj id;
 
+    /** 资源类型。 */
     private ResourceTypeDomainEnum type;
 
+    /** 资源名称。 */
     private String name;
 
     /**

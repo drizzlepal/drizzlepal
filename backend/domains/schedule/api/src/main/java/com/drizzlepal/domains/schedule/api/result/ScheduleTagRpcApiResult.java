@@ -9,12 +9,24 @@ public class ScheduleTagRpcApiResult implements RpcApiResult {
 
     private static final long serialVersionUID = 1L;
 
+    /**
+     * 标识。
+     */
     private final String id;
 
+    /**
+     * 名称。
+     */
     private final String name;
 
+    /**
+     * 所属类别标识列表（可同时属于多个类别）。
+     */
     private final List<String> categoryIds;
 
+    /**
+     * 颜色。
+     */
     private final String color;
 
     /**

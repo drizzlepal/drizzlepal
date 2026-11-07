@@ -13,8 +13,14 @@ import reactor.core.publisher.Mono;
  */
 public class ReactiveTrafficStatisticsService {
 
+    /**
+     * 分钟粒度的时间格式化器，用于生成 Redis 流量统计 key 的时间桶。
+     */
     private static final DateTimeFormatter MINUTE_FORMAT = DateTimeFormatter.ofPattern("yyyyMMddHHmm");
 
+    /**
+     * Reactive Redis 连接模板，用于异步执行 Hash 计数与 key 过期操作。
+     */
     private final ReactiveStringRedisTemplate redis;
 
     public ReactiveTrafficStatisticsService(ReactiveStringRedisTemplate redis) {

@@ -16,12 +16,16 @@ import java.util.List;
  */
 public class TableMetadataDomainValueObj implements DomainValueObject {
 
+    /** 备份表标识（schema + 表名）。 */
     private final TableIdentityDomainValueObj table;
 
+    /** 列名列表（按物理列顺序）。 */
     private final List<String> columns;
 
+    /** 主键列列表。 */
     private final List<String> primaryKeyColumns;
 
+    /** 外键引用的父表列表。 */
     private final List<TableIdentityDomainValueObj> referencedTables;
 
     public TableMetadataDomainValueObj(TableIdentityDomainValueObj table, List<String> columns,

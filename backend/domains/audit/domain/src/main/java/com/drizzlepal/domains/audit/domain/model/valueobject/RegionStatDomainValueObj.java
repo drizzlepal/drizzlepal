@@ -9,16 +9,22 @@ import com.drizzlepal.domains.common.domain.model.valueobject.DomainValueObject;
  */
 public class RegionStatDomainValueObj implements DomainValueObject {
 
+    /** 省份名称。 */
     private final String province;
 
+    /** 城市名称。 */
     private final String city;
 
+    /** 操作日志条数。 */
     private final long operationCount;
 
+    /** 登录日志条数。 */
     private final long loginCount;
 
+    /** 独立 IP 数。 */
     private final long uniqueIpCount;
 
+    /** 错误日志条数。 */
     private final long errorCount;
 
     public RegionStatDomainValueObj(String province, String city, long operationCount, long loginCount,

@@ -42,6 +42,7 @@ public enum DataScopeTypeDomainEnum implements DomainEnum {
     /** 资源类型黑名单 */
     RESOURCE_TYPE_BLACKLIST;
 
+    /** 是否必须携带 ID 集合的白/黑名单策略集合。 */
     private static final Set<DataScopeTypeDomainEnum> REQUIRES_SCOPE_VALUES = Set.of(TAG_CATEGORY_ID_WHITELIST,
             TAG_CATEGORY_ID_BLACKLIST, TAG_ID_WHITELIST, TAG_ID_BLACKLIST, ORGANIZATION_ID_WHITELIST,
             ORGANIZATION_ID_BLACKLIST, OWNER_ID_WHITELIST, OWNER_ID_BLACKLIST, RESOURCE_TYPE_WHITELIST,

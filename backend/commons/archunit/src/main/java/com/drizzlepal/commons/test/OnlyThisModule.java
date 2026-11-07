@@ -8,6 +8,9 @@ import com.tngtech.archunit.core.importer.Location;
 
 public class OnlyThisModule implements ImportOption {
 
+    /**
+     * ArchUnit 导入范围限定的模块基目录绝对路径（基于 surefire basedir），用于只扫描当前模块的 class
+     */
     // surefire 的工作目录默认是被测模块自己的 basedir
     private final Path moduleDir = Paths.get(System.getProperty("basedir", "")).toAbsolutePath().normalize();
 

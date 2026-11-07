@@ -22,8 +22,17 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 /** 提供商管理服务实现。 */
 public class ProviderAppServiceImpl implements ProviderAppService, ApplicationService {
 
+    /**
+     * 提供商仓储
+     */
     private final ProviderRepositoryDomainRepository providerRepository;
+    /**
+     * 授权端口
+     */
     private final AgenticAuthorizationAppPort authorizationPort;
+    /**
+     * 领域日志
+     */
     private final DomainLogger domainLogger;
 
     /**

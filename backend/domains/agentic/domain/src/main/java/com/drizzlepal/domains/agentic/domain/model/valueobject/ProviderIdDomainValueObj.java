@@ -8,6 +8,7 @@ import java.util.UUID;
 /** 提供商标识值对象。 */
 public class ProviderIdDomainValueObj extends AbstractDomainValueObject {
 
+    /** 提供商 ID 值。 */
     private final UUID value;
 
     /**

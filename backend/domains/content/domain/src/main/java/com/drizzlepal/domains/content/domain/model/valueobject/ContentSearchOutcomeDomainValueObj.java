@@ -8,10 +8,19 @@ import java.util.Map;
 /** 内容检索结果（命中内容 id 列表，顺序即相关性/更新时间序）。 */
 public final class ContentSearchOutcomeDomainValueObj extends AbstractDomainValueObject {
 
+    /**
+     * 命中的内容标识列表
+     */
     private final List<String> contentIds;
 
+    /**
+     * 总命中数
+     */
     private final long total;
 
+    /**
+     * 各内容的高亮片段映射
+     */
     private final Map<String, ContentSearchHighlightDomainValueObj> highlights;
 
     public ContentSearchOutcomeDomainValueObj(List<String> contentIds, long total) {

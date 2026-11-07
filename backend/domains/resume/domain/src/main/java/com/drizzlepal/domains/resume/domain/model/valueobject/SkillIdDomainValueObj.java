@@ -5,6 +5,9 @@ import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValu
 /** 技能标识。 */
 public final class SkillIdDomainValueObj extends AbstractDomainValueObject {
 
+    /**
+     * 技能标识值
+     */
     private final String value;
 
     /**

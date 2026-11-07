@@ -9,24 +9,34 @@ import java.time.LocalDateTime;
  */
 public class RuntimeLogRecordDomainValueObj implements DomainValueObject {
 
+    /** 运行日志记录 ID。 */
     private final Long id;
 
+    /** 日志发生时间。 */
     private final LocalDateTime occurredAt;
 
+    /** 日志级别，如 WARN/ERROR。 */
     private final String level;
 
+    /** 链路 ID，可按链路聚合。 */
     private final String traceId;
 
+    /** 产生日志的服务名。 */
     private final String service;
 
+    /** 日志器名称。 */
     private final String logger;
 
+    /** 产生日志的线程名。 */
     private final String thread;
 
+    /** 日志消息正文。 */
     private final String message;
 
+    /** 异常堆栈信息。 */
     private final String exception;
 
+    /** 设备 ID。 */
     private final String deviceId;
 
     public RuntimeLogRecordDomainValueObj(Long id, LocalDateTime occurredAt, String level, String traceId,

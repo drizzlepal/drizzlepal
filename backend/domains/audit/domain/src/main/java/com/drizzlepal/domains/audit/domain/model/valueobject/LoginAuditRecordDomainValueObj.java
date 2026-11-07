@@ -14,30 +14,43 @@ import java.time.LocalDateTime;
  */
 public class LoginAuditRecordDomainValueObj implements DomainValueObject {
 
+    /** 认证审计记录 ID。 */
     private final String id;
 
+    /** 链路 ID。 */
     private final String traceId;
 
+    /** 认证事件发生时间。 */
     private final LocalDateTime occurredAt;
 
+    /** 认证事件类型。 */
     private final String eventType;
 
+    /** 认证标识（账号/手机号等）。 */
     private final String identifier;
 
+    /** 用户 ID，未注册账号时可为空。 */
     private final String userId;
 
+    /** 用户名，未注册账号时可为空。 */
     private final String username;
 
+    /** 会话 ID。 */
     private final String sessionId;
 
+    /** 终端类型。 */
     private final String terminal;
 
+    /** 设备 ID。 */
     private final String deviceId;
 
+    /** 客户端 IP。 */
     private final String clientIp;
 
+    /** 用户代理字符串。 */
     private final String userAgent;
 
+    /** 失败原因，成功时为空。 */
     private final String failReason;
 
     public LoginAuditRecordDomainValueObj(String id, String traceId, LocalDateTime occurredAt, String eventType,

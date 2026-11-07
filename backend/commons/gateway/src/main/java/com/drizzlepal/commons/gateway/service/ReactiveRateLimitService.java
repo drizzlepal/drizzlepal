@@ -14,6 +14,9 @@ import reactor.core.publisher.Mono;
  */
 public class ReactiveRateLimitService {
 
+    /**
+     * Redis 滑动窗口限流的 Lua 脚本，原子完成清理过期成员、校验计数、写入本次请求三步。
+     */
     private static final String LUA_SCRIPT = """
             local key = KEYS[1]
             local now = tonumber(ARGV[1])
@@ -30,7 +33,13 @@ public class ReactiveRateLimitService {
             return 1
             """;
 
+    /**
+     * Reactive Redis 连接模板，用于异步执行限流 Lua 脚本与 key 的增删操作。
+     */
     private final ReactiveStringRedisTemplate redis;
+    /**
+     * 编译后的 Redis 脚本对象，绑定 LUA_SCRIPT 并将返回值解析为 Long。
+     */
     private final RedisScript<Long> script = new DefaultRedisScript<>(LUA_SCRIPT, Long.class);
 
     public ReactiveRateLimitService(ReactiveStringRedisTemplate redis) {

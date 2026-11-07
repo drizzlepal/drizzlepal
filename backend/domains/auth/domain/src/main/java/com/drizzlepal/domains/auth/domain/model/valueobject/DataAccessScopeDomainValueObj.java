@@ -7,26 +7,37 @@ import java.util.Set;
 
 public class DataAccessScopeDomainValueObj extends AbstractDomainValueObject {
 
+    /** 是否仅限自身数据。 */
     private final boolean selfOnly;
 
+    /** 标签类别白名单（ID 集合）。 */
     private final Set<String> categoryWhitelist;
 
+    /** 标签类别黑名单（ID 集合）。 */
     private final Set<String> categoryBlacklist;
 
+    /** 标签白名单（ID 集合）。 */
     private final Set<String> tagWhitelist;
 
+    /** 标签黑名单（ID 集合）。 */
     private final Set<String> tagBlacklist;
 
+    /** 组织白名单（ID 集合）。 */
     private final Set<String> organizationWhitelist;
 
+    /** 组织黑名单（ID 集合）。 */
     private final Set<String> organizationBlacklist;
 
+    /** 所有者白名单（ID 集合）。 */
     private final Set<String> ownerWhitelist;
 
+    /** 所有者黑名单（ID 集合）。 */
     private final Set<String> ownerBlacklist;
 
+    /** 资源类型白名单（ID 集合）。 */
     private final Set<String> resourceTypeWhitelist;
 
+    /** 资源类型黑名单（ID 集合）。 */
     private final Set<String> resourceTypeBlacklist;
 
     /**

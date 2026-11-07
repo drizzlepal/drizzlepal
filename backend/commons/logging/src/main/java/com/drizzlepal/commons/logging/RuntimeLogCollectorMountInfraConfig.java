@@ -17,12 +17,16 @@ import ch.qos.logback.classic.LoggerContext;
  */
 public class RuntimeLogCollectorMountInfraConfig implements SmartLifecycle {
 
+    /** 运行日志有界缓冲，用于批量落库。 */
     private final RuntimeLogBuffer buffer;
 
+    /** 当前服务标识。 */
     private final String serviceName;
 
+    /** 已挂载的 Appender 记录（logger + appender 配对），便于 stop 时逐一摘除。 */
     private final List<AppenderHandleInfraConfig> attached = new ArrayList<>();
 
+    /** 挂载器是否运行中。 */
     private boolean running;
 
     /**

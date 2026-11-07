@@ -16,12 +16,24 @@ public enum ContentTypeDomainEnum implements DomainEnum {
     /** 多媒体（纯附件容器，禁止文本正文，bodyFormat 恒为 null） */
     MULTIMEDIA(false, false, List.of(), null);
 
+    /**
+     * 是否允许文本正文
+     */
     private final boolean allowsBody;
 
+    /**
+     * 正文是否必填（仅文本类型为 true）
+     */
     private final boolean requiresBody;
 
+    /**
+     * 正文格式允许集；不支持正文的类型返回空列表
+     */
     private final List<String> allowedBodyFormats;
 
+    /**
+     * 正文格式缺省值；不支持正文的类型返回 null（落库 NULL）
+     */
     private final String defaultBodyFormat;
 
     ContentTypeDomainEnum(boolean allowsBody, boolean requiresBody, List<String> allowedBodyFormats,

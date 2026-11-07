@@ -7,6 +7,7 @@ import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValu
 /** 工具标识。 */
 public final class ToolIdDomainValueObj extends AbstractDomainValueObject {
 
+    /** 工具标识值。 */
     private final String value;
 
     /**

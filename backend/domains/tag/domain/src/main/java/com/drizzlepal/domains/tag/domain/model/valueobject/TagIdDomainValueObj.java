@@ -6,6 +6,7 @@ import java.util.Objects;
 /** 标签标识。 */
 public final class TagIdDomainValueObj extends AbstractDomainValueObject {
 
+    /** 标签标识值。 */
     private final String value;
 
     /**

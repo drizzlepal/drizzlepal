@@ -11,12 +11,19 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class LlmProvider {
 
+    /** Provider ID */
     private String id;
+    /** Provider 名称 */
     private String name;
+    /** 文档链接 */
     private String doc;
+    /** API 基础地址 */
     private String api;
+    /** 所需环境变量名列表 */
     private List<String> env;
+    /** npm 包名 */
     private String npm;
+    /** 模型元数据映射（modelId -> LlmModel） */
     private Map<String, LlmModel> models;
 
     public String getId() {

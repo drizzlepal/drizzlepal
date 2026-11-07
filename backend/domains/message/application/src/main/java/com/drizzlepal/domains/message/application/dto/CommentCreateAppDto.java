@@ -5,12 +5,24 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 /** 发表评论/回复命令。 */
 public class CommentCreateAppDto implements ApplicationDto {
 
+    /**
+     * 目标资源类型
+     */
     private final String targetType;
 
+    /**
+     * 目标资源主键 ID
+     */
     private final String targetId;
 
+    /**
+     * 父评论 ID，顶层评论为 null
+     */
     private final String parentId;
 
+    /**
+     * 评论内容
+     */
     private final String content;
 
     /**

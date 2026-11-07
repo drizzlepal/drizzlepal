@@ -8,12 +8,16 @@ import java.util.List;
 /** 标签类别信息（数据来自标签领域）。 */
 public final class CategoryInfoDomainValueObj extends AbstractDomainValueObject implements DomainValueObject {
 
+    /** 标签类别 ID。 */
     private final String id;
 
+    /** 标签类别名称。 */
     private final String name;
 
+    /** 父类别 ID（顶层类别可为空）。 */
     private final String parentId;
 
+    /** 子类别列表。 */
     private final List<CategoryInfoDomainValueObj> children;
 
     /**

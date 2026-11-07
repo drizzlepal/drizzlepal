@@ -19,6 +19,9 @@ import reactor.core.publisher.Hooks;
 @ConditionalOnProperty(prefix = "drizzlepal.gateway", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class GatewayMdcPropagationAutoConfiguration {
 
+    /**
+     * MDC 传播已初始化的标志，防止重复注册线程上下文访问器与自动传播钩子。
+     */
     private static final AtomicBoolean INITIALIZED = new AtomicBoolean(false);
 
     @Bean

@@ -11,14 +11,19 @@ import com.drizzlepal.domains.common.domain.model.aggregate.AbstractAuditableAgg
 
 public class DataPermissionPolicyDomainAggregate extends AbstractAuditableAggregate {
 
+    /** 策略 ID。 */
     private final DataPermissionPolicyIdDomainValueObj id;
 
+    /** 角色 ID。 */
     private final RoleIdDomainValueObj roleId;
 
+    /** 资源 ID。 */
     private final ResourceIdDomainValueObj resourceId;
 
+    /** 数据范围类型。 */
     private DataScopeTypeDomainEnum scopeType;
 
+    /** 作用域值列表（白/黑名单对应的 ID 集合）。 */
     private List<String> scopeValues;
 
     /**

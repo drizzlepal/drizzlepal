@@ -22,20 +22,44 @@ import com.drizzlepal.commons.cache.redis.RedisCacheManager;
  */
 public class TwoLevelCacheManager implements CacheManager {
 
+    /**
+     * 远程缓存管理器（L2），用于创建和复用 RedisCache 实例。
+     */
     private final RedisCacheManager level2Manager;
 
+    /**
+     * Redis 模板，key 为 String，value 为 byte[]，用于 Pub/Sub 与 Redis 操作。
+     */
     private final RedisTemplate<String, byte[]> redisTemplate;
 
+    /**
+     * L1 默认缓存规格，未命中自定义规格的区域时使用。
+     */
     private final LocalCacheConfig level1DefaultConfig;
 
+    /**
+     * L1 按区域名覆盖的缓存规格映射，key 为区域名。
+     */
     private final Map<String, LocalCacheConfig> level1Specs;
 
+    /**
+     * 失效广播发布器，用于向其它实例广播 L1 失效消息。
+     */
     private final CacheInvalidationPublisher publisher;
 
+    /**
+     * Redis 消息监听容器，用于订阅失效广播频道。
+     */
     private final RedisMessageListenerContainer listenerContainer;
 
+    /**
+     * 本实例标识（随机 UUID），用于忽略发送方为本实例的广播消息。
+     */
     private final String selfId = UUID.randomUUID().toString();
 
+    /**
+     * 按区域名缓存的 TwoLevelCache 实例池，用于复用已创建的缓存。
+     */
     private final ConcurrentHashMap<String, TwoLevelCache> caches = new ConcurrentHashMap<>();
 
     /**

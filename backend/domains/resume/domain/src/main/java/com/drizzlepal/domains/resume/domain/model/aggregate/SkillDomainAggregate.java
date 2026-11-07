@@ -9,24 +9,54 @@ import com.drizzlepal.domains.resume.domain.model.valueobject.SkillIdDomainValue
 /** 技能聚合：个人技能条目，含熟练度与关联知识条目引用。 */
 public class SkillDomainAggregate extends AbstractAuditableAggregate {
 
+    /**
+     * 最小熟练度
+     */
     private static final int MIN_PROFICIENCY = 1;
 
+    /**
+     * 最大熟练度
+     */
     private static final int MAX_PROFICIENCY = 5;
 
+    /**
+     * 技能标识
+     */
     private final SkillIdDomainValueObj id;
 
+    /**
+     * 归属用户标识
+     */
     private final String ownerId;
 
+    /**
+     * 技能名称
+     */
     private String name;
 
+    /**
+     * 技能类别
+     */
     private String category;
 
+    /**
+     * 熟练度（1~5）
+     */
     private int proficiency;
 
+    /**
+     * 使用年限
+     */
     private Integer years;
 
+    /**
+     * 描述
+     */
     private String description;
 
+    /**
+     * 关联知识条目标识列表
+     */
     private List<String> knowledgeIds;
 
     /**

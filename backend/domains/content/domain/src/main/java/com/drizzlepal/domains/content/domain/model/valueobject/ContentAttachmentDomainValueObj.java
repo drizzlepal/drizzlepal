@@ -8,32 +8,74 @@ import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValu
 /** 内容附件元数据。 */
 public final class ContentAttachmentDomainValueObj extends AbstractDomainValueObject {
 
+    /**
+     * 附件标识
+     */
     private final String id;
 
+    /**
+     * 所属内容标识
+     */
     private final String contentId;
 
+    /**
+     * 对象存储键
+     */
     private final String objectKey;
 
+    /**
+     * 文件名
+     */
     private final String fileName;
 
+    /**
+     * MIME 类型
+     */
     private final String mimeType;
 
+    /**
+     * 文件大小（字节）
+     */
     private final long sizeBytes;
 
+    /**
+     * 附件类型
+     */
     private final ContentAttachmentKindDomainEnum kind;
 
+    /**
+     * 图片宽度，非图片时为 null
+     */
     private final Integer width;
 
+    /**
+     * 图片高度，非图片时为 null
+     */
     private final Integer height;
 
+    /**
+     * 提取的文本内容，无可提取文本时为 null
+     */
     private final String extractedText;
 
+    /**
+     * 创建时间
+     */
     private final LocalDateTime createdAt;
 
+    /**
+     * 是否已归档（被正文解除引用后标记，30 天内可恢复）
+     */
     private final Boolean archived;
 
+    /**
+     * 归档时间
+     */
     private final LocalDateTime archivedAt;
 
+    /**
+     * 归档后的彻底删除时限（归档后 30 天，超时将被后台定时任务物理删除）
+     */
     private final LocalDateTime purgeAt;
 
     /**

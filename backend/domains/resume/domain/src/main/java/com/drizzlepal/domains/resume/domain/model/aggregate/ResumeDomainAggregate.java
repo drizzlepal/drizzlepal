@@ -10,22 +10,49 @@ import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeIdDomainValu
 /** 简历聚合：个人简历主档，引用技能与项目经历并携带模板标识与档案 JSON。 */
 public class ResumeDomainAggregate extends AbstractAuditableAggregate {
 
+    /**
+     * 简历标识
+     */
     private final ResumeIdDomainValueObj id;
 
+    /**
+     * 归属用户标识
+     */
     private final String ownerId;
 
+    /**
+     * 简历名称
+     */
     private String name;
 
+    /**
+     * 目标岗位
+     */
     private String targetPosition;
 
+    /**
+     * 简历状态
+     */
     private ResumeStatusDomainEnum status;
 
+    /**
+     * 模板标识
+     */
     private String templateId;
 
+    /**
+     * 个人档案 JSON 字符串
+     */
     private String profileJson;
 
+    /**
+     * 技能标识列表
+     */
     private List<String> skillIds;
 
+    /**
+     * 项目经历标识列表
+     */
     private List<String> projectIds;
 
     /**

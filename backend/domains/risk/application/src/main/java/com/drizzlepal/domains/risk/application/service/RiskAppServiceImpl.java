@@ -21,6 +21,9 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
  */
 public class RiskAppServiceImpl implements RiskAppService, ApplicationService {
 
+    /**
+     * 风险规则仓储
+     */
     private final RiskRuleRepositoryDomainRepository ruleRepository;
 
     public RiskAppServiceImpl(RiskRuleRepositoryDomainRepository ruleRepository) {

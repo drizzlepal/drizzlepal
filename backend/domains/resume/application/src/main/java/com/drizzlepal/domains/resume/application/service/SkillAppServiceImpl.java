@@ -23,10 +23,13 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 /** 技能应用服务实现：技能 CRUD、列表/详情与知识关联替换。 */
 public class SkillAppServiceImpl implements SkillAppService, ApplicationService {
 
+    /** 技能仓储。 */
     private final SkillRepositoryDomainRepository skillRepository;
 
+    /** 知识条目仓储。 */
     private final KnowledgeEntryRepositoryDomainRepository knowledgeEntryRepository;
 
+    /** 领域日志。 */
     private final DomainLogger domainLogger;
 
     /**
