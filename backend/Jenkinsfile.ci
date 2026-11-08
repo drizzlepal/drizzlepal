@@ -71,7 +71,6 @@ def serviceMap() {
         tag:        [ctx: 'domains/tag/bootstrap'],
         schedule:   [ctx: 'domains/schedule/bootstrap'],
         content:    [ctx: 'domains/content/bootstrap'],
-        workflow:   [ctx: 'domains/workflow/bootstrap'],
         gateway:    [ctx: 'gateway'],
         'medgo-staffing':      [ctx: 'domains/medgo/staffing/bootstrap'],
         'medgo-shift':         [ctx: 'domains/medgo/shift/bootstrap'],
@@ -92,7 +91,6 @@ def itClassesByModule() {
         tag:         ['TagCategoryRepositoryImplIntegrationTest','TagRepositoryImplIntegrationTest','TagQueryImplIntegrationTest'],
         schedule:    ['ScheduleRepositoryImplIntegrationTest','ScheduleQueryImplIntegrationTest','ScheduleTagQueryPortImplIntegrationTest'],
         content:     ['ContentRepositoryImplIntegrationTest','ContentRevisionRepositoryImplIntegrationTest','ContentAttachmentRepositoryImplIntegrationTest','ContentShareRepositoryImplIntegrationTest','ContentQueryImplIntegrationTest','ObjectStoragePortImplIntegrationTest','ContentIndexPortImplIntegrationTest'],
-        workflow:    ['WorkflowInstanceRepositoryIntegrationTest','WorkflowExecutionIntegrationTest'],
         gateway:     ['GatewayRedisIntegrationTest'],
         'common-cache': ['RedisCacheIntegrationTest','TwoLevelCacheIntegrationTest'],
         'medgo-staffing':      [],  // medgo 子域暂无 Testcontainers 集成测试
