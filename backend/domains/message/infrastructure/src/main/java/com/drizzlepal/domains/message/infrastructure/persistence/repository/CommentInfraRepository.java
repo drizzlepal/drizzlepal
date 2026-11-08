@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.message.infrastructure.persistence.repository;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -21,7 +19,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 /** 评论仓储实现。 */
 @Repository
 public class CommentInfraRepository extends BaseMybatisPlusRepository<CommentInfraMapper, CommentInfraDataObj>
-        implements CommentRepositoryDomainRepository, InfrastructureRepository {
+        implements CommentRepositoryDomainRepository {
 
     /** 评论 DO 装配器。 */
     private final CommentInfraAssembler commentDOAssembler;

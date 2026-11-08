@@ -1,13 +1,11 @@
 package com.drizzlepal.domains.message.infrastructure.persistence.dataobject;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject;
-
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
 /** 评论数据对象，映射 message.comments 表。 */
 @TableName("message.comments")
-public class CommentInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
+public class CommentInfraDataObj extends BaseAuditDO {
 
     /** 目标资源类型。 */
     private String targetType; // 目标资源类型

@@ -1,13 +1,11 @@
 package com.drizzlepal.domains.message.infrastructure.persistence.dataobject;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject;
-
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
 /** 站内消息数据对象，映射 message.messages 表。 */
 @TableName("message.messages")
-public class MessageInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
+public class MessageInfraDataObj extends BaseAuditDO {
 
     /** 接收方用户 ID。 */
     private String receiverId; // 接收方用户 ID

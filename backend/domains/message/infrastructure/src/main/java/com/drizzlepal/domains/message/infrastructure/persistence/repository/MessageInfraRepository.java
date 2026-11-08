@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.message.infrastructure.persistence.repository;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -21,7 +19,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 /** 站内消息仓储实现。 */
 @Repository
 public class MessageInfraRepository extends BaseMybatisPlusRepository<MessageInfraMapper, MessageInfraDataObj>
-        implements MessageRepositoryDomainRepository, InfrastructureRepository {
+        implements MessageRepositoryDomainRepository {
 
     /** 消息 DO 装配器。 */
     private final MessageInfraAssembler messageDOAssembler;
