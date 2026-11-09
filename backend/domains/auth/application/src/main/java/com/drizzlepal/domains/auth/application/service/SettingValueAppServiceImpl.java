@@ -83,7 +83,7 @@ public class SettingValueAppServiceImpl implements SettingValueAppService {
         }
         value.markUpdated(userId);
         settingValueRepository.save(value);
-        domainLogger.trace(System.currentTimeMillis() - start, "更新用户设置", Map.of("userId", userId, "code", code));
+        domainLogger.trace(start, "更新用户设置", Map.of("userId", userId, "code", code));
         return toResult(setting, value);
     }
 
@@ -153,8 +153,7 @@ public class SettingValueAppServiceImpl implements SettingValueAppService {
         }
         value.markUpdated(operatorId);
         settingValueRepository.save(value);
-        domainLogger.trace(System.currentTimeMillis() - start, "更新系统设置",
-                Map.of("operatorId", operatorId, "code", code));
+        domainLogger.trace(start, "更新系统设置", Map.of("operatorId", operatorId, "code", code));
         return toResult(setting, value);
     }
 

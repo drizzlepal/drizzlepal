@@ -133,8 +133,8 @@ public class ContentAppServiceImpl implements ContentAppService {
         content = contentRepository.save(content);
         snapshotCurrent(content, "初始创建", ownerId);
         indexContent(content);
-        domainLogger.trace(System.currentTimeMillis() - start, "创建内容", Map.of("contentId", content.getId().getValue(),
-                "ownerId", content.getOwnerId(), "title", content.getTitle()));
+        domainLogger.trace(start, "创建内容", Map.of("contentId", content.getId().getValue(), "ownerId",
+                content.getOwnerId(), "title", content.getTitle()));
         return toResult(content, toTagIndex(tags), List.of());
     }
 
@@ -155,8 +155,8 @@ public class ContentAppServiceImpl implements ContentAppService {
         content.setTagIds(command.getTagIds());
         content = contentRepository.save(content);
         indexContent(content);
-        domainLogger.trace(System.currentTimeMillis() - start, "更新内容", Map.of("contentId", content.getId().getValue(),
-                "ownerId", content.getOwnerId(), "title", content.getTitle()));
+        domainLogger.trace(start, "更新内容", Map.of("contentId", content.getId().getValue(), "ownerId",
+                content.getOwnerId(), "title", content.getTitle()));
         return toResult(content, toTagIndex(tags), List.of());
     }
 
@@ -281,8 +281,7 @@ public class ContentAppServiceImpl implements ContentAppService {
             }
             page++;
         } while (batch.getRecords().size() == size);
-        domainLogger.trace(System.currentTimeMillis() - start, "内容索引全量重建",
-                Map.of("operatorId", operatorId, "indexed", indexed, "failed", failed));
+        domainLogger.trace(start, "内容索引全量重建", Map.of("operatorId", operatorId, "indexed", indexed, "failed", failed));
         return indexed;
     }
 
@@ -292,7 +291,7 @@ public class ContentAppServiceImpl implements ContentAppService {
         ContentDomainAggregate content = requireOwnedContent(id, ownerId);
         contentRepository.deleteById(content.getId());
         removeIndex(id);
-        domainLogger.trace(System.currentTimeMillis() - start, "删除内容",
+        domainLogger.trace(start, "删除内容",
                 Map.of("contentId", content.getId().getValue(), "ownerId", content.getOwnerId()));
     }
 
@@ -325,7 +324,7 @@ public class ContentAppServiceImpl implements ContentAppService {
                 false, null, null);
         attachment = attachmentRepository.save(attachment);
         reindexContent(content);
-        domainLogger.trace(System.currentTimeMillis() - start, "上传内容附件",
+        domainLogger.trace(start, "上传内容附件",
                 Map.of("contentId", contentId, "attachmentId", attachment.getId(), "fileName", fileName, "size", size));
         return toAttachmentResult(attachment);
     }
@@ -385,7 +384,7 @@ public class ContentAppServiceImpl implements ContentAppService {
         }
         LocalDateTime now = LocalDateTime.now();
         attachmentRepository.archiveById(attachmentId, now, now.plusDays(30));
-        domainLogger.trace(System.currentTimeMillis() - start, "归档内容附件",
+        domainLogger.trace(start, "归档内容附件",
                 Map.of("contentId", contentId, "attachmentId", attachmentId, "purgeAt", now.plusDays(30)));
     }
 
@@ -398,8 +397,7 @@ public class ContentAppServiceImpl implements ContentAppService {
             return;
         }
         attachmentRepository.restoreById(attachmentId);
-        domainLogger.trace(System.currentTimeMillis() - start, "恢复内容附件",
-                Map.of("contentId", contentId, "attachmentId", attachmentId));
+        domainLogger.trace(start, "恢复内容附件", Map.of("contentId", contentId, "attachmentId", attachmentId));
     }
 
     @Override
@@ -413,8 +411,7 @@ public class ContentAppServiceImpl implements ContentAppService {
             domainLogger.warn("彻底删除对象存储文件失败 objectKey={} error={}", attachment.getObjectKey(), e.getMessage());
         }
         attachmentRepository.deleteById(attachmentId);
-        domainLogger.trace(System.currentTimeMillis() - start, "彻底删除内容附件",
-                Map.of("contentId", contentId, "attachmentId", attachmentId));
+        domainLogger.trace(start, "彻底删除内容附件", Map.of("contentId", contentId, "attachmentId", attachmentId));
     }
 
     @Override
@@ -463,7 +460,7 @@ public class ContentAppServiceImpl implements ContentAppService {
                 continue;
             }
             attachmentRepository.deleteById(attachment.getId());
-            domainLogger.trace(System.currentTimeMillis() - start, "定时清理归档附件",
+            domainLogger.trace(start, "定时清理归档附件",
                     Map.of("attachmentId", attachment.getId(), "objectKey", attachment.getObjectKey()));
             count++;
         }
@@ -493,8 +490,7 @@ public class ContentAppServiceImpl implements ContentAppService {
         content.setBody(revision.getBody());
         content = contentRepository.save(content);
         indexContent(content);
-        domainLogger.trace(System.currentTimeMillis() - start, "回滚内容",
-                Map.of("contentId", contentId, "revNo", revNo, "ownerId", ownerId));
+        domainLogger.trace(start, "回滚内容", Map.of("contentId", contentId, "revNo", revNo, "ownerId", ownerId));
         return detailResult(content);
     }
 
@@ -529,7 +525,7 @@ public class ContentAppServiceImpl implements ContentAppService {
         String token = UUID.randomUUID().toString().replace("-", "");
         ContentShareDomainValueObj share = shareRepository.save(new ContentShareDomainValueObj(token, contentId,
                 LocalDateTime.now().plusDays(SHARE_DAYS), LocalDateTime.now()));
-        domainLogger.trace(System.currentTimeMillis() - start, "创建内容分享",
+        domainLogger.trace(start, "创建内容分享",
                 Map.of("contentId", contentId, "token", token, "expiresAt", share.getExpiresAt()));
         return new ShareAppDto(share.getToken(), share.getContentId(), share.getExpiresAt(), SHARE_PATH + token);
     }
@@ -682,8 +678,8 @@ public class ContentAppServiceImpl implements ContentAppService {
         transition.accept(content);
         content = contentRepository.save(content);
         indexContent(content);
-        domainLogger.trace(System.currentTimeMillis() - start, "{}内容", Map.of("contentId", content.getId().getValue(),
-                "ownerId", ownerId, "status", content.getStatus().name()));
+        domainLogger.trace(start, "{}内容", Map.of("contentId", content.getId().getValue(), "ownerId", ownerId, "status",
+                content.getStatus().name()));
         return detailResult(content);
     }
 

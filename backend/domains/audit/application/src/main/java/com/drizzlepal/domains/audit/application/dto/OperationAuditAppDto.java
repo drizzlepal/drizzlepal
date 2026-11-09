@@ -13,11 +13,6 @@ import lombok.Data;
 public class OperationAuditAppDto implements ApplicationDto {
 
     /**
-     * 主键 ID
-     */
-    String id;
-
-    /**
      * 链路追踪 ID
      */
     String traceId;
@@ -58,16 +53,6 @@ public class OperationAuditAppDto implements ApplicationDto {
     String path;
 
     /**
-     * 操作目标资源类型
-     */
-    String targetType;
-
-    /**
-     * 操作目标资源 ID
-     */
-    String targetId;
-
-    /**
      * 请求参数脱敏摘要
      */
     String paramsDigest;
@@ -102,4 +87,47 @@ public class OperationAuditAppDto implements ApplicationDto {
      */
     int costMs;
 
+    /**
+     * 构造函数
+     */
+    public OperationAuditAppDto() {}
+
+    /**
+     * 构造函数
+     * 
+     * @param traceId      链路追踪 ID
+     * @param occurredAt   操作发生时间
+     * @param userId       操作用户 ID
+     * @param username     操作用户名
+     * @param module       模块
+     * @param action       动作
+     * @param method       请求 HTTP 方法
+     * @param path         请求路径
+     * @param paramsDigest 请求参数脱敏摘要
+     * @param result       操作结果描述
+     * @param errorCode    错误码（成功时为空）
+     * @param clientIp     客户端 IP 地址
+     * @param userAgent    用户代理字符串
+     * @param deviceId     设备 ID
+     * @param costMs       操作耗时（毫秒）
+     */
+    public OperationAuditAppDto(String traceId, LocalDateTime occurredAt, String userId, String username, String module,
+            String action, String method, String path, String paramsDigest, String result, String errorCode,
+            String clientIp, String userAgent, String deviceId, int costMs) {
+        this.traceId = traceId;
+        this.occurredAt = occurredAt;
+        this.userId = userId;
+        this.username = username;
+        this.module = module;
+        this.action = action;
+        this.method = method;
+        this.path = path;
+        this.paramsDigest = paramsDigest;
+        this.result = result;
+        this.errorCode = errorCode;
+        this.clientIp = clientIp;
+        this.userAgent = userAgent;
+        this.deviceId = deviceId;
+        this.costMs = costMs;
+    }
 }

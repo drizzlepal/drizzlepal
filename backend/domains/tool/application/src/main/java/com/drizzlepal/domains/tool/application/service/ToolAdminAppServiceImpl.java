@@ -105,8 +105,8 @@ public class ToolAdminAppServiceImpl implements ToolAdminAppService {
                 command.getIcon(), command.getEnabled() == null || command.getEnabled(),
                 command.getSortOrder() == null ? 0 : command.getSortOrder(), false, command.getTagIds());
         tool = toolRepository.save(tool);
-        domainLogger.trace(System.currentTimeMillis() - start, "创建工具", Map.of("toolId", tool.getId().getValue(), "code",
-                tool.getCode(), "name", tool.getName(), "category", tool.getCategory().name()));
+        domainLogger.trace(start, "创建工具", Map.of("toolId", tool.getId().getValue(), "code", tool.getCode(), "name",
+                tool.getName(), "category", tool.getCategory().name()));
         return toResult(tool, toTagIndex(tags));
     }
 
@@ -132,8 +132,8 @@ public class ToolAdminAppServiceImpl implements ToolAdminAppService {
         }
         tool.setTagIds(command.getTagIds());
         tool = toolRepository.save(tool);
-        domainLogger.trace(System.currentTimeMillis() - start, "更新工具", Map.of("toolId", tool.getId().getValue(), "code",
-                tool.getCode(), "name", tool.getName(), "enabled", tool.isEnabled()));
+        domainLogger.trace(start, "更新工具", Map.of("toolId", tool.getId().getValue(), "code", tool.getCode(), "name",
+                tool.getName(), "enabled", tool.isEnabled()));
         return toResult(tool, toTagIndex(tags));
     }
 
@@ -162,8 +162,7 @@ public class ToolAdminAppServiceImpl implements ToolAdminAppService {
         ToolDomainAggregate tool = requireTool(id);
         tool.assertDeletable(toolAuthorizationPort.isResourceGranted(operatorId, BUTTON_BUILTIN_DELETE));
         toolRepository.deleteById(tool.getId());
-        domainLogger.trace(System.currentTimeMillis() - start, "删除工具",
-                Map.of("toolId", tool.getId().getValue(), "code", tool.getCode()));
+        domainLogger.trace(start, "删除工具", Map.of("toolId", tool.getId().getValue(), "code", tool.getCode()));
     }
 
     private ToolDomainAggregate requireTool(String id) {

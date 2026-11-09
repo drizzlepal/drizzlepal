@@ -57,4 +57,34 @@ public class RuntimeLogAppDto implements ApplicationDto {
      */
     String deviceId;
 
+    /**
+     * 构造函数
+     */
+    public RuntimeLogAppDto() {}
+
+    /**
+     * 构造函数
+     * 
+     * @param occurredAt 日志发生时间
+     * @param level      日志级别
+     * @param traceId    链路追踪 ID
+     * @param service    产生日志的服务名
+     * @param logger     日志记录器名
+     * @param thread     产生日志的线程名
+     * @param message    日志消息内容
+     * @param exception  异常堆栈信息（无异常时为空）
+     * @param deviceId   设备 ID
+     */
+    public RuntimeLogAppDto(LocalDateTime occurredAt, String level, String traceId, String service, String logger,
+            String thread, String message, String exception, String deviceId) {
+        this.occurredAt = occurredAt;
+        this.level = level;
+        this.traceId = traceId;
+        this.service = service;
+        this.logger = logger;
+        this.thread = thread;
+        this.message = message;
+        this.exception = exception;
+    }
+
 }

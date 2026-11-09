@@ -7,11 +7,11 @@ public interface DomainLogger extends DomainPort {
     /**
      * 记录接口访问日志。
      *
-     * @param costMs  耗时（毫秒）
+     * @param startMs 开始时间毫秒
      * @param desc    操作描述
      * @param params  请求参数
      */
-    void trace(long costMs, String desc, Map<String, Object> params);
+    void trace(long startMs, String desc, Map<String, Object> params);
 
     /**
      * 记录审计日志。

@@ -69,8 +69,8 @@ public class RegistrationAppServiceImpl implements RegistrationAppService {
                 info.getDoctorTitle(), info.getShiftId(), info.getDate(), info.getPeriod(), info.getFee(),
                 command.getRemark());
         RegistrationOrderDomainAggregate saved = registrationOrderRepository.save(order);
-        domainLogger.trace(System.currentTimeMillis() - start, "创建挂号单", Map.of("orderId", saved.getId().getValue(),
-                "serialNo", saved.getSerialNo(), "shiftId", saved.getShiftId(), "fee", saved.getFee()));
+        domainLogger.trace(start, "创建挂号单", Map.of("orderId", saved.getId().getValue(), "serialNo", saved.getSerialNo(),
+                "shiftId", saved.getShiftId(), "fee", saved.getFee()));
         return toResult(saved);
     }
 
@@ -81,7 +81,7 @@ public class RegistrationAppServiceImpl implements RegistrationAppService {
         RegistrationOrderDomainAggregate order = requireOwnedOrder(orderId, sessionId);
         order.pay(channel);
         RegistrationOrderDomainAggregate saved = registrationOrderRepository.save(order);
-        domainLogger.trace(System.currentTimeMillis() - start, "挂号单支付", Map.of("orderId", orderId, "channel", channel));
+        domainLogger.trace(start, "挂号单支付", Map.of("orderId", orderId, "channel", channel));
         return toResult(saved);
     }
 
@@ -93,7 +93,7 @@ public class RegistrationAppServiceImpl implements RegistrationAppService {
         order.cancel();
         shiftBookingPort.release(order.getShiftId());
         RegistrationOrderDomainAggregate saved = registrationOrderRepository.save(order);
-        domainLogger.trace(System.currentTimeMillis() - start, "取消挂号", Map.of("orderId", orderId));
+        domainLogger.trace(start, "取消挂号", Map.of("orderId", orderId));
         return toResult(saved);
     }
 

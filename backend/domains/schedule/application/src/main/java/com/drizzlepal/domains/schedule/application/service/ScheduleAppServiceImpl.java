@@ -62,8 +62,8 @@ public class ScheduleAppServiceImpl implements ScheduleAppService {
                 command.getDescription(), command.getStartTime(), command.getEndTime(), command.isAllDay(),
                 command.getLocation(), command.getPriority(), command.getStatus(), command.getTagIds());
         schedule = scheduleRepository.save(schedule);
-        domainLogger.trace(System.currentTimeMillis() - start, "创建日程", Map.of("scheduleId", schedule.getId().getValue(),
-                "ownerId", schedule.getOwnerId(), "title", schedule.getTitle()));
+        domainLogger.trace(start, "创建日程", Map.of("scheduleId", schedule.getId().getValue(), "ownerId",
+                schedule.getOwnerId(), "title", schedule.getTitle()));
         return toResult(schedule, toTagIndex(tags));
     }
 
@@ -82,8 +82,8 @@ public class ScheduleAppServiceImpl implements ScheduleAppService {
         schedule.setStatus(command.getStatus());
         schedule.setTagIds(command.getTagIds());
         schedule = scheduleRepository.save(schedule);
-        domainLogger.trace(System.currentTimeMillis() - start, "更新日程", Map.of("scheduleId", schedule.getId().getValue(),
-                "ownerId", schedule.getOwnerId(), "title", schedule.getTitle()));
+        domainLogger.trace(start, "更新日程", Map.of("scheduleId", schedule.getId().getValue(), "ownerId",
+                schedule.getOwnerId(), "title", schedule.getTitle()));
         return toResult(schedule, toTagIndex(tags));
     }
 
@@ -107,7 +107,7 @@ public class ScheduleAppServiceImpl implements ScheduleAppService {
         long start = System.currentTimeMillis();
         ScheduleDomainAggregate schedule = requireOwnedSchedule(id, ownerId);
         scheduleRepository.deleteById(schedule.getId());
-        domainLogger.trace(System.currentTimeMillis() - start, "删除日程",
+        domainLogger.trace(start, "删除日程",
                 Map.of("scheduleId", schedule.getId().getValue(), "ownerId", schedule.getOwnerId()));
     }
 

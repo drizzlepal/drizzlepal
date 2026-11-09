@@ -42,11 +42,10 @@ class TraceLogAdminControllerTest {
     @Test
     void operations_shouldReturnPagedOperationLogs() throws Exception {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
-        when(traceLogAdminService.pageOperations(any(), eq("user-1"))).thenReturn(new PageResult<>(
-                List.of(new OperationAuditRecordDomainValueObj("op-1", "trace-1", LocalDateTime.of(2026, 8, 12, 10, 0),
-                        "user-1", "tester", "agentic-provider", "create", "POST", "/api/agentic/providers", "provider",
-                        "p-1", "{}", "SUCCESS", null, "127.0.0.1", "JUnit", null, 12)),
-                1, 1, 20));
+        when(traceLogAdminService.pageOperations(any(), eq("user-1")))
+                .thenReturn(new PageResult<>(List.of(new OperationAuditRecordDomainValueObj("op-1", "trace-1",
+                        LocalDateTime.of(2026, 8, 12, 10, 0), "user-1", "tester", "agentic-provider", "create", "POST",
+                        "/api/agentic/providers", "{}", "SUCCESS", null, "127.0.0.1", "JUnit", null, 12)), 1, 1, 20));
 
         TestIo.input("page", 1);
         TestIo.output("status", 200);

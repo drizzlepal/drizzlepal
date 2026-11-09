@@ -79,7 +79,7 @@ public class ResumeAppServiceImpl implements ResumeAppService {
                 new ResumeIdDomainValueObj(UUID.randomUUID().toString()), ownerId, command.getName(),
                 command.getTargetPosition(), null, command.getTemplateId(), command.getProfile(), List.of(), List.of());
         resume = resumeRepository.save(resume);
-        domainLogger.trace(System.currentTimeMillis() - start, "创建简历",
+        domainLogger.trace(start, "创建简历",
                 Map.of("resumeId", resume.getId().getValue(), "ownerId", ownerId, "name", resume.getName()));
         return detailResult(resume);
     }
@@ -96,7 +96,7 @@ public class ResumeAppServiceImpl implements ResumeAppService {
             resume.setStatus(command.getStatus());
         }
         resume = resumeRepository.save(resume);
-        domainLogger.trace(System.currentTimeMillis() - start, "更新简历",
+        domainLogger.trace(start, "更新简历",
                 Map.of("resumeId", resume.getId().getValue(), "ownerId", ownerId, "status", resume.getStatus().name()));
         return detailResult(resume);
     }
@@ -120,8 +120,7 @@ public class ResumeAppServiceImpl implements ResumeAppService {
         ResumeDomainAggregate resume = requireOwnedResume(id, ownerId);
         resumeRepository.deleteRelationsByResumeId(resume.getId().getValue());
         resumeRepository.deleteById(resume.getId());
-        domainLogger.trace(System.currentTimeMillis() - start, "删除简历",
-                Map.of("resumeId", resume.getId().getValue(), "ownerId", ownerId));
+        domainLogger.trace(start, "删除简历", Map.of("resumeId", resume.getId().getValue(), "ownerId", ownerId));
     }
 
     @Override
@@ -132,8 +131,7 @@ public class ResumeAppServiceImpl implements ResumeAppService {
         List<String> normalized = resume.getSkillIds();
         requireSkillsExist(normalized);
         resumeRepository.replaceSkills(resumeId, normalized);
-        domainLogger.trace(System.currentTimeMillis() - start, "替换简历技能",
-                Map.of("resumeId", resumeId, "skillCount", normalized.size()));
+        domainLogger.trace(start, "替换简历技能", Map.of("resumeId", resumeId, "skillCount", normalized.size()));
     }
 
     @Override
@@ -144,8 +142,7 @@ public class ResumeAppServiceImpl implements ResumeAppService {
         List<String> normalized = resume.getProjectIds();
         requireProjectsExist(normalized);
         resumeRepository.replaceProjects(resumeId, normalized);
-        domainLogger.trace(System.currentTimeMillis() - start, "替换简历项目经历",
-                Map.of("resumeId", resumeId, "projectCount", normalized.size()));
+        domainLogger.trace(start, "替换简历项目经历", Map.of("resumeId", resumeId, "projectCount", normalized.size()));
     }
 
     private ResumeDomainAggregate requireOwnedResume(String id, String ownerId) {

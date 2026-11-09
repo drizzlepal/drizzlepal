@@ -55,16 +55,6 @@ public class OperationLogInfraResult implements InfrastructureResponse {
     private String path;
 
     /**
-     * 目标类型
-     */
-    private String targetType;
-
-    /**
-     * 目标编码
-     */
-    private String targetId;
-
-    /**
      * 参数脱敏摘要
      */
     private String paramsDigest;
@@ -104,9 +94,8 @@ public class OperationLogInfraResult implements InfrastructureResponse {
 
     /** 全参构造。 */
     public OperationLogInfraResult(String id, String traceId, LocalDateTime occurredAt, String userId, String username,
-            String module, String action, String method, String path, String targetType, String targetId,
-            String paramsDigest, String result, String errorCode, String clientIp, String userAgent, String deviceId,
-            Integer costMs) {
+            String module, String action, String method, String path, String paramsDigest, String result,
+            String errorCode, String clientIp, String userAgent, String deviceId, Integer costMs) {
         this.id = id;
         this.traceId = traceId;
         this.occurredAt = occurredAt;
@@ -116,8 +105,6 @@ public class OperationLogInfraResult implements InfrastructureResponse {
         this.action = action;
         this.method = method;
         this.path = path;
-        this.targetType = targetType;
-        this.targetId = targetId;
         this.paramsDigest = paramsDigest;
         this.result = result;
         this.errorCode = errorCode;
@@ -170,16 +157,6 @@ public class OperationLogInfraResult implements InfrastructureResponse {
     /** 获取请求路径。 */
     public String getPath() {
         return path;
-    }
-
-    /** 获取目标类型。 */
-    public String getTargetType() {
-        return targetType;
-    }
-
-    /** 获取目标编码。 */
-    public String getTargetId() {
-        return targetId;
     }
 
     /** 获取参数脱敏摘要。 */

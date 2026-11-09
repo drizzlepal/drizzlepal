@@ -238,23 +238,47 @@ public class TraceLogAdminInfraController implements InfrastructureController {
                 .toList()));
     }
 
+    /**
+     * 获取当前用户 ID。
+     *
+     * @return 当前用户 ID
+     */
     private String currentUserId() {
         return tokenContextProvider.getUserId().orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
     }
 
+    /**
+     * 转换操作日志。
+     *
+     * @param record 操作日志记录
+     * @return 操作日志响应
+     */
     private OperationLogInfraResult toResponse(OperationAuditRecordDomainValueObj record) {
-        return new OperationLogInfraResult(record.getId(), record.getTraceId(), record.getOccurredAt(), record.getUserId(),
-                record.getUsername(), record.getModule(), record.getAction(), record.getMethod(), record.getPath(),
-                record.getTargetType(), record.getTargetId(), record.getParamsDigest(), record.getResult(), record.getErrorCode(),
+        return new OperationLogInfraResult(record.getId(), record.getTraceId(), record.getOccurredAt(),
+                record.getUserId(), record.getUsername(), record.getModule(), record.getAction(), record.getMethod(),
+                record.getPath(), record.getParamsDigest(), record.getResult(), record.getErrorCode(),
                 record.getClientIp(), record.getUserAgent(), record.getDeviceId(), record.getCostMs());
     }
 
+    /**
+     * 转换登录日志。
+     *
+     * @param record 登录日志记录
+     * @return 登录日志响应
+     */
     private LoginLogInfraResult toResponse(LoginAuditRecordDomainValueObj record) {
-        return new LoginLogInfraResult(record.getId(), record.getTraceId(), record.getOccurredAt(), record.getEventType(),
-                record.getIdentifier(), record.getUserId(), record.getUsername(), record.getSessionId(), record.getTerminal(),
-                record.getDeviceId(), record.getClientIp(), record.getUserAgent(), record.getFailReason());
+        return new LoginLogInfraResult(record.getId(), record.getTraceId(), record.getOccurredAt(),
+                record.getEventType(), record.getIdentifier(), record.getUserId(), record.getUsername(),
+                record.getSessionId(), record.getTerminal(), record.getDeviceId(), record.getClientIp(),
+                record.getUserAgent(), record.getFailReason());
     }
 
+    /**
+     * 转换运行日志。
+     *
+     * @param record 运行日志记录
+     * @return 运行日志响应
+     */
     private RuntimeLogInfraResult toResponse(RuntimeLogRecordDomainValueObj record) {
         return new RuntimeLogInfraResult(record.getId(), record.getOccurredAt(), record.getLevel(), record.getTraceId(),
                 record.getService(), record.getLogger(), record.getThread(), record.getMessage(), record.getException(),

@@ -40,12 +40,6 @@ public class OperationAuditRecordDomainValueObj implements DomainValueObject {
     /** 请求路径。 */
     private final String path;
 
-    /** 目标资源类型。 */
-    private final String targetType;
-
-    /** 目标资源 ID。 */
-    private final String targetId;
-
     /** 请求参数脱敏摘要。 */
     private final String paramsDigest;
 
@@ -70,29 +64,26 @@ public class OperationAuditRecordDomainValueObj implements DomainValueObject {
     /**
      * 构造操作审计记录值对象。
      *
-     * @param id          操作审计记录 ID
-     * @param traceId     链路 ID
-     * @param occurredAt  操作发生时间
-     * @param userId      操作用户 ID
-     * @param username    操作用户名
-     * @param module      操作所属模块
-     * @param action      操作动作
-     * @param method      请求 HTTP 方法
-     * @param path        请求路径
-     * @param targetType  目标资源类型
-     * @param targetId    目标资源 ID
+     * @param id           操作审计记录 ID
+     * @param traceId      链路 ID
+     * @param occurredAt   操作发生时间
+     * @param userId       操作用户 ID
+     * @param username     操作用户名
+     * @param module       操作所属模块
+     * @param action       操作动作
+     * @param method       请求 HTTP 方法
+     * @param path         请求路径
      * @param paramsDigest 请求参数脱敏摘要
-     * @param result      操作结果
-     * @param errorCode   错误码，失败时填充
-     * @param clientIp    客户端 IP
-     * @param userAgent   用户代理字符串
-     * @param deviceId    设备 ID
-     * @param costMs      耗时（毫秒）
+     * @param result       操作结果
+     * @param errorCode    错误码，失败时填充
+     * @param clientIp     客户端 IP
+     * @param userAgent    用户代理字符串
+     * @param deviceId     设备 ID
+     * @param costMs       耗时（毫秒）
      */
     public OperationAuditRecordDomainValueObj(String id, String traceId, LocalDateTime occurredAt, String userId,
-            String username, String module, String action, String method, String path, String targetType, String targetId,
-            String paramsDigest, String result, String errorCode, String clientIp, String userAgent, String deviceId,
-            int costMs) {
+            String username, String module, String action, String method, String path, String paramsDigest,
+            String result, String errorCode, String clientIp, String userAgent, String deviceId, int costMs) {
         this.id = id;
         this.traceId = traceId;
         this.occurredAt = occurredAt;
@@ -102,8 +93,6 @@ public class OperationAuditRecordDomainValueObj implements DomainValueObject {
         this.action = action;
         this.method = method;
         this.path = path;
-        this.targetType = targetType;
-        this.targetId = targetId;
         this.paramsDigest = paramsDigest;
         this.result = result;
         this.errorCode = errorCode;
@@ -158,16 +147,6 @@ public class OperationAuditRecordDomainValueObj implements DomainValueObject {
         return path;
     }
 
-    /** 获取目标资源类型。 */
-    public String getTargetType() {
-        return targetType;
-    }
-
-    /** 获取目标资源 ID。 */
-    public String getTargetId() {
-        return targetId;
-    }
-
     /** 获取请求参数脱敏摘要。 */
     public String getParamsDigest() {
         return paramsDigest;
@@ -213,11 +192,10 @@ public class OperationAuditRecordDomainValueObj implements DomainValueObject {
         }
         OperationAuditRecordDomainValueObj that = (OperationAuditRecordDomainValueObj) o;
         return costMs == that.costMs && id.equals(that.id) && traceId.equals(that.traceId)
-                && occurredAt.equals(that.occurredAt) && userId.equals(that.userId)
-                && username.equals(that.username) && module.equals(that.module) && action.equals(that.action)
-                && method.equals(that.method) && path.equals(that.path) && targetType.equals(that.targetType)
-                && targetId.equals(that.targetId) && paramsDigest.equals(that.paramsDigest)
-                && result.equals(that.result) && errorCode.equals(that.errorCode) && clientIp.equals(that.clientIp)
+                && occurredAt.equals(that.occurredAt) && userId.equals(that.userId) && username.equals(that.username)
+                && module.equals(that.module) && action.equals(that.action) && method.equals(that.method)
+                && path.equals(that.path) && paramsDigest.equals(that.paramsDigest) && result.equals(that.result)
+                && errorCode.equals(that.errorCode) && clientIp.equals(that.clientIp)
                 && userAgent.equals(that.userAgent) && deviceId.equals(that.deviceId);
     }
 
@@ -232,8 +210,6 @@ public class OperationAuditRecordDomainValueObj implements DomainValueObject {
         result = 31 * result + action.hashCode();
         result = 31 * result + method.hashCode();
         result = 31 * result + path.hashCode();
-        result = 31 * result + targetType.hashCode();
-        result = 31 * result + targetId.hashCode();
         result = 31 * result + paramsDigest.hashCode();
         result = 31 * result + Integer.hashCode(result);
         result = 31 * result + errorCode.hashCode();
@@ -246,10 +222,9 @@ public class OperationAuditRecordDomainValueObj implements DomainValueObject {
 
     @Override
     public String toString() {
-        return "OperationAuditRecordDomainValueObj{id='" + id + "', traceId='" + traceId + "', occurredAt="
-                + occurredAt + ", userId='" + userId + "', username='" + username + "', module='" + module
-                + "', action='" + action + "', method='" + method + "', path='" + path + "', targetType='"
-                + targetType + "', targetId='" + targetId + "', paramsDigest='" + paramsDigest + "', result='"
+        return "OperationAuditRecordDomainValueObj{id='" + id + "', traceId='" + traceId + "', occurredAt=" + occurredAt
+                + ", userId='" + userId + "', username='" + username + "', module='" + module + "', action='" + action
+                + "', method='" + method + "', path='" + path + "', paramsDigest='" + paramsDigest + "', result='"
                 + result + "', errorCode='" + errorCode + "', clientIp='" + clientIp + "', userAgent='" + userAgent
                 + "', deviceId='" + deviceId + "', costMs=" + costMs + "}";
     }

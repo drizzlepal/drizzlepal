@@ -232,7 +232,7 @@ public class AuthAppServiceImpl implements AuthAppService {
         sessionRepository.save(session);
         refreshTokenRepository.save(refreshToken);
         recordLoginAudit(EVENT_LOGIN_SUCCESS, command, user, session.getId().getValue(), null);
-        domainLogger.trace(System.currentTimeMillis() - start, "登录成功",
+        domainLogger.trace(start, "登录成功",
                 Map.of("userId", user.getId().getValue(), "sessionId", session.getId().getValue(), "username",
                         user.getUsername(), "deviceType", command.getDeviceType(), "clientIp", command.getClientIp()));
         return buildTokenResult(user, session, rawRefreshToken, refreshToken.getExpiresAt(), now);
@@ -264,7 +264,7 @@ public class AuthAppServiceImpl implements AuthAppService {
         RefreshTokenDomainAggregate nextRefreshToken = buildRefreshToken(session.getId(), nextRawRefreshToken,
                 refreshToken.getId(), now, updatedSession.getExpiresAt());
         refreshTokenRepository.save(nextRefreshToken);
-        domainLogger.trace(System.currentTimeMillis() - start, "刷新令牌成功",
+        domainLogger.trace(start, "刷新令牌成功",
                 Map.of("userId", user.getId().getValue(), "sessionId", updatedSession.getId().getValue()));
         return buildTokenResult(user, updatedSession, nextRawRefreshToken, nextRefreshToken.getExpiresAt(), now);
     }
@@ -277,7 +277,7 @@ public class AuthAppServiceImpl implements AuthAppService {
         refreshTokenRepository.revokeBySessionId(sessionId);
         loginAuditRecorder.record(new AuthLoginAuditEventAppModel(EVENT_LOGOUT, null, null, null, sessionId.getValue(),
                 null, null, null, null, null));
-        domainLogger.trace(System.currentTimeMillis() - start, "退出登录", Map.of("sessionId", sessionId.getValue()));
+        domainLogger.trace(start, "退出登录", Map.of("sessionId", sessionId.getValue()));
     }
 
     @Override
@@ -290,7 +290,7 @@ public class AuthAppServiceImpl implements AuthAppService {
         sessionRepository.revokeByUserId(userId);
         loginAuditRecorder.record(new AuthLoginAuditEventAppModel(EVENT_LOGOUT_ALL, null, command.getUserId(), null,
                 null, null, null, null, null, null));
-        domainLogger.trace(System.currentTimeMillis() - start, "退出全部登录", Map.of("userId", userId.getValue()));
+        domainLogger.trace(start, "退出全部登录", Map.of("userId", userId.getValue()));
     }
 
     /** 登录成功。 */

@@ -66,8 +66,7 @@ public class SettingAppServiceImpl implements SettingAppService {
         setting.markUpdated(operatorId);
 
         SettingDomainAggregate saved = settingRepository.save(setting);
-        domainLogger.trace(System.currentTimeMillis() - start, "创建设置项",
-                Map.of("operatorId", operatorId, "code", command.getCode()));
+        domainLogger.trace(start, "创建设置项", Map.of("operatorId", operatorId, "code", command.getCode()));
         return toResult(saved);
     }
 
@@ -98,8 +97,7 @@ public class SettingAppServiceImpl implements SettingAppService {
         setting.markUpdated(operatorId);
 
         SettingDomainAggregate saved = settingRepository.save(setting);
-        domainLogger.trace(System.currentTimeMillis() - start, "更新设置项",
-                Map.of("operatorId", operatorId, "id", command.getId()));
+        domainLogger.trace(start, "更新设置项", Map.of("operatorId", operatorId, "id", command.getId()));
         return toResult(saved);
     }
 
@@ -108,7 +106,7 @@ public class SettingAppServiceImpl implements SettingAppService {
         long start = System.currentTimeMillis();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.settings.delete");
         settingRepository.deleteById(new SettingIdDomainValueObj(id), operatorId);
-        domainLogger.trace(System.currentTimeMillis() - start, "删除设置项", Map.of("operatorId", operatorId, "id", id));
+        domainLogger.trace(start, "删除设置项", Map.of("operatorId", operatorId, "id", id));
     }
 
     @Override
@@ -147,8 +145,7 @@ public class SettingAppServiceImpl implements SettingAppService {
                 .orElseThrow(() -> new SettingNotFoundExceptionDomainException(command.getSettingId()));
         setting.setTagIds(command.getTagIds());
         settingRepository.save(setting);
-        domainLogger.trace(System.currentTimeMillis() - start, "更新设置项标签",
-                Map.of("operatorId", operatorId, "settingId", command.getSettingId()));
+        domainLogger.trace(start, "更新设置项标签", Map.of("operatorId", operatorId, "settingId", command.getSettingId()));
     }
 
     @Override

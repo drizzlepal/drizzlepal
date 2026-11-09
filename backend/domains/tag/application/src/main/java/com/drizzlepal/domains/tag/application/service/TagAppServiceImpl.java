@@ -117,8 +117,8 @@ public class TagAppServiceImpl implements TagAppService {
         tag.setCreatedBy(operatorId);
         tag = tagRepository.save(tag);
         tagCachePort.evictAll();
-        domainLogger.trace(System.currentTimeMillis() - start, "创建标签", Map.of("tagId", tag.getId().getValue(), "name",
-                tag.getName(), "slug", tag.getSlug(), "categoryIds", categoryIds.size(), "aliasCount", aliases.size()));
+        domainLogger.trace(start, "创建标签", Map.of("tagId", tag.getId().getValue(), "name", tag.getName(), "slug",
+                tag.getSlug(), "categoryIds", categoryIds.size(), "aliasCount", aliases.size()));
         return toResult(tag);
     }
 
@@ -148,8 +148,8 @@ public class TagAppServiceImpl implements TagAppService {
         tag.replaceAliases(aliases);
         tag = tagRepository.save(tag);
         tagCachePort.evictAll();
-        domainLogger.trace(System.currentTimeMillis() - start, "更新标签", Map.of("tagId", tag.getId().getValue(), "name",
-                tag.getName(), "slug", tag.getSlug(), "categoryIds", categoryIds.size(), "aliasCount", aliases.size()));
+        domainLogger.trace(start, "更新标签", Map.of("tagId", tag.getId().getValue(), "name", tag.getName(), "slug",
+                tag.getSlug(), "categoryIds", categoryIds.size(), "aliasCount", aliases.size()));
         return toResult(tag);
     }
 
@@ -223,7 +223,7 @@ public class TagAppServiceImpl implements TagAppService {
         }
         tagRepository.deleteById(tagId);
         tagCachePort.evictAll();
-        domainLogger.trace(System.currentTimeMillis() - start, "删除标签", Map.of("tagId", tagId.getValue()));
+        domainLogger.trace(start, "删除标签", Map.of("tagId", tagId.getValue()));
     }
 
     @Override
@@ -247,7 +247,7 @@ public class TagAppServiceImpl implements TagAppService {
         target = tagRepository.save(target);
         tagRepository.deleteById(sourceId);
         tagCachePort.evictAll();
-        domainLogger.trace(System.currentTimeMillis() - start, "合并标签",
+        domainLogger.trace(start, "合并标签",
                 Map.of("sourceId", sourceId.getValue(), "targetId", targetId.getValue(), "remapped", remapped));
         return toResult(target);
     }

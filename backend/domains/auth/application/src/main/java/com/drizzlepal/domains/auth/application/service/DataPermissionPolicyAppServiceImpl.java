@@ -74,8 +74,8 @@ public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyA
                 scopeType, command.getScopeValues());
         dataPermissionPolicyRepository.save(policy);
         permissionCachePort.evictAll();
-        domainLogger.trace(System.currentTimeMillis() - start, "创建数据权限策略", Map.of("policyId", id.getValue(), "roleId",
-                command.getRoleId(), "resourceId", command.getResourceId(), "scopeType", scopeType.name()));
+        domainLogger.trace(start, "创建数据权限策略", Map.of("policyId", id.getValue(), "roleId", command.getRoleId(),
+                "resourceId", command.getResourceId(), "scopeType", scopeType.name()));
         return toResult(policy);
     }
 
@@ -92,8 +92,8 @@ public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyA
                 scopeType, command.getScopeValues());
         dataPermissionPolicyRepository.save(policy);
         permissionCachePort.evictAll();
-        domainLogger.trace(System.currentTimeMillis() - start, "更新数据权限策略", Map.of("policyId", id.getValue(), "roleId",
-                command.getRoleId(), "resourceId", command.getResourceId(), "scopeType", scopeType.name()));
+        domainLogger.trace(start, "更新数据权限策略", Map.of("policyId", id.getValue(), "roleId", command.getRoleId(),
+                "resourceId", command.getResourceId(), "scopeType", scopeType.name()));
         return toResult(policy);
     }
 
@@ -123,7 +123,7 @@ public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyA
         DataPermissionPolicyIdDomainValueObj policyId = new DataPermissionPolicyIdDomainValueObj(id);
         dataPermissionPolicyRepository.deleteById(policyId);
         permissionCachePort.evictAll();
-        domainLogger.trace(System.currentTimeMillis() - start, "删除数据权限策略", Map.of("policyId", policyId.getValue()));
+        domainLogger.trace(start, "删除数据权限策略", Map.of("policyId", policyId.getValue()));
     }
 
     @Override
@@ -150,8 +150,7 @@ public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyA
         }
         List<DataPermissionPolicyDomainAggregate> saved = dataPermissionPolicyRepository.saveAll(policies);
         permissionCachePort.evictAll();
-        domainLogger.trace(System.currentTimeMillis() - start, "批量导入数据权限策略",
-                Map.of("count", saved.size(), "operatorId", operatorId));
+        domainLogger.trace(start, "批量导入数据权限策略", Map.of("count", saved.size(), "operatorId", operatorId));
         return saved.stream().map(this::toResult).toList();
     }
 

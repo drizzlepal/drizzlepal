@@ -48,7 +48,7 @@ public class TemplateAppServiceImpl implements TemplateAppService {
                 new ResumeTemplateIdDomainValueObj(UUID.randomUUID().toString()), ownerId, command.getName(),
                 command.getDescription(), command.getLayout(), false);
         template = templateRepository.save(template);
-        domainLogger.trace(System.currentTimeMillis() - start, "创建自定义模板",
+        domainLogger.trace(start, "创建自定义模板",
                 Map.of("templateId", template.getId().getValue(), "ownerId", ownerId, "name", template.getName()));
         return ResultMapperAppAssembler.toTemplateResult(template);
     }
@@ -61,7 +61,7 @@ public class TemplateAppServiceImpl implements TemplateAppService {
         template.setDescription(command.getDescription());
         template.setLayoutJson(command.getLayout());
         template = templateRepository.save(template);
-        domainLogger.trace(System.currentTimeMillis() - start, "更新自定义模板",
+        domainLogger.trace(start, "更新自定义模板",
                 Map.of("templateId", template.getId().getValue(), "ownerId", ownerId, "name", template.getName()));
         return ResultMapperAppAssembler.toTemplateResult(template);
     }
@@ -71,8 +71,7 @@ public class TemplateAppServiceImpl implements TemplateAppService {
         long start = System.currentTimeMillis();
         ResumeTemplateDomainAggregate template = requireOwnedTemplate(id, ownerId);
         templateRepository.deleteById(template.getId());
-        domainLogger.trace(System.currentTimeMillis() - start, "删除自定义模板",
-                Map.of("templateId", template.getId().getValue(), "ownerId", ownerId));
+        domainLogger.trace(start, "删除自定义模板", Map.of("templateId", template.getId().getValue(), "ownerId", ownerId));
     }
 
     private ResumeTemplateDomainAggregate requireOwnedTemplate(String id, String ownerId) {

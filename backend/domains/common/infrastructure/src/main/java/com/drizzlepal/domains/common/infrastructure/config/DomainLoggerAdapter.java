@@ -14,11 +14,10 @@ import com.drizzlepal.domains.common.domain.port.DomainLogger;
 public class DomainLoggerAdapter implements DomainLogger {
 
     @Override
-    public void trace(long costMs, String desc, Map<String, Object> params) {
-        LogContext.setDomainTraceCostMs(costMs);
+    public void trace(long startMs, String desc, Map<String, Object> params) {
         LogContext.setDomainTraceDesc(desc);
         LogContext.setDomainTraceParams(params);
-        LogUtils.trace(costMs);
+        LogUtils.trace(startMs);
     }
 
     @Override

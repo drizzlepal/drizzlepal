@@ -9,7 +9,7 @@ import com.drizzlepal.domains.common.api.command.RpcApiCommand;
  * 时间统一为 ISO-8601 字符串（含毫秒），避免跨服务序列化 java.time 形态差异。
  * </p>
  */
-public class LoginAuditRpcApiCommand implements RpcApiCommand {
+public class AuditLogRpcApiCommand implements RpcApiCommand {
 
     private static final long serialVersionUID = 1L;
 
@@ -76,34 +76,22 @@ public class LoginAuditRpcApiCommand implements RpcApiCommand {
     /**
      * 构造认证审计事件命令。
      *
-     * @param traceId
-     *        链路追踪标识
-     * @param occurredAt
-     *        事件发生时间（ISO-8601）
-     * @param eventType
-     *        事件类型（LOGIN_SUCCESS/LOGIN_FAIL/LOGIN_LOCKED/LOGOUT/LOGOUT_ALL/REFRESH_REJECT）
-     * @param identifier
-     *        登录标识（用户名/用户编码，登出类事件可为空）
-     * @param userId
-     *        用户编码（登录失败且账号不存在时可为空）
-     * @param username
-     *        用户名（可为空）
-     * @param sessionId
-     *        会话标识（登出/刷新类事件携带）
-     * @param terminal
-     *        登录终端（WEB 等）
-     * @param deviceId
-     *        设备标识（可为空）
-     * @param clientIp
-     *        客户端 IP
-     * @param userAgent
-     *        浏览器 UA
-     * @param failReason
-     *        失败原因（成功事件为空）
+     * @param traceId    链路追踪标识
+     * @param occurredAt 事件发生时间（ISO-8601）
+     * @param eventType  事件类型（LOGIN_SUCCESS/LOGIN_FAIL/LOGIN_LOCKED/LOGOUT/LOGOUT_ALL/REFRESH_REJECT）
+     * @param identifier 登录标识（用户名/用户编码，登出类事件可为空）
+     * @param userId     用户编码（登录失败且账号不存在时可为空）
+     * @param username   用户名（可为空）
+     * @param sessionId  会话标识（登出/刷新类事件携带）
+     * @param terminal   登录终端（WEB 等）
+     * @param deviceId   设备标识（可为空）
+     * @param clientIp   客户端 IP
+     * @param userAgent  浏览器 UA
+     * @param failReason 失败原因（成功事件为空）
      */
-    public LoginAuditRpcApiCommand(String traceId, String occurredAt, String eventType, String identifier,
-            String userId, String username, String sessionId, String terminal, String deviceId, String clientIp,
-            String userAgent, String failReason) {
+    public AuditLogRpcApiCommand(String traceId, String occurredAt, String eventType, String identifier, String userId,
+            String username, String sessionId, String terminal, String deviceId, String clientIp, String userAgent,
+            String failReason) {
         this.traceId = traceId;
         this.occurredAt = occurredAt;
         this.eventType = eventType;

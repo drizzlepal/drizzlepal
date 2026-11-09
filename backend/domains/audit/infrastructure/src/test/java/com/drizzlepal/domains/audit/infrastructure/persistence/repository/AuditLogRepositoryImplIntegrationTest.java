@@ -75,9 +75,8 @@ class TraceLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
     @Test
     void flushPending_shouldPersistOperationEventAndPageIt() {
         TestIo.input("event.userId", "u1");
-        auditIngestService.enqueueOperation(
-                operationAuditAppDto(null, TRACE_ID, NOW, "u1", "tester", "tool", "create", "POST", "/api/admin/tools",
-                        "tool", "tool-1", "{\"name\":\"demo\"}", "SUCCESS", null, "127.0.0.1", "ua", null, 120));
+        auditIngestService.enqueueOperation(operationAuditAppDto(TRACE_ID, NOW, "u1", "tester", "tool", "create",
+                "POST", "/api/admin/tools", "{\"name\":\"demo\"}", "SUCCESS", null, "127.0.0.1", "ua", null, 120));
         int flushed = auditIngestService.flushPending();
         PageResult<OperationAuditRecordDomainValueObj> page = operationRepository
                 .page(new OperationLogQueryDomainValueObj(1, 20, null, null, "u1", null, null, null, null, null));
@@ -111,8 +110,8 @@ class TraceLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
     @Test
     void countByResultSince_shouldAggregateOperationResult() {
         TestIo.input("operation.results", "SUCCESS,FAIL");
-        enqueueOperationDirect("op-1", "SUCCESS", NOW);
-        enqueueOperationDirect("op-2", "FAIL", NOW);
+        enqueueOperationDirect("SUCCESS", NOW);
+        enqueueOperationDirect("FAIL", NOW);
         auditIngestService.flushPending();
         Map<String, Long> counts = operationRepository.countByResultSince(NOW.minusHours(1));
 
@@ -143,7 +142,7 @@ class TraceLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
     @Test
     void deleteOccurredBefore_shouldRemoveExpiredOperationRows() {
         TestIo.input("expired.rows", 1);
-        enqueueOperationDirect("op-old", "SUCCESS", LocalDateTime.now().minusDays(120));
+        enqueueOperationDirect("SUCCESS", LocalDateTime.now().minusDays(120));
         auditIngestService.flushPending();
         long deleted = operationRepository.deleteOccurredBefore(LocalDateTime.now().minusDays(100));
 
@@ -196,20 +195,18 @@ class TraceLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
         assertEquals("浙江省", loginStats.get(0).getProvince());
     }
 
-    private void enqueueOperationDirect(String id, String result, LocalDateTime occurredAt) {
-        auditIngestService.enqueueOperation(operationAuditAppDto(id, TRACE_ID, occurredAt, "u1", "tester", "tool",
-                "create", "POST", "/api/admin/tools", null, null, null, result, null, "127.0.0.1", "ua", null, 80));
+    private void enqueueOperationDirect(String result, LocalDateTime occurredAt) {
+        auditIngestService.enqueueOperation(operationAuditAppDto(TRACE_ID, occurredAt, "u1", "tester", "tool", "create",
+                "POST", "/api/admin/tools", null, result, null, "127.0.0.1", "ua", null, 80));
     }
 
     /**
      * OperationAuditAppDto 为无构造器的 JavaBean（@Data），测试内用 setter 组装入参。
      */
-    private static OperationAuditAppDto operationAuditAppDto(String id, String traceId, LocalDateTime occurredAt,
-            String userId, String username, String module, String action, String method, String path, String targetType,
-            String targetId, String paramsDigest, String result, String errorCode, String clientIp, String userAgent,
-            String deviceId, int costMs) {
+    private static OperationAuditAppDto operationAuditAppDto(String traceId, LocalDateTime occurredAt, String userId,
+            String username, String module, String action, String method, String path, String paramsDigest,
+            String result, String errorCode, String clientIp, String userAgent, String deviceId, int costMs) {
         OperationAuditAppDto dto = new OperationAuditAppDto();
-        dto.setId(id);
         dto.setTraceId(traceId);
         dto.setOccurredAt(occurredAt);
         dto.setUserId(userId);
@@ -218,8 +215,6 @@ class TraceLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
         dto.setAction(action);
         dto.setMethod(method);
         dto.setPath(path);
-        dto.setTargetType(targetType);
-        dto.setTargetId(targetId);
         dto.setParamsDigest(paramsDigest);
         dto.setResult(result);
         dto.setErrorCode(errorCode);

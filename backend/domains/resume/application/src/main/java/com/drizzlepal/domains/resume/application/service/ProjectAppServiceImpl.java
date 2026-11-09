@@ -43,7 +43,7 @@ public class ProjectAppServiceImpl implements ProjectAppService {
                 command.getOrganization(), command.getRole(), command.getStartDate(), command.getEndDate(),
                 command.getTechStack(), command.getHighlights(), command.getDescription());
         project = projectRepository.save(project);
-        domainLogger.trace(System.currentTimeMillis() - start, "创建项目经历",
+        domainLogger.trace(start, "创建项目经历",
                 Map.of("projectId", project.getId().getValue(), "ownerId", ownerId, "name", project.getName()));
         return ResultMapperAppAssembler.toProjectResult(project);
     }
@@ -61,7 +61,7 @@ public class ProjectAppServiceImpl implements ProjectAppService {
         project.setHighlights(command.getHighlights());
         project.setDescription(command.getDescription());
         project = projectRepository.save(project);
-        domainLogger.trace(System.currentTimeMillis() - start, "更新项目经历",
+        domainLogger.trace(start, "更新项目经历",
                 Map.of("projectId", project.getId().getValue(), "ownerId", ownerId, "name", project.getName()));
         return ResultMapperAppAssembler.toProjectResult(project);
     }
@@ -71,8 +71,7 @@ public class ProjectAppServiceImpl implements ProjectAppService {
         long start = System.currentTimeMillis();
         ProjectExperienceDomainAggregate project = requireOwnedProject(id, ownerId);
         projectRepository.deleteById(project.getId());
-        domainLogger.trace(System.currentTimeMillis() - start, "删除项目经历",
-                Map.of("projectId", project.getId().getValue(), "ownerId", ownerId));
+        domainLogger.trace(start, "删除项目经历", Map.of("projectId", project.getId().getValue(), "ownerId", ownerId));
     }
 
     @Override

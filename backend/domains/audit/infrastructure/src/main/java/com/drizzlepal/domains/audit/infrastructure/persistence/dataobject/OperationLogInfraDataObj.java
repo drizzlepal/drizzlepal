@@ -61,16 +61,6 @@ public class OperationLogInfraDataObj implements InfrastructureDataObject {
     private String path;
 
     /**
-     * 目标类型
-     */
-    private String targetType;
-
-    /**
-     * 目标编码
-     */
-    private String targetId;
-
-    /**
      * 参数脱敏摘要
      */
     private String paramsDigest;
@@ -213,26 +203,6 @@ public class OperationLogInfraDataObj implements InfrastructureDataObject {
     /** 设置请求路径。 */
     public void setPath(String path) {
         this.path = path;
-    }
-
-    /** 获取目标类型。 */
-    public String getTargetType() {
-        return targetType;
-    }
-
-    /** 设置目标类型。 */
-    public void setTargetType(String targetType) {
-        this.targetType = targetType;
-    }
-
-    /** 获取目标编码。 */
-    public String getTargetId() {
-        return targetId;
-    }
-
-    /** 设置目标编码。 */
-    public void setTargetId(String targetId) {
-        this.targetId = targetId;
     }
 
     /** 获取参数脱敏摘要。 */

@@ -83,8 +83,7 @@ public class OrganizationAppServiceImpl implements OrganizationAppService {
         organization.setTagIds(command.getTagIds() != null ? command.getTagIds() : List.of());
         validateChildTags(parentId, organization.getTagIds());
         organizationRepository.save(organization);
-        domainLogger.trace(System.currentTimeMillis() - start, "创建组织",
-                Map.of("organizationId", id.getValue(), "name", command.getName()));
+        domainLogger.trace(start, "创建组织", Map.of("organizationId", id.getValue(), "name", command.getName()));
         return toResult(organization);
     }
 
@@ -106,8 +105,7 @@ public class OrganizationAppServiceImpl implements OrganizationAppService {
         organization.setTagIds(command.getTagIds() != null ? command.getTagIds() : List.of());
         validateChildTags(parentId, organization.getTagIds());
         organizationRepository.save(organization);
-        domainLogger.trace(System.currentTimeMillis() - start, "更新组织",
-                Map.of("organizationId", id.getValue(), "name", command.getName()));
+        domainLogger.trace(start, "更新组织", Map.of("organizationId", id.getValue(), "name", command.getName()));
         return toResult(organization);
     }
 
@@ -143,8 +141,7 @@ public class OrganizationAppServiceImpl implements OrganizationAppService {
         authorizationService.ensureResourceGranted(operatorId, "api.admin.organizations.delete");
         OrganizationIdDomainValueObj organizationId = new OrganizationIdDomainValueObj(id);
         organizationRepository.deleteById(organizationId);
-        domainLogger.trace(System.currentTimeMillis() - start, "删除组织",
-                Map.of("organizationId", organizationId.getValue()));
+        domainLogger.trace(start, "删除组织", Map.of("organizationId", organizationId.getValue()));
     }
 
     @Override
@@ -166,7 +163,7 @@ public class OrganizationAppServiceImpl implements OrganizationAppService {
                 .orElseThrow(() -> new EntityNotFoundAppException("组织不存在"));
         transition.accept(organization);
         organizationRepository.save(organization);
-        domainLogger.trace(System.currentTimeMillis() - start, "{}组织".formatted(action),
+        domainLogger.trace(start, "{}组织".formatted(action),
                 Map.of("organizationId", organizationId.getValue(), "status", organization.getStatus().name()));
         return toResult(organization);
     }

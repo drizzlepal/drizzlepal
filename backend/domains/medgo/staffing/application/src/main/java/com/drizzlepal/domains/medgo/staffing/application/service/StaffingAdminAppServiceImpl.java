@@ -96,8 +96,7 @@ public class StaffingAdminAppServiceImpl implements StaffingAdminAppService {
                 new DepartmentIdDomainValueObj(UUID.randomUUID().toString()), command.getName(), command.getAlias(),
                 command.getDescription(), command.getSort());
         DepartmentDomainAggregate saved = departmentRepository.save(department);
-        domainLogger.trace(System.currentTimeMillis() - start, "创建科室",
-                Map.of("departmentId", saved.getId().getValue(), "name", saved.getName()));
+        domainLogger.trace(start, "创建科室", Map.of("departmentId", saved.getId().getValue(), "name", saved.getName()));
         return toResult(saved);
     }
 
@@ -108,8 +107,7 @@ public class StaffingAdminAppServiceImpl implements StaffingAdminAppService {
         DepartmentDomainAggregate department = requireDepartment(command.getId());
         department.updateProfile(command.getName(), command.getAlias(), command.getDescription(), command.getSort());
         DepartmentDomainAggregate saved = departmentRepository.save(department);
-        domainLogger.trace(System.currentTimeMillis() - start, "更新科室",
-                Map.of("departmentId", saved.getId().getValue(), "name", saved.getName()));
+        domainLogger.trace(start, "更新科室", Map.of("departmentId", saved.getId().getValue(), "name", saved.getName()));
         return toResult(saved);
     }
 
@@ -118,7 +116,7 @@ public class StaffingAdminAppServiceImpl implements StaffingAdminAppService {
         long start = System.currentTimeMillis();
         requireDepartment(departmentId);
         departmentRepository.deleteById(new DepartmentIdDomainValueObj(departmentId));
-        domainLogger.trace(System.currentTimeMillis() - start, "删除科室", Map.of("departmentId", departmentId));
+        domainLogger.trace(start, "删除科室", Map.of("departmentId", departmentId));
     }
 
     @Override
@@ -144,8 +142,7 @@ public class StaffingAdminAppServiceImpl implements StaffingAdminAppService {
                 command.getTitle(), command.getSkills(), command.getIntro(), command.getAvatar(), command.isAccepting(),
                 command.getStudioId());
         DoctorDomainAggregate saved = doctorRepository.save(doctor);
-        domainLogger.trace(System.currentTimeMillis() - start, "创建医生",
-                Map.of("doctorId", saved.getId().getValue(), "name", saved.getName()));
+        domainLogger.trace(start, "创建医生", Map.of("doctorId", saved.getId().getValue(), "name", saved.getName()));
         return toResult(saved);
     }
 
@@ -158,8 +155,7 @@ public class StaffingAdminAppServiceImpl implements StaffingAdminAppService {
                 command.getAvatar(), command.getStudioId());
         doctor.setAccepting(command.isAccepting());
         DoctorDomainAggregate saved = doctorRepository.save(doctor);
-        domainLogger.trace(System.currentTimeMillis() - start, "更新医生",
-                Map.of("doctorId", saved.getId().getValue(), "name", saved.getName()));
+        domainLogger.trace(start, "更新医生", Map.of("doctorId", saved.getId().getValue(), "name", saved.getName()));
         return toResult(saved);
     }
 
@@ -168,7 +164,7 @@ public class StaffingAdminAppServiceImpl implements StaffingAdminAppService {
         long start = System.currentTimeMillis();
         requireDoctor(doctorId);
         doctorRepository.deleteById(new DoctorIdDomainValueObj(doctorId));
-        domainLogger.trace(System.currentTimeMillis() - start, "删除医生", Map.of("doctorId", doctorId));
+        domainLogger.trace(start, "删除医生", Map.of("doctorId", doctorId));
     }
 
     @Override
@@ -177,8 +173,7 @@ public class StaffingAdminAppServiceImpl implements StaffingAdminAppService {
         DoctorDomainAggregate doctor = requireDoctor(doctorId);
         doctor.setAccepting(accepting);
         DoctorDomainAggregate saved = doctorRepository.save(doctor);
-        domainLogger.trace(System.currentTimeMillis() - start, "医生接诊状态",
-                Map.of("doctorId", doctorId, "accepting", accepting));
+        domainLogger.trace(start, "医生接诊状态", Map.of("doctorId", doctorId, "accepting", accepting));
         return toResult(saved);
     }
 

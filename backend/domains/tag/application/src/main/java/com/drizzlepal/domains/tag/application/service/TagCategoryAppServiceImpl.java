@@ -113,9 +113,8 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService {
         category.setCreatedBy(operatorId);
         category = tagCategoryRepository.save(category);
         tagCachePort.evictAll();
-        domainLogger.trace(System.currentTimeMillis() - start, "创建标签类别",
-                Map.of("categoryId", category.getId().getValue(), "name", category.getName(), "parentId",
-                        parentId == null ? null : parentId.getValue()));
+        domainLogger.trace(start, "创建标签类别", Map.of("categoryId", category.getId().getValue(), "name",
+                category.getName(), "parentId", parentId == null ? null : parentId.getValue()));
         return toResult(category);
     }
 
@@ -143,9 +142,8 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService {
         category.changeDescription(command.getDescription());
         category = tagCategoryRepository.save(category);
         tagCachePort.evictAll();
-        domainLogger.trace(System.currentTimeMillis() - start, "更新标签类别",
-                Map.of("categoryId", category.getId().getValue(), "name", category.getName(), "parentId",
-                        parentId == null ? null : parentId.getValue()));
+        domainLogger.trace(start, "更新标签类别", Map.of("categoryId", category.getId().getValue(), "name",
+                category.getName(), "parentId", parentId == null ? null : parentId.getValue()));
         return toResult(category);
     }
 
@@ -265,7 +263,7 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService {
         }
         tagCategoryRepository.deleteById(categoryId);
         tagCachePort.evictAll();
-        domainLogger.trace(System.currentTimeMillis() - start, "删除标签类别", Map.of("categoryId", categoryId.getValue()));
+        domainLogger.trace(start, "删除标签类别", Map.of("categoryId", categoryId.getValue()));
     }
 
     private List<TagCategoryNodeAppDto> buildTree(List<TagCategoryDomainAggregate> all,

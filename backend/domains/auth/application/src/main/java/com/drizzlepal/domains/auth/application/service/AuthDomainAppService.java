@@ -58,7 +58,7 @@ public class AuthDomainAppService implements ApplicationService {
             throw new AuthenticationFailedExceptionDomainException("用户名或密码错误");
         }
         user.recordLoginSuccess();
-        domainLogger.trace(System.currentTimeMillis() - start, "认证成功", Map.of("userId", user.getId().getValue()));
+        domainLogger.trace(start, "认证成功", Map.of("userId", user.getId().getValue()));
         return user;
     }
 

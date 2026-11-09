@@ -31,8 +31,6 @@ public final class AuditRecordInfraAssembler implements InfrastructureAssembler 
         dataObject.setAction(record.getAction());
         dataObject.setMethod(record.getMethod());
         dataObject.setPath(record.getPath());
-        dataObject.setTargetType(record.getTargetType());
-        dataObject.setTargetId(record.getTargetId());
         dataObject.setParamsDigest(record.getParamsDigest());
         dataObject.setResult(record.getResult());
         dataObject.setErrorCode(record.getErrorCode());
@@ -48,9 +46,8 @@ public final class AuditRecordInfraAssembler implements InfrastructureAssembler 
     public static OperationAuditRecordDomainValueObj toRecord(OperationLogInfraDataObj dataObject) {
         return new OperationAuditRecordDomainValueObj(dataObject.getId(), dataObject.getTraceId(),
                 dataObject.getOccurredAt(), dataObject.getUserId(), dataObject.getUsername(), dataObject.getModule(),
-                dataObject.getAction(), dataObject.getMethod(), dataObject.getPath(), dataObject.getTargetType(),
-                dataObject.getTargetId(), dataObject.getParamsDigest(), dataObject.getResult(),
-                dataObject.getErrorCode(), dataObject.getClientIp(), dataObject.getUserAgent(),
+                dataObject.getAction(), dataObject.getMethod(), dataObject.getPath(), dataObject.getParamsDigest(),
+                dataObject.getResult(), dataObject.getErrorCode(), dataObject.getClientIp(), dataObject.getUserAgent(),
                 dataObject.getDeviceId(), dataObject.getCostMs());
     }
 

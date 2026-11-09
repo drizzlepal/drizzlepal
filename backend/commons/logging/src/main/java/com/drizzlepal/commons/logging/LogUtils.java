@@ -29,10 +29,29 @@ public final class LogUtils {
 
     private LogUtils() {}
 
-    /** 记录一条追踪日志（INFO 级别，带 TRACE Marker）。 */
-    public static void trace(long costMs) {
-        log(LogMarkers.TRACE, Level.INFO, "链路追踪日志: 此层级耗时 {}ms; 层级上下文{}", costMs,
+    /**
+     * 记录一条链路追踪日志（INFO 级别，带 TRACE Marker）。
+     * 
+     * @param startMs 链路追踪开始时间
+     */
+    public static void trace(long startMs) {
+        LogContext.setTraceHappenedAt(startMs);
+        log(LogMarkers.TRACE, Level.INFO, "链路追踪日志: 此层级耗时 {}ms; 层级上下文{}", LogContext.getTraceCostMs(),
                 JSON.toJSONString(LogContext.getAll(), JSONWriter.Feature.PrettyFormat));
+    }
+
+    /**
+     * 将对象序列化为 JSON 字符串，供日志输出使用。
+     *
+     * <p>
+     * JSON 序列化能力收敛在日志模块内，其他模块通过本方法输出结构化日志，避免直接依赖具体 JSON 实现。
+     * </p>
+     *
+     * @param value 待序列化的对象
+     * @return JSON 字符串
+     */
+    public static String toJson(Object value) {
+        return JSON.toJSONString(value);
     }
 
     /** 记录一条审计日志（INFO 级别，带 AUDIT Marker）。 */

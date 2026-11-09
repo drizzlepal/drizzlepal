@@ -70,8 +70,8 @@ public class ShiftAdminAppServiceImpl implements ShiftAdminAppService {
                 created++;
             }
         }
-        domainLogger.trace(System.currentTimeMillis() - start, "生成排班", Map.of("doctorId", command.getDoctorId(),
-                "startDate", command.getStartDate(), "days", command.getDays(), "created", created));
+        domainLogger.trace(start, "生成排班", Map.of("doctorId", command.getDoctorId(), "startDate", command.getStartDate(),
+                "days", command.getDays(), "created", created));
         return created;
     }
 
@@ -90,7 +90,7 @@ public class ShiftAdminAppServiceImpl implements ShiftAdminAppService {
         DoctorShiftDomainAggregate shift = requireShift(command.getId());
         shift.updateInfo(command.getTimeRange(), command.getFee(), command.getTotalQuota());
         DoctorShiftDomainAggregate saved = doctorShiftRepository.save(shift);
-        domainLogger.trace(System.currentTimeMillis() - start, "更新排班",
+        domainLogger.trace(start, "更新排班",
                 Map.of("shiftId", saved.getId().getValue(), "totalQuota", saved.getTotalQuota()));
         return toResult(saved);
     }
@@ -101,7 +101,7 @@ public class ShiftAdminAppServiceImpl implements ShiftAdminAppService {
         DoctorShiftDomainAggregate shift = requireShift(shiftId);
         shift.close();
         DoctorShiftDomainAggregate saved = doctorShiftRepository.save(shift);
-        domainLogger.trace(System.currentTimeMillis() - start, "停诊排班", Map.of("shiftId", shiftId));
+        domainLogger.trace(start, "停诊排班", Map.of("shiftId", shiftId));
         return toResult(saved);
     }
 
@@ -111,7 +111,7 @@ public class ShiftAdminAppServiceImpl implements ShiftAdminAppService {
         DoctorShiftDomainAggregate shift = requireShift(shiftId);
         shift.open();
         DoctorShiftDomainAggregate saved = doctorShiftRepository.save(shift);
-        domainLogger.trace(System.currentTimeMillis() - start, "恢复排班", Map.of("shiftId", shiftId));
+        domainLogger.trace(start, "恢复排班", Map.of("shiftId", shiftId));
         return toResult(saved);
     }
 

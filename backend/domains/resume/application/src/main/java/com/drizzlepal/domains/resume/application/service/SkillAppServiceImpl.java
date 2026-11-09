@@ -52,7 +52,7 @@ public class SkillAppServiceImpl implements SkillAppService {
                 ownerId, command.getName(), command.getCategory(), command.getProficiency(), command.getYears(),
                 command.getDescription(), List.of());
         skill = skillRepository.save(skill);
-        domainLogger.trace(System.currentTimeMillis() - start, "创建技能",
+        domainLogger.trace(start, "创建技能",
                 Map.of("skillId", skill.getId().getValue(), "ownerId", ownerId, "name", skill.getName()));
         return ResultMapperAppAssembler.toSkillResult(skill, List.of());
     }
@@ -67,7 +67,7 @@ public class SkillAppServiceImpl implements SkillAppService {
         skill.setYears(command.getYears());
         skill.setDescription(command.getDescription());
         skill = skillRepository.save(skill);
-        domainLogger.trace(System.currentTimeMillis() - start, "更新技能",
+        domainLogger.trace(start, "更新技能",
                 Map.of("skillId", skill.getId().getValue(), "ownerId", ownerId, "name", skill.getName()));
         return ResultMapperAppAssembler.toSkillResult(skill,
                 skillRepository.skillKnowledgeIds(skill.getId().getValue()));
@@ -79,8 +79,7 @@ public class SkillAppServiceImpl implements SkillAppService {
         SkillDomainAggregate skill = requireOwnedSkill(id, ownerId);
         skillRepository.deleteRelationsBySkillId(skill.getId().getValue());
         skillRepository.deleteById(skill.getId());
-        domainLogger.trace(System.currentTimeMillis() - start, "删除技能",
-                Map.of("skillId", skill.getId().getValue(), "ownerId", ownerId));
+        domainLogger.trace(start, "删除技能", Map.of("skillId", skill.getId().getValue(), "ownerId", ownerId));
     }
 
     @Override
@@ -106,8 +105,7 @@ public class SkillAppServiceImpl implements SkillAppService {
         List<String> normalized = skill.getKnowledgeIds();
         requireKnowledgeExist(normalized);
         skillRepository.replaceKnowledge(skillId, normalized);
-        domainLogger.trace(System.currentTimeMillis() - start, "替换技能知识关联",
-                Map.of("skillId", skillId, "knowledgeCount", normalized.size()));
+        domainLogger.trace(start, "替换技能知识关联", Map.of("skillId", skillId, "knowledgeCount", normalized.size()));
     }
 
     private SkillDomainAggregate requireOwnedSkill(String id, String ownerId) {

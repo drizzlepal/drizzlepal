@@ -55,7 +55,7 @@ public class ProviderAppServiceImpl implements ProviderAppService {
         ProviderDomainAggregate provider = ProviderDomainAggregate.create(command.getName(), command.getBaseUrl(),
                 command.getApiKey(), command.getDefaultModel());
         providerRepository.save(provider);
-        domainLogger.trace(System.currentTimeMillis() - start, "创建提供商",
+        domainLogger.trace(start, "创建提供商",
                 Map.of("providerId", provider.getId().getValue(), "name", command.getName()));
         return toResult(provider);
     }
@@ -70,8 +70,7 @@ public class ProviderAppServiceImpl implements ProviderAppService {
         ensureProviderNameUnique(id, command.getName());
         provider.update(command.getName(), command.getBaseUrl(), command.getApiKey(), command.getDefaultModel());
         providerRepository.save(provider);
-        domainLogger.trace(System.currentTimeMillis() - start, "更新提供商",
-                Map.of("providerId", id.getValue(), "name", command.getName()));
+        domainLogger.trace(start, "更新提供商", Map.of("providerId", id.getValue(), "name", command.getName()));
         return toResult(provider);
     }
 
@@ -112,7 +111,7 @@ public class ProviderAppServiceImpl implements ProviderAppService {
         providerRepository.findById(providerId)
                 .orElseThrow(() -> new ProviderNotFoundExceptionDomainException(providerId)).delete();
         providerRepository.deleteById(providerId);
-        domainLogger.trace(System.currentTimeMillis() - start, "删除提供商", Map.of("providerId", id));
+        domainLogger.trace(start, "删除提供商", Map.of("providerId", id));
     }
 
     private ProviderAppDto toResult(ProviderDomainAggregate provider) {

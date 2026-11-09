@@ -64,7 +64,7 @@ public class RegistrationAdminAppServiceImpl implements RegistrationAdminAppServ
         RegistrationOrderDomainAggregate order = requireOrder(orderId);
         order.complete();
         RegistrationOrderDomainAggregate saved = registrationOrderRepository.save(order);
-        domainLogger.trace(System.currentTimeMillis() - start, "完成就诊", Map.of("orderId", orderId));
+        domainLogger.trace(start, "完成就诊", Map.of("orderId", orderId));
         return toResult(saved);
     }
 
@@ -81,8 +81,7 @@ public class RegistrationAdminAppServiceImpl implements RegistrationAdminAppServ
             registrationOrderRepository.save(order);
             refunded++;
         }
-        domainLogger.trace(System.currentTimeMillis() - start, "停诊退号",
-                Map.of("shiftId", shiftId, "refunded", refunded));
+        domainLogger.trace(start, "停诊退号", Map.of("shiftId", shiftId, "refunded", refunded));
         return refunded;
     }
 

@@ -117,25 +117,43 @@ public class LogContext {
         return Optional.ofNullable(MDC.get(DOMAIN_TRACE_PARAMS)).map(s -> JSON.parseObject(s, Map.class));
     }
 
-    /** 域追踪耗时(ms) 上下文键 */
-    public static final String DOMAIN_TRACE_COST_MS = LogContext.class.getSimpleName() + ".domainTraceCostMs";
+    /**
+     * 追踪结束时间 上下文键
+     */
+    public static final String TRACE_END_AT = LogContext.class.getSimpleName() + ".traceEndAt";
 
     /**
-     * 设置域追踪耗时。
-     *
-     * @param costMs 耗时（毫秒）
+     * 追踪耗时 上下文键
      */
-    public static void setDomainTraceCostMs(long costMs) {
-        MDC.put(DOMAIN_TRACE_COST_MS, String.valueOf(costMs));
+    public static final String TRACE_COST_MS = LogContext.class.getSimpleName() + ".traceCostMs";
+
+    /**
+     * 设置追踪发生时间
+     * 
+     * @param traceHappenedAt 追踪发生时间
+     */
+    public static void setTraceHappenedAt(long traceHappenedAt) {
+        long endAt = System.currentTimeMillis();
+        MDC.put(TRACE_END_AT, String.valueOf(endAt));
+        MDC.put(TRACE_COST_MS, String.valueOf(endAt - traceHappenedAt));
     }
 
     /**
-     * 获取域追踪耗时。
-     *
-     * @return 域追踪耗时（毫秒）
+     * 获取追踪耗时
+     * 
+     * @return 追踪耗时
      */
-    public static Optional<Long> getDomainTraceCostMs() {
-        return Optional.ofNullable(MDC.get(DOMAIN_TRACE_COST_MS)).map(Long::parseLong);
+    public static Optional<Long> getTraceCostMs() {
+        return Optional.ofNullable(MDC.get(TRACE_COST_MS)).map(Long::valueOf);
+    }
+
+    /**
+     * 获取追踪结束时间
+     * 
+     * @return 追踪结束时间
+     */
+    public static Optional<Long> getTraceEndAt() {
+        return Optional.ofNullable(MDC.get(TRACE_END_AT)).map(Long::valueOf);
     }
 
     /** HTTP 状态码上下文键 */
@@ -304,6 +322,69 @@ public class LogContext {
      */
     public static Optional<Map<String, Object>> getHeaders() {
         return Optional.ofNullable(MDC.get(HEADER)).map(s -> JSON.parseObject(s, Map.class));
+    }
+
+    /** 用户代理上下文键 */
+    public static final String USER_AGENT = LogContext.class.getSimpleName() + ".userAgent";
+
+    /**
+     * 添加用户代理。
+     *
+     * @param userAgent 用户代理
+     */
+    public static void setUserAgent(String userAgent) {
+        MDC.put(USER_AGENT, userAgent);
+    }
+
+    /**
+     * 获取用户代理。
+     *
+     * @return 用户代理
+     */
+    public static Optional<String> getUserAgent() {
+        return Optional.ofNullable(MDC.get(USER_AGENT));
+    }
+
+    /** 错误码上下文键 */
+    public static final String ERROR_CODE = LogContext.class.getSimpleName() + ".errorCode";
+
+    /**
+     * 添加错误码。
+     *
+     * @param errorCode 错误码
+     */
+    public static void setErrorCode(String errorCode) {
+        MDC.put(ERROR_CODE, errorCode);
+    }
+
+    /**
+     * 获取错误码。
+     *
+     * @return 错误码
+     */
+    public static Optional<String> getErrorCode() {
+        return Optional.ofNullable(MDC.get(ERROR_CODE));
+    }
+
+    /** 结果上下文键 */
+    public static final String RESULT = LogContext.class.getSimpleName() + ".result";
+
+    /**
+     * 获取结果。
+     *
+     * @return 结果
+     */
+    public static Optional<String> getResult() {
+        return Optional.ofNullable(MDC.get(RESULT));
+    }
+
+    /**
+     * 添加结果。
+     *
+     * @param result 结果
+     */
+    public static void setResult(String result) {
+        MDC.put(RESULT, result);
     }
 
     /** 时间戳上下文键。 */

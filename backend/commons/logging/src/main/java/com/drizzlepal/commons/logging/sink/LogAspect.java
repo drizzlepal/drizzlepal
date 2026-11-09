@@ -20,6 +20,7 @@ import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ClassUtils;
 
+import com.alibaba.fastjson2.JSON;
 import com.drizzlepal.commons.logging.LogContext;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.logging.TraceLogRequestRecord;
@@ -74,8 +75,11 @@ public class LogAspect {
     public Object around(ProceedingJoinPoint pjp, TraceLog traceLog) throws Throwable {
         long start = System.currentTimeMillis();
         try {
-            return pjp.proceed();
+            Object result = pjp.proceed();
+            LogContext.setResult(JSON.toJSONString(result));
+            return result;
         } catch (Throwable e) {
+            LogContext.setErrorCode(e.getClass().getSimpleName());
             throw e;
         } finally {
             Signature signature = pjp.getSignature();
@@ -102,7 +106,7 @@ public class LogAspect {
                     TraceLogRequestRecord requestRecord = tryGetTraceLogRequestRecord(pjp);
                     LogContext.setRpcUri(requestRecord.getUri());
                     LogContext.setHeaders(requestRecord.getHeaders());
-                    LogUtils.trace(System.currentTimeMillis() - start);
+                    LogUtils.trace(start);
                 } catch (Throwable ignored) {
                     // 序列化失败不能影响业务,也不要在这里打日志(避免被自己的 Appender 递归采集)
                 }

@@ -7,12 +7,17 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 
 import org.slf4j.Marker;
+
+import com.drizzlepal.commons.logging.LogMarkers;
 
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.AppenderBase;
@@ -80,7 +85,7 @@ public class AsyncLogAppender extends AppenderBase<ILoggingEvent> {
     /** 已提示缺失策略的名称集合，避免重复告警。 */
     private final Map<String, Boolean> warnedStrategyMissing = new ConcurrentHashMap<>();
     /** 因队列已满而丢弃的日志事件累计数。 */
-    private long droppedCount;
+    private final AtomicLong droppedCount = new AtomicLong();
 
     /**
      * 设置日志域。
@@ -241,9 +246,44 @@ public class AsyncLogAppender extends AppenderBase<ILoggingEvent> {
         }
         // 异步消费前必须先固化 MDC/参数/调用栈，否则 worker 线程格式化时主线程可能已清掉 MDC（traceId 丢失）
         event.prepareForDeferredProcessing();
-        if (!queue.offer(event)) {
-            droppedCount++;
-            addWarn("日志队列已满，丢弃 1 条日志，累计丢弃: " + droppedCount);
+        Boolean hasMark = Optional.ofNullable(event.getMarkerList())
+                .map(list -> list.stream().anyMatch(mark -> LogMarkers.isKnownCategory(mark.getName())))
+                .orElseGet(() -> false);
+        if (hasMark) {
+            // todo 存在 Marker, 必须确保日志成功添加到队列
+            enqueueMandatory(event);
+        } else {
+            if (!queue.offer(event)) {
+                addWarn("日志队列已满，丢弃 1 条日志，累计丢弃: " + droppedCount.incrementAndGet());
+            }
+        }
+    }
+
+    /** 必须成功的日志(审计/操作等):队列满时阻塞等待,不丢弃。 */
+    private void enqueueMandatory(ILoggingEvent event) {
+        // worker 线程自己写日志(如策略内部打日志)时不能阻塞等自己消费,否则死锁
+        if (Thread.currentThread() == worker) {
+            deliver(event);
+            return;
+        }
+        boolean interrupted = false;
+        try {
+            while (running) {
+                try {
+                    if (queue.offer(event, 100, TimeUnit.MILLISECONDS)) {
+                        return;
+                    }
+                } catch (InterruptedException e) {
+                    // 重要日志不能因中断而丢,记下中断状态,最后恢复
+                    interrupted = true;
+                }
+            }
+            // appender 正在停止,worker 可能已退出:同步投递兜底
+            deliver(event);
+        } finally {
+            if (interrupted) {
+                Thread.currentThread().interrupt();
+            }
         }
     }
 
