@@ -32,7 +32,6 @@
         <!-- 公开/受保护方法必须有 Javadoc（package 级别） -->
         <module name="MissingJavadocMethod">
             <property name="scope" value="package" />
-            <property name="minLineCount" value="2" />
             <property name="allowedAnnotations"
                 value="Override,Test,BeforeEach,AfterEach,BeforeAll,AfterAll,ParameterizedTest,ValueSource,TestFactory,Bean,BeanDefinition,BeanMethod" />
             <property name="severity" value="error" />
@@ -113,8 +112,8 @@
 
         <!-- 未使用的导入：仅警告，不阻断构建 -->
         <module name="UnusedImports">
-            <property name="processJavadoc" value="false" />
-            <property name="severity" value="warning" />
+            <property name="processJavadoc" value="true" />
+            <property name="severity" value="error" />
         </module>
 
         <!-- 冗余导入：同包导入、重复导入、java.lang.* 导入 -->
@@ -123,7 +122,7 @@
         <!-- 方法长度限制 -->
         <module name="MethodLength">
             <property name="max" value="150" />
-            <property name="severity" value="warning" />
+            <property name="severity" value="error" />
         </module>
 
         <!-- 未使用的局部变量 -->

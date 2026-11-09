@@ -2,7 +2,6 @@ package com.drizzlepal.commons.logging.sink;
 
 import java.nio.charset.Charset;
 import java.util.Iterator;
-import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 

@@ -9,6 +9,7 @@ import org.slf4j.MDC;
 
 import com.alibaba.fastjson2.JSON;
 
+/** 日志上下文：基于 MDC 维护当前线程的追踪标识与接口元数据，供日志体系统一提取。 */
 public class LogContext {
 
     /** 链路追踪 ID 上下文键 */
@@ -168,6 +169,11 @@ public class LogContext {
     /** 时间戳上下文键。 */
     private static final String TIMESTAMP = LogContext.class.getSimpleName() + ".timestamp";
 
+    /**
+     * 获取当前 MDC 上下文的全部键值对，并写入本次调用的时间戳。
+     *
+     * @return 当前 MDC 上下文的全部键值对
+     */
     public static Map<String, String> getAll() {
         MDC.put(TIMESTAMP, LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS")));
         return MDC.getCopyOfContextMap();
