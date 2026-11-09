@@ -54,22 +54,27 @@ public class CreateDataPermissionPolicyAppDto implements ApplicationDto {
         this.scopeValues = scopeValues;
     }
 
+    /** 获取策略ID。 */
     public String getId() {
         return id;
     }
 
+    /** 获取角色ID。 */
     public String getRoleId() {
         return roleId;
     }
 
+    /** 获取资源ID。 */
     public String getResourceId() {
         return resourceId;
     }
 
+    /** 获取数据范围类型。 */
     public String getScopeType() {
         return scopeType;
     }
 
+    /** 获取数据范围值列表。 */
     public List<String> getScopeValues() {
         return scopeValues;
     }

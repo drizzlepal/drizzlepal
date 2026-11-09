@@ -17,10 +17,12 @@ public class DataPermissionPolicyImportInfraRequest implements InfrastructureReq
     @Schema(description = "待导入的策略列表", requiredMode = Schema.RequiredMode.REQUIRED)
     private List<DataPermissionPolicyCreateInfraRequest> policies;
 
+    /** 获取待导入的策略列表。 */
     public List<DataPermissionPolicyCreateInfraRequest> getPolicies() {
         return policies;
     }
 
+    /** 设置待导入的策略列表。 */
     public void setPolicies(List<DataPermissionPolicyCreateInfraRequest> policies) {
         this.policies = policies;
     }

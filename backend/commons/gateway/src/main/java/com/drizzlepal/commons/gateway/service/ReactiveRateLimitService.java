@@ -42,6 +42,7 @@ public class ReactiveRateLimitService {
      */
     private final RedisScript<Long> script = new DefaultRedisScript<>(LUA_SCRIPT, Long.class);
 
+    /** 构造 Reactive 限流服务。 */
     public ReactiveRateLimitService(ReactiveStringRedisTemplate redis) {
         this.redis = redis;
     }

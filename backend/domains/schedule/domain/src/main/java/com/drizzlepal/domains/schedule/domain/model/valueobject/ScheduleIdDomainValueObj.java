@@ -23,6 +23,7 @@ public final class ScheduleIdDomainValueObj extends AbstractDomainValueObject {
         this.value = value;
     }
 
+    /** 获取日程标识值。 */
     public String getValue() {
         return value;
     }

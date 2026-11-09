@@ -31,10 +31,12 @@ public class TableIdentityDomainValueObj implements DomainValueObject {
         this.table = table;
     }
 
+    /** 获取备份表所属 schema 名。 */
     public String getSchema() {
         return schema;
     }
 
+    /** 获取备份表名。 */
     public String getTable() {
         return table;
     }

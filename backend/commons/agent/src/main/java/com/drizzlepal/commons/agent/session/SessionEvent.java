@@ -69,14 +69,17 @@ public class SessionEvent {
         this(type, Instant.now(), data);
     }
 
+    /** 获取事件类型。 */
     public EventType getType() {
         return type;
     }
 
+    /** 获取事件时间。 */
     public Instant getTimestamp() {
         return timestamp;
     }
 
+    /** 获取事件数据。 */
     public Object getData() {
         return data;
     }

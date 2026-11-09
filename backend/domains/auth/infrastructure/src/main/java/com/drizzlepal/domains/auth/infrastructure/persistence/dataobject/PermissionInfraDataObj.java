@@ -14,18 +14,22 @@ public class PermissionInfraDataObj extends BaseAuditDO implements Infrastructur
     /** 是否内置。 */
     private Boolean builtIn;
 
+    /** 获取权限名称。 */
     public String getName() {
         return name;
     }
 
+    /** 设置权限名称。 */
     public void setName(String name) {
         this.name = name;
     }
 
+    /** 获取是否内置。 */
     public Boolean getBuiltIn() {
         return builtIn;
     }
 
+    /** 设置是否内置。 */
     public void setBuiltIn(Boolean builtIn) {
         this.builtIn = builtIn;
     }

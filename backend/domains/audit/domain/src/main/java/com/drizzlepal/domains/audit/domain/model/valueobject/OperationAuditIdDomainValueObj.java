@@ -18,6 +18,7 @@ public class OperationAuditIdDomainValueObj extends AbstractDomainValueObject {
         this.value = value;
     }
 
+    /** 获取操作审计记录 ID 值。 */
     public String getValue() {
         return value;
     }

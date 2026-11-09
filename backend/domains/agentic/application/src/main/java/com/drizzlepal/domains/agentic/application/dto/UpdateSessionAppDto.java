@@ -27,14 +27,17 @@ public class UpdateSessionAppDto implements ApplicationDto {
         this.model = model;
     }
 
+    /** 获取会话ID。 */
     public String getId() {
         return id;
     }
 
+    /** 获取会话标题。 */
     public String getTitle() {
         return title;
     }
 
+    /** 获取模型。 */
     public String getModel() {
         return model;
     }

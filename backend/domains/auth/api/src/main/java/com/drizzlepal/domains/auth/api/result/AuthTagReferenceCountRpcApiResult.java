@@ -46,14 +46,17 @@ public class AuthTagReferenceCountRpcApiResult implements RpcApiResult {
         this.dataPolicyReferences = dataPolicyReferences;
     }
 
+    /** 获取资源标签引用次数。 */
     public long getResourceReferences() {
         return resourceReferences;
     }
 
+    /** 获取组织标签引用次数。 */
     public long getOrganizationReferences() {
         return organizationReferences;
     }
 
+    /** 获取数据权限策略标签引用次数。 */
     public long getDataPolicyReferences() {
         return dataPolicyReferences;
     }

@@ -55,22 +55,47 @@ public class AccessToken {
         this.expiresAt = expiresAt;
     }
 
+    /**
+     * 获取用户 ID。
+     *
+     * @return 用户 ID
+     */
     public String getUserId() {
         return userId;
     }
 
+    /**
+     * 获取会话 ID。
+     *
+     * @return 会话 ID
+     */
     public String getSessionId() {
         return sessionId;
     }
 
+    /**
+     * 获取用户名。
+     *
+     * @return 用户名
+     */
     public String getUsername() {
         return username;
     }
 
+    /**
+     * 获取签发时间。
+     *
+     * @return 签发时间
+     */
     public LocalDateTime getIssuedAt() {
         return issuedAt;
     }
 
+    /**
+     * 获取过期时间。
+     *
+     * @return 过期时间
+     */
     public LocalDateTime getExpiresAt() {
         return expiresAt;
     }

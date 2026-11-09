@@ -24,26 +24,32 @@ public class RoleCreateInfraRequest implements InfrastructureRequest {
     @Schema(description = "权限编码集合")
     private Set<String> permissionIds;
 
+    /** 获取角色编码。 */
     public String getId() {
         return id;
     }
 
+    /** 设置角色编码。 */
     public void setId(String id) {
         this.id = id;
     }
 
+    /** 获取角色名称。 */
     public String getName() {
         return name;
     }
 
+    /** 设置角色名称。 */
     public void setName(String name) {
         this.name = name;
     }
 
+    /** 获取权限编码集合。 */
     public Set<String> getPermissionIds() {
         return permissionIds;
     }
 
+    /** 设置权限编码集合。 */
     public void setPermissionIds(Set<String> permissionIds) {
         this.permissionIds = permissionIds;
     }

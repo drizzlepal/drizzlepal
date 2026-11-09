@@ -71,6 +71,7 @@ public class ContentDomainAggregate extends AbstractAuditableAggregate {
      */
     private List<String> tagIds;
 
+    /** 构造内容聚合：笔记/文章/文档/多媒体等统一抽象，正文存原文（markdown），不做渲染。 */
     public ContentDomainAggregate(ContentIdDomainValueObj id, String ownerId, ContentTypeDomainEnum type, String title,
             String summary, String bodyFormat, String body, ContentStatusDomainEnum status,
             VisibilityDomainEnum visibility, String coverObjectKey) {
@@ -136,54 +137,67 @@ public class ContentDomainAggregate extends AbstractAuditableAggregate {
         return bodyFormat == null || bodyFormat.isBlank() ? type.getDefaultBodyFormat() : bodyFormat;
     }
 
+    /** 获取内容标识。 */
     public ContentIdDomainValueObj getId() {
         return id;
     }
 
+    /** 获取归属用户标识。 */
     public String getOwnerId() {
         return ownerId;
     }
 
+    /** 获取内容类型。 */
     public ContentTypeDomainEnum getType() {
         return type;
     }
 
+    /** 设置内容类型。 */
     public void setType(ContentTypeDomainEnum type) {
         this.type = requireNotNull(type, "内容类型不能为空");
     }
 
+    /** 获取标题。 */
     public String getTitle() {
         return title;
     }
 
+    /** 设置标题。 */
     public void setTitle(String title) {
         this.title = requireText(title, "内容标题不能为空");
     }
 
+    /** 获取摘要。 */
     public String getSummary() {
         return summary;
     }
 
+    /** 设置摘要。 */
     public void setSummary(String summary) {
         this.summary = summary;
     }
 
+    /** 获取正文格式。 */
     public String getBodyFormat() {
         return bodyFormat;
     }
 
+    /** 设置正文格式。 */
     public void setBodyFormat(String bodyFormat) {
         this.bodyFormat = normalizeBodyFormat(this.type, bodyFormat);
     }
 
+    /** 获取正文内容。 */
     public String getBody() {
         return body;
     }
 
+    /** 设置正文内容。 */
     public void setBody(String body) {
         this.body = body;
     }
 
+    /** 获取内容状态。 */
     public ContentStatusDomainEnum getStatus() {
         return status;
     }
@@ -220,38 +234,47 @@ public class ContentDomainAggregate extends AbstractAuditableAggregate {
         this.status = ContentStatusDomainEnum.DRAFT;
     }
 
+    /** 获取可见性。 */
     public VisibilityDomainEnum getVisibility() {
         return visibility;
     }
 
+    /** 设置可见性。 */
     public void setVisibility(VisibilityDomainEnum visibility) {
         this.visibility = visibility == null ? VisibilityDomainEnum.PRIVATE : visibility;
     }
 
+    /** 获取封面对象存储键。 */
     public String getCoverObjectKey() {
         return coverObjectKey;
     }
 
+    /** 设置封面对象存储键。 */
     public void setCoverObjectKey(String coverObjectKey) {
         this.coverObjectKey = coverObjectKey;
     }
 
+    /** 获取阅读热度。 */
     public Integer getHeatScore() {
         return heatScore;
     }
 
+    /** 设置阅读热度。 */
     public void setHeatScore(Integer heatScore) {
         this.heatScore = heatScore;
     }
 
+    /** 增加阅读热度。 */
     public void incrementHeatScore() {
         this.heatScore = (this.heatScore == null ? 0 : this.heatScore) + 1;
     }
 
+    /** 获取标签标识列表。 */
     public List<String> getTagIds() {
         return tagIds;
     }
 
+    /** 设置标签标识列表。 */
     public void setTagIds(List<String> tagIds) {
         this.tagIds = normalizeTagIds(tagIds);
     }

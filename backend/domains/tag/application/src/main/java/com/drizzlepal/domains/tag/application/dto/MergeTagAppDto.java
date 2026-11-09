@@ -30,10 +30,12 @@ public class MergeTagAppDto implements ApplicationDto {
         this.targetId = targetId;
     }
 
+    /** 获取源标签ID（被合并方）。 */
     public String getSourceId() {
         return sourceId;
     }
 
+    /** 获取目标标签ID（存留方）。 */
     public String getTargetId() {
         return targetId;
     }

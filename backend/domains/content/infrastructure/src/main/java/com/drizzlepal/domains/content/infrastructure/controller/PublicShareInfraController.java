@@ -30,9 +30,11 @@ public class PublicShareInfraController implements InfrastructureController {
     /** 内容应用服务。 */
     private final ContentAppService contentService;
 
+    /** 构造PublicShareInfraController。 */
     public PublicShareInfraController(ContentAppService contentService) {
         this.contentService = contentService;
     }
+    /** 获取分享内容。 */
 
     @Operation(summary = "通过分享链接访问已发布公开内容")
     @TraceLog

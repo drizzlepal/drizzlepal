@@ -11,18 +11,25 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.UserIdDomainValueObj
 
 public interface UserRepositoryDomainRepository extends DomainRepository {
 
+    /** 保存用户。 */
     UserDomainAggregate save(UserDomainAggregate user);
 
+    /** 按 ID 查找用户。 */
     Optional<UserDomainAggregate> findById(UserIdDomainValueObj userId);
 
+    /** 按用户名或 ID 查找用户。 */
     Optional<UserDomainAggregate> findByUsernameOrId(String identifier);
 
+    /** 判断用户名是否存在。 */
     boolean existsByUsername(String username);
 
+    /** 按 ID 删除用户。 */
     void deleteById(UserIdDomainValueObj userId);
 
+    /** 分页查找用户。 */
     PageResult<UserDomainAggregate> findPage(int page, int size, String keyword);
 
+    /** 分页查找用户（带所属用户 ID）。 */
     PageResult<UserDomainAggregate> findPage(int page, int size, String keyword, String ownerUserId);
 
     /**

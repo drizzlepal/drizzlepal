@@ -71,6 +71,7 @@ public class RiskListInfraController implements InfrastructureController {
         return ResponseEntity.ok().build();
     }
 
+    /** 删除黑名单。 */
     @Operation(summary = "删除黑名单")
     @TraceLog
     @DeleteMapping("/blacklist/{id}")
@@ -98,6 +99,7 @@ public class RiskListInfraController implements InfrastructureController {
         return ResponseEntity.ok().build();
     }
 
+    /** 删除白名单。 */
     @Operation(summary = "删除白名单")
     @TraceLog
     @DeleteMapping("/whitelist/{id}")

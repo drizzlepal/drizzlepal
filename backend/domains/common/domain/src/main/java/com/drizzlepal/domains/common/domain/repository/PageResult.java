@@ -43,18 +43,38 @@ public class PageResult<T> {
         this.size = size;
     }
 
+    /**
+     * 获取当前页数据列表。
+     *
+     * @return 当前页数据列表
+     */
     public List<T> getRecords() {
         return records;
     }
 
+    /**
+     * 获取总记录数。
+     *
+     * @return 总记录数
+     */
     public long getTotal() {
         return total;
     }
 
+    /**
+     * 获取当前页码。
+     *
+     * @return 当前页码（从 1 开始）
+     */
     public int getPage() {
         return page;
     }
 
+    /**
+     * 获取每页大小。
+     *
+     * @return 每页大小
+     */
     public int getSize() {
         return size;
     }

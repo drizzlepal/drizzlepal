@@ -9,13 +9,23 @@ import com.drizzlepal.domains.message.domain.model.aggregate.CommentDomainAggreg
 /** 评论领域仓储端口。 */
 public interface CommentRepositoryDomainRepository extends DomainRepository {
 
+    /** 保存评论。 */
     CommentDomainAggregate save(CommentDomainAggregate comment);
 
+    /** 按 ID 查找评论。 */
     Optional<CommentDomainAggregate> findById(String id);
 
+    /** 按目标资源查找评论列表。 */
     List<CommentDomainAggregate> findByTarget(String targetType, String targetId, int offset, int limit);
 
+    /** 按目标资源统计评论数量。 */
     long countByTarget(String targetType, String targetId);
+
+    /** 查找子评论列表。 */
+    List<CommentDomainAggregate> findChildrenByParentId(String parentId);
+
+    /** 按 ID 删除评论。 */
+    void deleteById(String id);
 
     /**
      * 分页查询顶层评论（parent_id 为 NULL）。
@@ -42,9 +52,5 @@ public interface CommentRepositoryDomainRepository extends DomainRepository {
      * @return 顶层评论总数
      */
     long countTopLevelByTarget(String targetType, String targetId);
-
-    List<CommentDomainAggregate> findChildrenByParentId(String parentId);
-
-    void deleteById(String id);
 
 }

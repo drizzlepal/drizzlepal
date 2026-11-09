@@ -12,6 +12,7 @@ import com.drizzlepal.domains.common.infrastructure.config.AbstractDomainSpringD
 @Configuration
 public class RegistrationSpringDocInfraConfig extends AbstractDomainSpringDocConfig implements InfrastructureConfig {
 
+    /** 构造挂号 OpenAPI 分组配置。 */
     public RegistrationSpringDocInfraConfig() {
         super("medgo-registration", "com.drizzlepal.domains.medgo.registration");
     }

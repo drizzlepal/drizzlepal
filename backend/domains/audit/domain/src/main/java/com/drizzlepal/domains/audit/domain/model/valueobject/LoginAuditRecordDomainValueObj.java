@@ -88,54 +88,67 @@ public class LoginAuditRecordDomainValueObj implements DomainValueObject {
         this.failReason = failReason;
     }
 
+    /** 获取认证审计记录 ID。 */
     public String getId() {
         return id;
     }
 
+    /** 获取链路 ID。 */
     public String getTraceId() {
         return traceId;
     }
 
+    /** 获取认证事件发生时间。 */
     public LocalDateTime getOccurredAt() {
         return occurredAt;
     }
 
+    /** 获取认证事件类型。 */
     public String getEventType() {
         return eventType;
     }
 
+    /** 获取认证标识（账号/手机号等）。 */
     public String getIdentifier() {
         return identifier;
     }
 
+    /** 获取用户 ID，未注册账号时可为空。 */
     public String getUserId() {
         return userId;
     }
 
+    /** 获取用户名，未注册账号时可为空。 */
     public String getUsername() {
         return username;
     }
 
+    /** 获取会话 ID。 */
     public String getSessionId() {
         return sessionId;
     }
 
+    /** 获取终端类型。 */
     public String getTerminal() {
         return terminal;
     }
 
+    /** 获取设备 ID。 */
     public String getDeviceId() {
         return deviceId;
     }
 
+    /** 获取客户端 IP。 */
     public String getClientIp() {
         return clientIp;
     }
 
+    /** 获取用户代理字符串。 */
     public String getUserAgent() {
         return userAgent;
     }
 
+    /** 获取失败原因，成功时为空。 */
     public String getFailReason() {
         return failReason;
     }

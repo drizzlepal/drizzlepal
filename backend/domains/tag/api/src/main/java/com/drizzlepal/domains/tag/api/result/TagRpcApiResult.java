@@ -48,26 +48,32 @@ public class TagRpcApiResult implements RpcApiResult {
         this.description = description;
     }
 
+    /** 获取标识。 */
     public String getId() {
         return id;
     }
 
+    /** 获取名称。 */
     public String getName() {
         return name;
     }
 
+    /** 获取 URL 友好标识。 */
     public String getSlug() {
         return slug;
     }
 
+    /** 获取所属类别标识列表。 */
     public List<String> getCategoryIds() {
         return categoryIds;
     }
 
+    /** 获取颜色。 */
     public String getColor() {
         return color;
     }
 
+    /** 获取描述。 */
     public String getDescription() {
         return description;
     }

@@ -24,6 +24,7 @@ public class SettingValueInfraRepository
             SettingValueRepositoryDomainRepository,
             InfrastructureRepository {
 
+    /** 构造设置值仓储实现。 */
     public SettingValueInfraRepository(SettingValueInfraMapper mapper) {
         super(mapper);
     }

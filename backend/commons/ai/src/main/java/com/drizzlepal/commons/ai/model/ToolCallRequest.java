@@ -18,6 +18,7 @@ public class ToolCallRequest {
     /** 工具参数（JSON 字符串） */
     private String arguments;
 
+    /** 构造空工具调用请求。 */
     public ToolCallRequest() {}
 
     /**
@@ -36,26 +37,56 @@ public class ToolCallRequest {
         this.arguments = arguments;
     }
 
+    /**
+     * 获取工具调用 ID。
+     *
+     * @return 工具调用 ID
+     */
     public String getId() {
         return id;
     }
 
+    /**
+     * 设置工具调用 ID。
+     *
+     * @param id 工具调用 ID
+     */
     public void setId(String id) {
         this.id = id;
     }
 
+    /**
+     * 获取工具名称。
+     *
+     * @return 工具名称
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * 设置工具名称。
+     *
+     * @param name 工具名称
+     */
     public void setName(String name) {
         this.name = name;
     }
 
+    /**
+     * 获取工具参数 JSON。
+     *
+     * @return 工具参数 JSON
+     */
     public String getArguments() {
         return arguments;
     }
 
+    /**
+     * 设置工具参数 JSON。
+     *
+     * @param arguments 工具参数 JSON
+     */
     public void setArguments(String arguments) {
         this.arguments = arguments;
     }

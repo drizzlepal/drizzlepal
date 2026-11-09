@@ -14,6 +14,7 @@ import com.drizzlepal.domains.common.infrastructure.config.AbstractDomainSpringD
 @Configuration
 public class RiskSpringDocInfraConfig extends AbstractDomainSpringDocConfig implements InfrastructureConfig {
 
+    /** 构造风控域 OpenAPI 分组配置。 */
     public RiskSpringDocInfraConfig() {
         super("risk", "com.drizzlepal.domains.risk");
     }

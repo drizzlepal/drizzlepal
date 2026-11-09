@@ -11,10 +11,16 @@ public class GetAuthenticationInfoRpcApiCommand implements RpcApiCommand {
      */
     private final String accessToken;
 
+    /**
+     * 构造获取认证信息命令。
+     *
+     * @param accessToken 访问令牌
+     */
     public GetAuthenticationInfoRpcApiCommand(String accessToken) {
         this.accessToken = accessToken;
     }
 
+    /** 获取访问令牌。 */
     public String getAccessToken() {
         return accessToken;
     }

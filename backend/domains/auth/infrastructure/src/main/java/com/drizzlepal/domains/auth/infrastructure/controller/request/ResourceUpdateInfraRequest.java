@@ -22,26 +22,32 @@ public class ResourceUpdateInfraRequest implements InfrastructureRequest {
     @Schema(description = "唯一标签ID（可选，最多一个；空表示清除标签）")
     private String tagId;
 
+    /** 获取资源类型（API/MENU/PAGE/BUTTON）。 */
     public String getType() {
         return type;
     }
 
+    /** 设置资源类型（API/MENU/PAGE/BUTTON）。 */
     public void setType(String type) {
         this.type = type;
     }
 
+    /** 获取资源名称。 */
     public String getName() {
         return name;
     }
 
+    /** 设置资源名称。 */
     public void setName(String name) {
         this.name = name;
     }
 
+    /** 获取唯一标签ID（可选，最多一个；空表示清除标签）。 */
     public String getTagId() {
         return tagId;
     }
 
+    /** 设置唯一标签ID（可选，最多一个；空表示清除标签）。 */
     public void setTagId(String tagId) {
         this.tagId = tagId;
     }

@@ -91,58 +91,72 @@ public class SkillDomainAggregate extends AbstractAuditableAggregate {
         this.knowledgeIds = normalizeIds(knowledgeIds);
     }
 
+    /** 获取技能标识。 */
     public SkillIdDomainValueObj getId() {
         return id;
     }
 
+    /** 获取归属用户标识。 */
     public String getOwnerId() {
         return ownerId;
     }
 
+    /** 获取技能名称。 */
     public String getName() {
         return name;
     }
 
+    /** 设置技能名称。 */
     public void setName(String name) {
         this.name = requireText(name, "技能名称不能为空");
     }
 
+    /** 获取技能类别。 */
     public String getCategory() {
         return category;
     }
 
+    /** 设置技能类别。 */
     public void setCategory(String category) {
         this.category = category;
     }
 
+    /** 获取熟练度。 */
     public int getProficiency() {
         return proficiency;
     }
 
+    /** 设置熟练度。 */
     public void setProficiency(int proficiency) {
         this.proficiency = requireProficiency(proficiency);
     }
 
+    /** 获取使用年限。 */
     public Integer getYears() {
         return years;
     }
 
+    /** 设置使用年限。 */
     public void setYears(Integer years) {
         this.years = years;
     }
 
+    /** 获取描述。 */
     public String getDescription() {
         return description;
     }
 
+    /** 设置描述。 */
     public void setDescription(String description) {
         this.description = description;
     }
 
+    /** 获取关联知识条目标识列表。 */
     public List<String> getKnowledgeIds() {
         return knowledgeIds;
     }
 
+    /** 设置关联知识条目标识列表。 */
     public void setKnowledgeIds(List<String> knowledgeIds) {
         this.knowledgeIds = normalizeIds(knowledgeIds);
     }

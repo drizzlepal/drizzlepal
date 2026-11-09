@@ -15,25 +15,31 @@ public class ToolExecuteInfraRequest implements InfrastructureRequest {
     /** 执行参数映射。 */
     private Map<String, Object> params;
 
+    /** 构造ToolExecuteInfraRequest。 */
     public ToolExecuteInfraRequest() {}
 
+    /** 构造ToolExecuteInfraRequest。 */
     public ToolExecuteInfraRequest(String code, Map<String, Object> params) {
         this.code = code;
         this.params = params;
     }
 
+    /** 获取工具编码。 */
     public String getCode() {
         return code;
     }
 
+    /** 设置工具编码。 */
     public void setCode(String code) {
         this.code = code;
     }
 
+    /** 获取执行参数映射。 */
     public Map<String, Object> getParams() {
         return params;
     }
 
+    /** 设置执行参数映射。 */
     public void setParams(Map<String, Object> params) {
         this.params = params;
     }

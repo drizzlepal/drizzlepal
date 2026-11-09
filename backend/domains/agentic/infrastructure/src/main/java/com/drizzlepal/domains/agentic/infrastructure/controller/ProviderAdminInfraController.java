@@ -43,6 +43,7 @@ public class ProviderAdminInfraController implements InfrastructureController {
     /** 令牌上下文提供器。 */
     private final TokenContextProvider tokenContextProvider;
 
+    /** 构造提供商管理控制器。 */
     public ProviderAdminInfraController(ProviderAppService providerAdminService,
             TokenContextProvider tokenContextProvider) {
         this.providerAdminService = providerAdminService;

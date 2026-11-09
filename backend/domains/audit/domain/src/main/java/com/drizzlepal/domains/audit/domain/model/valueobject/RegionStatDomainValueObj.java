@@ -47,26 +47,32 @@ public class RegionStatDomainValueObj implements DomainValueObject {
         this.errorCount = errorCount;
     }
 
+    /** 获取省份名称。 */
     public String getProvince() {
         return province;
     }
 
+    /** 获取城市名称。 */
     public String getCity() {
         return city;
     }
 
+    /** 获取操作日志条数。 */
     public long getOperationCount() {
         return operationCount;
     }
 
+    /** 获取登录日志条数。 */
     public long getLoginCount() {
         return loginCount;
     }
 
+    /** 获取独立 IP 数。 */
     public long getUniqueIpCount() {
         return uniqueIpCount;
     }
 
+    /** 获取错误日志条数。 */
     public long getErrorCount() {
         return errorCount;
     }

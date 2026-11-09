@@ -17,6 +17,9 @@ public class OnlyThisModule implements ImportOption {
     // surefire 的工作目录默认是被测模块自己的 basedir
     private final Path moduleDir = Paths.get(System.getProperty("basedir", "")).toAbsolutePath().normalize();
 
+    /**
+     * 构造只扫描当前模块的导入范围限定器。
+     */
     public OnlyThisModule() {
         log.info("\n===============OnlyThisModule===============\nmoduleDir={}", moduleDir);
     }

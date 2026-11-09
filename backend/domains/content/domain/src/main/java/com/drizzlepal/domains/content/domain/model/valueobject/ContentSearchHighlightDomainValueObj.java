@@ -44,18 +44,22 @@ public final class ContentSearchHighlightDomainValueObj extends AbstractDomainVa
         this.attachmentText = attachmentText;
     }
 
+    /** 获取标题高亮。 */
     public String getTitle() {
         return title;
     }
 
+    /** 获取摘要高亮。 */
     public String getSummary() {
         return summary;
     }
 
+    /** 获取正文高亮。 */
     public String getBody() {
         return body;
     }
 
+    /** 获取附件文本高亮。 */
     public String getAttachmentText() {
         return attachmentText;
     }

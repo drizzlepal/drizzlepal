@@ -39,22 +39,27 @@ public class PermissionDomainAggregate extends AbstractAuditableAggregate {
         this.resourceIds = resourceIds;
     }
 
+    /** 获取权限 ID。 */
     public PermissionIdDomainValueObj getId() {
         return id;
     }
 
+    /** 是否系统内置实体。 */
     public boolean isBuiltIn() {
         return builtIn;
     }
 
+    /** 设置系统内置标记。 */
     public void setBuiltIn(boolean builtIn) {
         this.builtIn = builtIn;
     }
 
+    /** 获取权限名称。 */
     public String getName() {
         return name;
     }
 
+    /** 获取关联资源 ID 集合。 */
     public Set<ResourceIdDomainValueObj> getResourceIds() {
         return resourceIds;
     }

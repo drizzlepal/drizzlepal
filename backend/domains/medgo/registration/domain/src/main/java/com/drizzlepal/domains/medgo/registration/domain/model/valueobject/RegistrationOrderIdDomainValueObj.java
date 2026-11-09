@@ -23,6 +23,7 @@ public final class RegistrationOrderIdDomainValueObj extends AbstractDomainValue
         this.value = value;
     }
 
+    /** 获取标识值。 */
     public String getValue() {
         return value;
     }

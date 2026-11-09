@@ -35,18 +35,22 @@ public class CreateTagCategoryAppDto implements ApplicationDto {
         this.description = description;
     }
 
+    /** 获取类别名称。 */
     public String getName() {
         return name;
     }
 
+    /** 获取父类别ID。 */
     public String getParentId() {
         return parentId;
     }
 
+    /** 获取排序。 */
     public int getSort() {
         return sort;
     }
 
+    /** 获取描述。 */
     public String getDescription() {
         return description;
     }

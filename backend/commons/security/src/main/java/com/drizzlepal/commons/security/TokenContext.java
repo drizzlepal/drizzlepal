@@ -14,6 +14,11 @@ public final class TokenContext {
 
     private TokenContext() {}
 
+    /**
+     * 获取当前线程的访问令牌载荷。
+     *
+     * @return 访问令牌载荷，未设置时返回 null
+     */
     public static AccessToken get() {
         return HOLDER.get();
     }
@@ -32,6 +37,9 @@ public final class TokenContext {
         HOLDER.set(token);
     }
 
+    /**
+     * 清除当前线程的访问令牌载荷。
+     */
     public static void clear() {
         HOLDER.remove();
     }

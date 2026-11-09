@@ -22,6 +22,7 @@ public class RefreshTokenIdDomainValueObj extends AbstractDomainValueObject {
         this.value = value;
     }
 
+    /** 获取刷新令牌 ID 值。 */
     public String getValue() {
         return value;
     }

@@ -48,18 +48,22 @@ public class TableMetadataDomainValueObj implements DomainValueObject {
         this.referencedTables = referencedTables == null ? List.of() : List.copyOf(referencedTables);
     }
 
+    /** 获取备份表标识。 */
     public TableIdentityDomainValueObj getTable() {
         return table;
     }
 
+    /** 获取列名列表。 */
     public List<String> getColumns() {
         return columns;
     }
 
+    /** 获取主键列列表。 */
     public List<String> getPrimaryKeyColumns() {
         return primaryKeyColumns;
     }
 
+    /** 获取外键引用的父表列表。 */
     public List<TableIdentityDomainValueObj> getReferencedTables() {
         return referencedTables;
     }

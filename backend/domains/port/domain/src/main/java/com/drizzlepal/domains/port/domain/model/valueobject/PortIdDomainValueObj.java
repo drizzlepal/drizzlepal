@@ -30,6 +30,7 @@ public class PortIdDomainValueObj implements DomainValueObject {
         return new PortIdDomainValueObj(value);
     }
 
+    /** 获取端口 ID 值。 */
     public String getValue() {
         return value;
     }

@@ -33,6 +33,7 @@ public class SettingValueDto implements InfrastructureResponse {
      */
     LocalDateTime updatedAt;
 
+    /** 转换构造实例。 */
     public static SettingValueDto from(SettingAppDto result, Object parsedValue) {
         return new SettingValueDto(result.getCode(), parsedValue, result.getCreatedAt(), result.getUpdatedAt());
     }

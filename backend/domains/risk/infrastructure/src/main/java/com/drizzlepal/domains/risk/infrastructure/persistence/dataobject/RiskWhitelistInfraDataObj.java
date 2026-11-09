@@ -33,34 +33,42 @@ public class RiskWhitelistInfraDataObj extends BaseAuditDO implements Infrastruc
      */
     private LocalDateTime expiredAt;
 
+    /** 获取名单类型。 */
     public String getType() {
         return type;
     }
 
+    /** 设置名单类型。 */
     public void setType(String type) {
         this.type = type;
     }
 
+    /** 获取名单值（如 IP、用户 ID、设备 ID）。 */
     public String getValue() {
         return value;
     }
 
+    /** 设置名单值（如 IP、用户 ID、设备 ID）。 */
     public void setValue(String value) {
         this.value = value;
     }
 
+    /** 获取加入原因。 */
     public String getReason() {
         return reason;
     }
 
+    /** 设置加入原因。 */
     public void setReason(String reason) {
         this.reason = reason;
     }
 
+    /** 获取过期时间。 */
     public LocalDateTime getExpiredAt() {
         return expiredAt;
     }
 
+    /** 设置过期时间。 */
     public void setExpiredAt(LocalDateTime expiredAt) {
         this.expiredAt = expiredAt;
     }

@@ -66,26 +66,32 @@ public class DataPermissionPolicyDomainAggregate extends AbstractAuditableAggreg
         this.scopeValues = scopeValues == null ? List.of() : new ArrayList<>(scopeValues);
     }
 
+    /** 获取策略 ID。 */
     public DataPermissionPolicyIdDomainValueObj getId() {
         return id;
     }
 
+    /** 获取角色 ID。 */
     public RoleIdDomainValueObj getRoleId() {
         return roleId;
     }
 
+    /** 获取资源 ID。 */
     public ResourceIdDomainValueObj getResourceId() {
         return resourceId;
     }
 
+    /** 获取数据范围类型。 */
     public DataScopeTypeDomainEnum getScopeType() {
         return scopeType;
     }
 
+    /** 获取作用域值列表。 */
     public List<String> getScopeValues() {
         return scopeValues;
     }
 
+    /** 设置作用域值列表。 */
     public void setScopeValues(List<String> scopeValues) {
         this.scopeValues = scopeValues == null ? new ArrayList<>() : new ArrayList<>(scopeValues);
     }

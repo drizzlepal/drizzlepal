@@ -57,30 +57,37 @@ public class RiskJudgeInfraResult implements InfrastructureResponse {
         this.captchaId = captchaId;
     }
 
+    /** 获取风控决策结果。 */
     public String getDecision() {
         return decision;
     }
 
+    /** 获取风险等级。 */
     public String getLevel() {
         return level;
     }
 
+    /** 获取风险评分。 */
     public int getScore() {
         return score;
     }
 
+    /** 获取命中规则代码 JSON。 */
     public String getHitRuleCodesJson() {
         return hitRuleCodesJson;
     }
 
+    /** 获取风控决策描述信息。 */
     public String getMessage() {
         return message;
     }
 
+    /** 获取调用链追踪标识。 */
     public String getTraceId() {
         return traceId;
     }
 
+    /** 获取图形验证码标识，CHALLENGE 决策时返回。 */
     public String getCaptchaId() {
         return captchaId;
     }

@@ -25,10 +25,12 @@ public class RiskRuleReadInfraController implements InfrastructureController {
     /** 风险规则应用服务。 */
     private final RiskAppService riskAdminService;
 
+    /** 构造风控规则管理控制器（只读别名，供前端调用统计与列表）。 */
     public RiskRuleReadInfraController(RiskAppService riskAdminService) {
         this.riskAdminService = riskAdminService;
     }
 
+    /** 统计。 */
     @Operation(summary = "风控规则统计")
     @TraceLog
     @GetMapping("/rules/stats")

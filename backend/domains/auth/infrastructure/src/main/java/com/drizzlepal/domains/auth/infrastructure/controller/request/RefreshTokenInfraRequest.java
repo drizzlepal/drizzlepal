@@ -13,10 +13,12 @@ public class RefreshTokenInfraRequest implements InfrastructureRequest {
     @Schema(description = "刷新令牌")
     private String refreshToken;
 
+    /** 获取刷新令牌。 */
     public String getRefreshToken() {
         return refreshToken;
     }
 
+    /** 设置刷新令牌。 */
     public void setRefreshToken(String refreshToken) {
         this.refreshToken = refreshToken;
     }

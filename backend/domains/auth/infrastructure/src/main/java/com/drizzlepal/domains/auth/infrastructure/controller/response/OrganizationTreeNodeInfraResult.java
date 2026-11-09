@@ -58,6 +58,7 @@ public class OrganizationTreeNodeInfraResult implements InfrastructureResponse {
     @Schema(description = "子节点")
     private List<OrganizationTreeNodeInfraResult> children;
 
+    /** 构造OrganizationTreeNodeInfraResult。 */
     public OrganizationTreeNodeInfraResult() {}
 
     /**
@@ -105,98 +106,122 @@ public class OrganizationTreeNodeInfraResult implements InfrastructureResponse {
         this.children = children;
     }
 
+    /** 获取组织编码。 */
     public String getId() {
         return id;
     }
 
+    /** 设置组织编码。 */
     public void setId(String id) {
         this.id = id;
     }
 
+    /** 获取组织名称。 */
     public String getName() {
         return name;
     }
 
+    /** 设置组织名称。 */
     public void setName(String name) {
         this.name = name;
     }
 
+    /** 获取父组织编码。 */
     public String getParentId() {
         return parentId;
     }
 
+    /** 设置父组织编码。 */
     public void setParentId(String parentId) {
         this.parentId = parentId;
     }
 
+    /** 获取排序号。 */
     public Integer getSort() {
         return sort;
     }
 
+    /** 设置排序号。 */
     public void setSort(Integer sort) {
         this.sort = sort;
     }
 
+    /** 获取状态。 */
     public String getStatus() {
         return status;
     }
 
+    /** 设置状态。 */
     public void setStatus(String status) {
         this.status = status;
     }
 
+    /** 获取描述。 */
     public String getDescription() {
         return description;
     }
 
+    /** 设置描述。 */
     public void setDescription(String description) {
         this.description = description;
     }
 
+    /** 获取标签ID列表。 */
     public List<String> getTagIds() {
         return tagIds;
     }
 
+    /** 设置标签ID列表。 */
     public void setTagIds(List<String> tagIds) {
         this.tagIds = tagIds;
     }
 
+    /** 获取创建人。 */
     public String getCreatedBy() {
         return createdBy;
     }
 
+    /** 设置创建人。 */
     public void setCreatedBy(String createdBy) {
         this.createdBy = createdBy;
     }
 
+    /** 获取更新人。 */
     public String getUpdatedBy() {
         return updatedBy;
     }
 
+    /** 设置更新人。 */
     public void setUpdatedBy(String updatedBy) {
         this.updatedBy = updatedBy;
     }
 
+    /** 获取创建时间。 */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
+    /** 设置创建时间。 */
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
 
+    /** 获取更新时间。 */
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
 
+    /** 设置更新时间。 */
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }
 
+    /** 获取子节点。 */
     public List<OrganizationTreeNodeInfraResult> getChildren() {
         return children;
     }
 
+    /** 设置子节点。 */
     public void setChildren(List<OrganizationTreeNodeInfraResult> children) {
         this.children = children;
     }

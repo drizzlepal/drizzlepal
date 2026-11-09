@@ -26,6 +26,7 @@ public class RiskAppServiceImpl implements RiskAppService, ApplicationService {
      */
     private final RiskRuleRepositoryDomainRepository ruleRepository;
 
+    /** 构造风控规则管理服务实现。 */
     public RiskAppServiceImpl(RiskRuleRepositoryDomainRepository ruleRepository) {
         this.ruleRepository = ruleRepository;
     }

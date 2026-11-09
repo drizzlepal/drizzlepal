@@ -24,6 +24,7 @@ public class ProviderIdDomainValueObj extends AbstractDomainValueObject {
         this.value = value;
     }
 
+    /** 获取提供商 ID 值。 */
     public UUID getValue() {
         return value;
     }

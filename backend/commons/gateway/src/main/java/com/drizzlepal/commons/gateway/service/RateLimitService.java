@@ -48,6 +48,7 @@ public class RateLimitService {
      */
     private final RedisScript<Long> script = new DefaultRedisScript<>(LUA_SCRIPT, Long.class);
 
+    /** 构造限流服务。 */
     public RateLimitService(StringRedisTemplate redis) {
         this.redis = redis;
     }

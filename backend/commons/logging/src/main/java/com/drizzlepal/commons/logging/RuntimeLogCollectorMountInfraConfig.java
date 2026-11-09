@@ -57,8 +57,8 @@ public class RuntimeLogCollectorMountInfraConfig implements SmartLifecycle {
     @Override
     public void stop() {
         for (AppenderHandleInfraConfig handle : attached) {
-            handle.logger().detachAppender(handle.appender());
-            handle.appender().stop();
+            handle.getLogger().detachAppender(handle.getAppender());
+            handle.getAppender().stop();
         }
         attached.clear();
         running = false;
@@ -69,6 +69,4 @@ public class RuntimeLogCollectorMountInfraConfig implements SmartLifecycle {
         return running;
     }
 
-    /** 挂载记录（logger + appender 配对，便于 stop 时逐一摘除）。 */
-    private record AppenderHandleInfraConfig(Logger logger, RuntimeLogCollectorAppender appender) {}
 }

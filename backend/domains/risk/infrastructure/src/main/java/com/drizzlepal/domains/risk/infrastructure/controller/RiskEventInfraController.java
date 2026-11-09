@@ -33,6 +33,7 @@ public class RiskEventInfraController implements InfrastructureController {
      */
     private final RiskEventQueryAppService eventQueryService;
 
+    /** 构造风险事件查询控制器：分页查询风险事件，支持按场景/等级/决策/时间范围/关键字筛选。 */
     public RiskEventInfraController(RiskEventQueryAppService eventQueryService) {
         this.eventQueryService = eventQueryService;
     }

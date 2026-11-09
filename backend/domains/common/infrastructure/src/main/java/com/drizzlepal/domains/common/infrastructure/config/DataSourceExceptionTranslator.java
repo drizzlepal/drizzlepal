@@ -14,5 +14,14 @@ import com.drizzlepal.domains.common.infrastructure.exception.RepositoryExceptio
  */
 public interface DataSourceExceptionTranslator {
 
+    /**
+     * 将 JDBC 技术异常翻译为仓储异常。
+     *
+     * @param ex
+     *        JDBC 异常
+     * @param context
+     *        上下文描述
+     * @return 仓储异常
+     */
     RepositoryException translate(SQLException ex, String context);
 }

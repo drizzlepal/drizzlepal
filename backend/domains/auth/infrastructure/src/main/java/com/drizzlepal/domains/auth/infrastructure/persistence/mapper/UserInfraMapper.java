@@ -10,6 +10,7 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.UserInf
 @Mapper
 public interface UserInfraMapper extends InfrastructureMapper<UserInfraDataObj> {
 
+    /** 按用户名或ID查询。 */
     @Select("""
             select id, username, password_hash as passwordHash, email, mobile, status,
                    failed_login_count as failedLoginCount, lockout_until as lockoutUntil,

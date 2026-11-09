@@ -121,26 +121,32 @@ public class TagDataScopeAppDto implements ApplicationDto {
         return true;
     }
 
+    /** 获取操作人ID。 */
     public String getOperatorId() {
         return operatorId;
     }
 
+    /** 是否仅限自有数据。 */
     public boolean isSelfOnly() {
         return selfOnly;
     }
 
+    /** 获取类别白名单。 */
     public Set<String> getCategoryWhitelist() {
         return categoryWhitelist;
     }
 
+    /** 获取类别黑名单。 */
     public Set<String> getCategoryBlacklist() {
         return categoryBlacklist;
     }
 
+    /** 获取标签白名单。 */
     public Set<String> getTagWhitelist() {
         return tagWhitelist;
     }
 
+    /** 获取标签黑名单。 */
     public Set<String> getTagBlacklist() {
         return tagBlacklist;
     }

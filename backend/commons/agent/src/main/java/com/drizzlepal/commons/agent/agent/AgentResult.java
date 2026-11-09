@@ -44,22 +44,27 @@ public class AgentResult {
         this.completed = completed;
     }
 
+    /** 获取最终回复文本。 */
     public String getText() {
         return text;
     }
 
+    /** 获取运行的会话。 */
     public Session getSession() {
         return session;
     }
 
+    /** 获取迭代次数。 */
     public int getIterations() {
         return iterations;
     }
 
+    /** 是否因达到最大迭代次数而停止。 */
     public boolean isMaxIterationsReached() {
         return maxIterationsReached;
     }
 
+    /** 是否因工具调用耗尽而正常结束。 */
     public boolean isCompleted() {
         return completed;
     }

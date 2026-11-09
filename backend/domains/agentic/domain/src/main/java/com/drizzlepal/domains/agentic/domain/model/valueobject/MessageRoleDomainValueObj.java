@@ -11,9 +11,7 @@ public enum MessageRoleDomainValueObj implements DomainValueObject {
     /** 系统消息 */
     SYSTEM;
 
-    /**
-     * 从字符串解析角色，非法或空返回 null。
-     */
+    /** 从字符串解析角色，非法或空返回 null。 */
     public static MessageRoleDomainValueObj of(String value) {
         if (value == null) {
             return null;
@@ -25,14 +23,17 @@ public enum MessageRoleDomainValueObj implements DomainValueObject {
         }
     }
 
+    /** 是否用户消息。 */
     public boolean isUser() {
         return this == USER;
     }
 
+    /** 是否助手回复。 */
     public boolean isAssistant() {
         return this == ASSISTANT;
     }
 
+    /** 是否系统消息。 */
     public boolean isSystem() {
         return this == SYSTEM;
     }

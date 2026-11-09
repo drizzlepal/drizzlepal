@@ -20,6 +20,7 @@ public class ContentShareInfraRepository implements ContentShareRepositoryDomain
     /** 内容分享装配器。 */
     private final ContentShareInfraAssembler contentShareAssembler;
 
+    /** 构造ContentShareInfraRepository。 */
     public ContentShareInfraRepository(ContentShareInfraMapper contentShareMapper,
             ContentShareInfraAssembler contentShareAssembler) {
         this.contentShareMapper = contentShareMapper;

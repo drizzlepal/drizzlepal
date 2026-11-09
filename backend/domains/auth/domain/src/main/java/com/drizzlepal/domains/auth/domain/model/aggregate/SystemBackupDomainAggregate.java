@@ -82,34 +82,42 @@ public class SystemBackupDomainAggregate extends AbstractAuditableAggregate {
         this.objectBytes = objectBytes;
     }
 
+    /** 获取备份 ID。 */
     public String getId() {
         return id;
     }
 
+    /** 获取对象存储键。 */
     public String getObjectKey() {
         return objectKey;
     }
 
+    /** 获取备份文件名。 */
     public String getFileName() {
         return fileName;
     }
 
+    /** 获取文件大小。 */
     public long getFileSize() {
         return fileSize;
     }
 
+    /** 获取备份表数量。 */
     public int getTableCount() {
         return tableCount;
     }
 
+    /** 获取备份行总数。 */
     public long getRowCount() {
         return rowCount;
     }
 
+    /** 获取备份对象存储对象数量。 */
     public int getObjectCount() {
         return objectCount;
     }
 
+    /** 获取备份对象存储字节总数。 */
     public long getObjectBytes() {
         return objectBytes;
     }

@@ -26,10 +26,12 @@ public class RiskCaptchaGenerateInfraResult implements InfrastructureResponse {
         this.imageBase64 = imageBase64;
     }
 
+    /** 获取验证码标识，用于后续校验。 */
     public String getCaptchaId() {
         return captchaId;
     }
 
+    /** 获取验证码图片 Base64 编码。 */
     public String getImageBase64() {
         return imageBase64;
     }

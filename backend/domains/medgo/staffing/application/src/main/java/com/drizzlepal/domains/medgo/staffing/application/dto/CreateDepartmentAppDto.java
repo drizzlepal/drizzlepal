@@ -44,18 +44,22 @@ public class CreateDepartmentAppDto implements ApplicationDto {
         this.sort = sort;
     }
 
+    /** 获取科室名称。 */
     public String getName() {
         return name;
     }
 
+    /** 获取科室别名。 */
     public String getAlias() {
         return alias;
     }
 
+    /** 获取科室简介。 */
     public String getDescription() {
         return description;
     }
 
+    /** 获取排序值。 */
     public int getSort() {
         return sort;
     }

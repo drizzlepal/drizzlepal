@@ -11,9 +11,11 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.Resourc
 
 @Mapper
 public interface ResourceInfraMapper extends InfrastructureMapper<ResourceInfraDataObj> {
+    /** 按标签ID统计数量。 */
 
     @Select("select count(*) from resources where tag_id = #{tagId} and deleted = false")
     long countByTagId(@Param("tagId") String tagId);
+    /** 重映射标签ID。 */
 
     @Update("update resources set tag_id = #{toTagId} where tag_id = #{fromTagId}")
     int remapTagId(@Param("fromTagId") String fromTagId, @Param("toTagId") String toTagId);

@@ -43,26 +43,32 @@ public class DataPermissionPolicyImpactInfraResult implements InfrastructureResp
         this.policies = policies;
     }
 
+    /** 获取策略类型。 */
     public String getScopeType() {
         return scopeType;
     }
 
+    /** 设置策略类型。 */
     public void setScopeType(String scopeType) {
         this.scopeType = scopeType;
     }
 
+    /** 获取作用域值。 */
     public String getScopeValue() {
         return scopeValue;
     }
 
+    /** 设置作用域值。 */
     public void setScopeValue(String scopeValue) {
         this.scopeValue = scopeValue;
     }
 
+    /** 获取引用该作用域值的策略列表。 */
     public List<DataPermissionPolicyInfraResult> getPolicies() {
         return policies;
     }
 
+    /** 设置引用该作用域值的策略列表。 */
     public void setPolicies(List<DataPermissionPolicyInfraResult> policies) {
         this.policies = policies;
     }

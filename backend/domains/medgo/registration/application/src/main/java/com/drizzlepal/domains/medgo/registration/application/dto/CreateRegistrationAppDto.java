@@ -70,30 +70,37 @@ public class CreateRegistrationAppDto implements ApplicationDto {
         this.remark = remark;
     }
 
+    /** 获取用户会话标识。 */
     public String getSessionId() {
         return sessionId;
     }
 
+    /** 获取号源排班标识。 */
     public String getShiftId() {
         return shiftId;
     }
 
+    /** 获取患者姓名。 */
     public String getPatientName() {
         return patientName;
     }
 
+    /** 获取患者电话。 */
     public String getPatientPhone() {
         return patientPhone;
     }
 
+    /** 获取患者身份证号。 */
     public String getPatientIdCard() {
         return patientIdCard;
     }
 
+    /** 获取患者性别。 */
     public GenderDomainEnum getGender() {
         return gender;
     }
 
+    /** 获取备注。 */
     public String getRemark() {
         return remark;
     }

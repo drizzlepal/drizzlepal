@@ -49,26 +49,56 @@ public abstract class AbstractAuditableAggregate extends AbstractDomainAggregate
      */
     private LocalDateTime deletedAt;
 
+    /**
+     * 获取创建人。
+     *
+     * @return 创建人
+     */
     public String getCreatedBy() {
         return createdBy;
     }
 
+    /**
+     * 设置创建人。
+     *
+     * @param createdBy 创建人
+     */
     public void setCreatedBy(String createdBy) {
         this.createdBy = createdBy;
     }
 
+    /**
+     * 获取更新人。
+     *
+     * @return 更新人
+     */
     public String getUpdatedBy() {
         return updatedBy;
     }
 
+    /**
+     * 设置更新人。
+     *
+     * @param updatedBy 更新人
+     */
     public void setUpdatedBy(String updatedBy) {
         this.updatedBy = updatedBy;
     }
 
+    /**
+     * 获取删除人。
+     *
+     * @return 删除人
+     */
     public String getDeletedBy() {
         return deletedBy;
     }
 
+    /**
+     * 设置删除人。
+     *
+     * @param deletedBy 删除人
+     */
     public void setDeletedBy(String deletedBy) {
         this.deletedBy = deletedBy;
     }
@@ -83,30 +113,65 @@ public abstract class AbstractAuditableAggregate extends AbstractDomainAggregate
         return !deleted;
     }
 
+    /**
+     * 设置软删除标志。
+     *
+     * @param deleted 是否已软删除
+     */
     public void setDeleted(boolean deleted) {
         this.deleted = deleted;
     }
 
+    /**
+     * 获取创建时间。
+     *
+     * @return 创建时间
+     */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
+    /**
+     * 设置创建时间。
+     *
+     * @param createdAt 创建时间
+     */
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
 
+    /**
+     * 获取更新时间。
+     *
+     * @return 更新时间
+     */
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
 
+    /**
+     * 设置更新时间。
+     *
+     * @param updatedAt 更新时间
+     */
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }
 
+    /**
+     * 获取删除时间。
+     *
+     * @return 删除时间
+     */
     public LocalDateTime getDeletedAt() {
         return deletedAt;
     }
 
+    /**
+     * 设置删除时间。
+     *
+     * @param deletedAt 删除时间
+     */
     public void setDeletedAt(LocalDateTime deletedAt) {
         this.deletedAt = deletedAt;
     }

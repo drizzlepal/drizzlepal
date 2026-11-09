@@ -35,14 +35,29 @@ public class LogAspect {
     /** 操作审计策略检查器，用于判断是否应记录操作审计日志。 */
     private RecordPolicyChecker recordPolicyChecker;
 
+    /**
+     * 构造日志切面。
+     *
+     * @param recordPolicyChecker 操作审计策略检查器
+     */
     public LogAspect(RecordPolicyChecker recordPolicyChecker) {
         this.recordPolicyChecker = recordPolicyChecker;
         LogUtils.info("=====================日志切面已启动=====================");
     }
 
+    /**
+     * TraceLog 切入点：拦截标注 {@link TraceLog} 的方法。
+     *
+     * @param traceLog 方法上的 TraceLog 注解
+     */
     @Pointcut("@annotation(traceLog)")
     public void traceLog(TraceLog traceLog) {}
 
+    /**
+     * AuditLog 切入点：拦截标注 {@link AuditLog} 的方法。
+     *
+     * @param auditLog 方法上的 AuditLog 注解
+     */
     @Pointcut("@annotation(auditLog)")
     public void auditLog(AuditLog auditLog) {}
 

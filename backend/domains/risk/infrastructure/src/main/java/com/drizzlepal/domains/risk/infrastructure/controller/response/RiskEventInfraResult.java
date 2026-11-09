@@ -102,58 +102,72 @@ public class RiskEventInfraResult implements InfrastructureResponse {
         this.createdAt = createdAt;
     }
 
+    /** 获取风险事件标识。 */
     public String getId() {
         return id;
     }
 
+    /** 获取风险事件所属场景。 */
     public String getScene() {
         return scene;
     }
 
+    /** 获取调用链追踪标识。 */
     public String getTraceId() {
         return traceId;
     }
 
+    /** 获取用户标识。 */
     public String getUserId() {
         return userId;
     }
 
+    /** 获取设备或会话标识。 */
     public String getIdentifier() {
         return identifier;
     }
 
+    /** 获取客户端 IP 地址。 */
     public String getIp() {
         return ip;
     }
 
+    /** 获取设备标识。 */
     public String getDeviceId() {
         return deviceId;
     }
 
+    /** 获取风险评分。 */
     public int getRiskScore() {
         return riskScore;
     }
 
+    /** 获取风险等级。 */
     public String getRiskLevel() {
         return riskLevel;
     }
 
+    /** 获取风控决策结果。 */
     public String getDecision() {
         return decision;
     }
 
+    /** 获取命中规则代码 JSON。 */
     public String getHitRuleCodesJson() {
         return hitRuleCodesJson;
     }
 
+    /** 获取风险事件描述信息。 */
     public String getMessage() {
         return message;
     }
 
+    /** 获取事件发生时间。 */
     public LocalDateTime getOccurredAt() {
         return occurredAt;
     }
 
+    /** 获取记录创建时间。 */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }

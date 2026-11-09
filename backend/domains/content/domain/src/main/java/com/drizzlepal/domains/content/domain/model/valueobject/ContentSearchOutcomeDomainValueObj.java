@@ -23,6 +23,7 @@ public final class ContentSearchOutcomeDomainValueObj extends AbstractDomainValu
      */
     private final Map<String, ContentSearchHighlightDomainValueObj> highlights;
 
+    /** 构造内容检索结果（高亮为空）。 */
     public ContentSearchOutcomeDomainValueObj(List<String> contentIds, long total) {
         this(contentIds, total, Map.of());
     }
@@ -44,14 +45,17 @@ public final class ContentSearchOutcomeDomainValueObj extends AbstractDomainValu
         this.highlights = highlights;
     }
 
+    /** 获取命中的内容标识列表。 */
     public List<String> getContentIds() {
         return contentIds;
     }
 
+    /** 获取总命中数。 */
     public long getTotal() {
         return total;
     }
 
+    /** 获取各内容的高亮片段映射。 */
     public Map<String, ContentSearchHighlightDomainValueObj> getHighlights() {
         return highlights;
     }

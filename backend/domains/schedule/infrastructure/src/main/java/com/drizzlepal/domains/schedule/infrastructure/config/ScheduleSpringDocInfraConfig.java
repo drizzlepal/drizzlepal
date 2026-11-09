@@ -11,6 +11,7 @@ import com.drizzlepal.domains.common.infrastructure.config.AbstractDomainSpringD
 @Configuration
 public class ScheduleSpringDocInfraConfig extends AbstractDomainSpringDocConfig implements InfrastructureConfig {
 
+    /** 构造ScheduleSpringDocInfraConfig。 */
     public ScheduleSpringDocInfraConfig() {
         super("schedule", "com.drizzlepal.domains.schedule");
     }

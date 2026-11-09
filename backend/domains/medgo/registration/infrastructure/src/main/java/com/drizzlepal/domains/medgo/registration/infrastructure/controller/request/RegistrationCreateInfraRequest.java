@@ -40,50 +40,62 @@ public class RegistrationCreateInfraRequest implements InfrastructureRequest {
      */
     private String remark;
 
+    /** 获取号源排班标识。 */
     public String getShiftId() {
         return shiftId;
     }
 
+    /** 设置号源排班标识。 */
     public void setShiftId(String shiftId) {
         this.shiftId = shiftId;
     }
 
+    /** 获取患者姓名。 */
     public String getPatientName() {
         return patientName;
     }
 
+    /** 设置患者姓名。 */
     public void setPatientName(String patientName) {
         this.patientName = patientName;
     }
 
+    /** 获取患者电话。 */
     public String getPatientPhone() {
         return patientPhone;
     }
 
+    /** 设置患者电话。 */
     public void setPatientPhone(String patientPhone) {
         this.patientPhone = patientPhone;
     }
 
+    /** 获取患者身份证号。 */
     public String getPatientIdCard() {
         return patientIdCard;
     }
 
+    /** 设置患者身份证号。 */
     public void setPatientIdCard(String patientIdCard) {
         this.patientIdCard = patientIdCard;
     }
 
+    /** 获取患者性别。 */
     public GenderDomainEnum getGender() {
         return gender;
     }
 
+    /** 设置患者性别。 */
     public void setGender(GenderDomainEnum gender) {
         this.gender = gender;
     }
 
+    /** 获取备注。 */
     public String getRemark() {
         return remark;
     }
 
+    /** 设置备注。 */
     public void setRemark(String remark) {
         this.remark = remark;
     }

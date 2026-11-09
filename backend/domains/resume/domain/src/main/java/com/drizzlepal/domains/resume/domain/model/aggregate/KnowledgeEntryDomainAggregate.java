@@ -78,50 +78,62 @@ public class KnowledgeEntryDomainAggregate extends AbstractAuditableAggregate {
         this.skillIds = normalizeIds(skillIds);
     }
 
+    /** 获取知识条目标识。 */
     public KnowledgeEntryIdDomainValueObj getId() {
         return id;
     }
 
+    /** 获取归属用户标识。 */
     public String getOwnerId() {
         return ownerId;
     }
 
+    /** 获取标题。 */
     public String getTitle() {
         return title;
     }
 
+    /** 设置标题。 */
     public void setTitle(String title) {
         this.title = requireText(title, "知识条目标题不能为空");
     }
 
+    /** 获取摘要。 */
     public String getSummary() {
         return summary;
     }
 
+    /** 设置摘要。 */
     public void setSummary(String summary) {
         this.summary = summary;
     }
 
+    /** 获取正文。 */
     public String getBody() {
         return body;
     }
 
+    /** 设置正文。 */
     public void setBody(String body) {
         this.body = body;
     }
 
+    /** 获取正文格式。 */
     public String getBodyFormat() {
         return bodyFormat;
     }
 
+    /** 设置正文格式。 */
     public void setBodyFormat(String bodyFormat) {
         this.bodyFormat = bodyFormat == null || bodyFormat.isBlank() ? DEFAULT_BODY_FORMAT : bodyFormat;
     }
 
+    /** 获取关联技能标识列表。 */
     public List<String> getSkillIds() {
         return skillIds;
     }
 
+    /** 设置关联技能标识列表。 */
     public void setSkillIds(List<String> skillIds) {
         this.skillIds = normalizeIds(skillIds);
     }

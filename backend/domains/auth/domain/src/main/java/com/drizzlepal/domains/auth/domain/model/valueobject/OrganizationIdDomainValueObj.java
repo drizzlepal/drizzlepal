@@ -22,6 +22,7 @@ public class OrganizationIdDomainValueObj extends AbstractDomainValueObject {
         this.value = value;
     }
 
+    /** 获取组织 ID 值。 */
     public String getValue() {
         return value;
     }

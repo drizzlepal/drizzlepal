@@ -31,14 +31,27 @@ public final class TestIo {
         map(OUTPUTS).put(key, stringify(value));
     }
 
+    /**
+     * 捕获当前线程的全部测试输入记录。
+     *
+     * @return 输入键值映射的快照
+     */
     static Map<String, String> captureInputs() {
         return snapshot(INPUTS);
     }
 
+    /**
+     * 捕获当前线程的全部测试输出记录。
+     *
+     * @return 输出键值映射的快照
+     */
     static Map<String, String> captureOutputs() {
         return snapshot(OUTPUTS);
     }
 
+    /**
+     * 清除当前线程的全部测试上下文记录。
+     */
     static void clear() {
         INPUTS.remove();
         OUTPUTS.remove();

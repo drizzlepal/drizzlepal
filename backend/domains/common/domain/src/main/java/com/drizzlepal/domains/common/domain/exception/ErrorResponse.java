@@ -45,18 +45,38 @@ public class ErrorResponse {
         this.traceId = traceId;
     }
 
+    /**
+     * 获取错误代码。
+     *
+     * @return 错误代码
+     */
     public String code() {
         return code;
     }
 
+    /**
+     * 获取错误类型。
+     *
+     * @return 错误类型
+     */
     public String type() {
         return type;
     }
 
+    /**
+     * 获取错误消息。
+     *
+     * @return 错误消息
+     */
     public String message() {
         return message;
     }
 
+    /**
+     * 获取链路追踪 ID。
+     *
+     * @return 链路追踪 ID
+     */
     public String traceId() {
         return traceId;
     }

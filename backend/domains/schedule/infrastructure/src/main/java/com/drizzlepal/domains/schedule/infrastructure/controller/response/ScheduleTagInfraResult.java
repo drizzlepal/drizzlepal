@@ -54,22 +54,27 @@ public class ScheduleTagInfraResult implements InfrastructureResponse {
         this.description = description;
     }
 
+    /** 获取标签标识。 */
     public String getId() {
         return id;
     }
 
+    /** 获取标签名称。 */
     public String getName() {
         return name;
     }
 
+    /** 获取标签所属类别标识列表（可同时属于多个类别）。 */
     public List<String> getCategoryIds() {
         return categoryIds;
     }
 
+    /** 获取颜色。 */
     public String getColor() {
         return color;
     }
 
+    /** 获取描述。 */
     public String getDescription() {
         return description;
     }

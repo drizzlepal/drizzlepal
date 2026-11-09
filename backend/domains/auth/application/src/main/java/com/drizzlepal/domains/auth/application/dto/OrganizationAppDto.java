@@ -105,46 +105,57 @@ public class OrganizationAppDto implements ApplicationDto {
         this.updatedBy = updatedBy;
     }
 
+    /** 获取组织ID。 */
     public String getId() {
         return id;
     }
 
+    /** 获取组织名称。 */
     public String getName() {
         return name;
     }
 
+    /** 获取父组织ID。 */
     public String getParentId() {
         return parentId;
     }
 
+    /** 获取排序值。 */
     public Integer getSort() {
         return sort;
     }
 
+    /** 获取组织状态。 */
     public OrganizationStatusDomainEnum getStatus() {
         return status;
     }
 
+    /** 获取描述。 */
     public String getDescription() {
         return description;
     }
 
+    /** 获取标签ID列表。 */
     public List<String> getTagIds() {
         return tagIds;
     }
 
+    /** 获取创建时间。 */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
+    /** 获取更新时间。 */
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
 
+    /** 获取创建人。 */
     public String getCreatedBy() {
         return createdBy;
     }
 
+    /** 获取更新人。 */
     public String getUpdatedBy() {
         return updatedBy;
     }

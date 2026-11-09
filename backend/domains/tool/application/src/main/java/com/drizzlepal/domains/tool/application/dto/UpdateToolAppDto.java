@@ -78,34 +78,42 @@ public final class UpdateToolAppDto implements ApplicationDto {
         this.tagIds = tagIds;
     }
 
+    /** 获取工具标识。 */
     public String getId() {
         return id;
     }
 
+    /** 获取工具名。 */
     public String getName() {
         return name;
     }
 
+    /** 获取描述。 */
     public String getDescription() {
         return description;
     }
 
+    /** 获取类别。 */
     public String getCategory() {
         return category;
     }
 
+    /** 获取图标引用。 */
     public String getIcon() {
         return icon;
     }
 
+    /** 是否启用。 */
     public Boolean getEnabled() {
         return enabled;
     }
 
+    /** 获取排序值。 */
     public Integer getSortOrder() {
         return sortOrder;
     }
 
+    /** 获取标签标识列表。 */
     public List<String> getTagIds() {
         return tagIds;
     }

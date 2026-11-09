@@ -214,6 +214,7 @@ public class ContentInfraResult implements InfrastructureResponse {
         return coverObjectKey;
     }
 
+    /** 获取阅读热度。 */
     public Integer getHeatScore() {
         return heatScore;
     }

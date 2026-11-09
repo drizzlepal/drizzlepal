@@ -16,15 +16,20 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 public interface ContentAppService extends ApplicationService {
 
+    /** 创建。 */
     ContentAppDto create(CreateContentAppDto command, String ownerId);
 
+    /** 更新。 */
     ContentAppDto update(UpdateContentAppDto command, String ownerId);
 
+    /** 按ID查询。 */
     ContentAppDto findById(String id, String ownerId);
 
+    /** 分页查询内容列表。 */
     PageResult<ContentAppDto> page(int page, int size, String keyword, String type, List<String> tagIds,
             String ownerId);
 
+    /** 检索内容列表。 */
     PageResult<ContentAppDto> search(int page, int size, String keyword, String type, List<String> tagIds,
             String ownerId);
 
@@ -71,13 +76,17 @@ public interface ContentAppService extends ApplicationService {
      */
     int reindexAll(String operatorId);
 
+    /** 删除。 */
     void delete(String id, String ownerId);
 
+    /** 查询内容附件列表。 */
     List<AttachmentAppDto> listAttachments(String contentId, String ownerId);
 
+    /** 添加内容附件。 */
     AttachmentAppDto addAttachment(String contentId, String ownerId, String fileName, String contentType, long size,
             InputStream inputStream);
 
+    /** 获取附件访问地址。 */
     String getAttachmentUrl(String contentId, String attachmentId, String ownerId);
 
     /**
@@ -115,6 +124,7 @@ public interface ContentAppService extends ApplicationService {
      */
     AttachmentViewStreamAppDto getAttachmentViewStreamAppDto(String contentId, String attachmentId, String readerId);
 
+    /** 删除内容附件。 */
     void deleteAttachment(String contentId, String attachmentId, String ownerId);
 
     /**
@@ -184,24 +194,34 @@ public interface ContentAppService extends ApplicationService {
      */
     int purgeArchivedAttachments();
 
+    /** 查询内容修订列表。 */
     List<RevisionAppDto> listRevisions(String contentId, String ownerId);
 
+    /** 获取修订版本。 */
     RevisionAppDto getRevision(String contentId, int revNo, String ownerId);
 
+    /** 回退到指定修订版本。 */
     ContentAppDto revert(String contentId, int revNo, String ownerId);
 
+    /** 发布内容。 */
     ContentAppDto publish(String id, String ownerId);
 
+    /** 取消发布内容。 */
     ContentAppDto unpublish(String id, String ownerId);
 
+    /** 归档内容。 */
     ContentAppDto archive(String id, String ownerId);
 
+    /** 取消归档内容。 */
     ContentAppDto unarchive(String id, String ownerId);
 
+    /** 创建内容分享。 */
     ShareAppDto createShare(String contentId, String ownerId);
 
+    /** 获取分享内容。 */
     ContentAppDto getSharedContent(String token);
 
+    /** 获取标签树。 */
     List<TagCategoryNodeDomainValueObj> getTagTree();
 
 }

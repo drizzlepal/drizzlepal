@@ -30,10 +30,12 @@ public class ScriptFileDomainValueObj implements DomainValueObject {
         this.statements = statements == null ? List.of() : List.copyOf(statements);
     }
 
+    /** 获取脚本文件名。 */
     public String getName() {
         return name;
     }
 
+    /** 获取拆分后的 SQL 语句列表。 */
     public List<String> getStatements() {
         return statements;
     }

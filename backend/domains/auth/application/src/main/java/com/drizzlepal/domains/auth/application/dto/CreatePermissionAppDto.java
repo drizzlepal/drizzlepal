@@ -37,14 +37,17 @@ public class CreatePermissionAppDto implements ApplicationDto {
         this.resourceIds = resourceIds;
     }
 
+    /** 获取权限ID。 */
     public String getId() {
         return id;
     }
 
+    /** 获取权限名称。 */
     public String getName() {
         return name;
     }
 
+    /** 获取资源ID集合。 */
     public Set<String> getResourceIds() {
         return resourceIds;
     }

@@ -12,6 +12,7 @@ import com.drizzlepal.domains.common.infrastructure.config.AbstractDomainSpringD
 @Configuration
 public class ResumeSpringDocInfraConfig extends AbstractDomainSpringDocConfig implements InfrastructureConfig {
 
+    /** 构造简历域 Springdoc 分组配置（组名 {@code resume}）。 */
     public ResumeSpringDocInfraConfig() {
         super("resume", "com.drizzlepal.domains.resume");
     }

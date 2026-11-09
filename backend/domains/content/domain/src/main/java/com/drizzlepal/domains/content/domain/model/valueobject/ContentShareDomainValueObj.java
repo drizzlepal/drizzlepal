@@ -46,18 +46,22 @@ public final class ContentShareDomainValueObj extends AbstractDomainValueObject 
         this.createdAt = createdAt;
     }
 
+    /** 获取分享令牌。 */
     public String getToken() {
         return token;
     }
 
+    /** 获取内容标识。 */
     public String getContentId() {
         return contentId;
     }
 
+    /** 获取过期时间，为 null 表示永不过期。 */
     public LocalDateTime getExpiresAt() {
         return expiresAt;
     }
 
+    /** 获取创建时间。 */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }

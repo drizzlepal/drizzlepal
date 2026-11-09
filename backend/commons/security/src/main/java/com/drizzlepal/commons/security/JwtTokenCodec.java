@@ -36,6 +36,12 @@ public class JwtTokenCodec implements TokenCodec {
      */
     private final String tokenSecret;
 
+    /**
+     * 构造基于 HS256 的 JWT 访问令牌编解码实现。
+     *
+     * @param objectMapper JSON 对象映射器
+     * @param tokenSecret  签名与验证密钥
+     */
     public JwtTokenCodec(ObjectMapper objectMapper, String tokenSecret) {
         this.objectMapper = objectMapper;
         this.tokenSecret = tokenSecret;

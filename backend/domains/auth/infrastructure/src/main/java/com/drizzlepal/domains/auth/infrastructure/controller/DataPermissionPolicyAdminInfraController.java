@@ -48,6 +48,7 @@ public class DataPermissionPolicyAdminInfraController implements InfrastructureC
     /** 令牌上下文提供者（用于审计操作人）。 */
     private final TokenContextProvider tokenContextProvider;
 
+    /** 构造DataPermissionPolicyAdminInfraController。 */
     public DataPermissionPolicyAdminInfraController(DataPermissionPolicyAppService dataPermissionPolicyAdminService,
             TokenContextProvider tokenContextProvider) {
         this.dataPermissionPolicyAdminService = dataPermissionPolicyAdminService;

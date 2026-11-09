@@ -28,6 +28,7 @@ public class RiskJudgeAppServiceImpl implements RiskJudgeAppService, Application
      */
     private final ObjectMapper objectMapper = new ObjectMapper();
 
+    /** 构造风险判定服务实现。 */
     public RiskJudgeAppServiceImpl(RiskEngineDomainService riskEngine,
             RiskEventRepositoryDomainRepository eventRepository) {
         this.riskEngine = riskEngine;

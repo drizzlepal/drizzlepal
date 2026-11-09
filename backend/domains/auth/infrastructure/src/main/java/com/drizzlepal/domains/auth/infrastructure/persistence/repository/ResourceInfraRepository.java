@@ -27,6 +27,7 @@ public class ResourceInfraRepository extends BaseMybatisPlusRepository<ResourceI
     /** 令牌上下文提供者（用于审计操作人）。 */
     private final TokenContextProvider tokenContextProvider;
 
+    /** 构造ResourceInfraRepository。 */
     public ResourceInfraRepository(ResourceInfraMapper resourceMapper, TokenContextProvider tokenContextProvider) {
         super(resourceMapper);
         this.tokenContextProvider = tokenContextProvider;

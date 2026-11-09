@@ -28,34 +28,42 @@ public class ProviderCreateInfraRequest implements InfrastructureRequest {
     @Schema(description = "默认模型")
     private String defaultModel;
 
+    /** 获取提供商名称。 */
     public String getName() {
         return name;
     }
 
+    /** 设置提供商名称。 */
     public void setName(String name) {
         this.name = name;
     }
 
+    /** 获取提供商基础 API 地址。 */
     public String getBaseUrl() {
         return baseUrl;
     }
 
+    /** 设置提供商基础 API 地址。 */
     public void setBaseUrl(String baseUrl) {
         this.baseUrl = baseUrl;
     }
 
+    /** 获取API Key。 */
     public String getApiKey() {
         return apiKey;
     }
 
+    /** 设置API Key。 */
     public void setApiKey(String apiKey) {
         this.apiKey = apiKey;
     }
 
+    /** 获取默认模型名称。 */
     public String getDefaultModel() {
         return defaultModel;
     }
 
+    /** 设置默认模型名称。 */
     public void setDefaultModel(String defaultModel) {
         this.defaultModel = defaultModel;
     }

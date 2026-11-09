@@ -25,6 +25,7 @@ public class ContentApiServiceFacadeInfraApi implements ContentRpcApi, Infrastru
     /** 标签查询端口。 */
     private final TagQueryPortDomainPort tagQueryPort;
 
+    /** 构造ContentApiServiceFacadeInfraApi。 */
     public ContentApiServiceFacadeInfraApi(ContentRepositoryDomainRepository contentRepository,
             TagQueryPortDomainPort tagQueryPort) {
         this.contentRepository = contentRepository;

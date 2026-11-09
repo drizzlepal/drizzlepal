@@ -23,6 +23,7 @@ public final class SettingCodeDomainValueObj implements DomainValueObject {
         this.value = value.trim();
     }
 
+    /** 获取设置项编码值。 */
     public String getValue() {
         return value;
     }

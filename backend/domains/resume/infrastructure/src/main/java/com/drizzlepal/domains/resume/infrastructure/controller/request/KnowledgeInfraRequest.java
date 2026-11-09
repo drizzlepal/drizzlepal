@@ -35,42 +35,52 @@ public class KnowledgeInfraRequest implements InfrastructureRequest {
      */
     private List<String> skillIds;
 
+    /** 获取知识条目标题。 */
     public String getTitle() {
         return title;
     }
 
+    /** 设置知识条目标题。 */
     public void setTitle(String title) {
         this.title = title;
     }
 
+    /** 获取知识条目摘要。 */
     public String getSummary() {
         return summary;
     }
 
+    /** 设置知识条目摘要。 */
     public void setSummary(String summary) {
         this.summary = summary;
     }
 
+    /** 获取知识条目正文内容。 */
     public String getBody() {
         return body;
     }
 
+    /** 设置知识条目正文内容。 */
     public void setBody(String body) {
         this.body = body;
     }
 
+    /** 获取正文格式。 */
     public String getBodyFormat() {
         return bodyFormat;
     }
 
+    /** 设置正文格式。 */
     public void setBodyFormat(String bodyFormat) {
         this.bodyFormat = bodyFormat;
     }
 
+    /** 获取关联技能 ID 列表。 */
     public List<String> getSkillIds() {
         return skillIds;
     }
 
+    /** 设置关联技能 ID 列表。 */
     public void setSkillIds(List<String> skillIds) {
         this.skillIds = skillIds;
     }

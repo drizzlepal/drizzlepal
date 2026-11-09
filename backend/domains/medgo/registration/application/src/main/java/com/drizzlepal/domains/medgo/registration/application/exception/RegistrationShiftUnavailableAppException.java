@@ -13,6 +13,7 @@ import com.drizzlepal.domains.common.application.exception.ApplicationException;
  */
 public class RegistrationShiftUnavailableAppException extends ApplicationException {
 
+    /** 构造号源服务不可用/占号失败异常。 */
     public RegistrationShiftUnavailableAppException(Throwable cause) {
         super("号源服务暂不可用或占号失败,请稍后重试", cause);
     }

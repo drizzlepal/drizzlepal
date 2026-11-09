@@ -22,6 +22,7 @@ public class AuditRegionStatsInfraResult implements InfrastructureResponse {
         this.stats = stats;
     }
 
+    /** 获取地域统计列表。 */
     public List<RegionStatInfraResult> getStats() {
         return stats;
     }

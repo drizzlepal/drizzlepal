@@ -39,18 +39,22 @@ public class AuditStatsInfraResult implements InfrastructureResponse {
         this.runtimeErrorCount = runtimeErrorCount;
     }
 
+    /** 获取操作日志总数。 */
     public long getOperationTotal() {
         return operationTotal;
     }
 
+    /** 获取登录成功次数。 */
     public long getLoginSuccessCount() {
         return loginSuccessCount;
     }
 
+    /** 获取登录失败次数。 */
     public long getLoginFailCount() {
         return loginFailCount;
     }
 
+    /** 获取运行错误次数。 */
     public long getRuntimeErrorCount() {
         return runtimeErrorCount;
     }

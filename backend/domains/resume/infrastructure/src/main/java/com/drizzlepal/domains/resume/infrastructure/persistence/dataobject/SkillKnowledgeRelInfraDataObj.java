@@ -25,26 +25,32 @@ public class SkillKnowledgeRelInfraDataObj implements InfrastructureDataObject {
      */
     private LocalDateTime createdAt;
 
+    /** 获取技能 ID。 */
     public String getSkillId() {
         return skillId;
     }
 
+    /** 设置技能 ID。 */
     public void setSkillId(String skillId) {
         this.skillId = skillId;
     }
 
+    /** 获取知识条目 ID。 */
     public String getKnowledgeId() {
         return knowledgeId;
     }
 
+    /** 设置知识条目 ID。 */
     public void setKnowledgeId(String knowledgeId) {
         this.knowledgeId = knowledgeId;
     }
 
+    /** 获取创建时间。 */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
+    /** 设置创建时间。 */
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }

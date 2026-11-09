@@ -23,6 +23,7 @@ public final class ProjectExperienceIdDomainValueObj extends AbstractDomainValue
         this.value = value;
     }
 
+    /** 获取项目经历标识值。 */
     public String getValue() {
         return value;
     }

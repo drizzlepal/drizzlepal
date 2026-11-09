@@ -122,54 +122,67 @@ public class ShiftInfraResult implements InfrastructureResponse {
         this.status = status;
     }
 
+    /** 获取号源排班标识。 */
     public String getId() {
         return id;
     }
 
+    /** 获取医生标识。 */
     public String getDoctorId() {
         return doctorId;
     }
 
+    /** 获取医生姓名。 */
     public String getDoctorName() {
         return doctorName;
     }
 
+    /** 获取科室标识。 */
     public String getDeptId() {
         return deptId;
     }
 
+    /** 获取科室名称。 */
     public String getDeptName() {
         return deptName;
     }
 
+    /** 获取出诊日期。 */
     public LocalDate getDate() {
         return date;
     }
 
+    /** 获取出诊午别。 */
     public SlotPeriodDomainEnum getPeriod() {
         return period;
     }
 
+    /** 获取时段描述。 */
     public String getTimeRange() {
         return timeRange;
     }
 
+    /** 获取挂号费用。 */
     public BigDecimal getFee() {
         return fee;
     }
 
+    /** 获取总号源数。 */
     public int getTotalQuota() {
         return totalQuota;
     }
 
+    /** 获取已约号源数。 */
     public int getBookedQuota() {
         return bookedQuota;
     }
 
+    /** 获取可约号源数。 */
     public int getAvailableQuota() {
         return availableQuota;
     }
 
+    /** 获取排班状态。 */
     public String getStatus() {
         return status;
     }

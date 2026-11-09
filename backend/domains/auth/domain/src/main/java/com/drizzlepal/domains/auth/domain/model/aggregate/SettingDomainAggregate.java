@@ -83,70 +83,87 @@ public class SettingDomainAggregate extends AbstractAuditableAggregate {
         this.tagIds = List.of();
     }
 
+    /** 获取设置项 ID。 */
     public SettingIdDomainValueObj getId() {
         return id;
     }
 
+    /** 获取设置项编码。 */
     public SettingCodeDomainValueObj getCode() {
         return code;
     }
 
+    /** 获取设置项名称。 */
     public String getName() {
         return name;
     }
 
+    /** 设置设置项名称。 */
     public void setName(String name) {
         this.name = name;
     }
 
+    /** 获取设置项描述。 */
     public String getDescription() {
         return description;
     }
 
+    /** 设置设置项描述。 */
     public void setDescription(String description) {
         this.description = description;
     }
 
+    /** 获取设置项类型。 */
     public SettingTypeDomainEnum getSettingType() {
         return settingType;
     }
 
+    /** 获取 SELECT 类型的选项列表。 */
     public String getOptions() {
         return options;
     }
 
+    /** 设置 SELECT 类型的选项列表。 */
     public void setOptions(String options) {
         this.options = options;
     }
 
+    /** 获取占位提示文本。 */
     public String getPlaceholder() {
         return placeholder;
     }
 
+    /** 设置占位提示文本。 */
     public void setPlaceholder(String placeholder) {
         this.placeholder = placeholder;
     }
 
+    /** 是否必填。 */
     public boolean isRequired() {
         return required;
     }
 
+    /** 设置是否必填。 */
     public void setRequired(boolean required) {
         this.required = required;
     }
 
+    /** 获取排序值。 */
     public int getSort() {
         return sort;
     }
 
+    /** 设置排序值。 */
     public void setSort(int sort) {
         this.sort = sort;
     }
 
+    /** 获取关联的标签 ID 列表。 */
     public List<String> getTagIds() {
         return tagIds;
     }
 
+    /** 设置关联的标签 ID 列表。 */
     public void setTagIds(List<String> tagIds) {
         this.tagIds = tagIds != null ? List.copyOf(tagIds) : List.of();
     }

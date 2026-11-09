@@ -124,54 +124,67 @@ public final class ShiftBookingInfoDomainValueObj extends AbstractDomainValueObj
         this.status = status;
     }
 
+    /** 获取排班 ID。 */
     public String getShiftId() {
         return shiftId;
     }
 
+    /** 获取医生 ID。 */
     public String getDoctorId() {
         return doctorId;
     }
 
+    /** 获取医生姓名。 */
     public String getDoctorName() {
         return doctorName;
     }
 
+    /** 获取医生职称。 */
     public String getDoctorTitle() {
         return doctorTitle;
     }
 
+    /** 获取科室 ID。 */
     public String getDeptId() {
         return deptId;
     }
 
+    /** 获取科室名称。 */
     public String getDeptName() {
         return deptName;
     }
 
+    /** 获取排班日期。 */
     public LocalDate getDate() {
         return date;
     }
 
+    /** 获取时段。 */
     public SlotPeriodDomainEnum getPeriod() {
         return period;
     }
 
+    /** 获取时间段。 */
     public String getTimeRange() {
         return timeRange;
     }
 
+    /** 获取挂号费。 */
     public BigDecimal getFee() {
         return fee;
     }
 
+    /** 获取总配额。 */
     public int getTotalQuota() {
         return totalQuota;
     }
 
+    /** 获取已预配额。 */
     public int getBookedQuota() {
         return bookedQuota;
     }
 
+    /** 获取状态。 */
     public String getStatus() {
         return status;
     }

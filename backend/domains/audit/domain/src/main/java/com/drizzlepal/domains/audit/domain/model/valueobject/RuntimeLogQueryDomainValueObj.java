@@ -63,38 +63,47 @@ public class RuntimeLogQueryDomainValueObj implements DomainValueObject {
         this.messageKeyword = messageKeyword;
     }
 
+    /** 获取分页页码，从 1 开始。 */
     public int getPage() {
         return page;
     }
 
+    /** 获取分页大小。 */
     public int getSize() {
         return size;
     }
 
+    /** 获取开始时间（含）。 */
     public LocalDateTime getTimeFrom() {
         return timeFrom;
     }
 
+    /** 获取结束时间（含）。 */
     public LocalDateTime getTimeTo() {
         return timeTo;
     }
 
+    /** 获取日志级别过滤条件。 */
     public String getLevel() {
         return level;
     }
 
+    /** 获取服务名过滤条件。 */
     public String getService() {
         return service;
     }
 
+    /** 获取链路 ID 过滤条件。 */
     public String getTraceId() {
         return traceId;
     }
 
+    /** 获取日志器关键字过滤条件。 */
     public String getLoggerKeyword() {
         return loggerKeyword;
     }
 
+    /** 获取消息关键字过滤条件。 */
     public String getMessageKeyword() {
         return messageKeyword;
     }

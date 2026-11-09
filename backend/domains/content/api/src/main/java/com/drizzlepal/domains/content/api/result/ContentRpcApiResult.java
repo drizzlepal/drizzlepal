@@ -87,42 +87,52 @@ public class ContentRpcApiResult implements RpcApiResult {
         this.tags = tags;
     }
 
+    /** 获取内容标识。 */
     public String getId() {
         return id;
     }
 
+    /** 获取归属用户标识。 */
     public String getOwnerId() {
         return ownerId;
     }
 
+    /** 获取内容类型。 */
     public String getType() {
         return type;
     }
 
+    /** 获取标题。 */
     public String getTitle() {
         return title;
     }
 
+    /** 获取摘要。 */
     public String getSummary() {
         return summary;
     }
 
+    /** 获取正文格式。 */
     public String getBodyFormat() {
         return bodyFormat;
     }
 
+    /** 获取正文内容。 */
     public String getBody() {
         return body;
     }
 
+    /** 获取状态。 */
     public String getStatus() {
         return status;
     }
 
+    /** 获取可见性。 */
     public String getVisibility() {
         return visibility;
     }
 
+    /** 获取标签列表。 */
     public List<ContentTagRpcApiResult> getTags() {
         return tags;
     }

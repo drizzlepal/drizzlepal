@@ -13,10 +13,20 @@ public class TokenProperties {
      */
     private String tokenSecret = "change-me-auth-access-token-secret";
 
+    /**
+     * 获取访问令牌签发与解析密钥。
+     *
+     * @return 令牌密钥
+     */
     public String getTokenSecret() {
         return tokenSecret;
     }
 
+    /**
+     * 设置访问令牌签发与解析密钥。
+     *
+     * @param tokenSecret 令牌密钥
+     */
     public void setTokenSecret(String tokenSecret) {
         this.tokenSecret = tokenSecret;
     }

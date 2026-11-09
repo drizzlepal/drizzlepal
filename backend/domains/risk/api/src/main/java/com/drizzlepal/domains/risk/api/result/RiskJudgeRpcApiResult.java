@@ -59,26 +59,32 @@ public class RiskJudgeRpcApiResult implements RpcApiResult {
         this.traceId = traceId;
     }
 
+    /** 获取风险决策结果。 */
     public String getDecision() {
         return decision;
     }
 
+    /** 获取风险等级。 */
     public String getLevel() {
         return level;
     }
 
+    /** 获取风险得分。 */
     public int getScore() {
         return score;
     }
 
+    /** 获取命中规则代码 JSON。 */
     public String getHitRuleCodesJson() {
         return hitRuleCodesJson;
     }
 
+    /** 获取错误消息。 */
     public String getMessage() {
         return message;
     }
 
+    /** 获取链路追踪 ID。 */
     public String getTraceId() {
         return traceId;
     }

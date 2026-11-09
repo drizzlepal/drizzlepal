@@ -4,7 +4,6 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.Infra
 
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Consumer;
 
 import org.springframework.stereotype.Repository;
 
@@ -30,6 +29,7 @@ public class RiskWhitelistInfraRepository implements RiskWhitelistRepositoryDoma
      */
     private final RiskWhitelistInfraMapper mapper;
 
+    /** 构造白名单仓储实现：MyBatis-Plus 直查，查询结果按 created_at 降序。 */
     public RiskWhitelistInfraRepository(RiskWhitelistInfraMapper mapper) {
         this.mapper = mapper;
     }

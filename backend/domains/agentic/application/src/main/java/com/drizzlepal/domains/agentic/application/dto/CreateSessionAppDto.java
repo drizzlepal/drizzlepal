@@ -32,18 +32,22 @@ public class CreateSessionAppDto implements ApplicationDto {
         this.userId = userId;
     }
 
+    /** 获取会话标题。 */
     public String getTitle() {
         return title;
     }
 
+    /** 获取提供商ID。 */
     public String getProviderId() {
         return providerId;
     }
 
+    /** 获取模型。 */
     public String getModel() {
         return model;
     }
 
+    /** 获取用户ID。 */
     public String getUserId() {
         return userId;
     }

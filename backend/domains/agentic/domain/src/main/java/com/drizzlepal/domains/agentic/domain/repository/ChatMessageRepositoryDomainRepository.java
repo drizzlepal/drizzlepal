@@ -12,8 +12,10 @@ import java.util.Optional;
 /** 消息仓储端口。 */
 public interface ChatMessageRepositoryDomainRepository extends DomainRepository {
 
+    /** 保存消息。 */
     ChatMessageDomainAggregate save(ChatMessageDomainAggregate message);
 
+    /** 按 ID 查找消息。 */
     Optional<ChatMessageDomainAggregate> findById(MessageIdDomainValueObj messageId);
 
     /**

@@ -30,6 +30,7 @@ public abstract class ApplicationException extends RuntimeException implements A
         return getClass().getSimpleName().replaceFirst("Exception$", "");
     }
 
+    /** 获取错误码。 */
     public String getErrorCode() {
         return errorCode;
     }

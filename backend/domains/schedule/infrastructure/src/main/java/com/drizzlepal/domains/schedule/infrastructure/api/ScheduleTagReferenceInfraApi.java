@@ -21,6 +21,7 @@ public class ScheduleTagReferenceInfraApi implements ScheduleTagReferenceRpcApi,
      */
     private final ScheduleTagInfraMapper scheduleTagMapper;
 
+    /** 构造schedule 域标签引用门面实现：统计/重映射 schedule_tag 中的标签引用。 */
     public ScheduleTagReferenceInfraApi(ScheduleTagInfraMapper scheduleTagMapper) {
         this.scheduleTagMapper = scheduleTagMapper;
     }

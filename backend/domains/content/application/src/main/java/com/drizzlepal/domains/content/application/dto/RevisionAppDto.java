@@ -50,30 +50,37 @@ public class RevisionAppDto implements ApplicationDto {
         this.createdAt = createdAt;
     }
 
+    /** 获取版本号。 */
     public int getRevNo() {
         return revNo;
     }
 
+    /** 获取标题。 */
     public String getTitle() {
         return title;
     }
 
+    /** 获取摘要。 */
     public String getSummary() {
         return summary;
     }
 
+    /** 获取正文。 */
     public String getBody() {
         return body;
     }
 
+    /** 获取变更说明。 */
     public String getChangeNote() {
         return changeNote;
     }
 
+    /** 获取更新人。 */
     public String getUpdatedBy() {
         return updatedBy;
     }
 
+    /** 获取创建时间。 */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }

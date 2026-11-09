@@ -48,18 +48,22 @@ public class ScheduleTagRpcApiResult implements RpcApiResult {
         this.color = color;
     }
 
+    /** 获取标签 ID。 */
     public String getId() {
         return id;
     }
 
+    /** 获取标签名称。 */
     public String getName() {
         return name;
     }
 
+    /** 获取类别 ID 列表。 */
     public List<String> getCategoryIds() {
         return categoryIds;
     }
 
+    /** 获取颜色。 */
     public String getColor() {
         return color;
     }

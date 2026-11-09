@@ -46,6 +46,7 @@ public class RoleInfraResult implements InfrastructureResponse {
     @Schema(description = "是否系统内置")
     private boolean builtIn;
 
+    /** 构造RoleInfraResult。 */
     public RoleInfraResult() {}
 
     /**
@@ -83,74 +84,92 @@ public class RoleInfraResult implements InfrastructureResponse {
         this.builtIn = builtIn;
     }
 
+    /** 获取角色编码。 */
     public String getId() {
         return id;
     }
 
+    /** 设置角色编码。 */
     public void setId(String id) {
         this.id = id;
     }
 
+    /** 获取角色名称。 */
     public String getName() {
         return name;
     }
 
+    /** 设置角色名称。 */
     public void setName(String name) {
         this.name = name;
     }
 
+    /** 获取状态。 */
     public String getStatus() {
         return status;
     }
 
+    /** 设置状态。 */
     public void setStatus(String status) {
         this.status = status;
     }
 
+    /** 获取权限编码集合。 */
     public Set<String> getPermissionIds() {
         return permissionIds;
     }
 
+    /** 设置权限编码集合。 */
     public void setPermissionIds(Set<String> permissionIds) {
         this.permissionIds = permissionIds;
     }
 
+    /** 获取创建人。 */
     public String getCreatedBy() {
         return createdBy;
     }
 
+    /** 设置创建人。 */
     public void setCreatedBy(String createdBy) {
         this.createdBy = createdBy;
     }
 
+    /** 获取更新人。 */
     public String getUpdatedBy() {
         return updatedBy;
     }
 
+    /** 设置更新人。 */
     public void setUpdatedBy(String updatedBy) {
         this.updatedBy = updatedBy;
     }
 
+    /** 获取创建时间。 */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
+    /** 设置创建时间。 */
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
 
+    /** 获取更新时间。 */
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
 
+    /** 设置更新时间。 */
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }
 
+    /** 是否是否系统内置。 */
     public boolean isBuiltIn() {
         return builtIn;
     }
 
+    /** 设置是否系统内置。 */
     public void setBuiltIn(boolean builtIn) {
         this.builtIn = builtIn;
     }

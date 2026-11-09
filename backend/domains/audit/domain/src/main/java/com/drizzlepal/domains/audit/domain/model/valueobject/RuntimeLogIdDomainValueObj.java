@@ -18,6 +18,7 @@ public class RuntimeLogIdDomainValueObj extends AbstractDomainValueObject {
         this.value = value;
     }
 
+    /** 获取运行日志记录 ID 值。 */
     public Long getValue() {
         return value;
     }

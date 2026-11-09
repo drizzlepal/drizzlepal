@@ -7,6 +7,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication(scanBasePackages = "com.drizzlepal.domains.resume")
 public class DrizzlepalDomainsResumeBootstrap {
 
+    /** 启动入口。 */
     public static void main(String[] args) {
         SpringApplication.run(DrizzlepalDomainsResumeBootstrap.class, args);
     }

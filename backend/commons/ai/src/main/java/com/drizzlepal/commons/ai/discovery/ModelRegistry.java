@@ -41,6 +41,11 @@ public class ModelRegistry {
     /** provider ID -> (model ID -> LlmModel) */
     private final Map<String, Map<String, LlmModel>> providerModels = new LinkedHashMap<>();
 
+    /**
+     * 构造模型注册表。
+     *
+     * @param objectMapper JSON 对象映射器
+     */
     public ModelRegistry(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
         this.httpClient = java.net.http.HttpClient.newHttpClient();

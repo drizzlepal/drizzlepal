@@ -23,6 +23,7 @@ public final class DoctorShiftIdDomainValueObj extends AbstractDomainValueObject
         this.value = value;
     }
 
+    /** 获取标识值。 */
     public String getValue() {
         return value;
     }

@@ -33,6 +33,7 @@ public class AuthInfoInfraResult implements InfrastructureResponse {
     @Schema(description = "资源 ID 集合（menu.*/button.*/api.* 等动作级资源码）")
     private List<String> resourceIds;
 
+    /** 构造AuthInfoInfraResult。 */
     public AuthInfoInfraResult() {}
 
     /**
@@ -61,50 +62,62 @@ public class AuthInfoInfraResult implements InfrastructureResponse {
         this.resourceIds = resourceIds;
     }
 
+    /** 获取用户 ID。 */
     public String getUserId() {
         return userId;
     }
 
+    /** 设置用户 ID。 */
     public void setUserId(String userId) {
         this.userId = userId;
     }
 
+    /** 获取用户名。 */
     public String getUsername() {
         return username;
     }
 
+    /** 设置用户名。 */
     public void setUsername(String username) {
         this.username = username;
     }
 
+    /** 获取会话 ID。 */
     public String getSessionId() {
         return sessionId;
     }
 
+    /** 设置会话 ID。 */
     public void setSessionId(String sessionId) {
         this.sessionId = sessionId;
     }
 
+    /** 获取角色 ID 集合。 */
     public List<String> getRoleIds() {
         return roleIds;
     }
 
+    /** 设置角色 ID 集合。 */
     public void setRoleIds(List<String> roleIds) {
         this.roleIds = roleIds;
     }
 
+    /** 获取权限 ID 集合。 */
     public List<String> getPermissionIds() {
         return permissionIds;
     }
 
+    /** 设置权限 ID 集合。 */
     public void setPermissionIds(List<String> permissionIds) {
         this.permissionIds = permissionIds;
     }
 
+    /** 获取资源 ID 集合（menu、button、api 等动作级资源码）。 */
     public List<String> getResourceIds() {
         return resourceIds;
     }
 
+    /** 设置资源 ID 集合（menu、button、api 等动作级资源码）。 */
     public void setResourceIds(List<String> resourceIds) {
         this.resourceIds = resourceIds;
     }

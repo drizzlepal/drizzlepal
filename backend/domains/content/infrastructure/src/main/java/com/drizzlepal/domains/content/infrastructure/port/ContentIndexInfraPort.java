@@ -34,6 +34,7 @@ public class ContentIndexInfraPort implements ContentIndexPortDomainPort, Infras
     /** 索引名称。 */
     private final String index;
 
+    /** 构造内容全文索引端口 Elasticsearch 实现。 */
     public ContentIndexInfraPort(@Value("${drizzlepal.content.search.host}") String host,
             @Value("${drizzlepal.content.search.port}") int port,
             @Value("${drizzlepal.content.search.index}") String index) {

@@ -49,26 +49,32 @@ public class UpdateSkillAppDto implements ApplicationDto {
         this.description = description;
     }
 
+    /** 获取技能 ID。 */
     public String getId() {
         return id;
     }
 
+    /** 获取技能名称。 */
     public String getName() {
         return name;
     }
 
+    /** 获取技能类别。 */
     public String getCategory() {
         return category;
     }
 
+    /** 获取熟练度。 */
     public int getProficiency() {
         return proficiency;
     }
 
+    /** 获取使用年限。 */
     public Integer getYears() {
         return years;
     }
 
+    /** 获取描述。 */
     public String getDescription() {
         return description;
     }

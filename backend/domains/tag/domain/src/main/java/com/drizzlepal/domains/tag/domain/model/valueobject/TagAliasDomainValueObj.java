@@ -31,6 +31,7 @@ public class TagAliasDomainValueObj extends AbstractDomainValueObject {
         return value != null && !value.isBlank();
     }
 
+    /** 获取标签别名文本。 */
     public String getValue() {
         return value;
     }

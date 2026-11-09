@@ -43,6 +43,7 @@ public class ResourceAdminInfraController implements InfrastructureController {
     /** 令牌上下文提供者（用于审计操作人）。 */
     private final TokenContextProvider tokenContextProvider;
 
+    /** 构造ResourceAdminInfraController。 */
     public ResourceAdminInfraController(ResourceAppService resourceAdminService,
             TokenContextProvider tokenContextProvider) {
         this.resourceAdminService = resourceAdminService;

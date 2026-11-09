@@ -44,6 +44,7 @@ public class UserAdminInfraController implements InfrastructureController {
     /** 令牌上下文提供者（用于审计操作人）。 */
     private final TokenContextProvider tokenContextProvider;
 
+    /** 构造UserAdminInfraController。 */
     public UserAdminInfraController(UserAppService userAdminService, TokenContextProvider tokenContextProvider) {
         this.userAdminService = userAdminService;
         this.tokenContextProvider = tokenContextProvider;
@@ -134,6 +135,7 @@ public class UserAdminInfraController implements InfrastructureController {
         userAdminService.delete(id, currentUserId());
         return ResponseEntity.noContent().build();
     }
+    /** 启用。 */
 
     @Operation(summary = "启用用户")
     @TraceLog
@@ -142,6 +144,7 @@ public class UserAdminInfraController implements InfrastructureController {
 
         return ResponseEntity.ok(toResponse(userAdminService.activate(id, currentUserId())));
     }
+    /** 禁用。 */
 
     @Operation(summary = "停用用户")
     @TraceLog
@@ -150,6 +153,7 @@ public class UserAdminInfraController implements InfrastructureController {
 
         return ResponseEntity.ok(toResponse(userAdminService.deactivate(id, currentUserId())));
     }
+    /** 锁定。 */
 
     @Operation(summary = "锁定用户")
     @TraceLog
@@ -158,6 +162,7 @@ public class UserAdminInfraController implements InfrastructureController {
 
         return ResponseEntity.ok(toResponse(userAdminService.lock(id, currentUserId())));
     }
+    /** 解锁。 */
 
     @Operation(summary = "解锁用户")
     @TraceLog

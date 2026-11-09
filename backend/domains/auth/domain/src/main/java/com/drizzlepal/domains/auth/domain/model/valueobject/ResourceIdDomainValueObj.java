@@ -22,6 +22,7 @@ public class ResourceIdDomainValueObj extends AbstractDomainValueObject {
         this.value = value;
     }
 
+    /** 获取资源 ID 值。 */
     public String getValue() {
         return value;
     }

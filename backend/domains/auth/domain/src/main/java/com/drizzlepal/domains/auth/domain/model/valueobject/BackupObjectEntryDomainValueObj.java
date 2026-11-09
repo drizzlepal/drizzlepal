@@ -45,18 +45,22 @@ public class BackupObjectEntryDomainValueObj implements DomainValueObject {
         this.size = size;
     }
 
+    /** 获取备份对象所属存储桶名。 */
     public String getBucket() {
         return bucket;
     }
 
+    /** 获取备份对象键。 */
     public String getObjectKey() {
         return objectKey;
     }
 
+    /** 获取对象内容类型。 */
     public String getContentType() {
         return contentType;
     }
 
+    /** 获取对象字节大小。 */
     public long getSize() {
         return size;
     }

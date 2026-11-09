@@ -26,6 +26,7 @@ public class ProviderInfraRepository extends BaseMybatisPlusRepository<ProviderI
     /** 令牌上下文提供器，用于获取当前操作人 ID。 */
     private final TokenContextProvider tokenContextProvider;
 
+    /** 构造提供商仓储实现。 */
     public ProviderInfraRepository(ProviderInfraMapper providerMapper, TokenContextProvider tokenContextProvider) {
         super(providerMapper);
         this.tokenContextProvider = tokenContextProvider;

@@ -140,6 +140,11 @@ public class ArchUnitRuleAbstract {
     /** 基础设施持久化端口基础包路径。 */
     static final String INFRASTRUCTURE_PERSISTENCE_PORT = "com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort";
 
+    /**
+     * 获取架构规则涉及的全部接口全限定名集合。
+     *
+     * @return 接口全限定名集合
+     */
     static Set<String> archInterfaces() {
         return Set.of(API_INTERFACE, INFRASTRUCTURE_CONFIG, INFRASTRUCTURE_CONTROLLER);
     }

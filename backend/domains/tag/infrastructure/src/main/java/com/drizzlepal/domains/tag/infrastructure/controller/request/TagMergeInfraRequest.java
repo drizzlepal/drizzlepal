@@ -18,18 +18,22 @@ public class TagMergeInfraRequest implements InfrastructureRequest {
     @NotBlank
     private String targetId;
 
+    /** 获取待合并的源标签ID。 */
     public String getSourceId() {
         return sourceId;
     }
 
+    /** 设置待合并的源标签ID。 */
     public void setSourceId(String sourceId) {
         this.sourceId = sourceId;
     }
 
+    /** 获取合并的目标标签ID。 */
     public String getTargetId() {
         return targetId;
     }
 
+    /** 设置合并的目标标签ID。 */
     public void setTargetId(String targetId) {
         this.targetId = targetId;
     }

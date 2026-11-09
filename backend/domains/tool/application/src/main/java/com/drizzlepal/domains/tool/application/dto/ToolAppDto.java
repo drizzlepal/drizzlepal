@@ -96,42 +96,52 @@ public class ToolAppDto implements ApplicationDto {
         this.tags = tags == null ? List.of() : List.copyOf(tags);
     }
 
+    /** 获取工具标识。 */
     public String getId() {
         return id;
     }
 
+    /** 获取工具编码。 */
     public String getCode() {
         return code;
     }
 
+    /** 获取工具名。 */
     public String getName() {
         return name;
     }
 
+    /** 获取描述。 */
     public String getDescription() {
         return description;
     }
 
+    /** 获取类别。 */
     public String getCategory() {
         return category;
     }
 
+    /** 获取图标引用。 */
     public String getIcon() {
         return icon;
     }
 
+    /** 是否启用。 */
     public boolean isEnabled() {
         return enabled;
     }
 
+    /** 获取排序值。 */
     public int getSortOrder() {
         return sortOrder;
     }
 
+    /** 是否系统内置。 */
     public boolean isBuiltIn() {
         return builtIn;
     }
 
+    /** 获取标签列表。 */
     public List<TagInfoDomainValueObj> getTags() {
         return tags;
     }

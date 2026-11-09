@@ -62,26 +62,32 @@ public class CreateUserAppDto implements ApplicationDto {
         this.roleIds = roleIds;
     }
 
+    /** 获取用户ID。 */
     public String getId() {
         return id;
     }
 
+    /** 获取用户名。 */
     public String getUsername() {
         return username;
     }
 
+    /** 获取密码。 */
     public String getPassword() {
         return password;
     }
 
+    /** 获取邮箱。 */
     public String getEmail() {
         return email;
     }
 
+    /** 获取手机号。 */
     public String getMobile() {
         return mobile;
     }
 
+    /** 获取角色ID集合。 */
     public Set<String> getRoleIds() {
         return roleIds;
     }

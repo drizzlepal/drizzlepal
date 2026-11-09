@@ -32,6 +32,7 @@ public class RefreshTokenInfraRepository
     /** 刷新令牌 Mapper。 */
     private final RefreshTokenInfraMapper refreshTokenMapper;
 
+    /** 构造RefreshTokenInfraRepository。 */
     public RefreshTokenInfraRepository(RefreshTokenInfraMapper refreshTokenMapper) {
         super(refreshTokenMapper);
         this.refreshTokenMapper = refreshTokenMapper;

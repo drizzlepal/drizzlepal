@@ -5,8 +5,6 @@ import java.util.Map;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-import com.drizzlepal.commons.cache.eviction.EvictionPolicy;
-
 import lombok.AllArgsConstructor;
 import lombok.Data;
 

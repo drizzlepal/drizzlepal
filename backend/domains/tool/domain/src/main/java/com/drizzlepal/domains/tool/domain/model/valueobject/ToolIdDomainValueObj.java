@@ -23,6 +23,7 @@ public final class ToolIdDomainValueObj extends AbstractDomainValueObject {
         this.value = value;
     }
 
+    /** 获取工具标识值。 */
     public String getValue() {
         return value;
     }

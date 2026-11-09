@@ -118,50 +118,62 @@ public class LoginAuditRpcApiCommand implements RpcApiCommand {
         this.failReason = failReason;
     }
 
+    /** 获取链路追踪标识。 */
     public String getTraceId() {
         return traceId;
     }
 
+    /** 获取事件发生时间（ISO-8601）。 */
     public String getOccurredAt() {
         return occurredAt;
     }
 
+    /** 获取事件类型。 */
     public String getEventType() {
         return eventType;
     }
 
+    /** 获取登录标识。 */
     public String getIdentifier() {
         return identifier;
     }
 
+    /** 获取用户编码。 */
     public String getUserId() {
         return userId;
     }
 
+    /** 获取用户名。 */
     public String getUsername() {
         return username;
     }
 
+    /** 获取会话标识。 */
     public String getSessionId() {
         return sessionId;
     }
 
+    /** 获取登录终端。 */
     public String getTerminal() {
         return terminal;
     }
 
+    /** 获取设备标识。 */
     public String getDeviceId() {
         return deviceId;
     }
 
+    /** 获取客户端 IP。 */
     public String getClientIp() {
         return clientIp;
     }
 
+    /** 获取浏览器 UA。 */
     public String getUserAgent() {
         return userAgent;
     }
 
+    /** 获取失败原因。 */
     public String getFailReason() {
         return failReason;
     }

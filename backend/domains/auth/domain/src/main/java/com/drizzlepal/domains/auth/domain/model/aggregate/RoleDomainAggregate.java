@@ -47,22 +47,27 @@ public class RoleDomainAggregate extends AbstractAuditableAggregate {
         this.permissionIds = permissionIds;
     }
 
+    /** 获取角色 ID。 */
     public RoleIdDomainValueObj getId() {
         return id;
     }
 
+    /** 是否系统内置实体。 */
     public boolean isBuiltIn() {
         return builtIn;
     }
 
+    /** 设置系统内置标记。 */
     public void setBuiltIn(boolean builtIn) {
         this.builtIn = builtIn;
     }
 
+    /** 获取角色名称。 */
     public String getName() {
         return name;
     }
 
+    /** 获取角色状态。 */
     public RoleStatusDomainEnum getStatus() {
         return status;
     }
@@ -83,6 +88,7 @@ public class RoleDomainAggregate extends AbstractAuditableAggregate {
         this.status = RoleStatusDomainEnum.INACTIVE;
     }
 
+    /** 获取关联权限 ID 集合。 */
     public Set<PermissionIdDomainValueObj> getPermissionIds() {
         return permissionIds;
     }

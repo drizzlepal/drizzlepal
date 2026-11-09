@@ -18,6 +18,7 @@ public class CacheableInfraPort implements CacheableAppPort, InfrastructurePort 
     /** 权限访问缓存。 */
     private final Cache cache;
 
+    /** 构造CacheableInfraPort。 */
     public CacheableInfraPort(CacheManager cacheManager) {
         this.cache = cacheManager.getCache(AuthCacheNamesAppModel.RESOURCE_ACCESS);
     }

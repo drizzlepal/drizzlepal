@@ -12,14 +12,19 @@ import com.drizzlepal.domains.medgo.shift.domain.model.valueobject.DoctorShiftId
 
 public interface DoctorShiftRepositoryDomainRepository extends DomainRepository {
 
+    /** 保存号源排班。 */
     DoctorShiftDomainAggregate save(DoctorShiftDomainAggregate shift);
 
+    /** 按 ID 查找号源排班。 */
     Optional<DoctorShiftDomainAggregate> findById(DoctorShiftIdDomainValueObj id);
 
+    /** 按 ID 删除号源排班。 */
     void deleteById(DoctorShiftIdDomainValueObj id);
 
+    /** 按医生和日期查找号源排班列表。 */
     List<DoctorShiftDomainAggregate> findByDoctorIdAndDate(String doctorId, LocalDate date);
 
+    /** 判断医生在指定日期和午别是否已有排班。 */
     boolean existsByDoctorIdAndDateAndPeriod(String doctorId, LocalDate date, SlotPeriodDomainEnum period);
 
     /** 原子占用一个号源：仅当排班开放且有余量时成功。 */

@@ -104,46 +104,57 @@ public class CommentAppDto implements ApplicationDto {
         this.children = children == null ? List.of() : List.copyOf(children);
     }
 
+    /** 获取评论主键 ID。 */
     public String getId() {
         return id;
     }
 
+    /** 获取目标资源类型。 */
     public String getTargetType() {
         return targetType;
     }
 
+    /** 获取目标资源主键 ID。 */
     public String getTargetId() {
         return targetId;
     }
 
+    /** 获取评论作者用户 ID。 */
     public String getAuthorId() {
         return authorId;
     }
 
+    /** 获取评论作者昵称/展示名。 */
     public String getAuthorName() {
         return authorName;
     }
 
+    /** 获取父评论 ID，顶层评论为 null。 */
     public String getParentId() {
         return parentId;
     }
 
+    /** 获取评论内容。 */
     public String getContent() {
         return content;
     }
 
+    /** 获取点赞数。 */
     public Integer getLikeCount() {
         return likeCount;
     }
 
+    /** 获取评论状态。 */
     public String getStatus() {
         return status;
     }
 
+    /** 获取创建时间。 */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
+    /** 获取嵌套子评论。 */
     public List<CommentAppDto> getChildren() {
         return children;
     }

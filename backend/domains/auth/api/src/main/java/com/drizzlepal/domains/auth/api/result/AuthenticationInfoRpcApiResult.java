@@ -64,26 +64,32 @@ public class AuthenticationInfoRpcApiResult implements RpcApiResult {
         this.resourceIds = resourceIds;
     }
 
+    /** 获取用户 ID。 */
     public String getUserId() {
         return userId;
     }
 
+    /** 获取用户名。 */
     public String getUsername() {
         return username;
     }
 
+    /** 获取会话 ID。 */
     public String getSessionId() {
         return sessionId;
     }
 
+    /** 获取角色 ID 集合。 */
     public Set<String> getRoleIds() {
         return roleIds;
     }
 
+    /** 获取权限 ID 集合。 */
     public Set<String> getPermissionIds() {
         return permissionIds;
     }
 
+    /** 获取资源 ID 集合。 */
     public Set<String> getResourceIds() {
         return resourceIds;
     }

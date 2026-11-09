@@ -24,6 +24,7 @@ public class TrafficStatWebFilterOrder03 implements WebFilter, Ordered {
      */
     private final ReactiveTrafficStatisticsService statisticsService;
 
+    /** 构造 Reactive 流量统计过滤器。 */
     public TrafficStatWebFilterOrder03(ReactiveTrafficStatisticsService statisticsService) {
         this.statisticsService = statisticsService;
     }

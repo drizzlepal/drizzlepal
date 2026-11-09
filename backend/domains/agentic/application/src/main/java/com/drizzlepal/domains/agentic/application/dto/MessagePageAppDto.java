@@ -9,6 +9,7 @@ import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 @Data
 public class MessagePageAppDto extends PageResult<MessageAppDto> implements ApplicationDto {
 
+    /** 构造消息分页结果。 */
     public MessagePageAppDto(List<MessageAppDto> records, long total, int page, int size) {
         super(records, total, page, size);
     }

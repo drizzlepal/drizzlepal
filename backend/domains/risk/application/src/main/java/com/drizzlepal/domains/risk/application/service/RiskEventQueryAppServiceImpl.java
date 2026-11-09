@@ -16,6 +16,7 @@ public class RiskEventQueryAppServiceImpl implements RiskEventQueryAppService, A
      */
     private final RiskEventRepositoryDomainRepository eventRepository;
 
+    /** 构造风险事件查询服务实现。 */
     public RiskEventQueryAppServiceImpl(RiskEventRepositoryDomainRepository eventRepository) {
         this.eventRepository = eventRepository;
     }

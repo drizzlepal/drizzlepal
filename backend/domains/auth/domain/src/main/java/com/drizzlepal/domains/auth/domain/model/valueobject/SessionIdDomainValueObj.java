@@ -22,6 +22,7 @@ public class SessionIdDomainValueObj extends AbstractDomainValueObject {
         this.value = value;
     }
 
+    /** 获取会话 ID 值。 */
     public String getValue() {
         return value;
     }

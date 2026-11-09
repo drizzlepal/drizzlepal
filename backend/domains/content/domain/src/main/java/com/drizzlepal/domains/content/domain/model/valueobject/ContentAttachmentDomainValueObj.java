@@ -130,58 +130,72 @@ public final class ContentAttachmentDomainValueObj extends AbstractDomainValueOb
         this.purgeAt = purgeAt;
     }
 
+    /** 获取附件标识。 */
     public String getId() {
         return id;
     }
 
+    /** 获取所属内容标识。 */
     public String getContentId() {
         return contentId;
     }
 
+    /** 获取对象存储键。 */
     public String getObjectKey() {
         return objectKey;
     }
 
+    /** 获取文件名。 */
     public String getFileName() {
         return fileName;
     }
 
+    /** 获取 MIME 类型。 */
     public String getMimeType() {
         return mimeType;
     }
 
+    /** 获取文件大小（字节）。 */
     public long getSizeBytes() {
         return sizeBytes;
     }
 
+    /** 获取附件类型。 */
     public ContentAttachmentKindDomainEnum getKind() {
         return kind;
     }
 
+    /** 获取图片宽度，非图片时为 null。 */
     public Integer getWidth() {
         return width;
     }
 
+    /** 获取图片高度，非图片时为 null。 */
     public Integer getHeight() {
         return height;
     }
 
+    /** 获取提取的文本内容，无可提取文本时为 null。 */
     public String getExtractedText() {
         return extractedText;
     }
 
+    /** 获取创建时间。 */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
+    /** 是否已归档。 */
     public Boolean getArchived() {
         return archived;
     }
 
+    /** 获取归档时间。 */
     public LocalDateTime getArchivedAt() {
         return archivedAt;
     }
 
+    /** 获取归档后的彻底删除时限。 */
     public LocalDateTime getPurgeAt() {
         return purgeAt;
     }

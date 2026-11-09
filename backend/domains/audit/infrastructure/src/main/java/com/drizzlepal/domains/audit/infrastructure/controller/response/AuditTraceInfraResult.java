@@ -30,10 +30,12 @@ public class AuditTraceInfraResult implements InfrastructureResponse {
         this.entries = entries;
     }
 
+    /** 获取链路追踪标识。 */
     public String getTraceId() {
         return traceId;
     }
 
+    /** 获取链路条目列表。 */
     public List<AuditTraceEntryAppDto> getEntries() {
         return entries;
     }

@@ -78,6 +78,7 @@ public class DepartmentInfraAssembler implements InfrastructureAssembler {
                 dataObject.getDescription(), dataObject.getSort() == null ? 0 : dataObject.getSort());
     }
 
+    /** 转换为响应。 */
     public DepartmentInfraResult toResponse(DepartmentAppDto result) {
         return new DepartmentInfraResult(result.getId(), result.getName(), result.getAlias(), result.getDescription(),
                 result.getSort());

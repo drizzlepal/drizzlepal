@@ -92,46 +92,57 @@ public class DoctorShiftDomainAggregate extends AbstractAuditableAggregate {
         this.status = ShiftStatusDomainEnum.OPEN;
     }
 
+    /** 获取号源排班标识。 */
     public DoctorShiftIdDomainValueObj getId() {
         return id;
     }
 
+    /** 获取医生标识。 */
     public String getDoctorId() {
         return doctorId;
     }
 
+    /** 获取科室标识。 */
     public String getDeptId() {
         return deptId;
     }
 
+    /** 获取出诊日期。 */
     public LocalDate getDate() {
         return date;
     }
 
+    /** 获取出诊午别。 */
     public SlotPeriodDomainEnum getPeriod() {
         return period;
     }
 
+    /** 获取时段描述。 */
     public String getTimeRange() {
         return timeRange;
     }
 
+    /** 获取挂号费用。 */
     public BigDecimal getFee() {
         return fee;
     }
 
+    /** 获取总号源数。 */
     public int getTotalQuota() {
         return totalQuota;
     }
 
+    /** 获取已约号源数。 */
     public int getBookedQuota() {
         return bookedQuota;
     }
 
+    /** 获取剩余号源数。 */
     public int getAvailableQuota() {
         return totalQuota - bookedQuota;
     }
 
+    /** 获取排班状态。 */
     public ShiftStatusDomainEnum getStatus() {
         return status;
     }

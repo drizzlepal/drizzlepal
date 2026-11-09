@@ -45,18 +45,22 @@ public class UpdateShiftAppDto implements ApplicationDto {
         this.totalQuota = totalQuota;
     }
 
+    /** 获取号源排班标识。 */
     public String getId() {
         return id;
     }
 
+    /** 获取时段描述。 */
     public String getTimeRange() {
         return timeRange;
     }
 
+    /** 获取挂号费用。 */
     public BigDecimal getFee() {
         return fee;
     }
 
+    /** 获取总号源数。 */
     public int getTotalQuota() {
         return totalQuota;
     }

@@ -63,38 +63,47 @@ public class LoginLogQueryDomainValueObj implements DomainValueObject {
         this.keyword = keyword;
     }
 
+    /** 获取分页页码，从 1 开始。 */
     public int getPage() {
         return page;
     }
 
+    /** 获取分页大小。 */
     public int getSize() {
         return size;
     }
 
+    /** 获取开始时间（含）。 */
     public LocalDateTime getTimeFrom() {
         return timeFrom;
     }
 
+    /** 获取结束时间（含）。 */
     public LocalDateTime getTimeTo() {
         return timeTo;
     }
 
+    /** 获取登录事件类型过滤条件。 */
     public String getEventType() {
         return eventType;
     }
 
+    /** 获取登录标识过滤条件。 */
     public String getIdentifier() {
         return identifier;
     }
 
+    /** 获取终端类型过滤条件。 */
     public String getTerminal() {
         return terminal;
     }
 
+    /** 获取链路 ID 过滤条件。 */
     public String getTraceId() {
         return traceId;
     }
 
+    /** 获取关键字过滤条件。 */
     public String getKeyword() {
         return keyword;
     }

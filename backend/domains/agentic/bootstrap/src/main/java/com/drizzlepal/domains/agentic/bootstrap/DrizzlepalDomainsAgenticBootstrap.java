@@ -12,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 @SpringBootApplication(scanBasePackages = "com.drizzlepal.domains.agentic")
 public class DrizzlepalDomainsAgenticBootstrap {
 
+    /** 启动入口。 */
     public static void main(String[] args) {
         SpringApplication.run(DrizzlepalDomainsAgenticBootstrap.class, args);
     }

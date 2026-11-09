@@ -25,6 +25,7 @@ public class MonolithDocsRouteController {
     /** 各已注册的 OpenAPI 分组名称集合。 */
     private final Set<String> groups;
 
+    /** 构造单体形态的分组文档直达路由控制器。 */
     public MonolithDocsRouteController(List<GroupedOpenApi> groupedOpenApis) {
         this.groups = groupedOpenApis.stream().map(GroupedOpenApi::getGroup).collect(Collectors.toUnmodifiableSet());
     }

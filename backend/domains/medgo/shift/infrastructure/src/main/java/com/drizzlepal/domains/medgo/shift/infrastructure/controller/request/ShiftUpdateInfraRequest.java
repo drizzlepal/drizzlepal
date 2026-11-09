@@ -26,26 +26,32 @@ public class ShiftUpdateInfraRequest implements InfrastructureRequest {
     @NotNull(message = "总号源数不能为空")
     private Integer totalQuota;
 
+    /** 获取时段描述。 */
     public String getTimeRange() {
         return timeRange;
     }
 
+    /** 设置时段描述。 */
     public void setTimeRange(String timeRange) {
         this.timeRange = timeRange;
     }
 
+    /** 获取挂号费用。 */
     public BigDecimal getFee() {
         return fee;
     }
 
+    /** 设置挂号费用。 */
     public void setFee(BigDecimal fee) {
         this.fee = fee;
     }
 
+    /** 获取总号源数。 */
     public Integer getTotalQuota() {
         return totalQuota;
     }
 
+    /** 设置总号源数。 */
     public void setTotalQuota(Integer totalQuota) {
         this.totalQuota = totalQuota;
     }

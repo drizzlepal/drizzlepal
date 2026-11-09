@@ -21,8 +21,24 @@ public class MessageIdDomainValueObj extends AbstractDomainValueObject {
         this.value = value;
     }
 
+    /** 获取消息 ID 值。 */
     public UUID getValue() {
         return value;
+    }
+
+    /** 生成新的消息标识。 */
+    public static MessageIdDomainValueObj newId() {
+        return new MessageIdDomainValueObj(UUID.randomUUID());
+    }
+
+    /** 根据 UUID 创建消息标识。 */
+    public static MessageIdDomainValueObj of(UUID value) {
+        return new MessageIdDomainValueObj(value);
+    }
+
+    /** 根据字符串创建消息标识。 */
+    public static MessageIdDomainValueObj of(String value) {
+        return new MessageIdDomainValueObj(UUID.fromString(value));
     }
 
     @Override
@@ -40,18 +56,6 @@ public class MessageIdDomainValueObj extends AbstractDomainValueObject {
     @Override
     public int hashCode() {
         return Objects.hash(value);
-    }
-
-    public static MessageIdDomainValueObj newId() {
-        return new MessageIdDomainValueObj(UUID.randomUUID());
-    }
-
-    public static MessageIdDomainValueObj of(UUID value) {
-        return new MessageIdDomainValueObj(value);
-    }
-
-    public static MessageIdDomainValueObj of(String value) {
-        return new MessageIdDomainValueObj(UUID.fromString(value));
     }
 
     @Override

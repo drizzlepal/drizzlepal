@@ -80,34 +80,42 @@ public class CreateDoctorAppDto implements ApplicationDto {
         this.studioId = studioId;
     }
 
+    /** 获取科室标识。 */
     public String getDeptId() {
         return deptId;
     }
 
+    /** 获取医生姓名。 */
     public String getName() {
         return name;
     }
 
+    /** 获取医生职称。 */
     public DoctorTitleDomainEnum getTitle() {
         return title;
     }
 
+    /** 获取擅长技能。 */
     public List<String> getSkills() {
         return skills;
     }
 
+    /** 获取医生简介。 */
     public String getIntro() {
         return intro;
     }
 
+    /** 获取头像地址。 */
     public String getAvatar() {
         return avatar;
     }
 
+    /** 是否接诊。 */
     public boolean isAccepting() {
         return accepting;
     }
 
+    /** 获取名医工作室标识。 */
     public String getStudioId() {
         return studioId;
     }

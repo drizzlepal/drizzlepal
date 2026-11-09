@@ -14,6 +14,7 @@ public interface DataPermissionPolicyScopeValueInfraMapper
         extends
             InfrastructureMapper<DataPermissionPolicyScopeValueInfraDataObj> {
 
+    /** 按策略ID查询。 */
     @Select("""
             select id, policy_id as policyId, scope_type as scopeType, value
             from data_permission_policy_scope_values
@@ -22,6 +23,7 @@ public interface DataPermissionPolicyScopeValueInfraMapper
             """)
     List<DataPermissionPolicyScopeValueInfraDataObj> selectByPolicyId(@Param("policyId") String policyId);
 
+    /** 按策略ID列表查询。 */
     @Select("""
             <script>
             select id, policy_id as policyId, scope_type as scopeType, value

@@ -9,6 +9,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication(scanBasePackages = "com.drizzlepal.domains.message")
 public class MessageBootstrap {
 
+    /** 启动消息与评论微服务。 */
     public static void main(String[] args) {
         SpringApplication.run(MessageBootstrap.class, args);
     }

@@ -15,24 +15,30 @@ import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.Skill
 @Mapper
 public interface SkillKnowledgeRelInfraMapper extends InfrastructureMapper<Object> {
 
+    /** 插入记录。 */
     @Insert("""
             insert into skill_knowledge_rel(skill_id, knowledge_id, created_at)
             values (#{relation.skillId}, #{relation.knowledgeId}, #{relation.createdAt})
             """)
     int insert(@Param("relation") SkillKnowledgeRelInfraDataObj relation);
+    /** 按技能ID删除。 */
 
     @Delete("delete from skill_knowledge_rel where skill_id = #{skillId}")
     int deleteBySkillId(@Param("skillId") String skillId);
+    /** 按知识ID删除。 */
 
     @Delete("delete from skill_knowledge_rel where knowledge_id = #{knowledgeId}")
     int deleteByKnowledgeId(@Param("knowledgeId") String knowledgeId);
+    /** 按技能ID查询知识ID列表。 */
 
     @Select("select knowledge_id from skill_knowledge_rel where skill_id = #{skillId} order by created_at")
     List<String> selectKnowledgeIdsBySkillId(@Param("skillId") String skillId);
+    /** 按知识ID查询技能ID列表。 */
 
     @Select("select skill_id from skill_knowledge_rel where knowledge_id = #{knowledgeId} order by created_at")
     List<String> selectSkillIdsByKnowledgeId(@Param("knowledgeId") String knowledgeId);
 
+    /** 按技能ID列表查询。 */
     @Select("""
             <script>
             select skill_id, knowledge_id from skill_knowledge_rel where skill_id in
@@ -42,6 +48,7 @@ public interface SkillKnowledgeRelInfraMapper extends InfrastructureMapper<Objec
             """)
     List<SkillKnowledgeRelInfraDataObj> selectBySkillIds(@Param("skillIds") List<String> skillIds);
 
+    /** 按知识ID列表查询。 */
     @Select("""
             <script>
             select skill_id, knowledge_id from skill_knowledge_rel where knowledge_id in

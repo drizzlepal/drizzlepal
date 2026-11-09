@@ -12,6 +12,7 @@ import com.drizzlepal.domains.common.infrastructure.config.AbstractDomainSpringD
 @Configuration
 public class ShiftSpringDocInfraConfig extends AbstractDomainSpringDocConfig implements InfrastructureConfig {
 
+    /** 构造号源排班 OpenAPI 分组配置。 */
     public ShiftSpringDocInfraConfig() {
         super("medgo-shift", "com.drizzlepal.domains.medgo.shift");
     }

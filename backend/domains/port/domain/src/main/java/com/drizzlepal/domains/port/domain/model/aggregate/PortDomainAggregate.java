@@ -74,6 +74,7 @@ public class PortDomainAggregate extends AbstractAuditableAggregate {
         this.enabled = enabled == null ? true : enabled;
     }
 
+    /** 获取端口 ID。 */
     public PortIdDomainValueObj getId() {
         return id;
     }
@@ -92,42 +93,60 @@ public class PortDomainAggregate extends AbstractAuditableAggregate {
         }
     }
 
+    /** 获取端口名称。 */
     public String getName() {
         return name;
     }
 
+    /**
+     * 设置端口名称。
+     *
+     * @param name 端口名称，不能为空
+     */
     public void setName(String name) {
         this.name = requireText(name, "端口名称不能为空");
     }
 
+    /** 获取端口代码。 */
     public String getCode() {
         return code;
     }
 
+    /**
+     * 设置端口代码。
+     *
+     * @param code 端口代码，不能为空
+     */
     public void setCode(String code) {
         this.code = requireText(code, "端口代码不能为空");
     }
 
+    /** 获取端口类型。 */
     public PortTypeDomainEnum getType() {
         return type;
     }
 
+    /** 设置端口类型。 */
     public void setType(PortTypeDomainEnum type) {
         this.type = type;
     }
 
+    /** 获取端口类别。 */
     public PortCategoryDomainEnum getCategory() {
         return category;
     }
 
+    /** 设置端口类别。 */
     public void setCategory(PortCategoryDomainEnum category) {
         this.category = category;
     }
 
+    /** 获取配置 JSON。 */
     public String getConfigJson() {
         return configJson;
     }
 
+    /** 设置配置 JSON。 */
     public void setConfigJson(String configJson) {
         this.configJson = configJson == null ? "{}" : configJson;
     }
@@ -161,18 +180,22 @@ public class PortDomainAggregate extends AbstractAuditableAggregate {
         }
     }
 
+    /** 是否启用。 */
     public Boolean getEnabled() {
         return enabled;
     }
 
+    /** 设置是否启用。 */
     public void setEnabled(Boolean enabled) {
         this.enabled = enabled;
     }
 
+    /** 启用端口。 */
     public void enable() {
         this.enabled = true;
     }
 
+    /** 禁用端口。 */
     public void disable() {
         this.enabled = false;
     }

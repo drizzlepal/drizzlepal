@@ -86,38 +86,47 @@ public class RoleAppDto implements ApplicationDto {
         this.builtIn = builtIn;
     }
 
+    /** 获取角色ID。 */
     public String getId() {
         return id;
     }
 
+    /** 获取角色名称。 */
     public String getName() {
         return name;
     }
 
+    /** 获取角色状态。 */
     public String getStatus() {
         return status;
     }
 
+    /** 获取权限ID集合。 */
     public Set<String> getPermissionIds() {
         return permissionIds;
     }
 
+    /** 获取创建时间。 */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
+    /** 获取更新时间。 */
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
 
+    /** 获取创建人。 */
     public String getCreatedBy() {
         return createdBy;
     }
 
+    /** 获取更新人。 */
     public String getUpdatedBy() {
         return updatedBy;
     }
 
+    /** 是否内建。 */
     public boolean isBuiltIn() {
         return builtIn;
     }

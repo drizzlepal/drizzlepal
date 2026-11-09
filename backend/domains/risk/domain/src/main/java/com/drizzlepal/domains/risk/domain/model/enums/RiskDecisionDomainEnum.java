@@ -20,6 +20,7 @@ public enum RiskDecisionDomainEnum implements DomainEnum {
         this.label = label;
     }
 
+    /** 获取标签描述。 */
     public String getLabel() {
         return label;
     }

@@ -37,6 +37,7 @@ public class AdminContentAttachmentInfraController implements InfrastructureCont
     /** 令牌上下文提供者。 */
     private final TokenContextProvider tokenContextProvider;
 
+    /** 构造管理端内容附件 HTTP 控制器：独立于个人内容控制器，路径为 /api/admin/contents/attachments，供前端浏览器直接通过9005 访问（不走网关）。 */
     public AdminContentAttachmentInfraController(ContentAppService contentService,
             TokenContextProvider tokenContextProvider) {
         this.contentService = contentService;

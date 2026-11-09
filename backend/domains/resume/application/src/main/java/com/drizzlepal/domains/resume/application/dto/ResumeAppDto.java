@@ -76,42 +76,52 @@ public class ResumeAppDto implements ApplicationDto {
         this.createdAt = createdAt;
     }
 
+    /** 获取简历 ID。 */
     public String getId() {
         return id;
     }
 
+    /** 获取简历名称。 */
     public String getName() {
         return name;
     }
 
+    /** 获取目标岗位。 */
     public String getTargetPosition() {
         return targetPosition;
     }
 
+    /** 获取状态。 */
     public String getStatus() {
         return status;
     }
 
+    /** 获取模板 ID。 */
     public String getTemplateId() {
         return templateId;
     }
 
+    /** 获取模板名称。 */
     public String getTemplateName() {
         return templateName;
     }
 
+    /** 获取个人档案 JSON 字符串。 */
     public String getProfile() {
         return profile;
     }
 
+    /** 获取技能列表。 */
     public List<SkillAppDto> getSkills() {
         return skills;
     }
 
+    /** 获取项目经历列表。 */
     public List<ProjectAppDto> getProjects() {
         return projects;
     }
 
+    /** 获取创建时间。 */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }

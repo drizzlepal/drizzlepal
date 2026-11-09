@@ -71,30 +71,37 @@ public final class StaffingDoctorInfoDomainValueObj extends AbstractDomainValueO
         this.accepting = accepting;
     }
 
+    /** 获取医生 ID。 */
     public String getId() {
         return id;
     }
 
+    /** 获取科室 ID。 */
     public String getDeptId() {
         return deptId;
     }
 
+    /** 获取科室名称。 */
     public String getDeptName() {
         return deptName;
     }
 
+    /** 获取医生姓名。 */
     public String getName() {
         return name;
     }
 
+    /** 获取医生职称。 */
     public String getTitle() {
         return title;
     }
 
+    /** 获取医生简介。 */
     public String getIntro() {
         return intro;
     }
 
+    /** 是否正在接诊。 */
     public boolean isAccepting() {
         return accepting;
     }

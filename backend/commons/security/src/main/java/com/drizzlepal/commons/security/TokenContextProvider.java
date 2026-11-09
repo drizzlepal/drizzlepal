@@ -18,6 +18,12 @@ public class TokenContextProvider {
      */
     private final TokenCodec tokenCodec;
 
+    /**
+     * 构造当前访问令牌上下文提供器。
+     *
+     * @param currentAccessTokenProvider 当前访问令牌提供器
+     * @param tokenCodec                 访问令牌编解码器
+     */
     public TokenContextProvider(CurrentAccessTokenProvider currentAccessTokenProvider, TokenCodec tokenCodec) {
         this.currentAccessTokenProvider = currentAccessTokenProvider;
         this.tokenCodec = tokenCodec;
@@ -46,6 +52,11 @@ public class TokenContextProvider {
         }
     }
 
+    /**
+     * 获取当前访问令牌载荷中的用户 ID。
+     *
+     * @return 用户 ID；若无令牌或解析失败则返回空
+     */
     public Optional<String> getUserId() {
         return get().map(AccessToken::getUserId);
     }

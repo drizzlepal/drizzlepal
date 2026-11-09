@@ -109,6 +109,7 @@ public class ToolInfraController implements InfrastructureController {
         }
         return request.getRemoteAddr();
     }
+    /** 获取标签树。 */
 
     @Operation(summary = "获取工具标签类别树（含标签）")
     @TraceLog

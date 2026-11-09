@@ -23,6 +23,7 @@ public final class DepartmentIdDomainValueObj extends AbstractDomainValueObject 
         this.value = value;
     }
 
+    /** 获取标识值。 */
     public String getValue() {
         return value;
     }

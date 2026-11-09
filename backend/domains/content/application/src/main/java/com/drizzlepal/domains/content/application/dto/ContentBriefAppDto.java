@@ -33,18 +33,22 @@ public class ContentBriefAppDto implements ApplicationDto {
         this.status = status;
     }
 
+    /** 获取内容ID。 */
     public String getId() {
         return id;
     }
 
+    /** 获取标题。 */
     public String getTitle() {
         return title;
     }
 
+    /** 获取内容类型。 */
     public String getType() {
         return type;
     }
 
+    /** 获取内容状态。 */
     public String getStatus() {
         return status;
     }

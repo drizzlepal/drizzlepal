@@ -30,34 +30,42 @@ public class ResumeSkillRelInfraDataObj implements InfrastructureDataObject {
      */
     private LocalDateTime createdAt;
 
+    /** 获取简历 ID。 */
     public String getResumeId() {
         return resumeId;
     }
 
+    /** 设置简历 ID。 */
     public void setResumeId(String resumeId) {
         this.resumeId = resumeId;
     }
 
+    /** 获取技能 ID。 */
     public String getSkillId() {
         return skillId;
     }
 
+    /** 设置技能 ID。 */
     public void setSkillId(String skillId) {
         this.skillId = skillId;
     }
 
+    /** 获取排序序号。 */
     public Integer getSort() {
         return sort;
     }
 
+    /** 设置排序序号。 */
     public void setSort(Integer sort) {
         this.sort = sort;
     }
 
+    /** 获取创建时间。 */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
+    /** 设置创建时间。 */
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }

@@ -68,42 +68,52 @@ public class OperationLogQueryDomainValueObj implements DomainValueObject {
         this.keyword = keyword;
     }
 
+    /** 获取分页页码，从 1 开始。 */
     public int getPage() {
         return page;
     }
 
+    /** 获取分页大小。 */
     public int getSize() {
         return size;
     }
 
+    /** 获取开始时间（含）。 */
     public LocalDateTime getTimeFrom() {
         return timeFrom;
     }
 
+    /** 获取结束时间（含）。 */
     public LocalDateTime getTimeTo() {
         return timeTo;
     }
 
+    /** 获取用户 ID 过滤条件。 */
     public String getUserId() {
         return userId;
     }
 
+    /** 获取模块名过滤条件。 */
     public String getModule() {
         return module;
     }
 
+    /** 获取操作动作过滤条件。 */
     public String getAction() {
         return action;
     }
 
+    /** 获取操作结果过滤条件。 */
     public String getResult() {
         return result;
     }
 
+    /** 获取链路 ID 过滤条件。 */
     public String getTraceId() {
         return traceId;
     }
 
+    /** 获取关键字过滤条件。 */
     public String getKeyword() {
         return keyword;
     }

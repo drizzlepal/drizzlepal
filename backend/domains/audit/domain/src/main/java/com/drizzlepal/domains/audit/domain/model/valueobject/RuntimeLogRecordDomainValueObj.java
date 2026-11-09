@@ -68,42 +68,52 @@ public class RuntimeLogRecordDomainValueObj implements DomainValueObject {
         this.deviceId = deviceId;
     }
 
+    /** 获取运行日志记录 ID。 */
     public Long getId() {
         return id;
     }
 
+    /** 获取日志发生时间。 */
     public LocalDateTime getOccurredAt() {
         return occurredAt;
     }
 
+    /** 获取日志级别，如 WARN/ERROR。 */
     public String getLevel() {
         return level;
     }
 
+    /** 获取链路 ID，可按链路聚合。 */
     public String getTraceId() {
         return traceId;
     }
 
+    /** 获取产生日志的服务名。 */
     public String getService() {
         return service;
     }
 
+    /** 获取日志器名称。 */
     public String getLogger() {
         return logger;
     }
 
+    /** 获取产生日志的线程名。 */
     public String getThread() {
         return thread;
     }
 
+    /** 获取日志消息正文。 */
     public String getMessage() {
         return message;
     }
 
+    /** 获取异常堆栈信息。 */
     public String getException() {
         return exception;
     }
 
+    /** 获取设备 ID。 */
     public String getDeviceId() {
         return deviceId;
     }

@@ -37,14 +37,17 @@ public class CreateRoleAppDto implements ApplicationDto {
         this.permissionIds = permissionIds;
     }
 
+    /** 获取角色ID。 */
     public String getId() {
         return id;
     }
 
+    /** 获取角色名称。 */
     public String getName() {
         return name;
     }
 
+    /** 获取权限ID集合。 */
     public Set<String> getPermissionIds() {
         return permissionIds;
     }

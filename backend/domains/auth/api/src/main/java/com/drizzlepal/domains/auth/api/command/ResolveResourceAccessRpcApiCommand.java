@@ -16,15 +16,23 @@ public class ResolveResourceAccessRpcApiCommand implements RpcApiCommand {
      */
     private final String resourceId;
 
+    /**
+     * 构造资源访问解析命令。
+     *
+     * @param userId     用户 ID
+     * @param resourceId 资源 ID
+     */
     public ResolveResourceAccessRpcApiCommand(String userId, String resourceId) {
         this.userId = userId;
         this.resourceId = resourceId;
     }
 
+    /** 获取用户 ID。 */
     public String getUserId() {
         return userId;
     }
 
+    /** 获取资源 ID。 */
     public String getResourceId() {
         return resourceId;
     }

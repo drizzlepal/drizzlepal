@@ -62,42 +62,52 @@ public class ResumeTemplateDomainAggregate extends AbstractAuditableAggregate {
         this.builtin = builtin;
     }
 
+    /** 获取模板标识。 */
     public ResumeTemplateIdDomainValueObj getId() {
         return id;
     }
 
+    /** 获取归属用户标识。 */
     public String getOwnerId() {
         return ownerId;
     }
 
+    /** 获取模板名称。 */
     public String getName() {
         return name;
     }
 
+    /** 设置模板名称。 */
     public void setName(String name) {
         this.name = requireText(name, "模板名称不能为空");
     }
 
+    /** 获取模板描述。 */
     public String getDescription() {
         return description;
     }
 
+    /** 设置模板描述。 */
     public void setDescription(String description) {
         this.description = description;
     }
 
+    /** 获取布局 JSON 字符串。 */
     public String getLayoutJson() {
         return layoutJson;
     }
 
+    /** 设置布局 JSON 字符串。 */
     public void setLayoutJson(String layoutJson) {
         this.layoutJson = requireText(layoutJson, "模板布局不能为空");
     }
 
+    /** 是否内置模板。 */
     public boolean isBuiltin() {
         return builtin;
     }
 
+    /** 设置是否内置模板。 */
     public void setBuiltin(boolean builtin) {
         this.builtin = builtin;
     }

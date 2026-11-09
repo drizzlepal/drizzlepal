@@ -81,54 +81,67 @@ public class TagAppDto implements ApplicationDto {
         this.builtIn = builtIn;
     }
 
+    /** 获取标签ID。 */
     public String getId() {
         return id;
     }
 
+    /** 获取标签名称。 */
     public String getName() {
         return name;
     }
 
+    /** 获取URL友好标识。 */
     public String getSlug() {
         return slug;
     }
 
+    /** 获取所属类别ID列表。 */
     public List<String> getCategoryIds() {
         return categoryIds;
     }
 
+    /** 获取标签颜色。 */
     public String getColor() {
         return color;
     }
 
+    /** 获取描述。 */
     public String getDescription() {
         return description;
     }
 
+    /** 获取别名列表。 */
     public List<String> getAliases() {
         return aliases;
     }
 
+    /** 获取使用次数。 */
     public int getUsageCount() {
         return usageCount;
     }
 
+    /** 获取创建人。 */
     public String getCreatedBy() {
         return createdBy;
     }
 
+    /** 获取更新人。 */
     public String getUpdatedBy() {
         return updatedBy;
     }
 
+    /** 获取创建时间。 */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
+    /** 获取更新时间。 */
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
 
+    /** 是否系统内置。 */
     public boolean isBuiltIn() {
         return builtIn;
     }

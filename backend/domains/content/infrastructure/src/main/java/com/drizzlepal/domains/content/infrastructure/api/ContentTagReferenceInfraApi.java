@@ -19,6 +19,7 @@ public class ContentTagReferenceInfraApi implements ContentTagReferenceRpcApi, I
     /** 内容标签 Mapper。 */
     private final ContentTagInfraMapper contentTagMapper;
 
+    /** 构造content 域标签引用门面实现：统计/重映射 content_tag 中的标签引用。 */
     public ContentTagReferenceInfraApi(ContentTagInfraMapper contentTagMapper) {
         this.contentTagMapper = contentTagMapper;
     }

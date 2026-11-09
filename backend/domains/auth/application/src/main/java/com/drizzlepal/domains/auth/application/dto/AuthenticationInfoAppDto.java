@@ -61,26 +61,32 @@ public class AuthenticationInfoAppDto implements ApplicationDto {
         this.resourceIds = resourceIds;
     }
 
+    /** 获取用户ID。 */
     public String getUserId() {
         return userId;
     }
 
+    /** 获取用户名。 */
     public String getUsername() {
         return username;
     }
 
+    /** 获取会话ID。 */
     public String getSessionId() {
         return sessionId;
     }
 
+    /** 获取角色ID集合。 */
     public Set<String> getRoleIds() {
         return roleIds;
     }
 
+    /** 获取权限ID集合。 */
     public Set<String> getPermissionIds() {
         return permissionIds;
     }
 
+    /** 获取资源ID集合。 */
     public Set<String> getResourceIds() {
         return resourceIds;
     }

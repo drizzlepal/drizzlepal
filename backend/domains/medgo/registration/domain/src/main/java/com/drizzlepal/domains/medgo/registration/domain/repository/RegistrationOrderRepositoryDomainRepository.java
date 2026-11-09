@@ -13,8 +13,10 @@ import com.drizzlepal.domains.medgo.registration.domain.model.valueobject.Regist
 
 public interface RegistrationOrderRepositoryDomainRepository extends DomainRepository {
 
+    /** 保存挂号单。 */
     RegistrationOrderDomainAggregate save(RegistrationOrderDomainAggregate order);
 
+    /** 按 ID 查找挂号单。 */
     Optional<RegistrationOrderDomainAggregate> findById(RegistrationOrderIdDomainValueObj id);
 
     /** 按排班标识查询指定状态的挂号单列表。 */

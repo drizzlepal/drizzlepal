@@ -46,6 +46,7 @@ public class DataPermissionPolicyInfraResult implements InfrastructureResponse {
     @Schema(description = "更新时间")
     private LocalDateTime updatedAt;
 
+    /** 构造DataPermissionPolicyInfraResult。 */
     public DataPermissionPolicyInfraResult() {}
 
     /**
@@ -84,74 +85,92 @@ public class DataPermissionPolicyInfraResult implements InfrastructureResponse {
         this.updatedAt = updatedAt;
     }
 
+    /** 获取策略编码。 */
     public String getId() {
         return id;
     }
 
+    /** 设置策略编码。 */
     public void setId(String id) {
         this.id = id;
     }
 
+    /** 获取角色ID。 */
     public String getRoleId() {
         return roleId;
     }
 
+    /** 设置角色ID。 */
     public void setRoleId(String roleId) {
         this.roleId = roleId;
     }
 
+    /** 获取资源ID。 */
     public String getResourceId() {
         return resourceId;
     }
 
+    /** 设置资源ID。 */
     public void setResourceId(String resourceId) {
         this.resourceId = resourceId;
     }
 
+    /** 获取策略类型。 */
     public String getScopeType() {
         return scopeType;
     }
 
+    /** 设置策略类型。 */
     public void setScopeType(String scopeType) {
         this.scopeType = scopeType;
     }
 
+    /** 获取白/黑名单 ID 集合。 */
     public List<String> getScopeValues() {
         return scopeValues;
     }
 
+    /** 设置白/黑名单 ID 集合。 */
     public void setScopeValues(List<String> scopeValues) {
         this.scopeValues = scopeValues;
     }
 
+    /** 获取创建人。 */
     public String getCreatedBy() {
         return createdBy;
     }
 
+    /** 设置创建人。 */
     public void setCreatedBy(String createdBy) {
         this.createdBy = createdBy;
     }
 
+    /** 获取更新人。 */
     public String getUpdatedBy() {
         return updatedBy;
     }
 
+    /** 设置更新人。 */
     public void setUpdatedBy(String updatedBy) {
         this.updatedBy = updatedBy;
     }
 
+    /** 获取创建时间。 */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
+    /** 设置创建时间。 */
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
 
+    /** 获取更新时间。 */
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
 
+    /** 设置更新时间。 */
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }

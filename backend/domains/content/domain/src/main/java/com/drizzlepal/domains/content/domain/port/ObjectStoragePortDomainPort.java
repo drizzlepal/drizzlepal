@@ -7,8 +7,10 @@ import java.io.InputStream;
 /** 对象存储端口（S3 语义抽象，首期由 MinIO 实现）。 */
 public interface ObjectStoragePortDomainPort extends DomainPort {
 
+    /** 上传对象。 */
     void putObject(String objectKey, InputStream inputStream, long size, String contentType);
 
+    /** 删除对象。 */
     void deleteObject(String objectKey);
 
     /** 生成对象临时 GET 直链（浏览器可直接访问下载/预览）。 */

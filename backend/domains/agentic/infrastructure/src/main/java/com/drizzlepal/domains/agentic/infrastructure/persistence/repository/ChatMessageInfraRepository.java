@@ -29,6 +29,7 @@ public class ChatMessageInfraRepository
             ChatMessageRepositoryDomainRepository,
             InfrastructureRepository {
 
+    /** 构造消息仓储实现。 */
     public ChatMessageInfraRepository(ChatMessageInfraMapper mapper) {
         super(mapper);
     }

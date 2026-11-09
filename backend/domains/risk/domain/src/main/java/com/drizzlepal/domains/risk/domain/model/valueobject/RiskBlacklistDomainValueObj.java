@@ -59,66 +59,82 @@ public class RiskBlacklistDomainValueObj implements DomainValueObject {
 
 
 
+    /** 获取黑名单记录 ID。 */
     public String getId() {
         return id;
     }
 
+    /** 设置黑名单记录 ID。 */
     public void setId(String id) {
         this.id = id;
     }
 
+    /** 获取黑名单类型。 */
     public String getType() {
         return type;
     }
 
+    /** 设置黑名单类型。 */
     public void setType(String type) {
         this.type = type;
     }
 
+    /** 获取黑名单条目值。 */
     public String getValue() {
         return value;
     }
 
+    /** 设置黑名单条目值。 */
     public void setValue(String value) {
         this.value = value;
     }
 
+    /** 获取拉黑原因。 */
     public String getReason() {
         return reason;
     }
 
+    /** 设置拉黑原因。 */
     public void setReason(String reason) {
         this.reason = reason;
     }
 
+    /** 获取过期时间。 */
     public LocalDateTime getExpiredAt() {
         return expiredAt;
     }
 
+    /** 设置过期时间。 */
     public void setExpiredAt(LocalDateTime expiredAt) {
         this.expiredAt = expiredAt;
     }
 
+    /** 获取创建时间。 */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
+    /** 设置创建时间。 */
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
 
+    /** 获取创建人。 */
     public String getCreatedBy() {
         return createdBy;
     }
 
+    /** 设置创建人。 */
     public void setCreatedBy(String createdBy) {
         this.createdBy = createdBy;
     }
 
+    /** 是否已逻辑删除。 */
     public boolean isDeleted() {
         return deleted;
     }
 
+    /** 设置是否已逻辑删除。 */
     public void setDeleted(boolean deleted) {
         this.deleted = deleted;
     }

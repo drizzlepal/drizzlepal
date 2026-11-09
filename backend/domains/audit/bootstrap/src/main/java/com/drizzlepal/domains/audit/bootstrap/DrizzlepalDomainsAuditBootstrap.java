@@ -11,6 +11,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @EnableDubbo(scanBasePackages = "com.drizzlepal.domains.audit")
 public class DrizzlepalDomainsAuditBootstrap {
 
+    /** 启动入口。 */
     public static void main(String[] args) {
         SpringApplication.run(DrizzlepalDomainsAuditBootstrap.class, args);
     }

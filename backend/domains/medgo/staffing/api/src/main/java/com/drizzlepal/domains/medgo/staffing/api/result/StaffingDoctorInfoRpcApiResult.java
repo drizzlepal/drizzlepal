@@ -73,30 +73,37 @@ public class StaffingDoctorInfoRpcApiResult implements RpcApiResult {
         this.accepting = accepting;
     }
 
+    /** 获取医生标识。 */
     public String getId() {
         return id;
     }
 
+    /** 获取科室标识。 */
     public String getDeptId() {
         return deptId;
     }
 
+    /** 获取科室名称。 */
     public String getDeptName() {
         return deptName;
     }
 
+    /** 获取医生姓名。 */
     public String getName() {
         return name;
     }
 
+    /** 获取医生职称。 */
     public String getTitle() {
         return title;
     }
 
+    /** 获取医生简介。 */
     public String getIntro() {
         return intro;
     }
 
+    /** 是否接诊。 */
     public boolean isAccepting() {
         return accepting;
     }

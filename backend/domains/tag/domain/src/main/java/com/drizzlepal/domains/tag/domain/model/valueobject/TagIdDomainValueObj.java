@@ -22,6 +22,7 @@ public final class TagIdDomainValueObj extends AbstractDomainValueObject {
         this.value = value;
     }
 
+    /** 获取标签标识值。 */
     public String getValue() {
         return value;
     }

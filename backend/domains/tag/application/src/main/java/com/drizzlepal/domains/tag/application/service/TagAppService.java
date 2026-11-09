@@ -12,21 +12,26 @@ import java.util.List;
 
 public interface TagAppService extends ApplicationService {
 
+    /** 创建标签。 */
     TagAppDto create(CreateTagAppDto command, String operatorId);
 
+    /** 更新标签。 */
     TagAppDto update(UpdateTagAppDto command, String operatorId);
 
+    /** 按 ID 查找标签。 */
     TagAppDto findById(String id, String operatorId);
 
+    /** 按 ID 批量查找标签。 */
     List<TagAppDto> findByIds(List<String> ids, String operatorId);
 
-    /**
-     * 跨域标签元数据读取：按 id 批量返回标签展示信息（名称/颜色/类别等）， 不做操作者授权与数据范围过滤——读权由调用方在其聚合层判定。
+    /** 跨域标签元数据读取：按 id 批量返回标签展示信息（名称/颜色/类别等）， 不做操作者授权与数据范围过滤——读权由调用方在其聚合层判定。
      */
     List<TagAppDto> findMetadataByIds(List<String> ids);
 
+    /** 分页查询标签。 */
     PageResult<TagAppDto> page(Pageable pageable, String keyword, String categoryId, String operatorId);
 
+    /** 按 ID 删除标签。 */
     void delete(String id, String operatorId);
 
     /**

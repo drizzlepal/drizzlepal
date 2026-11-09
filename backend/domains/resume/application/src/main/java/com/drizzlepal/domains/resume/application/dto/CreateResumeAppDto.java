@@ -36,18 +36,22 @@ public class CreateResumeAppDto implements ApplicationDto {
         this.profile = profile;
     }
 
+    /** 获取简历名称。 */
     public String getName() {
         return name;
     }
 
+    /** 获取目标岗位。 */
     public String getTargetPosition() {
         return targetPosition;
     }
 
+    /** 获取模板标识。 */
     public String getTemplateId() {
         return templateId;
     }
 
+    /** 获取个人档案 JSON 字符串。 */
     public String getProfile() {
         return profile;
     }

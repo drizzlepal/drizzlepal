@@ -22,6 +22,7 @@ public class UserIdDomainValueObj extends AbstractDomainValueObject {
         this.value = value;
     }
 
+    /** 获取用户 ID 值。 */
     public String getValue() {
         return value;
     }

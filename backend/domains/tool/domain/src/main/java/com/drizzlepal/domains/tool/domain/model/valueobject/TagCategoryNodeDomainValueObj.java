@@ -57,30 +57,37 @@ public final class TagCategoryNodeDomainValueObj implements DomainValueObject {
         this.tags = tags == null ? List.of() : List.copyOf(tags);
     }
 
+    /** 获取标识。 */
     public String getId() {
         return id;
     }
 
+    /** 获取名称。 */
     public String getName() {
         return name;
     }
 
+    /** 获取父节点标识。 */
     public String getParentId() {
         return parentId;
     }
 
+    /** 获取排序值。 */
     public int getSort() {
         return sort;
     }
 
+    /** 获取描述。 */
     public String getDescription() {
         return description;
     }
 
+    /** 获取子节点列表。 */
     public List<TagCategoryNodeDomainValueObj> getChildren() {
         return children;
     }
 
+    /** 获取标签信息列表。 */
     public List<TagInfoDomainValueObj> getTags() {
         return tags;
     }

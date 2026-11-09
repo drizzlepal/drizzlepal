@@ -60,26 +60,32 @@ public class LoginAppDto implements ApplicationDto {
         this.userAgent = userAgent;
     }
 
+    /** 获取用户标识（用户名或用户ID）。 */
     public String getIdentifier() {
         return identifier;
     }
 
+    /** 获取密码。 */
     public String getPassword() {
         return password;
     }
 
+    /** 获取设备类型。 */
     public String getDeviceType() {
         return deviceType;
     }
 
+    /** 获取设备标识。 */
     public String getDeviceId() {
         return deviceId;
     }
 
+    /** 获取客户端IP。 */
     public String getClientIp() {
         return clientIp;
     }
 
+    /** 获取用户代理。 */
     public String getUserAgent() {
         return userAgent;
     }

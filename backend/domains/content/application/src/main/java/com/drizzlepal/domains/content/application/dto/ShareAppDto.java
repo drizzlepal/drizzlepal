@@ -34,18 +34,22 @@ public class ShareAppDto implements ApplicationDto {
         this.shareUrl = shareUrl;
     }
 
+    /** 获取分享令牌。 */
     public String getToken() {
         return token;
     }
 
+    /** 获取内容ID。 */
     public String getContentId() {
         return contentId;
     }
 
+    /** 获取过期时间。 */
     public LocalDateTime getExpiresAt() {
         return expiresAt;
     }
 
+    /** 获取分享链接。 */
     public String getShareUrl() {
         return shareUrl;
     }

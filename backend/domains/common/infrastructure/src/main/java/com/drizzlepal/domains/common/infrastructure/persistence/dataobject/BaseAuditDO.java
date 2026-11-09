@@ -20,26 +20,32 @@ public abstract class BaseAuditDO extends BaseDO {
      */
     private String deletedBy;
 
+    /** 获取创建人。 */
     public String getCreatedBy() {
         return createdBy;
     }
 
+    /** 设置创建人。 */
     public void setCreatedBy(String createdBy) {
         this.createdBy = createdBy;
     }
 
+    /** 获取更新人。 */
     public String getUpdatedBy() {
         return updatedBy;
     }
 
+    /** 设置更新人。 */
     public void setUpdatedBy(String updatedBy) {
         this.updatedBy = updatedBy;
     }
 
+    /** 获取删除人。 */
     public String getDeletedBy() {
         return deletedBy;
     }
 
+    /** 设置删除人。 */
     public void setDeletedBy(String deletedBy) {
         this.deletedBy = deletedBy;
     }

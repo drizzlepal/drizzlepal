@@ -43,6 +43,12 @@ public final class LogMarkers {
         return MarkerFactory.getMarker(name);
     }
 
+    /**
+     * 判断给定 Marker 名称是否为已知分类。
+     *
+     * @param markerName Marker 名称
+     * @return 是否为已知分类
+     */
     public static boolean isKnownCategory(String markerName) {
         return KNOWN_CATEGORIES.contains(markerName);
     }

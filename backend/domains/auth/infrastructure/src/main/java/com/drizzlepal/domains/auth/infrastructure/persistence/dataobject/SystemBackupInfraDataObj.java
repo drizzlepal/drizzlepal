@@ -30,58 +30,72 @@ public class SystemBackupInfraDataObj extends BaseAuditDO implements Infrastruct
     /** 对象总字节数。 */
     private long objectBytes;
 
+    /** 获取对象存储键。 */
     public String getObjectKey() {
         return objectKey;
     }
 
+    /** 设置对象存储键。 */
     public void setObjectKey(String objectKey) {
         this.objectKey = objectKey;
     }
 
+    /** 获取文件名。 */
     public String getFileName() {
         return fileName;
     }
 
+    /** 设置文件名。 */
     public void setFileName(String fileName) {
         this.fileName = fileName;
     }
 
+    /** 获取文件大小（字节）。 */
     public long getFileSize() {
         return fileSize;
     }
 
+    /** 设置文件大小（字节）。 */
     public void setFileSize(long fileSize) {
         this.fileSize = fileSize;
     }
 
+    /** 获取表数量。 */
     public int getTableCount() {
         return tableCount;
     }
 
+    /** 设置表数量。 */
     public void setTableCount(int tableCount) {
         this.tableCount = tableCount;
     }
 
+    /** 获取行数。 */
     public long getRowCount() {
         return rowCount;
     }
 
+    /** 设置行数。 */
     public void setRowCount(long rowCount) {
         this.rowCount = rowCount;
     }
 
+    /** 获取对象数量。 */
     public int getObjectCount() {
         return objectCount;
     }
 
+    /** 设置对象数量。 */
     public void setObjectCount(int objectCount) {
         this.objectCount = objectCount;
     }
 
+    /** 获取对象总字节数。 */
     public long getObjectBytes() {
         return objectBytes;
     }
 
+    /** 设置对象总字节数。 */
     public void setObjectBytes(long objectBytes) {
         this.objectBytes = objectBytes;
     }

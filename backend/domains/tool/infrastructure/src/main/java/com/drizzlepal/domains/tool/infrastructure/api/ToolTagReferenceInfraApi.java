@@ -17,6 +17,7 @@ public class ToolTagReferenceInfraApi implements ToolTagReferenceRpcApi, Infrast
     /** 工具标签持久化映射器，用于标签引用统计与重映射。 */
     private final ToolTagInfraMapper toolTagMapper;
 
+    /** 构造tool 域标签引用门面实现：统计/重映射 tool_tag 中的标签引用。 */
     public ToolTagReferenceInfraApi(ToolTagInfraMapper toolTagMapper) {
         this.toolTagMapper = toolTagMapper;
     }

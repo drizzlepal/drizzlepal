@@ -13,23 +13,32 @@ import com.drizzlepal.domains.common.application.service.ApplicationService;
 /** 科室与医生管理服务（后台管理端）。 */
 public interface StaffingAdminAppService extends ApplicationService {
 
+    /** 分页查询科室列表。 */
     PageResult<DepartmentAppDto> listDepartments(int page, int size);
 
+    /** 创建科室。 */
     DepartmentAppDto createDepartment(CreateDepartmentAppDto command);
 
+    /** 更新科室。 */
     DepartmentAppDto updateDepartment(UpdateDepartmentAppDto command);
 
+    /** 按 ID 删除科室。 */
     void deleteDepartment(String departmentId);
 
+    /** 分页查询医生列表。 */
     PageResult<DoctorAppDto> listDoctors(String deptId, String keyword, DoctorTitleDomainEnum title, int page,
             int size);
 
+    /** 创建医生。 */
     DoctorAppDto createDoctor(CreateDoctorAppDto command);
 
+    /** 更新医生。 */
     DoctorAppDto updateDoctor(UpdateDoctorAppDto command);
 
+    /** 按 ID 删除医生。 */
     void deleteDoctor(String doctorId);
 
+    /** 设置医生是否接诊。 */
     DoctorAppDto setDoctorAccepting(String doctorId, boolean accepting);
 
 }

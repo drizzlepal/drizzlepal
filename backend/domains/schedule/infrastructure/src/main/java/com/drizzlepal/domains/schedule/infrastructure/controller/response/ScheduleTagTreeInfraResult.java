@@ -71,30 +71,37 @@ public class ScheduleTagTreeInfraResult implements InfrastructureResponse {
         this.tags = tags;
     }
 
+    /** 获取类别标识。 */
     public String getId() {
         return id;
     }
 
+    /** 获取类别名称。 */
     public String getName() {
         return name;
     }
 
+    /** 获取父类别标识。 */
     public String getParentId() {
         return parentId;
     }
 
+    /** 获取排序值。 */
     public int getSort() {
         return sort;
     }
 
+    /** 获取描述。 */
     public String getDescription() {
         return description;
     }
 
+    /** 获取子类别列表。 */
     public List<ScheduleTagTreeInfraResult> getChildren() {
         return children;
     }
 
+    /** 获取类别下标签列表。 */
     public List<ScheduleTagInfraResult> getTags() {
         return tags;
     }

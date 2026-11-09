@@ -12,10 +12,12 @@ import com.drizzlepal.domains.common.domain.exception.InfrastructureException;
  */
 public class RepositoryException extends RuntimeException implements InfrastructureException {
 
+    /** 构造仓储数据访问异常。 */
     public RepositoryException(String message) {
         super(message);
     }
 
+    /** 构造仓储数据访问异常。 */
     public RepositoryException(String message, Throwable cause) {
         super(message, cause);
     }

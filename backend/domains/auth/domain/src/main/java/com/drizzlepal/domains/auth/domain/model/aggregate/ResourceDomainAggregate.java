@@ -41,30 +41,37 @@ public class ResourceDomainAggregate extends AbstractAuditableAggregate {
         this.name = name;
     }
 
+    /** 获取资源 ID。 */
     public ResourceIdDomainValueObj getId() {
         return id;
     }
 
+    /** 是否系统内置实体。 */
     public boolean isBuiltIn() {
         return builtIn;
     }
 
+    /** 设置系统内置标记。 */
     public void setBuiltIn(boolean builtIn) {
         this.builtIn = builtIn;
     }
 
+    /** 获取资源类型。 */
     public ResourceTypeDomainEnum getType() {
         return type;
     }
 
+    /** 获取资源名称。 */
     public String getName() {
         return name;
     }
 
+    /** 获取绑定的标签 ID。 */
     public String getTagId() {
         return tagId;
     }
 
+    /** 设置绑定的标签 ID。 */
     public void setTagId(String tagId) {
         this.tagId = tagId;
     }

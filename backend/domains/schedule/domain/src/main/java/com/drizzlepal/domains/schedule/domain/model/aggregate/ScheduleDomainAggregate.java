@@ -119,98 +119,106 @@ public class ScheduleDomainAggregate extends AbstractAuditableAggregate {
         this.tagIds = normalizeTagIds(tagIds);
     }
 
+    /** 获取日程标识。 */
     public ScheduleIdDomainValueObj getId() {
         return id;
     }
 
+    /** 获取归属用户标识。 */
     public String getOwnerId() {
         return ownerId;
     }
 
+    /** 获取标题。 */
     public String getTitle() {
         return title;
     }
 
+    /** 设置标题。 */
     public void setTitle(String title) {
         this.title = requireText(title, "日程标题不能为空");
     }
 
+    /** 获取描述。 */
     public String getDescription() {
         return description;
     }
 
+    /** 设置描述。 */
     public void setDescription(String description) {
         this.description = description;
     }
 
+    /** 获取开始时间。 */
     public LocalDateTime getStartTime() {
         return startTime;
     }
 
-    /**
-     * 设置开始时间（同时校验时间范围合法性）。
-     *
-     * @param startTime
-     *        开始时间
-     */
+    /** 设置开始时间。 */
     public void setStartTime(LocalDateTime startTime) {
         LocalDateTime newStartTime = requireTime(startTime, "日程开始时间不能为空");
         validateTimeRange(newStartTime, endTime);
         this.startTime = newStartTime;
     }
 
+    /** 获取结束时间。 */
     public LocalDateTime getEndTime() {
         return endTime;
     }
 
-    /**
-     * 设置结束时间（同时校验时间范围合法性）。
-     *
-     * @param endTime
-     *        结束时间
-     */
+    /** 设置结束时间。 */
     public void setEndTime(LocalDateTime endTime) {
         LocalDateTime newEndTime = requireTime(endTime, "日程结束时间不能为空");
         validateTimeRange(startTime, newEndTime);
         this.endTime = newEndTime;
     }
 
+    /** 是否全天。 */
     public boolean isAllDay() {
         return allDay;
     }
 
+    /** 设置是否全天。 */
     public void setAllDay(boolean allDay) {
         this.allDay = allDay;
     }
 
+    /** 获取地点。 */
     public String getLocation() {
         return location;
     }
 
+    /** 设置地点。 */
     public void setLocation(String location) {
         this.location = location;
     }
 
+    /** 获取优先级。 */
     public SchedulePriorityDomainEnum getPriority() {
         return priority;
     }
 
+    /** 设置优先级。 */
     public void setPriority(SchedulePriorityDomainEnum priority) {
         this.priority = priority == null ? SchedulePriorityDomainEnum.MEDIUM : priority;
     }
 
+    /** 获取状态。 */
     public ScheduleStatusDomainEnum getStatus() {
         return status;
     }
 
+    /** 设置状态。 */
     public void setStatus(ScheduleStatusDomainEnum status) {
         this.status = status == null ? ScheduleStatusDomainEnum.PENDING : status;
     }
 
+    /** 获取关联标签标识列表。 */
     public List<String> getTagIds() {
         return tagIds;
     }
 
+    /** 设置关联标签标识列表。 */
     public void setTagIds(List<String> tagIds) {
         this.tagIds = normalizeTagIds(tagIds);
     }

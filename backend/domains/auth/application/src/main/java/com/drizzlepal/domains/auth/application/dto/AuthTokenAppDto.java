@@ -61,26 +61,32 @@ public class AuthTokenAppDto implements ApplicationDto {
         this.refreshTokenExpiresAt = refreshTokenExpiresAt;
     }
 
+    /** 获取用户ID。 */
     public String getUserId() {
         return userId;
     }
 
+    /** 获取会话ID。 */
     public String getSessionId() {
         return sessionId;
     }
 
+    /** 获取访问令牌。 */
     public String getAccessToken() {
         return accessToken;
     }
 
+    /** 获取访问令牌过期时间。 */
     public LocalDateTime getAccessTokenExpiresAt() {
         return accessTokenExpiresAt;
     }
 
+    /** 获取刷新令牌。 */
     public String getRefreshToken() {
         return refreshToken;
     }
 
+    /** 获取刷新令牌过期时间。 */
     public LocalDateTime getRefreshTokenExpiresAt() {
         return refreshTokenExpiresAt;
     }

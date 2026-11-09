@@ -11,6 +11,7 @@ import com.drizzlepal.domains.common.infrastructure.config.AbstractDomainSpringD
 @Configuration
 public class ToolSpringDocInfraConfig extends AbstractDomainSpringDocConfig implements InfrastructureConfig {
 
+    /** 构造ToolSpringDocInfraConfig。 */
     public ToolSpringDocInfraConfig() {
         super("tool", "com.drizzlepal.domains.tool");
     }

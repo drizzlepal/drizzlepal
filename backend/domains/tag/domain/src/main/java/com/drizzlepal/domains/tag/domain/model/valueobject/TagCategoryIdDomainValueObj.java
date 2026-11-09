@@ -22,6 +22,7 @@ public final class TagCategoryIdDomainValueObj extends AbstractDomainValueObject
         this.value = value;
     }
 
+    /** 获取标签类别标识值。 */
     public String getValue() {
         return value;
     }

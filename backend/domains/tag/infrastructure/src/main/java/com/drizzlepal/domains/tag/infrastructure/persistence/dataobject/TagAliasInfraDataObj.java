@@ -30,18 +30,22 @@ public class TagAliasInfraDataObj implements InfrastructureDataObject {
     @TableField
     private String alias;
 
+    /** 获取标签ID（复合主键的一部分）。 */
     public String getTagId() {
         return tagId;
     }
 
+    /** 设置标签ID（复合主键的一部分）。 */
     public void setTagId(String tagId) {
         this.tagId = tagId;
     }
 
+    /** 获取标签别名。 */
     public String getAlias() {
         return alias;
     }
 
+    /** 设置标签别名。 */
     public void setAlias(String alias) {
         this.alias = alias;
     }

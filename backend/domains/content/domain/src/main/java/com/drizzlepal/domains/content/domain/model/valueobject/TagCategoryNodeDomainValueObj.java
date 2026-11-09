@@ -70,30 +70,37 @@ public final class TagCategoryNodeDomainValueObj extends AbstractDomainValueObje
         this.tags = tags;
     }
 
+    /** 获取类别标识。 */
     public String getId() {
         return id;
     }
 
+    /** 获取类别名称。 */
     public String getName() {
         return name;
     }
 
+    /** 获取父类别标识，为 null 表示根节点。 */
     public String getParentId() {
         return parentId;
     }
 
+    /** 获取排序序号。 */
     public int getSort() {
         return sort;
     }
 
+    /** 获取类别描述。 */
     public String getDescription() {
         return description;
     }
 
+    /** 获取子类别节点列表。 */
     public List<TagCategoryNodeDomainValueObj> getChildren() {
         return children;
     }
 
+    /** 获取该类别下的标签列表。 */
     public List<TagInfoDomainValueObj> getTags() {
         return tags;
     }

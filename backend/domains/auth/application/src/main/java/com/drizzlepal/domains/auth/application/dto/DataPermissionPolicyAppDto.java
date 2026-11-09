@@ -87,38 +87,47 @@ public class DataPermissionPolicyAppDto implements ApplicationDto {
         this.updatedBy = updatedBy;
     }
 
+    /** 获取策略ID。 */
     public String getId() {
         return id;
     }
 
+    /** 获取角色ID。 */
     public String getRoleId() {
         return roleId;
     }
 
+    /** 获取资源ID。 */
     public String getResourceId() {
         return resourceId;
     }
 
+    /** 获取数据范围类型。 */
     public String getScopeType() {
         return scopeType;
     }
 
+    /** 获取数据范围值列表。 */
     public List<String> getScopeValues() {
         return scopeValues;
     }
 
+    /** 获取创建时间。 */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
+    /** 获取更新时间。 */
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
 
+    /** 获取创建人。 */
     public String getCreatedBy() {
         return createdBy;
     }
 
+    /** 获取更新人。 */
     public String getUpdatedBy() {
         return updatedBy;
     }

@@ -7,6 +7,7 @@ import com.drizzlepal.domains.port.domain.port.PortDomainPort;
 
 public interface PortTypeRegistryAppPort extends ApplicationPort {
 
+    /** 按编码查询端口。 */
     Optional<PortDomainPort> findByCode(String code);
 
 }

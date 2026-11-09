@@ -18,6 +18,7 @@ public class RiskRuleIdDomainValueObj extends AbstractDomainValueObject {
         this.value = value;
     }
 
+    /** 获取风控规则 ID 值。 */
     public String getValue() {
         return value;
     }

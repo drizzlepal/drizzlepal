@@ -78,34 +78,42 @@ public class MessageAppDto implements ApplicationDto {
         this.createdAt = createdAt;
     }
 
+    /** 获取消息主键 ID。 */
     public String getId() {
         return id;
     }
 
+    /** 获取接收方用户 ID。 */
     public String getReceiverId() {
         return receiverId;
     }
 
+    /** 获取发送方用户 ID。 */
     public String getSenderId() {
         return senderId;
     }
 
+    /** 获取消息内容。 */
     public String getContent() {
         return content;
     }
 
+    /** 获取消息类型。 */
     public String getType() {
         return type;
     }
 
+    /** 是否已读。 */
     public Boolean getReadStatus() {
         return readStatus;
     }
 
+    /** 获取关联业务主键 ID。 */
     public String getRelatedId() {
         return relatedId;
     }
 
+    /** 获取创建时间。 */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }

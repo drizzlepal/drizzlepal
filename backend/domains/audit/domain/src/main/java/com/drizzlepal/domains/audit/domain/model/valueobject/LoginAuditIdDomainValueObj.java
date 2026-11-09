@@ -18,6 +18,7 @@ public class LoginAuditIdDomainValueObj extends AbstractDomainValueObject {
         this.value = value;
     }
 
+    /** 获取登录审计记录 ID 值。 */
     public String getValue() {
         return value;
     }

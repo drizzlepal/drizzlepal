@@ -25,34 +25,42 @@ public class GatewayProperties {
     /** 限流配置。 */
     private RateLimit rateLimit = new RateLimit();
 
+    /** 是否启用总开关。 */
     public boolean isEnabled() {
         return enabled;
     }
 
+    /** 设置总开关。 */
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
     }
 
+    /** 是否启用接口日志。 */
     public boolean isAccessLog() {
         return accessLog;
     }
 
+    /** 设置接口日志开关。 */
     public void setAccessLog(boolean accessLog) {
         this.accessLog = accessLog;
     }
 
+    /** 是否启用流量统计。 */
     public boolean isStatistics() {
         return statistics;
     }
 
+    /** 设置流量统计开关。 */
     public void setStatistics(boolean statistics) {
         this.statistics = statistics;
     }
 
+    /** 获取限流配置。 */
     public RateLimit getRateLimit() {
         return rateLimit;
     }
 
+    /** 设置限流配置。 */
     public void setRateLimit(RateLimit rateLimit) {
         this.rateLimit = rateLimit;
     }
@@ -75,42 +83,52 @@ public class GatewayProperties {
         /** 放行的路径前缀（如 {@code /swagger-ui}、{@code /v3/api-docs}）。 */
         private String[] excludePaths = {};
 
+        /** 是否启用限流。 */
         public boolean isEnabled() {
             return enabled;
         }
 
+        /** 设置限流开关。 */
         public void setEnabled(boolean enabled) {
             this.enabled = enabled;
         }
 
+        /** 获取滑动窗口内允许的最大请求数。 */
         public long getLimit() {
             return limit;
         }
 
+        /** 设置滑动窗口内允许的最大请求数。 */
         public void setLimit(long limit) {
             this.limit = limit;
         }
 
+        /** 获取滑动窗口长度（秒）。 */
         public long getWindowSeconds() {
             return windowSeconds;
         }
 
+        /** 设置滑动窗口长度（秒）。 */
         public void setWindowSeconds(long windowSeconds) {
             this.windowSeconds = windowSeconds;
         }
 
+        /** 获取限流维度。 */
         public KeyStrategy getKeyStrategy() {
             return keyStrategy;
         }
 
+        /** 设置限流维度。 */
         public void setKeyStrategy(KeyStrategy keyStrategy) {
             this.keyStrategy = keyStrategy;
         }
 
+        /** 获取放行的路径前缀。 */
         public String[] getExcludePaths() {
             return excludePaths;
         }
 
+        /** 设置放行的路径前缀。 */
         public void setExcludePaths(String[] excludePaths) {
             this.excludePaths = excludePaths;
         }

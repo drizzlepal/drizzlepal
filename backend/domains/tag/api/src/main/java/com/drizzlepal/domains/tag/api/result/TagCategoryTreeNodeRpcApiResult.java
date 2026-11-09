@@ -47,26 +47,32 @@ public class TagCategoryTreeNodeRpcApiResult implements RpcApiResult {
         this.children = children;
     }
 
+    /** 获取标识。 */
     public String getId() {
         return id;
     }
 
+    /** 获取名称。 */
     public String getName() {
         return name;
     }
 
+    /** 获取父节点标识。 */
     public String getParentId() {
         return parentId;
     }
 
+    /** 获取排序值。 */
     public int getSort() {
         return sort;
     }
 
+    /** 获取描述。 */
     public String getDescription() {
         return description;
     }
 
+    /** 获取子节点列表。 */
     public List<TagCategoryTreeNodeRpcApiResult> getChildren() {
         return children;
     }

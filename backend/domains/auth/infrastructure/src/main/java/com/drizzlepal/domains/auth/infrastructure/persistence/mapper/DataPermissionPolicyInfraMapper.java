@@ -14,6 +14,7 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.DataPer
 @Mapper
 public interface DataPermissionPolicyInfraMapper extends InfrastructureMapper<DataPermissionPolicyInfraDataObj> {
 
+    /** 按角色ID列表与资源ID查询。 */
     @Select("""
             <script>
             select id, role_id as roleId, resource_id as resourceId, scope_type as scopeType,
@@ -30,6 +31,7 @@ public interface DataPermissionPolicyInfraMapper extends InfrastructureMapper<Da
             """)
     List<DataPermissionPolicyInfraDataObj> selectByRoleIdsAndResourceId(List<String> roleIds, String resourceId);
 
+    /** 按标签ID在范围值内统计数量。 */
     @Select("""
             select count(*) from data_permission_policy_scope_values sv
             join data_permission_policies p on p.id = sv.policy_id
@@ -37,6 +39,7 @@ public interface DataPermissionPolicyInfraMapper extends InfrastructureMapper<Da
             """)
     long countByTagIdInScopeValues(@Param("tagId") String tagId);
 
+    /** 按标签ID在范围值内查询。 */
     @Select("""
             select p.id, p.role_id as roleId, p.resource_id as resourceId, p.scope_type as scopeType,
                    p.deleted, p.created_by as createdBy, p.updated_by as updatedBy, p.deleted_by as deletedBy,
@@ -47,6 +50,7 @@ public interface DataPermissionPolicyInfraMapper extends InfrastructureMapper<Da
             """)
     List<DataPermissionPolicyInfraDataObj> selectByTagIdInScopeValues(@Param("tagId") String tagId);
 
+    /** 更新范围值。 */
     @Update("""
             update data_permission_policy_scope_values
             set value = #{toTagId}
@@ -55,6 +59,7 @@ public interface DataPermissionPolicyInfraMapper extends InfrastructureMapper<Da
             """)
     int updateScopeValue(@Param("fromTagId") String fromTagId, @Param("toTagId") String toTagId);
 
+    /** 按范围类型与值查询。 */
     @Select("""
             select p.id, p.role_id as roleId, p.resource_id as resourceId, p.scope_type as scopeType,
                    p.deleted, p.created_by as createdBy, p.updated_by as updatedBy, p.deleted_by as deletedBy,

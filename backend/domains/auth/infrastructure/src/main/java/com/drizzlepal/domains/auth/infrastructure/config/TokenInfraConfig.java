@@ -22,26 +22,32 @@ public class TokenInfraConfig implements InfrastructureConfig {
      */
     private Duration sessionTtl = Duration.ofDays(30);
 
+    /** 获取访问令牌有效期。 */
     public Duration getAccessTokenTtl() {
         return accessTokenTtl;
     }
 
+    /** 设置访问令牌有效期。 */
     public void setAccessTokenTtl(Duration accessTokenTtl) {
         this.accessTokenTtl = accessTokenTtl;
     }
 
+    /** 获取刷新令牌有效期。 */
     public Duration getRefreshTokenTtl() {
         return refreshTokenTtl;
     }
 
+    /** 设置刷新令牌有效期。 */
     public void setRefreshTokenTtl(Duration refreshTokenTtl) {
         this.refreshTokenTtl = refreshTokenTtl;
     }
 
+    /** 获取会话有效期。 */
     public Duration getSessionTtl() {
         return sessionTtl;
     }
 
+    /** 设置会话有效期。 */
     public void setSessionTtl(Duration sessionTtl) {
         this.sessionTtl = sessionTtl;
     }

@@ -13,14 +13,19 @@ import com.drizzlepal.domains.common.domain.repository.Pageable;
 
 public interface DataPermissionPolicyAppService extends ApplicationService {
 
+    /** 创建数据权限策略。 */
     DataPermissionPolicyAppDto create(CreateDataPermissionPolicyAppDto command, String operatorId);
 
+    /** 更新数据权限策略。 */
     DataPermissionPolicyAppDto update(UpdateDataPermissionPolicyAppDto command, String operatorId);
 
+    /** 按ID查询数据权限策略。 */
     DataPermissionPolicyAppDto findById(String id, String operatorId);
 
+    /** 分页查询数据权限策略。 */
     PageResult<DataPermissionPolicyAppDto> page(Pageable pageable, String roleId, String resourceId, String operatorId);
 
+    /** 删除数据权限策略。 */
     void delete(String id, String operatorId);
 
     /**

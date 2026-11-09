@@ -56,26 +56,32 @@ public class SettingValueDomainAggregate extends AbstractAuditableAggregate {
         this.value = normalize(value);
     }
 
+    /** 获取设置值 ID。 */
     public String getId() {
         return id;
     }
 
+    /** 获取关联设置项 ID。 */
     public String getSettingId() {
         return settingId;
     }
 
+    /** 获取设置范围类型。 */
     public SettingScopeTypeDomainEnum getScopeType() {
         return scopeType;
     }
 
+    /** 获取作用域 ID。 */
     public String getScopeId() {
         return scopeId;
     }
 
+    /** 获取设置值。 */
     public String getValue() {
         return value;
     }
 
+    /** 设置设置值。 */
     public void setValue(String value) {
         this.value = normalize(value);
     }

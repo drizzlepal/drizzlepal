@@ -12,8 +12,10 @@ import java.util.Optional;
 /** 会话仓储端口。 */
 public interface SessionRepositoryDomainRepository extends DomainRepository {
 
+    /** 保存会话。 */
     SessionDomainAggregate save(SessionDomainAggregate session);
 
+    /** 按 ID 查找会话。 */
     Optional<SessionDomainAggregate> findById(SessionIdDomainValueObj sessionId);
 
     /**

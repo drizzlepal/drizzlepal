@@ -14,6 +14,7 @@ import com.drizzlepal.domains.common.infrastructure.config.AbstractDomainSpringD
 @Configuration
 public class AuditSpringDocInfraConfig extends AbstractDomainSpringDocConfig implements InfrastructureConfig {
 
+    /** 构造audit 域 OpenAPI 分组配置。 */
     public AuditSpringDocInfraConfig() {
         super("audit", "com.drizzlepal.domains.audit");
     }

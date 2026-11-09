@@ -210,10 +210,22 @@ public class PackageRules extends ArchUnitRuleAbstract {
             return passed;
         }
 
+        /**
+         * 构造通过的包检查结果。
+         *
+         * @param message 通过信息
+         * @return 通过的 PackageCheck
+         */
         static PackageCheck pass(String message) {
             return new PackageCheck(true, message);
         }
 
+        /**
+         * 构造失败的包检查结果。
+         *
+         * @param message 失败信息
+         * @return 失败的 PackageCheck
+         */
         static PackageCheck fail(String message) {
             return new PackageCheck(false, message);
         }
@@ -390,6 +402,12 @@ public class PackageRules extends ArchUnitRuleAbstract {
         return pkg.equals(prefix) || pkg.startsWith(prefix + ".");
     }
 
+    /**
+     * 判断给定包名是否属于装配包前缀。
+     *
+     * @param pkg 待判断的包名
+     * @return 是否为装配包
+     */
     static boolean isAssemblyPackage(String pkg) {
         return ASSEMBLY_PACKAGE_PREFIXES.stream().anyMatch(prefix -> matchesPackagePrefix(pkg, prefix));
     }

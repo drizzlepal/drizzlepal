@@ -51,26 +51,32 @@ public class UpdateKnowledgeAppDto implements ApplicationDto {
         this.skillIds = skillIds;
     }
 
+    /** 获取知识条目 ID。 */
     public String getId() {
         return id;
     }
 
+    /** 获取标题。 */
     public String getTitle() {
         return title;
     }
 
+    /** 获取摘要。 */
     public String getSummary() {
         return summary;
     }
 
+    /** 获取正文。 */
     public String getBody() {
         return body;
     }
 
+    /** 获取正文格式。 */
     public String getBodyFormat() {
         return bodyFormat;
     }
 
+    /** 获取关联技能标识列表。 */
     public List<String> getSkillIds() {
         return skillIds;
     }

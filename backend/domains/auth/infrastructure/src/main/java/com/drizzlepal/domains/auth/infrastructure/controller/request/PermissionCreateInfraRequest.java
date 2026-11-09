@@ -24,26 +24,32 @@ public class PermissionCreateInfraRequest implements InfrastructureRequest {
     @Schema(description = "资源编码集合")
     private Set<String> resourceIds;
 
+    /** 获取权限编码。 */
     public String getId() {
         return id;
     }
 
+    /** 设置权限编码。 */
     public void setId(String id) {
         this.id = id;
     }
 
+    /** 获取权限名称。 */
     public String getName() {
         return name;
     }
 
+    /** 设置权限名称。 */
     public void setName(String name) {
         this.name = name;
     }
 
+    /** 获取资源编码集合。 */
     public Set<String> getResourceIds() {
         return resourceIds;
     }
 
+    /** 设置资源编码集合。 */
     public void setResourceIds(Set<String> resourceIds) {
         this.resourceIds = resourceIds;
     }

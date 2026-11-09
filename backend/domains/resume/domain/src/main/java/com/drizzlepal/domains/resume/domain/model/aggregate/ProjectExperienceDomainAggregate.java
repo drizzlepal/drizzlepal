@@ -95,74 +95,92 @@ public class ProjectExperienceDomainAggregate extends AbstractAuditableAggregate
         this.description = description;
     }
 
+    /** 获取项目经历标识。 */
     public ProjectExperienceIdDomainValueObj getId() {
         return id;
     }
 
+    /** 获取归属用户标识。 */
     public String getOwnerId() {
         return ownerId;
     }
 
+    /** 获取项目名称。 */
     public String getName() {
         return name;
     }
 
+    /** 设置项目名称。 */
     public void setName(String name) {
         this.name = requireText(name, "项目名称不能为空");
     }
 
+    /** 获取所属组织。 */
     public String getOrganization() {
         return organization;
     }
 
+    /** 设置所属组织。 */
     public void setOrganization(String organization) {
         this.organization = organization;
     }
 
+    /** 获取担任角色。 */
     public String getRole() {
         return role;
     }
 
+    /** 设置担任角色。 */
     public void setRole(String role) {
         this.role = role;
     }
 
+    /** 获取开始时间。 */
     public String getStartDate() {
         return startDate;
     }
 
+    /** 设置开始时间。 */
     public void setStartDate(String startDate) {
         this.startDate = startDate;
     }
 
+    /** 获取结束时间。 */
     public String getEndDate() {
         return endDate;
     }
 
+    /** 设置结束时间。 */
     public void setEndDate(String endDate) {
         this.endDate = endDate;
     }
 
+    /** 获取技术栈。 */
     public String getTechStack() {
         return techStack;
     }
 
+    /** 设置技术栈。 */
     public void setTechStack(String techStack) {
         this.techStack = techStack;
     }
 
+    /** 获取亮点。 */
     public String getHighlights() {
         return highlights;
     }
 
+    /** 设置亮点。 */
     public void setHighlights(String highlights) {
         this.highlights = highlights;
     }
 
+    /** 获取描述。 */
     public String getDescription() {
         return description;
     }
 
+    /** 设置描述。 */
     public void setDescription(String description) {
         this.description = description;
     }

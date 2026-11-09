@@ -17,26 +17,32 @@ public class DataPermissionPolicyInfraDataObj extends BaseAuditDO implements Inf
     /** 作用域类型。 */
     private String scopeType;
 
+    /** 获取角色 ID。 */
     public String getRoleId() {
         return roleId;
     }
 
+    /** 设置角色 ID。 */
     public void setRoleId(String roleId) {
         this.roleId = roleId;
     }
 
+    /** 获取资源 ID。 */
     public String getResourceId() {
         return resourceId;
     }
 
+    /** 设置资源 ID。 */
     public void setResourceId(String resourceId) {
         this.resourceId = resourceId;
     }
 
+    /** 获取作用域类型。 */
     public String getScopeType() {
         return scopeType;
     }
 
+    /** 设置作用域类型。 */
     public void setScopeType(String scopeType) {
         this.scopeType = scopeType;
     }

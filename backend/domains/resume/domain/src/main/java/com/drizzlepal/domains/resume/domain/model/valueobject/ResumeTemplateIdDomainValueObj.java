@@ -23,6 +23,7 @@ public final class ResumeTemplateIdDomainValueObj extends AbstractDomainValueObj
         this.value = value;
     }
 
+    /** 获取简历模板标识值。 */
     public String getValue() {
         return value;
     }

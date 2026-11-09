@@ -7,6 +7,7 @@ import com.drizzlepal.domains.common.domain.exception.DomainException;
  */
 public class BuiltInEntityProtectedExceptionDomainException extends DomainException {
 
+    /** 构造系统内置实体保护异常。 */
     public BuiltInEntityProtectedExceptionDomainException(String entity, String id) {
         super("系统内置" + entity + " (" + id + ") 不允许删除，主键不可变");
     }

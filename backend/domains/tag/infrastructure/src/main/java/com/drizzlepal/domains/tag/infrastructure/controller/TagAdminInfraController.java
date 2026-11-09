@@ -48,6 +48,7 @@ public class TagAdminInfraController implements InfrastructureController {
      */
     private final TokenContextProvider tokenContextProvider;
 
+    /** 构造TagAdminInfraController。 */
     public TagAdminInfraController(TagAppService tagAdminService, TokenContextProvider tokenContextProvider) {
         this.tagAdminService = tagAdminService;
         this.tokenContextProvider = tokenContextProvider;
@@ -91,6 +92,7 @@ public class TagAdminInfraController implements InfrastructureController {
                                         request.getColor(), request.getDescription(), request.getAliases()),
                                 currentUserId())));
     }
+    /** 按ID查询。 */
 
     @Operation(summary = "查询标签详情")
     @TraceLog

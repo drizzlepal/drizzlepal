@@ -56,10 +56,12 @@ public class TagCategoryDomainAggregate extends AbstractAuditableAggregate {
         this.description = description;
     }
 
+    /** 获取类别标识。 */
     public TagCategoryIdDomainValueObj getId() {
         return id;
     }
 
+    /** 获取名称。 */
     public String getName() {
         return name;
     }
@@ -74,6 +76,7 @@ public class TagCategoryDomainAggregate extends AbstractAuditableAggregate {
         this.name = name;
     }
 
+    /** 获取父类别标识。 */
     public TagCategoryIdDomainValueObj getParentId() {
         return parentId;
     }
@@ -88,6 +91,7 @@ public class TagCategoryDomainAggregate extends AbstractAuditableAggregate {
         this.parentId = parentId;
     }
 
+    /** 获取排序值。 */
     public int getSort() {
         return sort;
     }
@@ -102,6 +106,7 @@ public class TagCategoryDomainAggregate extends AbstractAuditableAggregate {
         this.sort = sort;
     }
 
+    /** 获取描述。 */
     public String getDescription() {
         return description;
     }
@@ -116,6 +121,7 @@ public class TagCategoryDomainAggregate extends AbstractAuditableAggregate {
         this.description = description;
     }
 
+    /** 是否系统内置。 */
     public boolean isBuiltIn() {
         return builtIn;
     }

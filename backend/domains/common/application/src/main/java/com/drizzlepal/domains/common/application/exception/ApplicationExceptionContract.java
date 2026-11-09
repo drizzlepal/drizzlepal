@@ -5,5 +5,6 @@ package com.drizzlepal.domains.common.application.exception;
  */
 public interface ApplicationExceptionContract {
 
+    /** 获取错误码。 */
     String getErrorCode();
 }

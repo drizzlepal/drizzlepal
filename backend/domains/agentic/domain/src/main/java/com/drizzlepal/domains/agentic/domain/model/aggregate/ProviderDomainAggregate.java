@@ -81,11 +81,13 @@ public class ProviderDomainAggregate extends AbstractAuditableAggregate {
         this.markUpdated("system");
     }
 
+    /** 逻辑删除提供商。 */
     public void delete() {
         this.enabled = false;
         this.markDeleted("system");
     }
 
+    /** 是否可用（已启用且未删除）。 */
     public boolean isAvailable() {
         return Boolean.TRUE.equals(this.enabled);
     }

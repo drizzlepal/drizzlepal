@@ -12,16 +12,22 @@ import com.drizzlepal.domains.common.domain.repository.Pageable;
 
 public interface ResourceAppService extends ApplicationService {
 
+    /** 创建资源。 */
     ResourceAppDto create(CreateResourceAppDto command, String operatorId);
 
+    /** 更新资源。 */
     ResourceAppDto update(UpdateResourceAppDto command, String operatorId);
 
+    /** 按ID查询资源。 */
     ResourceAppDto findById(String id, String operatorId);
 
+    /** 查询全部资源。 */
     List<ResourceAppDto> findAll(String operatorId);
 
+    /** 分页查询资源。 */
     PageResult<ResourceAppDto> page(Pageable pageable, String keyword, String operatorId);
 
+    /** 删除资源。 */
     void delete(String id, String operatorId);
 
 }

@@ -17,7 +17,6 @@ import com.drizzlepal.domains.auth.application.exception.BackupArchiveInvalidApp
 import com.drizzlepal.domains.auth.application.model.BackupArchiveAppModel;
 import com.drizzlepal.domains.auth.application.model.BackupManifestAppModel;
 import com.drizzlepal.domains.auth.application.model.ObjectEntryAppModel;
-import com.drizzlepal.domains.auth.application.model.TableEntryAppModel;
 import com.drizzlepal.domains.auth.application.model.BackupObjectFileAppModel;
 import com.drizzlepal.domains.auth.application.port.BackupArchiveReaderAppPort;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ScriptFileDomainValueObj;
@@ -37,6 +36,7 @@ public final class BackupArchiveReaderImplInfraPort implements BackupArchiveRead
     /** 对象文件条目前缀。 */
     private static final String OBJECT_PREFIX = "objects/";
 
+    /** 构造备份 zip 解析器（纯静态工具）：读取 manifest.json 并按条目顺序提取 sql/ 脚本与 objects/ 对象文件；对每个条目做 ZipSlip 路径校验（规范化后必须位于目标目录内， 否则拒绝）；对象条目按清单内对象列表的同序配对并校验字节数一致。 */
     public BackupArchiveReaderImplInfraPort() {}
 
     @Override

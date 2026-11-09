@@ -24,34 +24,42 @@ public class ContentShareInfraDataObj implements InfrastructureDataObject {
     /** 创建时间。 */
     private LocalDateTime createdAt;
 
+    /** 获取分享令牌。 */
     public String getToken() {
         return token;
     }
 
+    /** 设置分享令牌。 */
     public void setToken(String token) {
         this.token = token;
     }
 
+    /** 获取所属内容 ID。 */
     public String getContentId() {
         return contentId;
     }
 
+    /** 设置所属内容 ID。 */
     public void setContentId(String contentId) {
         this.contentId = contentId;
     }
 
+    /** 获取过期时间。 */
     public LocalDateTime getExpiresAt() {
         return expiresAt;
     }
 
+    /** 设置过期时间。 */
     public void setExpiresAt(LocalDateTime expiresAt) {
         this.expiresAt = expiresAt;
     }
 
+    /** 获取创建时间。 */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
+    /** 设置创建时间。 */
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }

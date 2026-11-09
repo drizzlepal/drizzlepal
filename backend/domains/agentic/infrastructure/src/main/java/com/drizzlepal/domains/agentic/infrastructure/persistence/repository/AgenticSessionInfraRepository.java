@@ -31,6 +31,7 @@ public class AgenticSessionInfraRepository
             SessionRepositoryDomainRepository,
             InfrastructureRepository {
 
+    /** 构造会话仓储实现。 */
     public AgenticSessionInfraRepository(AgenticSessionInfraMapper mapper) {
         super(mapper);
     }

@@ -70,6 +70,7 @@ public class RegistrationInfraController implements InfrastructureController {
                 request.getGender(), request.getRemark()));
         return ResponseEntity.ok(toResponse(result));
     }
+    /** 支付。 */
 
     @Operation(summary = "模拟支付挂号单")
     @TraceLog
@@ -80,6 +81,7 @@ public class RegistrationInfraController implements InfrastructureController {
 
         return ResponseEntity.ok(toResponse(registrationService.pay(id, requireSession(sessionId), channel)));
     }
+    /** 取消。 */
 
     @Operation(summary = "取消挂号")
     @TraceLog
@@ -89,6 +91,7 @@ public class RegistrationInfraController implements InfrastructureController {
 
         return ResponseEntity.ok(toResponse(registrationService.cancel(id, requireSession(sessionId))));
     }
+    /** 按ID查询。 */
 
     @Operation(summary = "查询挂号单详情")
     @TraceLog

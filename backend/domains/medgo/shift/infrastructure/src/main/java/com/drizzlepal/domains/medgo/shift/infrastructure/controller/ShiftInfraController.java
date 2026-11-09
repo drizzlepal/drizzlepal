@@ -32,6 +32,7 @@ public class ShiftInfraController implements InfrastructureController {
      */
     private final ShiftAdminAppService shiftAdminService;
 
+    /** 构造ShiftInfraController。 */
     public ShiftInfraController(ShiftAdminAppService shiftAdminService) {
         this.shiftAdminService = shiftAdminService;
     }

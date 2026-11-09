@@ -64,34 +64,42 @@ public class CreateContentAppDto implements ApplicationDto {
         this.tagIds = tagIds;
     }
 
+    /** 获取内容类型。 */
     public ContentTypeDomainEnum getType() {
         return type;
     }
 
+    /** 获取标题。 */
     public String getTitle() {
         return title;
     }
 
+    /** 获取摘要。 */
     public String getSummary() {
         return summary;
     }
 
+    /** 获取正文格式。 */
     public String getBodyFormat() {
         return bodyFormat;
     }
 
+    /** 获取正文。 */
     public String getBody() {
         return body;
     }
 
+    /** 获取可见性。 */
     public VisibilityDomainEnum getVisibility() {
         return visibility;
     }
 
+    /** 获取封面对象键。 */
     public String getCoverObjectKey() {
         return coverObjectKey;
     }
 
+    /** 获取标签ID列表。 */
     public List<String> getTagIds() {
         return tagIds;
     }

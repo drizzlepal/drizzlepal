@@ -50,26 +50,32 @@ public class CreateTagAppDto implements ApplicationDto {
         this.aliases = aliases;
     }
 
+    /** 获取标签名称。 */
     public String getName() {
         return name;
     }
 
+    /** 获取URL友好标识（可空）。 */
     public String getSlug() {
         return slug;
     }
 
+    /** 获取所属类别ID列表（至少一个）。 */
     public List<String> getCategoryIds() {
         return categoryIds;
     }
 
+    /** 获取标签颜色。 */
     public String getColor() {
         return color;
     }
 
+    /** 获取描述。 */
     public String getDescription() {
         return description;
     }
 
+    /** 获取别名列表（可空，全局唯一）。 */
     public List<String> getAliases() {
         return aliases;
     }

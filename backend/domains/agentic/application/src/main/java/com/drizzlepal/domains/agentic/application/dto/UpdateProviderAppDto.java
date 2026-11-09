@@ -48,22 +48,27 @@ public class UpdateProviderAppDto implements ApplicationDto {
         this.defaultModel = defaultModel;
     }
 
+    /** 获取提供商ID。 */
     public String getId() {
         return id;
     }
 
+    /** 获取提供商名称。 */
     public String getName() {
         return name;
     }
 
+    /** 获取提供商 Base URL。 */
     public String getBaseUrl() {
         return baseUrl;
     }
 
+    /** 获取 API Key。 */
     public String getApiKey() {
         return apiKey;
     }
 
+    /** 获取默认模型。 */
     public String getDefaultModel() {
         return defaultModel;
     }

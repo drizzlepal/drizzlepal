@@ -22,6 +22,7 @@ public class MessageReadAllAppDto implements ApplicationDto {
         this.messageIds = messageIds;
     }
 
+    /** 获取消息ID列表。 */
     public List<String> getMessageIds() {
         return messageIds;
     }

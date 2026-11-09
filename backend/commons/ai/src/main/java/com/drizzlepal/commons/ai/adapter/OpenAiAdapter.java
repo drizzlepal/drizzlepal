@@ -37,6 +37,11 @@ public class OpenAiAdapter implements AiAdapter {
     /** JSON 序列化/反序列化工具 */
     private final ObjectMapper objectMapper;
 
+    /**
+     * 构造 OpenAI 适配器。
+     *
+     * @param objectMapper JSON 对象映射器
+     */
     public OpenAiAdapter(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
     }

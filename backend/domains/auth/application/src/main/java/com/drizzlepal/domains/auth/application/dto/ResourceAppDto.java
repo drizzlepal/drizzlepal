@@ -85,38 +85,47 @@ public class ResourceAppDto implements ApplicationDto {
         this.tagId = tagId;
     }
 
+    /** 获取资源ID。 */
     public String getId() {
         return id;
     }
 
+    /** 获取资源类型。 */
     public String getType() {
         return type;
     }
 
+    /** 获取资源名称。 */
     public String getName() {
         return name;
     }
 
+    /** 获取创建时间。 */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
+    /** 获取更新时间。 */
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
 
+    /** 获取创建人。 */
     public String getCreatedBy() {
         return createdBy;
     }
 
+    /** 获取更新人。 */
     public String getUpdatedBy() {
         return updatedBy;
     }
 
+    /** 是否内建。 */
     public boolean isBuiltIn() {
         return builtIn;
     }
 
+    /** 获取关联标签ID。 */
     public String getTagId() {
         return tagId;
     }

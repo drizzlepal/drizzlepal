@@ -77,42 +77,52 @@ public class UpdateContentAppDto implements ApplicationDto {
         this.changeNote = changeNote;
     }
 
+    /** 获取内容ID。 */
     public String getId() {
         return id;
     }
 
+    /** 获取内容类型。 */
     public ContentTypeDomainEnum getType() {
         return type;
     }
 
+    /** 获取标题。 */
     public String getTitle() {
         return title;
     }
 
+    /** 获取摘要。 */
     public String getSummary() {
         return summary;
     }
 
+    /** 获取正文格式。 */
     public String getBodyFormat() {
         return bodyFormat;
     }
 
+    /** 获取正文。 */
     public String getBody() {
         return body;
     }
 
+    /** 获取可见性。 */
     public VisibilityDomainEnum getVisibility() {
         return visibility;
     }
 
+    /** 获取封面对象键。 */
     public String getCoverObjectKey() {
         return coverObjectKey;
     }
 
+    /** 获取标签ID列表。 */
     public List<String> getTagIds() {
         return tagIds;
     }
 
+    /** 获取变更说明。 */
     public String getChangeNote() {
         return changeNote;
     }

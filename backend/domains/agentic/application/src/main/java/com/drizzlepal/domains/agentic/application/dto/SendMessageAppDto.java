@@ -37,22 +37,27 @@ public class SendMessageAppDto implements ApplicationDto {
         this.userId = userId;
     }
 
+    /** 获取会话ID。 */
     public String getSessionId() {
         return sessionId;
     }
 
+    /** 获取提供商ID。 */
     public String getProviderId() {
         return providerId;
     }
 
+    /** 获取模型。 */
     public String getModel() {
         return model;
     }
 
+    /** 获取消息内容。 */
     public String getContent() {
         return content;
     }
 
+    /** 获取用户ID。 */
     public String getUserId() {
         return userId;
     }

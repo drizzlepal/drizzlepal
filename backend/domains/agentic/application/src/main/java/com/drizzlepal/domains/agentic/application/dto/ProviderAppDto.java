@@ -79,38 +79,47 @@ public class ProviderAppDto implements ApplicationDto {
         this.updatedAt = updatedAt;
     }
 
+    /** 获取提供商ID。 */
     public UUID getId() {
         return id;
     }
 
+    /** 获取提供商名称。 */
     public String getName() {
         return name;
     }
 
+    /** 获取提供商 Base URL。 */
     public String getBaseUrl() {
         return baseUrl;
     }
 
+    /** 获取默认模型。 */
     public String getDefaultModel() {
         return defaultModel;
     }
 
+    /** 是否启用。 */
     public Boolean getEnabled() {
         return enabled;
     }
 
+    /** 获取创建人。 */
     public String getCreatedBy() {
         return createdBy;
     }
 
+    /** 获取创建时间。 */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
+    /** 获取更新人。 */
     public String getUpdatedBy() {
         return updatedBy;
     }
 
+    /** 获取更新时间。 */
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }

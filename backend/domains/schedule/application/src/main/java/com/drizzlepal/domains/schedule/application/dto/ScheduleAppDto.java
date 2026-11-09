@@ -95,46 +95,57 @@ public class ScheduleAppDto implements ApplicationDto {
         this.tags = tags;
     }
 
+    /** 获取日程ID。 */
     public String getId() {
         return id;
     }
 
+    /** 获取拥有者ID。 */
     public String getOwnerId() {
         return ownerId;
     }
 
+    /** 获取标题。 */
     public String getTitle() {
         return title;
     }
 
+    /** 获取描述。 */
     public String getDescription() {
         return description;
     }
 
+    /** 获取开始时间。 */
     public LocalDateTime getStartTime() {
         return startTime;
     }
 
+    /** 获取结束时间。 */
     public LocalDateTime getEndTime() {
         return endTime;
     }
 
+    /** 是否全天。 */
     public boolean isAllDay() {
         return allDay;
     }
 
+    /** 获取地点。 */
     public String getLocation() {
         return location;
     }
 
+    /** 获取优先级。 */
     public String getPriority() {
         return priority;
     }
 
+    /** 获取状态。 */
     public String getStatus() {
         return status;
     }
 
+    /** 获取标签列表。 */
     public List<TagInfoDomainValueObj> getTags() {
         return tags;
     }

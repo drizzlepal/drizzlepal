@@ -19,18 +19,22 @@ public class PermissionUpdateInfraRequest implements InfrastructureRequest {
     @Schema(description = "资源编码集合")
     private Set<String> resourceIds;
 
+    /** 获取权限名称。 */
     public String getName() {
         return name;
     }
 
+    /** 设置权限名称。 */
     public void setName(String name) {
         this.name = name;
     }
 
+    /** 获取资源编码集合。 */
     public Set<String> getResourceIds() {
         return resourceIds;
     }
 
+    /** 设置资源编码集合。 */
     public void setResourceIds(Set<String> resourceIds) {
         this.resourceIds = resourceIds;
     }

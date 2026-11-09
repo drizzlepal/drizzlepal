@@ -46,18 +46,22 @@ public class PageInfraResult<T> implements InfrastructureResponse {
         this.size = size;
     }
 
+    /** 获取当前页数据。 */
     public List<T> getRecords() {
         return records;
     }
 
+    /** 获取总记录数。 */
     public long getTotal() {
         return total;
     }
 
+    /** 获取页码。 */
     public int getPage() {
         return page;
     }
 
+    /** 获取每页大小。 */
     public int getSize() {
         return size;
     }

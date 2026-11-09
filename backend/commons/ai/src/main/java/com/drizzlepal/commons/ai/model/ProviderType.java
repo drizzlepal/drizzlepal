@@ -26,6 +26,7 @@ public enum ProviderType {
         this.code = code;
     }
 
+    /** 获取 Provider 标识码。 */
     public String getCode() {
         return code;
     }

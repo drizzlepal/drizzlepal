@@ -10,12 +10,16 @@ import com.drizzlepal.domains.common.domain.repository.DomainRepository;
 
 public interface ContentAttachmentRepositoryDomainRepository extends DomainRepository {
 
+    /** 保存附件元数据。 */
     ContentAttachmentDomainValueObj save(ContentAttachmentDomainValueObj attachment);
 
+    /** 按 ID 查找附件。 */
     Optional<ContentAttachmentDomainValueObj> findById(String id);
 
+    /** 按内容 ID 查找附件列表。 */
     List<ContentAttachmentDomainValueObj> findByContentId(String contentId);
 
+    /** 按 ID 删除附件。 */
     void deleteById(String id);
 
     /**

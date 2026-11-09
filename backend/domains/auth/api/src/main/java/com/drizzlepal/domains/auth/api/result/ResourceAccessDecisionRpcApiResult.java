@@ -27,6 +27,7 @@ public class ResourceAccessDecisionRpcApiResult implements RpcApiResult {
         this.allowed = allowed;
     }
 
+    /** 是否允许访问该资源。 */
     public boolean isAllowed() {
         return allowed;
     }

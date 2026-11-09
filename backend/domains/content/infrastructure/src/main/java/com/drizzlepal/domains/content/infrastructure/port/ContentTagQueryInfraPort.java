@@ -7,7 +7,6 @@ import com.drizzlepal.domains.content.domain.port.TagQueryPortDomainPort;
 import com.drizzlepal.domains.tag.api.TagRpcApi;
 import com.drizzlepal.domains.tag.api.command.GetTagCategoryTagTreeRpcApiCommand;
 import com.drizzlepal.domains.tag.api.result.TagCategoryTagTreeNodeRpcApiResult;
-import com.drizzlepal.domains.tag.api.result.TagDetailRpcApiResult;
 
 import java.util.List;
 

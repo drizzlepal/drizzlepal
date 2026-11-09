@@ -34,42 +34,52 @@ public class KnowledgeEntryInfraDataObj extends BaseAuditDO implements Infrastru
      */
     private String bodyFormat;
 
+    /** 获取拥有者用户 ID。 */
     public String getOwnerId() {
         return ownerId;
     }
 
+    /** 设置拥有者用户 ID。 */
     public void setOwnerId(String ownerId) {
         this.ownerId = ownerId;
     }
 
+    /** 获取知识条目标题。 */
     public String getTitle() {
         return title;
     }
 
+    /** 设置知识条目标题。 */
     public void setTitle(String title) {
         this.title = title;
     }
 
+    /** 获取知识条目摘要。 */
     public String getSummary() {
         return summary;
     }
 
+    /** 设置知识条目摘要。 */
     public void setSummary(String summary) {
         this.summary = summary;
     }
 
+    /** 获取知识条目正文内容。 */
     public String getBody() {
         return body;
     }
 
+    /** 设置知识条目正文内容。 */
     public void setBody(String body) {
         this.body = body;
     }
 
+    /** 获取正文格式（如 markdown/plaintext）。 */
     public String getBodyFormat() {
         return bodyFormat;
     }
 
+    /** 设置正文格式（如 markdown/plaintext）。 */
     public void setBodyFormat(String bodyFormat) {
         this.bodyFormat = bodyFormat;
     }

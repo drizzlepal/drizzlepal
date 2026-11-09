@@ -28,34 +28,42 @@ public class DepartmentUpdateInfraRequest implements InfrastructureRequest {
      */
     private int sort;
 
+    /** 获取科室名称。 */
     public String getName() {
         return name;
     }
 
+    /** 设置科室名称。 */
     public void setName(String name) {
         this.name = name;
     }
 
+    /** 获取科室别名。 */
     public String getAlias() {
         return alias;
     }
 
+    /** 设置科室别名。 */
     public void setAlias(String alias) {
         this.alias = alias;
     }
 
+    /** 获取科室描述。 */
     public String getDescription() {
         return description;
     }
 
+    /** 设置科室描述。 */
     public void setDescription(String description) {
         this.description = description;
     }
 
+    /** 获取排序值。 */
     public int getSort() {
         return sort;
     }
 
+    /** 设置排序值。 */
     public void setSort(int sort) {
         this.sort = sort;
     }

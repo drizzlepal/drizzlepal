@@ -15,10 +15,12 @@ public class ReplaceSkillsInfraRequest implements InfrastructureRequest {
     @NotNull
     private List<String> skillIds;
 
+    /** 获取技能 ID 列表。 */
     public List<String> getSkillIds() {
         return skillIds;
     }
 
+    /** 设置技能 ID 列表。 */
     public void setSkillIds(List<String> skillIds) {
         this.skillIds = skillIds;
     }

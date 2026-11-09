@@ -22,6 +22,7 @@ public class PermissionIdDomainValueObj extends AbstractDomainValueObject {
         this.value = value;
     }
 
+    /** 获取权限 ID 值。 */
     public String getValue() {
         return value;
     }

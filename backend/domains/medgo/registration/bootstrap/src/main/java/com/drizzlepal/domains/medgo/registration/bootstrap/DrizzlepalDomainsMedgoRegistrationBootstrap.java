@@ -8,6 +8,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication(scanBasePackages = "com.drizzlepal.domains.medgo.registration")
 public class DrizzlepalDomainsMedgoRegistrationBootstrap {
 
+    /** 启动入口。 */
     public static void main(String[] args) {
         SpringApplication.run(DrizzlepalDomainsMedgoRegistrationBootstrap.class, args);
     }

@@ -18,6 +18,7 @@ public class RiskBlacklistIdDomainValueObj extends AbstractDomainValueObject {
         this.value = value;
     }
 
+    /** 获取黑名单 ID 值。 */
     public String getValue() {
         return value;
     }

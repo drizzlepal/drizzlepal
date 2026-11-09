@@ -12,6 +12,7 @@ import com.drizzlepal.domains.common.infrastructure.config.AbstractDomainSpringD
 @Configuration
 public class StaffingSpringDocInfraConfig extends AbstractDomainSpringDocConfig implements InfrastructureConfig {
 
+    /** 构造科室与医生 OpenAPI 分组配置。 */
     public StaffingSpringDocInfraConfig() {
         super("medgo-staffing", "com.drizzlepal.domains.medgo.staffing");
     }

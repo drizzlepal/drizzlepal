@@ -11,6 +11,7 @@ public class BcryptPasswordEncoderInfraPort implements PasswordEncoderDomainPort
     /** BCrypt 密码编码器委托对象。 */
     private final BCryptPasswordEncoder delegate;
 
+    /** 构造BcryptPasswordEncoderInfraPort。 */
     public BcryptPasswordEncoderInfraPort(BCryptPasswordEncoder delegate) {
         this.delegate = delegate;
     }

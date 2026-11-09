@@ -36,18 +36,22 @@ public class ResumeQueryAppModel implements ApplicationModel {
         this.status = status;
     }
 
+    /** 获取页码。 */
     public int getPage() {
         return page;
     }
 
+    /** 获取每页大小。 */
     public int getSize() {
         return size;
     }
 
+    /** 获取关键字。 */
     public String getKeyword() {
         return keyword;
     }
 
+    /** 获取简历状态。 */
     public String getStatus() {
         return status;
     }

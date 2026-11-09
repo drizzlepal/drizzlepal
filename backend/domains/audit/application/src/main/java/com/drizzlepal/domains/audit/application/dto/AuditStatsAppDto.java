@@ -41,18 +41,22 @@ public class AuditStatsAppDto implements ApplicationDto {
         this.runtimeErrorCount = runtimeErrorCount;
     }
 
+    /** 获取当日操作日志总量。 */
     public long getOperationTotal() {
         return operationTotal;
     }
 
+    /** 获取当日登录成功次数。 */
     public long getLoginSuccessCount() {
         return loginSuccessCount;
     }
 
+    /** 获取当日登录失败次数。 */
     public long getLoginFailCount() {
         return loginFailCount;
     }
 
+    /** 获取当日 ERROR 级运行日志数量。 */
     public long getRuntimeErrorCount() {
         return runtimeErrorCount;
     }

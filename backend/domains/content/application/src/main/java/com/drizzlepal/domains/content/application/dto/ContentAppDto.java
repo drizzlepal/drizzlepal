@@ -178,74 +178,92 @@ public class ContentAppDto implements ApplicationDto {
                 authorName);
     }
 
+    /** 获取内容ID。 */
     public String getId() {
         return id;
     }
 
+    /** 获取拥有者ID。 */
     public String getOwnerId() {
         return ownerId;
     }
 
+    /** 获取内容类型。 */
     public String getType() {
         return type;
     }
 
+    /** 获取标题。 */
     public String getTitle() {
         return title;
     }
 
+    /** 获取摘要。 */
     public String getSummary() {
         return summary;
     }
 
+    /** 获取正文格式。 */
     public String getBodyFormat() {
         return bodyFormat;
     }
 
+    /** 获取正文。 */
     public String getBody() {
         return body;
     }
 
+    /** 获取内容状态。 */
     public String getStatus() {
         return status;
     }
 
+    /** 获取可见性。 */
     public String getVisibility() {
         return visibility;
     }
 
+    /** 获取封面对象键。 */
     public String getCoverObjectKey() {
         return coverObjectKey;
     }
 
+    /** 获取阅读热度（GET /api/contents/{id} 命中时自增）。 */
     public Integer getHeatScore() {
         return heatScore;
     }
 
+    /** 获取标签列表。 */
     public List<TagInfoDomainValueObj> getTags() {
         return tags;
     }
 
+    /** 获取附件列表。 */
     public List<AttachmentAppDto> getAttachments() {
         return attachments;
     }
 
+    /** 获取检索高亮结果。 */
     public ContentHighlightAppDto getHighlight() {
         return highlight;
     }
 
+    /** 获取创建人。 */
     public String getCreatedBy() {
         return createdBy;
     }
 
+    /** 获取更新人。 */
     public String getUpdatedBy() {
         return updatedBy;
     }
 
+    /** 获取创建时间。 */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
+    /** 获取更新时间。 */
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }

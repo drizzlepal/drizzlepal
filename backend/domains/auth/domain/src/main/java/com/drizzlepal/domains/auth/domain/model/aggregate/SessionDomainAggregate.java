@@ -86,46 +86,57 @@ public class SessionDomainAggregate extends AbstractAuditableAggregate {
         this.revokedAt = revokedAt;
     }
 
+    /** 获取会话 ID。 */
     public SessionIdDomainValueObj getId() {
         return id;
     }
 
+    /** 获取用户 ID。 */
     public UserIdDomainValueObj getUserId() {
         return userId;
     }
 
+    /** 获取设备类型。 */
     public String getDeviceType() {
         return deviceType;
     }
 
+    /** 获取设备标识。 */
     public String getDeviceId() {
         return deviceId;
     }
 
+    /** 获取客户端 IP。 */
     public String getClientIp() {
         return clientIp;
     }
 
+    /** 获取用户代理字符串。 */
     public String getUserAgent() {
         return userAgent;
     }
 
+    /** 获取会话状态。 */
     public SessionStatusDomainValueObj getStatus() {
         return status;
     }
 
+    /** 获取签发时间。 */
     public LocalDateTime getIssuedAt() {
         return issuedAt;
     }
 
+    /** 获取最近访问时间。 */
     public LocalDateTime getLastAccessAt() {
         return lastAccessAt;
     }
 
+    /** 获取过期时间。 */
     public LocalDateTime getExpiresAt() {
         return expiresAt;
     }
 
+    /** 获取撤销时间。 */
     public LocalDateTime getRevokedAt() {
         return revokedAt;
     }

@@ -5,5 +5,10 @@ package com.drizzlepal.domains.common.domain.exception;
  */
 public interface DomainExceptionContract {
 
+    /**
+     * 获取错误码。
+     *
+     * @return 错误码
+     */
     String getErrorCode();
 }

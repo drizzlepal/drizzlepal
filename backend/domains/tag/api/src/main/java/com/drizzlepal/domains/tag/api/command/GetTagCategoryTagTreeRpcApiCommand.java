@@ -14,10 +14,12 @@ public class GetTagCategoryTagTreeRpcApiCommand implements RpcApiCommand {
     /** 类别标识列表（为空返回全量树）。 */
     private final List<String> categoryIds;
 
+    /** 构造获取类别+标签树命令。 */
     public GetTagCategoryTagTreeRpcApiCommand(List<String> categoryIds) {
         this.categoryIds = categoryIds == null ? null : List.copyOf(categoryIds);
     }
 
+    /** 获取类别标识列表。 */
     public List<String> getCategoryIds() {
         return categoryIds;
     }

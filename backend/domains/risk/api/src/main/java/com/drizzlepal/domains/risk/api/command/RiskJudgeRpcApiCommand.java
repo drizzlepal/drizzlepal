@@ -70,30 +70,37 @@ public class RiskJudgeRpcApiCommand implements RpcApiCommand {
         this.extraParams = extraParams;
     }
 
+    /** 获取风险评估场景。 */
     public String getScene() {
         return scene;
     }
 
+    /** 获取用户 ID。 */
     public String getUserId() {
         return userId;
     }
 
+    /** 获取标识符。 */
     public String getIdentifier() {
         return identifier;
     }
 
+    /** 获取客户端 IP。 */
     public String getIp() {
         return ip;
     }
 
+    /** 获取设备 ID。 */
     public String getDeviceId() {
         return deviceId;
     }
 
+    /** 获取链路追踪 ID。 */
     public String getTraceId() {
         return traceId;
     }
 
+    /** 获取额外参数。 */
     public String getExtraParams() {
         return extraParams;
     }

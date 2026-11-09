@@ -29,6 +29,7 @@ public class AuthorizationAppServiceImpl implements AuthorizationAppService, App
      */
     private final DataPermissionPolicyRepositoryDomainRepository dataPermissionPolicyRepository;
 
+    /** 构造AuthorizationAppServiceImpl。 */
     public AuthorizationAppServiceImpl(AuthQueryRepositoryDomainRepository authQueryRepository,
             DataPermissionPolicyRepositoryDomainRepository dataPermissionPolicyRepository) {
         this.authQueryRepository = authQueryRepository;

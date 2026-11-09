@@ -12,10 +12,16 @@ public class GetContentByIdRpcApiCommand implements RpcApiCommand {
      */
     private final String id;
 
+    /**
+     * 构造按 ID 查询内容命令。
+     *
+     * @param id 内容标识
+     */
     public GetContentByIdRpcApiCommand(String id) {
         this.id = id;
     }
 
+    /** 获取内容标识。 */
     public String getId() {
         return id;
     }

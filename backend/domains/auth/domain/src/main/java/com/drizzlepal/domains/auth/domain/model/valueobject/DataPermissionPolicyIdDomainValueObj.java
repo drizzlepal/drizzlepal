@@ -20,6 +20,7 @@ public class DataPermissionPolicyIdDomainValueObj extends AbstractDomainValueObj
         this.value = value;
     }
 
+    /** 获取数据权限策略 ID 值。 */
     public String getValue() {
         return value;
     }

@@ -36,42 +36,52 @@ public class DataPermissionPolicyCreateInfraRequest implements InfrastructureReq
     @Schema(description = "白/黑名单 ID 集合（ALL/SELF 可不填）")
     private List<String> scopeValues;
 
+    /** 获取策略编码。 */
     public String getId() {
         return id;
     }
 
+    /** 设置策略编码。 */
     public void setId(String id) {
         this.id = id;
     }
 
+    /** 获取角色ID。 */
     public String getRoleId() {
         return roleId;
     }
 
+    /** 设置角色ID。 */
     public void setRoleId(String roleId) {
         this.roleId = roleId;
     }
 
+    /** 获取资源ID。 */
     public String getResourceId() {
         return resourceId;
     }
 
+    /** 设置资源ID。 */
     public void setResourceId(String resourceId) {
         this.resourceId = resourceId;
     }
 
+    /** 获取范围类型。 */
     public String getScopeType() {
         return scopeType;
     }
 
+    /** 设置范围类型。 */
     public void setScopeType(String scopeType) {
         this.scopeType = scopeType;
     }
 
+    /** 获取白/黑名单 ID 集合（ALL/SELF 可不填）。 */
     public List<String> getScopeValues() {
         return scopeValues;
     }
 
+    /** 设置白/黑名单 ID 集合（ALL/SELF 可不填）。 */
     public void setScopeValues(List<String> scopeValues) {
         this.scopeValues = scopeValues;
     }

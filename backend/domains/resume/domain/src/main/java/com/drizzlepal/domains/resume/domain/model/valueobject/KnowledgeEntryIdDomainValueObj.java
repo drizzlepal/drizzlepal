@@ -23,6 +23,7 @@ public final class KnowledgeEntryIdDomainValueObj extends AbstractDomainValueObj
         this.value = value;
     }
 
+    /** 获取知识条目标识值。 */
     public String getValue() {
         return value;
     }

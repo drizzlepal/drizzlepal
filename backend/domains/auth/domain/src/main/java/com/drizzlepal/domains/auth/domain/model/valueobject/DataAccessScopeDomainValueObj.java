@@ -111,50 +111,62 @@ public class DataAccessScopeDomainValueObj extends AbstractDomainValueObject {
                 : new LinkedHashSet<>(resourceTypeBlacklist);
     }
 
+    /** 构造不限制数据访问范围的实例。 */
     public static DataAccessScopeDomainValueObj all() {
         return new DataAccessScopeDomainValueObj(false, Set.of(), Set.of(), Set.of(), Set.of());
     }
 
+    /** 是否仅限自身数据。 */
     public boolean isSelfOnly() {
         return selfOnly;
     }
 
+    /** 获取标签类别白名单。 */
     public Set<String> getCategoryWhitelist() {
         return categoryWhitelist;
     }
 
+    /** 获取标签类别黑名单。 */
     public Set<String> getCategoryBlacklist() {
         return categoryBlacklist;
     }
 
+    /** 获取标签白名单。 */
     public Set<String> getTagWhitelist() {
         return tagWhitelist;
     }
 
+    /** 获取标签黑名单。 */
     public Set<String> getTagBlacklist() {
         return tagBlacklist;
     }
 
+    /** 获取组织白名单。 */
     public Set<String> getOrganizationWhitelist() {
         return organizationWhitelist;
     }
 
+    /** 获取组织黑名单。 */
     public Set<String> getOrganizationBlacklist() {
         return organizationBlacklist;
     }
 
+    /** 获取所有者白名单。 */
     public Set<String> getOwnerWhitelist() {
         return ownerWhitelist;
     }
 
+    /** 获取所有者黑名单。 */
     public Set<String> getOwnerBlacklist() {
         return ownerBlacklist;
     }
 
+    /** 获取资源类型白名单。 */
     public Set<String> getResourceTypeWhitelist() {
         return resourceTypeWhitelist;
     }
 
+    /** 获取资源类型黑名单。 */
     public Set<String> getResourceTypeBlacklist() {
         return resourceTypeBlacklist;
     }

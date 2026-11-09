@@ -82,50 +82,110 @@ public class AsyncLogAppender extends AppenderBase<ILoggingEvent> {
     /** 因队列已满而丢弃的日志事件累计数。 */
     private long droppedCount;
 
+    /**
+     * 设置日志域。
+     *
+     * @param domain 日志域
+     */
     public void setDomain(String domain) {
         this.domain = domain;
     }
 
+    /**
+     * 设置默认日志输出策略名。
+     *
+     * @param strategy 默认策略名
+     */
     public void setStrategy(String strategy) {
         this.strategy = strategy;
     }
 
+    /**
+     * 设置 Marker 到策略名的映射配置。
+     *
+     * @param markerStrategies 映射配置，如 "AUDIT:db;OPERATION:mq"
+     */
     public void setMarkerStrategies(String markerStrategies) {
         this.markerStrategies = markerStrategies;
     }
 
+    /**
+     * 设置日志事件队列容量。
+     *
+     * @param queueSize 队列容量
+     */
     public void setQueueSize(int queueSize) {
         this.queueSize = queueSize;
     }
 
+    /**
+     * 设置日志根路径。
+     *
+     * @param logPath 日志根路径
+     */
     public void setLogPath(String logPath) {
         this.logPath = logPath;
     }
 
+    /**
+     * 设置默认日志文件名。
+     *
+     * @param fileName 默认文件名，不含扩展名
+     */
     public void setFileName(String fileName) {
         this.fileName = fileName;
     }
 
+    /**
+     * 设置单个日志文件最大体积。
+     *
+     * @param maxFileSize 最大体积，如 "100MB"
+     */
     public void setMaxFileSize(String maxFileSize) {
         this.maxFileSize = maxFileSize;
     }
 
+    /**
+     * 设置保留的历史天数。
+     *
+     * @param maxHistory 历史天数
+     */
     public void setMaxHistory(int maxHistory) {
         this.maxHistory = maxHistory;
     }
 
+    /**
+     * 设置总滚动体积上限。
+     *
+     * @param totalSizeCap 总体积上限，如 "1GB"
+     */
     public void setTotalSizeCap(String totalSizeCap) {
         this.totalSizeCap = totalSizeCap;
     }
 
+    /**
+     * 设置自定义日志格式模板。
+     *
+     * @param pattern 日志格式模板，null 则使用内置默认格式
+     */
     public void setPattern(String pattern) {
         this.pattern = pattern;
     }
 
+    /**
+     * 设置日志文件字符集。
+     *
+     * @param charset 字符集
+     */
     public void setCharset(String charset) {
         this.charset = charset;
     }
 
+    /**
+     * 设置停止时刷新队列的最长等待时间。
+     *
+     * @param maxFlushTimeMs 最长等待时间（ms）
+     */
     public void setMaxFlushTimeMs(long maxFlushTimeMs) {
         this.maxFlushTimeMs = maxFlushTimeMs;
     }

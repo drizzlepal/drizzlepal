@@ -18,6 +18,7 @@ public class ToolPageInfraResult implements InfrastructureResponse {
     /** 每页大小。 */
     private int size;
 
+    /** 构造ToolPageInfraResult。 */
     public ToolPageInfraResult() {}
 
     /** 全参构造。 */
@@ -28,34 +29,42 @@ public class ToolPageInfraResult implements InfrastructureResponse {
         this.size = size;
     }
 
+    /** 获取工具分页记录列表。 */
     public List<ToolInfraResult> getRecords() {
         return records;
     }
 
+    /** 设置工具分页记录列表。 */
     public void setRecords(List<ToolInfraResult> records) {
         this.records = records;
     }
 
+    /** 获取总记录数。 */
     public long getTotal() {
         return total;
     }
 
+    /** 设置总记录数。 */
     public void setTotal(long total) {
         this.total = total;
     }
 
+    /** 获取当前页码。 */
     public int getPage() {
         return page;
     }
 
+    /** 设置当前页码。 */
     public void setPage(int page) {
         this.page = page;
     }
 
+    /** 获取每页大小。 */
     public int getSize() {
         return size;
     }
 
+    /** 设置每页大小。 */
     public void setSize(int size) {
         this.size = size;
     }

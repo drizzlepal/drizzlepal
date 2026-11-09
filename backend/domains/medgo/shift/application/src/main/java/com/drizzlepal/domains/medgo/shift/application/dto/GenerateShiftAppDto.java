@@ -74,30 +74,37 @@ public class GenerateShiftAppDto implements ApplicationDto {
         this.totalQuota = totalQuota;
     }
 
+    /** 获取医生标识。 */
     public String getDoctorId() {
         return doctorId;
     }
 
+    /** 获取起始日期。 */
     public LocalDate getStartDate() {
         return startDate;
     }
 
+    /** 获取生成天数。 */
     public int getDays() {
         return days;
     }
 
+    /** 获取出诊午别。 */
     public List<SlotPeriodDomainEnum> getPeriods() {
         return periods;
     }
 
+    /** 获取时段描述。 */
     public String getTimeRange() {
         return timeRange;
     }
 
+    /** 获取挂号费用。 */
     public BigDecimal getFee() {
         return fee;
     }
 
+    /** 获取总号源数。 */
     public int getTotalQuota() {
         return totalQuota;
     }

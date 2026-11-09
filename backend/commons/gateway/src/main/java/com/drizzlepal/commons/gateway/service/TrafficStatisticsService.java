@@ -25,6 +25,7 @@ public class TrafficStatisticsService {
      */
     private final StringRedisTemplate redis;
 
+    /** 构造流量统计服务。 */
     public TrafficStatisticsService(StringRedisTemplate redis) {
         this.redis = redis;
     }

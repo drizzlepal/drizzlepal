@@ -17,6 +17,11 @@ public class LogOutputStrategyBeanRegistrar implements SmartInitializingSingleto
     /** 容器中所有的 LogOutputStrategy Bean 列表，用于批量注册。 */
     private final List<LogOutputStrategy> strategies;
 
+    /**
+     * 构造日志输出策略 Bean 注册器。
+     *
+     * @param strategies 容器中所有的 LogOutputStrategy Bean 列表
+     */
     public LogOutputStrategyBeanRegistrar(List<LogOutputStrategy> strategies) {
         this.strategies = strategies;
     }

@@ -11,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 @SpringBootApplication(scanBasePackages = "com.drizzlepal.domains.auth")
 public class DrizzlepalDomainsAuthBootstrap {
 
+    /** 启动入口。 */
     public static void main(String[] args) {
         SpringApplication.run(DrizzlepalDomainsAuthBootstrap.class, args);
     }

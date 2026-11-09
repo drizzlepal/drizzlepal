@@ -11,14 +11,19 @@ import com.drizzlepal.domains.auth.application.dto.RefreshAccessTokenAppDto;
 
 public interface AuthAppService extends ApplicationService {
 
+    /** 查询认证信息。 */
     AuthenticationInfoAppDto getAuthenticationInfo(GetAuthenticationInfoAppDto command);
 
+    /** 登录。 */
     AuthTokenAppDto login(LoginAppDto command);
 
+    /** 刷新访问令牌。 */
     AuthTokenAppDto refresh(RefreshAccessTokenAppDto command);
 
+    /** 登出。 */
     void logout(LogoutAppDto command);
 
+    /** 全部登出。 */
     void logoutAll(LogoutAllAppDto command);
 
 }

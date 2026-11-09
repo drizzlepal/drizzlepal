@@ -23,6 +23,7 @@ public class ReactiveTrafficStatisticsService {
      */
     private final ReactiveStringRedisTemplate redis;
 
+    /** 构造 Reactive 流量统计服务。 */
     public ReactiveTrafficStatisticsService(ReactiveStringRedisTemplate redis) {
         this.redis = redis;
     }

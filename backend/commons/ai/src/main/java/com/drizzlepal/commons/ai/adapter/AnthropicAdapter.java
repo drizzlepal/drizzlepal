@@ -36,6 +36,11 @@ public class AnthropicAdapter implements AiAdapter {
     /** JSON 序列化/反序列化工具 */
     private final ObjectMapper objectMapper;
 
+    /**
+     * 构造 Anthropic 适配器。
+     *
+     * @param objectMapper JSON 对象映射器
+     */
     public AnthropicAdapter(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
     }

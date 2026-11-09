@@ -20,6 +20,7 @@ public class CommentCreateInfraRequest implements InfrastructureRequest {
     /** 评论内容。 */
     private String content;
 
+    /** 构造发表评论/回复请求 DTO。 */
     public CommentCreateInfraRequest() {}
 
     /**
@@ -41,34 +42,42 @@ public class CommentCreateInfraRequest implements InfrastructureRequest {
         this.content = content;
     }
 
+    /** 获取目标资源类型。 */
     public String getTargetType() {
         return targetType;
     }
 
+    /** 设置目标资源类型。 */
     public void setTargetType(String targetType) {
         this.targetType = targetType;
     }
 
+    /** 获取目标资源主键 ID。 */
     public String getTargetId() {
         return targetId;
     }
 
+    /** 设置目标资源主键 ID。 */
     public void setTargetId(String targetId) {
         this.targetId = targetId;
     }
 
+    /** 获取父评论 ID，可为空。 */
     public String getParentId() {
         return parentId;
     }
 
+    /** 设置父评论 ID，可为空。 */
     public void setParentId(String parentId) {
         this.parentId = parentId;
     }
 
+    /** 获取评论内容。 */
     public String getContent() {
         return content;
     }
 
+    /** 设置评论内容。 */
     public void setContent(String content) {
         this.content = content;
     }

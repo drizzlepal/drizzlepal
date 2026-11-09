@@ -35,26 +35,32 @@ public class TagCategoryRelInfraDataObj implements InfrastructureDataObject {
      */
     private LocalDateTime createdAt;
 
+    /** 获取标签ID（复合主键的一部分）。 */
     public String getTagId() {
         return tagId;
     }
 
+    /** 设置标签ID（复合主键的一部分）。 */
     public void setTagId(String tagId) {
         this.tagId = tagId;
     }
 
+    /** 获取类别ID（复合主键的一部分）。 */
     public String getCategoryId() {
         return categoryId;
     }
 
+    /** 设置类别ID（复合主键的一部分）。 */
     public void setCategoryId(String categoryId) {
         this.categoryId = categoryId;
     }
 
+    /** 获取关联创建时间。 */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
+    /** 设置关联创建时间。 */
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }

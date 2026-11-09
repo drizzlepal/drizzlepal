@@ -60,6 +60,7 @@ public class ScheduleInfraController implements InfrastructureController {
         this.scheduleService = scheduleService;
         this.tokenContextProvider = tokenContextProvider;
     }
+    /** 创建。 */
 
     @Operation(summary = "创建个人日程")
     @TraceLog
@@ -68,6 +69,7 @@ public class ScheduleInfraController implements InfrastructureController {
 
         return ResponseEntity.ok(toResponse(scheduleService.create(toCreateCommand(request), currentUserId())));
     }
+    /** 更新。 */
 
     @Operation(summary = "更新个人日程")
     @TraceLog
@@ -77,6 +79,7 @@ public class ScheduleInfraController implements InfrastructureController {
 
         return ResponseEntity.ok(toResponse(scheduleService.update(toUpdateCommand(id, request), currentUserId())));
     }
+    /** 按ID查询。 */
 
     @Operation(summary = "查询个人日程详情")
     @TraceLog
@@ -119,6 +122,7 @@ public class ScheduleInfraController implements InfrastructureController {
         scheduleService.delete(id, currentUserId());
         return ResponseEntity.noContent().build();
     }
+    /** 获取标签树。 */
 
     @Operation(summary = "获取日程标签类别树（含标签）")
     @TraceLog

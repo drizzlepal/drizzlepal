@@ -14,6 +14,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.mapper.Infrastru
 @Mapper
 public interface SettingValueInfraMapper extends InfrastructureMapper<SettingValueInfraDataObj> {
 
+    /** 插入记录。 */
     @Insert("""
             insert into setting_value (id, setting_id, scope_type, scope_id, value, deleted,
                 created_by, updated_by, created_at, updated_at)
@@ -22,6 +23,7 @@ public interface SettingValueInfraMapper extends InfrastructureMapper<SettingVal
             """)
     int insert(@Param("sv") SettingValueInfraDataObj settingValue);
 
+    /** 按设置ID与范围查询。 */
     @Select("""
             select id, setting_id, scope_type, scope_id, value, deleted,
                 created_by, updated_by, deleted_by, created_at, updated_at, deleted_at
@@ -33,6 +35,7 @@ public interface SettingValueInfraMapper extends InfrastructureMapper<SettingVal
     SettingValueInfraDataObj selectBySettingIdAndScope(@Param("settingId") String settingId,
             @Param("scopeType") String scopeType, @Param("scopeId") String scopeId);
 
+    /** 查询系统值。 */
     @Select("""
             select id, setting_id, scope_type, scope_id, value, deleted,
                 created_by, updated_by, deleted_by, created_at, updated_at, deleted_at
@@ -41,6 +44,7 @@ public interface SettingValueInfraMapper extends InfrastructureMapper<SettingVal
             """)
     SettingValueInfraDataObj selectSystemValue(@Param("settingId") String settingId);
 
+    /** 查询用户值。 */
     @Select("""
             select id, setting_id, scope_type, scope_id, value, deleted,
                 created_by, updated_by, deleted_by, created_at, updated_at, deleted_at
@@ -49,6 +53,7 @@ public interface SettingValueInfraMapper extends InfrastructureMapper<SettingVal
             """)
     SettingValueInfraDataObj selectUserValue(@Param("settingId") String settingId, @Param("userId") String userId);
 
+    /** 查询全部系统值。 */
     @Select("""
             select id, setting_id, scope_type, scope_id, value, deleted,
                 created_by, updated_by, deleted_by, created_at, updated_at, deleted_at
@@ -57,6 +62,7 @@ public interface SettingValueInfraMapper extends InfrastructureMapper<SettingVal
             """)
     List<SettingValueInfraDataObj> selectAllSystemValues();
 
+    /** 按用户ID查询全部。 */
     @Select("""
             select id, setting_id, scope_type, scope_id, value, deleted,
                 created_by, updated_by, deleted_by, created_at, updated_at, deleted_at

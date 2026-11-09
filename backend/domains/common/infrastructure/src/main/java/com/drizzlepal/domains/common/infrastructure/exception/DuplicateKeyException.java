@@ -10,10 +10,12 @@ package com.drizzlepal.domains.common.infrastructure.exception;
  */
 public class DuplicateKeyException extends RepositoryException {
 
+    /** 构造唯一约束冲突异常。 */
     public DuplicateKeyException(String message) {
         super(message);
     }
 
+    /** 构造唯一约束冲突异常。 */
     public DuplicateKeyException(String message, Throwable cause) {
         super(message, cause);
     }

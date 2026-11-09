@@ -50,26 +50,32 @@ public class UpdateResumeAppDto implements ApplicationDto {
         this.status = status;
     }
 
+    /** 获取简历 ID。 */
     public String getId() {
         return id;
     }
 
+    /** 获取简历名称。 */
     public String getName() {
         return name;
     }
 
+    /** 获取目标岗位。 */
     public String getTargetPosition() {
         return targetPosition;
     }
 
+    /** 获取模板标识。 */
     public String getTemplateId() {
         return templateId;
     }
 
+    /** 获取个人档案 JSON 字符串。 */
     public String getProfile() {
         return profile;
     }
 
+    /** 获取简历状态。 */
     public ResumeStatusDomainEnum getStatus() {
         return status;
     }

@@ -77,42 +77,52 @@ public class RuntimeLogInfraResult implements InfrastructureResponse {
         this.deviceId = deviceId;
     }
 
+    /** 获取主键ID（数据库自增）。 */
     public Long getId() {
         return id;
     }
 
+    /** 获取事件发生时间。 */
     public LocalDateTime getOccurredAt() {
         return occurredAt;
     }
 
+    /** 获取日志级别（WARN/ERROR等）。 */
     public String getLevel() {
         return level;
     }
 
+    /** 获取链路追踪标识。 */
     public String getTraceId() {
         return traceId;
     }
 
+    /** 获取服务标识。 */
     public String getService() {
         return service;
     }
 
+    /** 获取Logger名称。 */
     public String getLogger() {
         return logger;
     }
 
+    /** 获取线程名。 */
     public String getThread() {
         return thread;
     }
 
+    /** 获取日志消息。 */
     public String getMessage() {
         return message;
     }
 
+    /** 获取异常堆栈摘要。 */
     public String getException() {
         return exception;
     }
 
+    /** 获取设备编码。 */
     public String getDeviceId() {
         return deviceId;
     }

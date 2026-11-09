@@ -121,54 +121,67 @@ public class DoctorInfraResult implements InfrastructureResponse {
         this.studioId = studioId;
     }
 
+    /** 获取医生标识。 */
     public String getId() {
         return id;
     }
 
+    /** 获取科室标识。 */
     public String getDeptId() {
         return deptId;
     }
 
+    /** 获取科室名称。 */
     public String getDeptName() {
         return deptName;
     }
 
+    /** 获取医生姓名。 */
     public String getName() {
         return name;
     }
 
+    /** 获取医生职称标识。 */
     public String getTitle() {
         return title;
     }
 
+    /** 获取医生职称中文名。 */
     public String getTitleLabel() {
         return titleLabel;
     }
 
+    /** 获取擅长技能列表。 */
     public List<String> getSkills() {
         return skills;
     }
 
+    /** 获取医生简介。 */
     public String getIntro() {
         return intro;
     }
 
+    /** 获取头像地址。 */
     public String getAvatar() {
         return avatar;
     }
 
+    /** 获取评分。 */
     public BigDecimal getRating() {
         return rating;
     }
 
+    /** 获取浏览计数。 */
     public int getBrowseCount() {
         return browseCount;
     }
 
+    /** 是否是否接诊。 */
     public boolean isAccepting() {
         return accepting;
     }
 
+    /** 获取名医工作室标识。 */
     public String getStudioId() {
         return studioId;
     }

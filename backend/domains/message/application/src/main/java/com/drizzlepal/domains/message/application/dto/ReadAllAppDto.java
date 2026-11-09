@@ -28,10 +28,12 @@ public class ReadAllAppDto implements ApplicationDto {
         this.processedCount = processedCount;
     }
 
+    /** 是否成功。 */
     public boolean isSuccess() {
         return success;
     }
 
+    /** 获取实际标记已读的记录数。 */
     public int getProcessedCount() {
         return processedCount;
     }

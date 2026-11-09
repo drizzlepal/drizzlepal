@@ -124,38 +124,47 @@ public class UserDomainAggregate extends AbstractAuditableAggregate {
         this.lockoutUntil = lockoutUntil;
     }
 
+    /** 获取用户 ID。 */
     public UserIdDomainValueObj getId() {
         return id;
     }
 
+    /** 是否系统内置实体。 */
     public boolean isBuiltIn() {
         return builtIn;
     }
 
+    /** 设置系统内置标记。 */
     public void setBuiltIn(boolean builtIn) {
         this.builtIn = builtIn;
     }
 
+    /** 获取用户名。 */
     public String getUsername() {
         return username;
     }
 
+    /** 获取密码值对象。 */
     public PasswordDomainValueObj getPassword() {
         return password;
     }
 
+    /** 获取邮箱。 */
     public String getEmail() {
         return email;
     }
 
+    /** 获取手机号。 */
     public String getMobile() {
         return mobile;
     }
 
+    /** 获取角色 ID 集合。 */
     public Set<RoleIdDomainValueObj> getRoleIds() {
         return roleIds;
     }
 
+    /** 获取用户状态。 */
     public UserStatusDomainEnum getStatus() {
         return status;
     }
@@ -192,10 +201,12 @@ public class UserDomainAggregate extends AbstractAuditableAggregate {
         this.status = UserStatusDomainEnum.ACTIVE;
     }
 
+    /** 获取连续登录失败次数。 */
     public int getFailedLoginCount() {
         return failedLoginCount;
     }
 
+    /** 获取锁定截止时间。 */
     public LocalDateTime getLockoutUntil() {
         return lockoutUntil;
     }

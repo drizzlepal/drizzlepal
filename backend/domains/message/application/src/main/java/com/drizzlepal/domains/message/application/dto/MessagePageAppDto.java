@@ -44,18 +44,22 @@ public class MessagePageAppDto implements ApplicationDto {
         this.relatedId = relatedId;
     }
 
+    /** 获取页码，从 1 开始。 */
     public int getPage() {
         return page;
     }
 
+    /** 获取每页大小。 */
     public int getSize() {
         return size;
     }
 
+    /** 获取已读状态过滤标志。 */
     public Boolean getReadStatus() {
         return readStatus;
     }
 
+    /** 获取关联业务 ID。 */
     public String getRelatedId() {
         return relatedId;
     }

@@ -21,8 +21,24 @@ public class SessionIdDomainValueObj extends AbstractDomainValueObject {
         this.value = value;
     }
 
+    /** 获取会话 ID 值。 */
     public UUID getValue() {
         return value;
+    }
+
+    /** 生成新的会话标识。 */
+    public static SessionIdDomainValueObj newId() {
+        return new SessionIdDomainValueObj(UUID.randomUUID());
+    }
+
+    /** 根据 UUID 创建会话标识。 */
+    public static SessionIdDomainValueObj of(UUID value) {
+        return new SessionIdDomainValueObj(value);
+    }
+
+    /** 根据字符串创建会话标识。 */
+    public static SessionIdDomainValueObj of(String value) {
+        return new SessionIdDomainValueObj(UUID.fromString(value));
     }
 
     @Override
@@ -40,18 +56,6 @@ public class SessionIdDomainValueObj extends AbstractDomainValueObject {
     @Override
     public int hashCode() {
         return Objects.hash(value);
-    }
-
-    public static SessionIdDomainValueObj newId() {
-        return new SessionIdDomainValueObj(UUID.randomUUID());
-    }
-
-    public static SessionIdDomainValueObj of(UUID value) {
-        return new SessionIdDomainValueObj(value);
-    }
-
-    public static SessionIdDomainValueObj of(String value) {
-        return new SessionIdDomainValueObj(UUID.fromString(value));
     }
 
     @Override

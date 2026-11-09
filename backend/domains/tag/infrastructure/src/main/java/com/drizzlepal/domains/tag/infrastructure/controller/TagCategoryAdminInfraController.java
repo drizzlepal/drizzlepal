@@ -50,6 +50,7 @@ public class TagCategoryAdminInfraController implements InfrastructureController
      */
     private final TokenContextProvider tokenContextProvider;
 
+    /** 构造TagCategoryAdminInfraController。 */
     public TagCategoryAdminInfraController(TagCategoryAppService tagCategoryAdminService,
             TokenContextProvider tokenContextProvider) {
         this.tagCategoryAdminService = tagCategoryAdminService;
@@ -89,6 +90,7 @@ public class TagCategoryAdminInfraController implements InfrastructureController
                 request.getParentId(), request.getSort(), request.getDescription()), currentUserId());
         return ResponseEntity.ok(toResponse(result));
     }
+    /** 按ID查询。 */
 
     @Operation(summary = "查询标签类别详情")
     @TraceLog

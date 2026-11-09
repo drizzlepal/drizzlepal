@@ -11,16 +11,22 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionIdDomainVa
 
 public interface PermissionRepositoryDomainRepository extends DomainRepository {
 
+    /** 保存权限。 */
     PermissionDomainAggregate save(PermissionDomainAggregate permission);
 
+    /** 按 ID 查找权限。 */
     Optional<PermissionDomainAggregate> findById(PermissionIdDomainValueObj permissionId);
 
+    /** 查找所有权限。 */
     List<PermissionDomainAggregate> findAll();
 
+    /** 判断名称是否已存在（排除指定 ID）。 */
     boolean existsByNameAndIdNot(String name, PermissionIdDomainValueObj id);
 
+    /** 按 ID 删除权限。 */
     void deleteById(PermissionIdDomainValueObj permissionId);
 
+    /** 分页查找权限。 */
     PageResult<PermissionDomainAggregate> findPage(int page, int size, String keyword);
 
 }

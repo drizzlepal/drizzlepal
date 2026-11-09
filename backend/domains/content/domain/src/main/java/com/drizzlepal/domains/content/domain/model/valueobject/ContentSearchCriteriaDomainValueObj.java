@@ -77,26 +77,32 @@ public final class ContentSearchCriteriaDomainValueObj extends AbstractDomainVal
         this.publicOnly = publicOnly;
     }
 
+    /** 获取检索关键词。 */
     public String getKeyword() {
         return keyword;
     }
 
+    /** 获取归属用户标识。 */
     public String getOwnerId() {
         return ownerId;
     }
 
+    /** 获取内容类型。 */
     public String getType() {
         return type;
     }
 
+    /** 获取页码。 */
     public int getPage() {
         return page;
     }
 
+    /** 获取每页大小。 */
     public int getSize() {
         return size;
     }
 
+    /** 是否仅检索公开可见文档。 */
     public boolean isPublicOnly() {
         return publicOnly;
     }

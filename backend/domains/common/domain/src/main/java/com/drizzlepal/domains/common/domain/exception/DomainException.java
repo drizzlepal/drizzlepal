@@ -31,6 +31,11 @@ public abstract class DomainException extends RuntimeException implements Domain
         return getClass().getSimpleName().replaceFirst("ExceptionDomainException$", "").replaceFirst("Exception$", "");
     }
 
+    /**
+     * 获取错误码。
+     *
+     * @return 错误码，由子类简单类名派生
+     */
     public String getErrorCode() {
         return errorCode;
     }

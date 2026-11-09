@@ -12,13 +12,17 @@ public class CommitSyncInfraPort implements TransactionSynchronization, Infrastr
         this.action = action;
     }
 
+    /** 事务提交后回调。 */
     public void afterCommit() {
         action.run();
     }
 
+    /** 事务完成后回调。 */
     public void afterCompletion(int status) {}
 
+    /** 事务提交前回调。 */
     public void beforeCommit() {}
 
+    /** 事务完成前回调。 */
     public void beforeCompletion() {}
 }

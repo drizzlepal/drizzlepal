@@ -94,46 +94,57 @@ public class TagCategoryTreeNodeInfraResult implements InfrastructureResponse {
         this.children = children;
     }
 
+    /** 获取类别ID。 */
     public String getId() {
         return id;
     }
 
+    /** 获取类别名称。 */
     public String getName() {
         return name;
     }
 
+    /** 获取父类别ID。 */
     public String getParentId() {
         return parentId;
     }
 
+    /** 获取排序序号。 */
     public int getSort() {
         return sort;
     }
 
+    /** 获取类别描述。 */
     public String getDescription() {
         return description;
     }
 
+    /** 获取创建人。 */
     public String getCreatedBy() {
         return createdBy;
     }
 
+    /** 获取更新人。 */
     public String getUpdatedBy() {
         return updatedBy;
     }
 
+    /** 获取创建时间。 */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
+    /** 获取更新时间。 */
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
 
+    /** 是否是否系统内置。 */
     public boolean isBuiltIn() {
         return builtIn;
     }
 
+    /** 获取子节点列表。 */
     public List<TagCategoryTreeNodeInfraResult> getChildren() {
         return children;
     }

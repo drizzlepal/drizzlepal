@@ -14,26 +14,32 @@ public class CreateSessionInfraRequest implements InfrastructureRequest {
     /** 模型名称。 */
     private String model;
 
+    /** 获取会话标题。 */
     public String getTitle() {
         return title;
     }
 
+    /** 设置会话标题。 */
     public void setTitle(String title) {
         this.title = title;
     }
 
+    /** 获取关联的提供商 ID。 */
     public String getProviderId() {
         return providerId;
     }
 
+    /** 设置关联的提供商 ID。 */
     public void setProviderId(String providerId) {
         this.providerId = providerId;
     }
 
+    /** 获取模型名称。 */
     public String getModel() {
         return model;
     }
 
+    /** 设置模型名称。 */
     public void setModel(String model) {
         this.model = model;
     }

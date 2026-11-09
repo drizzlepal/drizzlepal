@@ -32,66 +32,82 @@ public class ToolInfraDataObj extends BaseAuditDO implements InfrastructureDataO
     /** 是否内置工具。 */
     private Boolean builtIn;
 
+    /** 获取工具编码。 */
     public String getCode() {
         return code;
     }
 
+    /** 设置工具编码。 */
     public void setCode(String code) {
         this.code = code;
     }
 
+    /** 获取工具名称。 */
     public String getName() {
         return name;
     }
 
+    /** 设置工具名称。 */
     public void setName(String name) {
         this.name = name;
     }
 
+    /** 获取工具描述。 */
     public String getDescription() {
         return description;
     }
 
+    /** 设置工具描述。 */
     public void setDescription(String description) {
         this.description = description;
     }
 
+    /** 获取工具分类。 */
     public String getCategory() {
         return category;
     }
 
+    /** 设置工具分类。 */
     public void setCategory(String category) {
         this.category = category;
     }
 
+    /** 获取工具图标地址。 */
     public String getIcon() {
         return icon;
     }
 
+    /** 设置工具图标地址。 */
     public void setIcon(String icon) {
         this.icon = icon;
     }
 
+    /** 获取是否启用。 */
     public Boolean getEnabled() {
         return enabled;
     }
 
+    /** 设置是否启用。 */
     public void setEnabled(Boolean enabled) {
         this.enabled = enabled;
     }
 
+    /** 获取排序序号。 */
     public Integer getSortOrder() {
         return sortOrder;
     }
 
+    /** 设置排序序号。 */
     public void setSortOrder(Integer sortOrder) {
         this.sortOrder = sortOrder;
     }
 
+    /** 获取是否内置工具。 */
     public Boolean getBuiltIn() {
         return builtIn;
     }
 
+    /** 设置是否内置工具。 */
     public void setBuiltIn(Boolean builtIn) {
         this.builtIn = builtIn;
     }

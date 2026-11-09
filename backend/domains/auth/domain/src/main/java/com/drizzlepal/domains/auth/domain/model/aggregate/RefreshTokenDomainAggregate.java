@@ -55,26 +55,32 @@ public class RefreshTokenDomainAggregate extends AbstractAuditableAggregate {
         this.revokedAt = revokedAt;
     }
 
+    /** 获取刷新令牌 ID。 */
     public RefreshTokenIdDomainValueObj getId() {
         return id;
     }
 
+    /** 获取关联会话 ID。 */
     public SessionIdDomainValueObj getSessionId() {
         return sessionId;
     }
 
+    /** 获取令牌哈希值。 */
     public String getTokenHash() {
         return tokenHash;
     }
 
+    /** 获取过期时间。 */
     public LocalDateTime getExpiresAt() {
         return expiresAt;
     }
 
+    /** 获取上一轮令牌 ID。 */
     public RefreshTokenIdDomainValueObj getRotatedFromId() {
         return rotatedFromId;
     }
 
+    /** 获取撤销时间。 */
     public LocalDateTime getRevokedAt() {
         return revokedAt;
     }

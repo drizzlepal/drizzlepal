@@ -18,6 +18,7 @@ public class RiskWhitelistIdDomainValueObj extends AbstractDomainValueObject {
         this.value = value;
     }
 
+    /** 获取白名单 ID 值。 */
     public String getValue() {
         return value;
     }

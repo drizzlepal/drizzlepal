@@ -15,14 +15,17 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.UserRol
 @Mapper
 public interface UserRoleInfraMapper extends InfrastructureMapper<UserRoleRelationInfraDataObj> {
 
+    /** 插入记录。 */
     @Insert("""
             insert into user_roles(user_id, role_id, created_at)
             values (#{relation.userId}, #{relation.roleId}, #{relation.createdAt})
             """)
     int insert(@Param("relation") UserRoleRelationInfraDataObj relation);
+    /** 按用户ID删除。 */
 
     @Delete("delete from user_roles where user_id = #{userId}")
     int deleteByUserId(@Param("userId") String userId);
+    /** 按用户ID查询角色ID列表。 */
 
     @Select("select role_id from user_roles where user_id = #{userId}")
     List<String> selectRoleIdsByUserId(@Param("userId") String userId);

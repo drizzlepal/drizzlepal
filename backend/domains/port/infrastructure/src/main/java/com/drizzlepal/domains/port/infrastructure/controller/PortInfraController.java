@@ -41,6 +41,7 @@ public class PortInfraController implements InfrastructureController {
      */
     @Resource
     private PortAppService portService;
+    /** 创建端口。 */
 
     @Operation(summary = "创建端口")
     @TraceLog
@@ -48,6 +49,7 @@ public class PortInfraController implements InfrastructureController {
     public ResponseEntity<PortDomainAggregate> createPort(@RequestBody PortDomainAggregate port) {
         return ResponseEntity.ok(portService.createPort(port));
     }
+    /** 按ID获取端口。 */
 
     @Operation(summary = "根据 ID 获取端口")
     @GetMapping("/{id}")
@@ -84,6 +86,7 @@ public class PortInfraController implements InfrastructureController {
         port.setId(com.drizzlepal.domains.port.domain.model.valueobject.PortIdDomainValueObj.of(id));
         return ResponseEntity.ok(portService.updatePort(port));
     }
+    /** 删除端口。 */
 
     @Operation(summary = "删除端口")
     @TraceLog
@@ -103,6 +106,7 @@ public class PortInfraController implements InfrastructureController {
             @RequestBody Map<String, Object> input) {
         return ResponseEntity.ok(portService.invokePort(id, input));
     }
+    /** 按类别获取端口列表。 */
 
     @Operation(summary = "按分类获取端口")
     @TraceLog

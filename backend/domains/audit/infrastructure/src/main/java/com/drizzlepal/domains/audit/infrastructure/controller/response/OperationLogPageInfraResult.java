@@ -40,18 +40,22 @@ public class OperationLogPageInfraResult implements InfrastructureResponse {
         this.size = size;
     }
 
+    /** 获取操作日志记录列表。 */
     public List<OperationLogInfraResult> getRecords() {
         return records;
     }
 
+    /** 获取总记录数。 */
     public long getTotal() {
         return total;
     }
 
+    /** 获取当前页码。 */
     public int getPage() {
         return page;
     }
 
+    /** 获取每页数量。 */
     public int getSize() {
         return size;
     }

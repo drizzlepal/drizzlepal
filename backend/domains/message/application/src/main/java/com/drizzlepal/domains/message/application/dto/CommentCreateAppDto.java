@@ -44,18 +44,22 @@ public class CommentCreateAppDto implements ApplicationDto {
         this.content = content;
     }
 
+    /** 获取目标资源类型。 */
     public String getTargetType() {
         return targetType;
     }
 
+    /** 获取目标资源主键 ID。 */
     public String getTargetId() {
         return targetId;
     }
 
+    /** 获取父评论 ID，顶层评论为 null。 */
     public String getParentId() {
         return parentId;
     }
 
+    /** 获取评论内容。 */
     public String getContent() {
         return content;
     }

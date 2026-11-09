@@ -31,10 +31,12 @@ public class MdcContextUtils {
         return Context.of(ctx).put(MdcMapAccessor.KEY, Map.copyOf(merged));
     }
 
+    /** 将额外 MDC 字段写入 Mono 上下文。 */
     public static <T> Mono<T> with(Mono<T> mono, Map<String, String> extra) {
         return mono.contextWrite(ctx -> merge(ctx, extra));
     }
 
+    /** 将额外 MDC 字段写入 Flux 上下文。 */
     public static <T> Flux<T> with(Flux<T> flux, Map<String, String> extra) {
         return flux.contextWrite(ctx -> merge(ctx, extra));
     }

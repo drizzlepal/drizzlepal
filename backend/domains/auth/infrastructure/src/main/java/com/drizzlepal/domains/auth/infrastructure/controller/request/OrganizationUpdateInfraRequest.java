@@ -31,42 +31,52 @@ public class OrganizationUpdateInfraRequest implements InfrastructureRequest {
     @Schema(description = "标签ID列表")
     private List<String> tagIds;
 
+    /** 获取组织名称。 */
     public String getName() {
         return name;
     }
 
+    /** 设置组织名称。 */
     public void setName(String name) {
         this.name = name;
     }
 
+    /** 获取父组织编码。 */
     public String getParentId() {
         return parentId;
     }
 
+    /** 设置父组织编码。 */
     public void setParentId(String parentId) {
         this.parentId = parentId;
     }
 
+    /** 获取排序号。 */
     public Integer getSort() {
         return sort;
     }
 
+    /** 设置排序号。 */
     public void setSort(Integer sort) {
         this.sort = sort;
     }
 
+    /** 获取描述。 */
     public String getDescription() {
         return description;
     }
 
+    /** 设置描述。 */
     public void setDescription(String description) {
         this.description = description;
     }
 
+    /** 获取标签ID列表。 */
     public List<String> getTagIds() {
         return tagIds;
     }
 
+    /** 设置标签ID列表。 */
     public void setTagIds(List<String> tagIds) {
         this.tagIds = tagIds;
     }

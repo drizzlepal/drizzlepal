@@ -23,6 +23,7 @@ public final class SkillIdDomainValueObj extends AbstractDomainValueObject {
         this.value = value;
     }
 
+    /** 获取技能标识值。 */
     public String getValue() {
         return value;
     }

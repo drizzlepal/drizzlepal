@@ -79,70 +79,87 @@ public class ToolDomainAggregate extends AbstractAuditableAggregate {
         this.tagIds = normalizeTagIds(tagIds);
     }
 
+    /** 获取工具标识。 */
     public ToolIdDomainValueObj getId() {
         return id;
     }
 
+    /** 获取稳定工具编码。 */
     public String getCode() {
         return code;
     }
 
+    /** 获取工具名。 */
     public String getName() {
         return name;
     }
 
+    /** 设置工具名。 */
     public void setName(String name) {
         this.name = requireText(name, "工具名不能为空");
     }
 
+    /** 获取描述。 */
     public String getDescription() {
         return description;
     }
 
+    /** 设置描述。 */
     public void setDescription(String description) {
         this.description = description;
     }
 
+    /** 获取类别。 */
     public ToolCategoryDomainEnum getCategory() {
         return category;
     }
 
+    /** 设置类别。 */
     public void setCategory(ToolCategoryDomainEnum category) {
         this.category = category == null ? ToolCategoryDomainEnum.ENCODING : category;
     }
 
+    /** 获取图标引用。 */
     public String getIcon() {
         return icon;
     }
 
+    /** 设置图标引用。 */
     public void setIcon(String icon) {
         this.icon = icon;
     }
 
+    /** 是否启用。 */
     public boolean isEnabled() {
         return enabled;
     }
 
+    /** 设置是否启用。 */
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
     }
 
+    /** 获取排序值。 */
     public int getSortOrder() {
         return sortOrder;
     }
 
+    /** 设置排序值。 */
     public void setSortOrder(int sortOrder) {
         this.sortOrder = sortOrder;
     }
 
+    /** 是否系统内置。 */
     public boolean isBuiltIn() {
         return builtIn;
     }
 
+    /** 获取标签标识列表。 */
     public List<String> getTagIds() {
         return tagIds;
     }
 
+    /** 设置标签标识列表。 */
     public void setTagIds(List<String> tagIds) {
         this.tagIds = normalizeTagIds(tagIds);
     }

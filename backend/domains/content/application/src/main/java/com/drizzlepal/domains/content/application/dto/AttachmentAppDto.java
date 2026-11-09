@@ -71,6 +71,7 @@ public class AttachmentAppDto implements ApplicationDto {
         this(id, contentId, fileName, mimeType, sizeBytes, kind, url, archived, archivedAt, purgeAt, null, null);
     }
 
+    /** 构造内容附件结果（含对象存储预签名访问链接）。 */
     public AttachmentAppDto(String id, String contentId, String fileName, String mimeType, long sizeBytes, String kind,
             String url, Boolean archived, LocalDateTime archivedAt, LocalDateTime purgeAt, LocalDateTime createdAt) {
         this(id, contentId, fileName, mimeType, sizeBytes, kind, url, archived, archivedAt, purgeAt, createdAt, null);
@@ -96,50 +97,62 @@ public class AttachmentAppDto implements ApplicationDto {
         this.contentTitle = contentTitle;
     }
 
+    /** 获取附件ID。 */
     public String getId() {
         return id;
     }
 
+    /** 获取内容ID。 */
     public String getContentId() {
         return contentId;
     }
 
+    /** 获取文件名。 */
     public String getFileName() {
         return fileName;
     }
 
+    /** 获取MIME类型。 */
     public String getMimeType() {
         return mimeType;
     }
 
+    /** 获取文件大小（字节）。 */
     public long getSizeBytes() {
         return sizeBytes;
     }
 
+    /** 获取附件种类。 */
     public String getKind() {
         return kind;
     }
 
+    /** 获取预签名访问链接。 */
     public String getUrl() {
         return url;
     }
 
+    /** 获取是否已归档。 */
     public Boolean getArchived() {
         return archived;
     }
 
+    /** 获取归档时间。 */
     public LocalDateTime getArchivedAt() {
         return archivedAt;
     }
 
+    /** 获取彻底删除时限。 */
     public LocalDateTime getPurgeAt() {
         return purgeAt;
     }
 
+    /** 获取记录创建时间。 */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
+    /** 获取关联内容标题。 */
     public String getContentTitle() {
         return contentTitle;
     }

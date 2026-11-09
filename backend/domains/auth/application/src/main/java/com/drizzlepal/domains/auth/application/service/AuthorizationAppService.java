@@ -7,8 +7,10 @@ import com.drizzlepal.domains.auth.domain.model.enums.DataScopeTypeDomainEnum;
 
 public interface AuthorizationAppService extends ApplicationService {
 
+    /** 确保资源已授权。 */
     void ensureResourceGranted(String userId, String resourceId);
 
+    /** 判断资源是否已授权。 */
     boolean isResourceGranted(String userId, String resourceId);
 
     /**
@@ -28,8 +30,10 @@ public interface AuthorizationAppService extends ApplicationService {
      */
     DataScopeFilterAppDto resolveDataScopeFilter(String userId, String resourceId);
 
+    /** 确保用户数据范围。 */
     void ensureUserScope(String operatorId, String targetUserId, String resourceId);
 
+    /** 解析资源访问权限。 */
     ResourceAccessAppDto resolveResourceAccess(String userId, String resourceId);
 
 }

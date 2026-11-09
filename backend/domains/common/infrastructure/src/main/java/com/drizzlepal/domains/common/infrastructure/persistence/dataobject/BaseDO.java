@@ -37,42 +37,52 @@ public abstract class BaseDO implements InfrastructureDataObject {
      */
     private LocalDateTime deletedAt;
 
+    /** 获取主键 ID。 */
     public String getId() {
         return id;
     }
 
+    /** 设置主键 ID。 */
     public void setId(String id) {
         this.id = id;
     }
 
+    /** 获取软删除标记。 */
     public Boolean getDeleted() {
         return deleted;
     }
 
+    /** 设置软删除标记。 */
     public void setDeleted(Boolean deleted) {
         this.deleted = deleted;
     }
 
+    /** 获取创建时间。 */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
+    /** 设置创建时间。 */
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
 
+    /** 获取更新时间。 */
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
 
+    /** 设置更新时间。 */
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }
 
+    /** 获取删除时间。 */
     public LocalDateTime getDeletedAt() {
         return deletedAt;
     }
 
+    /** 设置删除时间。 */
     public void setDeletedAt(LocalDateTime deletedAt) {
         this.deletedAt = deletedAt;
     }

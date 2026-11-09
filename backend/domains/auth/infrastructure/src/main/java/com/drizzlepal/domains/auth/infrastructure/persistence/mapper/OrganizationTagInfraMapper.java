@@ -16,18 +16,22 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.Organiz
 @Mapper
 public interface OrganizationTagInfraMapper extends InfrastructureMapper<OrganizationTagRelationInfraDataObj> {
 
+    /** 插入记录。 */
     @Insert("""
             insert into organization_tag(organization_id, tag_id, created_at)
             values (#{relation.organizationId}, #{relation.tagId}, #{relation.createdAt})
             """)
     int insert(@Param("relation") OrganizationTagRelationInfraDataObj relation);
+    /** 按组织ID删除。 */
 
     @Delete("delete from organization_tag where organization_id = #{organizationId}")
     int deleteByOrganizationId(@Param("organizationId") String organizationId);
+    /** 按组织ID查询标签ID列表。 */
 
     @Select("select tag_id from organization_tag where organization_id = #{organizationId} order by created_at")
     List<String> selectTagIdsByOrganizationId(@Param("organizationId") String organizationId);
 
+    /** 按标签ID列表查询组织ID列表。 */
     @Select("""
             <script>
             select distinct organization_id from organization_tag where tag_id in
@@ -35,9 +39,11 @@ public interface OrganizationTagInfraMapper extends InfrastructureMapper<Organiz
             </script>
             """)
     List<String> selectOrganizationIdsByTagIds(@Param("tagIds") List<String> tagIds);
+    /** 按标签ID统计数量。 */
 
     @Select("select count(*) from organization_tag where tag_id = #{tagId}")
     long countByTagId(@Param("tagId") String tagId);
+    /** 重映射标签ID。 */
 
     @Update("update organization_tag set tag_id = #{toTagId} where tag_id = #{fromTagId}")
     int remapTagId(@Param("fromTagId") String fromTagId, @Param("toTagId") String toTagId);

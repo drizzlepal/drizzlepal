@@ -20,6 +20,7 @@ public class ShiftGenerateInfraResult implements InfrastructureResponse {
         this.created = created;
     }
 
+    /** 获取本次实际生成数量。 */
     public int getCreated() {
         return created;
     }

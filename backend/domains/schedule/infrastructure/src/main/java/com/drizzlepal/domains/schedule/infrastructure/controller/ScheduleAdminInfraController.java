@@ -55,6 +55,7 @@ public class ScheduleAdminInfraController implements InfrastructureController {
         this.scheduleAdminService = scheduleAdminService;
         this.tokenContextProvider = tokenContextProvider;
     }
+    /** 按ID查询。 */
 
     @Operation(summary = "查询日程详情")
     @TraceLog

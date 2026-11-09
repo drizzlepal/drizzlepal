@@ -79,6 +79,7 @@ public class ToolAdminInfraController implements InfrastructureController {
                 request.getTagIds());
         return ResponseEntity.ok(toResponse(toolAdminService.update(command, currentOperatorId())));
     }
+    /** 按ID查询。 */
 
     @Operation(summary = "查询工具详情")
     @TraceLog

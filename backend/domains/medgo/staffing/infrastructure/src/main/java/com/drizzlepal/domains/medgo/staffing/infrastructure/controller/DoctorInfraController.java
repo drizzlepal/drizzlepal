@@ -14,7 +14,6 @@ import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureCon
 import com.drizzlepal.domains.medgo.staffing.application.dto.DoctorAppDto;
 import com.drizzlepal.domains.medgo.staffing.application.service.StaffingQueryAppService;
 import com.drizzlepal.domains.medgo.staffing.domain.model.enums.DoctorTitleDomainEnum;
-import com.drizzlepal.domains.medgo.staffing.domain.repository.StaffingRepositoryDomainRepository;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.controller.response.DoctorInfraResult;
 import com.drizzlepal.domains.medgo.staffing.infrastructure.controller.response.PageInfraResult;
 
@@ -60,6 +59,7 @@ public class DoctorInfraController implements InfrastructureController {
         return ResponseEntity.ok(new PageInfraResult<>(result.getRecords().stream().map(this::toResponse).toList(),
                 result.getTotal(), result.getPage(), result.getSize()));
     }
+    /** 按ID查询。 */
 
     @Operation(summary = "查询医生详情")
     @TraceLog

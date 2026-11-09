@@ -45,6 +45,7 @@ public class ResourceInfraResult implements InfrastructureResponse {
     @Schema(description = "唯一标签ID（最多一个，来自 tag 域）")
     private String tagId;
 
+    /** 构造ResourceInfraResult。 */
     public ResourceInfraResult() {}
 
     /**
@@ -82,74 +83,92 @@ public class ResourceInfraResult implements InfrastructureResponse {
         this.tagId = tagId;
     }
 
+    /** 获取资源编码。 */
     public String getId() {
         return id;
     }
 
+    /** 设置资源编码。 */
     public void setId(String id) {
         this.id = id;
     }
 
+    /** 获取资源类型。 */
     public String getType() {
         return type;
     }
 
+    /** 设置资源类型。 */
     public void setType(String type) {
         this.type = type;
     }
 
+    /** 获取资源名称。 */
     public String getName() {
         return name;
     }
 
+    /** 设置资源名称。 */
     public void setName(String name) {
         this.name = name;
     }
 
+    /** 获取创建人。 */
     public String getCreatedBy() {
         return createdBy;
     }
 
+    /** 设置创建人。 */
     public void setCreatedBy(String createdBy) {
         this.createdBy = createdBy;
     }
 
+    /** 获取更新人。 */
     public String getUpdatedBy() {
         return updatedBy;
     }
 
+    /** 设置更新人。 */
     public void setUpdatedBy(String updatedBy) {
         this.updatedBy = updatedBy;
     }
 
+    /** 获取创建时间。 */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
+    /** 设置创建时间。 */
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
 
+    /** 获取更新时间。 */
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
 
+    /** 设置更新时间。 */
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }
 
+    /** 是否是否系统内置。 */
     public boolean isBuiltIn() {
         return builtIn;
     }
 
+    /** 设置是否系统内置。 */
     public void setBuiltIn(boolean builtIn) {
         this.builtIn = builtIn;
     }
 
+    /** 获取唯一标签ID（最多一个，来自 tag 域）。 */
     public String getTagId() {
         return tagId;
     }
 
+    /** 设置唯一标签ID（最多一个，来自 tag 域）。 */
     public void setTagId(String tagId) {
         this.tagId = tagId;
     }

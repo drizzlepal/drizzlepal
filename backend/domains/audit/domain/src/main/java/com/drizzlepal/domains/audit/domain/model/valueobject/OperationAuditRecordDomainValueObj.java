@@ -113,74 +113,92 @@ public class OperationAuditRecordDomainValueObj implements DomainValueObject {
         this.costMs = costMs;
     }
 
+    /** 获取操作审计记录 ID。 */
     public String getId() {
         return id;
     }
 
+    /** 获取链路 ID。 */
     public String getTraceId() {
         return traceId;
     }
 
+    /** 获取操作发生时间。 */
     public LocalDateTime getOccurredAt() {
         return occurredAt;
     }
 
+    /** 获取操作用户 ID。 */
     public String getUserId() {
         return userId;
     }
 
+    /** 获取操作用户名。 */
     public String getUsername() {
         return username;
     }
 
+    /** 获取操作所属模块。 */
     public String getModule() {
         return module;
     }
 
+    /** 获取操作动作。 */
     public String getAction() {
         return action;
     }
 
+    /** 获取请求 HTTP 方法。 */
     public String getMethod() {
         return method;
     }
 
+    /** 获取请求路径。 */
     public String getPath() {
         return path;
     }
 
+    /** 获取目标资源类型。 */
     public String getTargetType() {
         return targetType;
     }
 
+    /** 获取目标资源 ID。 */
     public String getTargetId() {
         return targetId;
     }
 
+    /** 获取请求参数脱敏摘要。 */
     public String getParamsDigest() {
         return paramsDigest;
     }
 
+    /** 获取操作结果。 */
     public String getResult() {
         return result;
     }
 
+    /** 获取错误码，失败时填充。 */
     public String getErrorCode() {
         return errorCode;
     }
 
+    /** 获取客户端 IP。 */
     public String getClientIp() {
         return clientIp;
     }
 
+    /** 获取用户代理字符串。 */
     public String getUserAgent() {
         return userAgent;
     }
 
+    /** 获取设备 ID。 */
     public String getDeviceId() {
         return deviceId;
     }
 
+    /** 获取耗时（毫秒）。 */
     public int getCostMs() {
         return costMs;
     }

@@ -102,46 +102,57 @@ public class UserAppDto implements ApplicationDto {
         this.builtIn = builtIn;
     }
 
+    /** 获取用户ID。 */
     public String getId() {
         return id;
     }
 
+    /** 获取用户名。 */
     public String getUsername() {
         return username;
     }
 
+    /** 获取邮箱。 */
     public String getEmail() {
         return email;
     }
 
+    /** 获取手机号。 */
     public String getMobile() {
         return mobile;
     }
 
+    /** 获取用户状态。 */
     public String getStatus() {
         return status;
     }
 
+    /** 获取角色ID集合。 */
     public Set<String> getRoleIds() {
         return roleIds;
     }
 
+    /** 获取创建时间。 */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
+    /** 获取更新时间。 */
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
 
+    /** 获取创建人。 */
     public String getCreatedBy() {
         return createdBy;
     }
 
+    /** 获取更新人。 */
     public String getUpdatedBy() {
         return updatedBy;
     }
 
+    /** 是否内建。 */
     public boolean isBuiltIn() {
         return builtIn;
     }

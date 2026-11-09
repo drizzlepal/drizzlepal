@@ -36,18 +36,22 @@ public class UpdateTemplateAppDto implements ApplicationDto {
         this.layout = layout;
     }
 
+    /** 获取模板 ID。 */
     public String getId() {
         return id;
     }
 
+    /** 获取模板名称。 */
     public String getName() {
         return name;
     }
 
+    /** 获取模板描述。 */
     public String getDescription() {
         return description;
     }
 
+    /** 获取布局 JSON 字符串。 */
     public String getLayout() {
         return layout;
     }

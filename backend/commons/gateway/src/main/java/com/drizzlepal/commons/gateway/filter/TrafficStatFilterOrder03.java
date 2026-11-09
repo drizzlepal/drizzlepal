@@ -24,6 +24,7 @@ public class TrafficStatFilterOrder03 implements Filter {
      */
     private final TrafficStatisticsService statisticsService;
 
+    /** 构造流量统计过滤器。 */
     public TrafficStatFilterOrder03(TrafficStatisticsService statisticsService) {
         this.statisticsService = statisticsService;
     }

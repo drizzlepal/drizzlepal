@@ -13,12 +13,15 @@ import com.drizzlepal.domains.auth.infrastructure.persistence.dataobject.UserOrg
 
 public interface UserOrganizationInfraMapper extends InfrastructureMapper<UserOrganizationRelationInfraDataObj> {
 
+    /** 插入记录。 */
     @Insert("INSERT INTO user_organizations (user_id, organization_id, is_primary, created_at) "
             + "VALUES (#{userId}, #{organizationId}, #{isPrimary}, #{createdAt})")
     int insert(UserOrganizationRelationInfraDataObj relation);
+    /** 按用户ID删除。 */
 
     @Delete("DELETE FROM user_organizations WHERE user_id = #{userId}")
     void deleteByUserId(@Param("userId") String userId);
+    /** 按用户ID查询组织ID列表。 */
 
     @Select("SELECT organization_id FROM user_organizations WHERE user_id = #{userId} ORDER BY is_primary DESC")
     List<String> selectOrganizationIdsByUserId(@Param("userId") String userId);

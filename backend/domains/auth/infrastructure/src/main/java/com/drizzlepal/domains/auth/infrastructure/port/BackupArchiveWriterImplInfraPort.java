@@ -28,6 +28,7 @@ public final class BackupArchiveWriterImplInfraPort implements BackupArchiveWrit
     /** 对象条目前缀。 */
     private static final String OBJECT_ENTRY_PREFIX = "objects/";
 
+    /** 构造备份 zip 写出器（纯静态工具）：结构为 manifest.json + sql/&lt;schema&gt;/&lt;table&gt;.sql +objects/&lt;bucket&gt;/&lt;objectKey&gt;；脚本条目顺序即导入执行顺序（父表在前），对象条目跟在脚本之后；条目名做安全校验与清洗，防 Zip Slip。 */
     public BackupArchiveWriterImplInfraPort() {}
 
     @Override

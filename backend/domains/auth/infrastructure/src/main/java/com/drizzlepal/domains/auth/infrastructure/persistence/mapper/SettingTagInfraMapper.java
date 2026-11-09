@@ -16,6 +16,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.mapper.Infrastru
 @Mapper
 public interface SettingTagInfraMapper extends InfrastructureMapper<Object> {
 
+    /** 插入设置项-标签关联。 */
     @Insert("""
             insert into setting_tag (setting_id, tag_id, created_at)
             values (#{settingId}, #{tagId}, #{createdAt})
@@ -23,18 +24,23 @@ public interface SettingTagInfraMapper extends InfrastructureMapper<Object> {
     int insert(@Param("settingId") String settingId, @Param("tagId") String tagId,
             @Param("createdAt") LocalDateTime createdAt);
 
+    /** 按设置ID删除关联。 */
     @Delete("delete from setting_tag where setting_id = #{settingId}")
     int deleteBySettingId(@Param("settingId") String settingId);
 
+    /** 按设置ID查询标签ID列表。 */
     @Select("select tag_id from setting_tag where setting_id = #{settingId} order by created_at")
     List<String> selectTagIdsBySettingId(@Param("settingId") String settingId);
 
+    /** 按标签ID查询设置ID列表。 */
     @Select("select setting_id from setting_tag where tag_id = #{tagId} order by created_at")
     List<String> selectSettingIdsByTagId(@Param("tagId") String tagId);
 
+    /** 按标签ID统计数量。 */
     @Select("select count(*) from setting_tag where tag_id = #{tagId}")
     long countByTagId(@Param("tagId") String tagId);
 
+    /** 重映射标签ID。 */
     @Update("update setting_tag set tag_id = #{toTagId} where tag_id = #{fromTagId}")
     int remapTagId(@Param("fromTagId") String fromTagId, @Param("toTagId") String toTagId);
 

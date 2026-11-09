@@ -100,138 +100,172 @@ public class LoginLogInfraDataObj implements InfrastructureDataObject {
      */
     private LocalDateTime createdAt;
 
+    /** 获取主键ID。 */
     public String getId() {
         return id;
     }
 
+    /** 设置主键ID。 */
     public void setId(String id) {
         this.id = id;
     }
 
+    /** 获取链路追踪标识。 */
     public String getTraceId() {
         return traceId;
     }
 
+    /** 设置链路追踪标识。 */
     public void setTraceId(String traceId) {
         this.traceId = traceId;
     }
 
+    /** 获取事件发生时间。 */
     public LocalDateTime getOccurredAt() {
         return occurredAt;
     }
 
+    /** 设置事件发生时间。 */
     public void setOccurredAt(LocalDateTime occurredAt) {
         this.occurredAt = occurredAt;
     }
 
+    /** 获取事件类型（登录/登出/刷新等）。 */
     public String getEvent() {
         return event;
     }
 
+    /** 设置事件类型（登录/登出/刷新等）。 */
     public void setEvent(String event) {
         this.event = event;
     }
 
+    /** 获取登录标识（手机号/邮箱/用户名等）。 */
     public String getIdentifier() {
         return identifier;
     }
 
+    /** 设置登录标识（手机号/邮箱/用户名等）。 */
     public void setIdentifier(String identifier) {
         this.identifier = identifier;
     }
 
+    /** 获取用户编码。 */
     public String getUserId() {
         return userId;
     }
 
+    /** 设置用户编码。 */
     public void setUserId(String userId) {
         this.userId = userId;
     }
 
+    /** 获取用户名。 */
     public String getUsername() {
         return username;
     }
 
+    /** 设置用户名。 */
     public void setUsername(String username) {
         this.username = username;
     }
 
+    /** 获取会话编码。 */
     public String getSessionId() {
         return sessionId;
     }
 
+    /** 设置会话编码。 */
     public void setSessionId(String sessionId) {
         this.sessionId = sessionId;
     }
 
+    /** 获取终端类型（Web/App等）。 */
     public String getTerminal() {
         return terminal;
     }
 
+    /** 设置终端类型（Web/App等）。 */
     public void setTerminal(String terminal) {
         this.terminal = terminal;
     }
 
+    /** 获取设备编码。 */
     public String getDeviceId() {
         return deviceId;
     }
 
+    /** 设置设备编码。 */
     public void setDeviceId(String deviceId) {
         this.deviceId = deviceId;
     }
 
+    /** 获取客户端IP。 */
     public String getClientIp() {
         return clientIp;
     }
 
+    /** 设置客户端IP。 */
     public void setClientIp(String clientIp) {
         this.clientIp = clientIp;
     }
 
+    /** 获取国家。 */
     public String getCountry() {
         return country;
     }
 
+    /** 设置国家。 */
     public void setCountry(String country) {
         this.country = country;
     }
 
+    /** 获取省份。 */
     public String getProvince() {
         return province;
     }
 
+    /** 设置省份。 */
     public void setProvince(String province) {
         this.province = province;
     }
 
+    /** 获取城市。 */
     public String getCity() {
         return city;
     }
 
+    /** 设置城市。 */
     public void setCity(String city) {
         this.city = city;
     }
 
+    /** 获取用户代理字符串。 */
     public String getUserAgent() {
         return userAgent;
     }
 
+    /** 设置用户代理字符串。 */
     public void setUserAgent(String userAgent) {
         this.userAgent = userAgent;
     }
 
+    /** 获取失败原因。 */
     public String getFailReason() {
         return failReason;
     }
 
+    /** 设置失败原因。 */
     public void setFailReason(String failReason) {
         this.failReason = failReason;
     }
 
+    /** 获取创建时间。 */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
+    /** 设置创建时间。 */
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }

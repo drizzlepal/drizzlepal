@@ -91,66 +91,82 @@ public class ResumeDomainAggregate extends AbstractAuditableAggregate {
         this.projectIds = normalizeIds(projectIds);
     }
 
+    /** 获取简历标识。 */
     public ResumeIdDomainValueObj getId() {
         return id;
     }
 
+    /** 获取归属用户标识。 */
     public String getOwnerId() {
         return ownerId;
     }
 
+    /** 获取简历名称。 */
     public String getName() {
         return name;
     }
 
+    /** 设置简历名称。 */
     public void setName(String name) {
         this.name = requireText(name, "简历名称不能为空");
     }
 
+    /** 获取目标岗位。 */
     public String getTargetPosition() {
         return targetPosition;
     }
 
+    /** 设置目标岗位。 */
     public void setTargetPosition(String targetPosition) {
         this.targetPosition = targetPosition;
     }
 
+    /** 获取简历状态。 */
     public ResumeStatusDomainEnum getStatus() {
         return status;
     }
 
+    /** 设置简历状态。 */
     public void setStatus(ResumeStatusDomainEnum status) {
         this.status = status == null ? ResumeStatusDomainEnum.DRAFT : status;
     }
 
+    /** 获取模板标识。 */
     public String getTemplateId() {
         return templateId;
     }
 
+    /** 设置模板标识。 */
     public void setTemplateId(String templateId) {
         this.templateId = templateId;
     }
 
+    /** 获取个人档案 JSON 字符串。 */
     public String getProfileJson() {
         return profileJson;
     }
 
+    /** 设置个人档案 JSON 字符串。 */
     public void setProfileJson(String profileJson) {
         this.profileJson = profileJson;
     }
 
+    /** 获取技能标识列表。 */
     public List<String> getSkillIds() {
         return skillIds;
     }
 
+    /** 设置技能标识列表。 */
     public void setSkillIds(List<String> skillIds) {
         this.skillIds = normalizeIds(skillIds);
     }
 
+    /** 获取项目经历标识列表。 */
     public List<String> getProjectIds() {
         return projectIds;
     }
 
+    /** 设置项目经历标识列表。 */
     public void setProjectIds(List<String> projectIds) {
         this.projectIds = normalizeIds(projectIds);
     }

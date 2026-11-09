@@ -21,6 +21,7 @@ public class AuthDomainAppService implements ApplicationService {
      */
     private final DomainLogger domainLogger;
 
+    /** 构造AuthDomainAppService。 */
     public AuthDomainAppService(DomainLogger domainLogger) {
         this.domainLogger = domainLogger;
     }

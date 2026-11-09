@@ -93,42 +93,52 @@ public final class ContentIndexEntryDomainValueObj extends AbstractDomainValueOb
         this.updatedAt = updatedAt;
     }
 
+    /** 获取内容标识。 */
     public String getContentId() {
         return contentId;
     }
 
+    /** 获取归属用户标识。 */
     public String getOwnerId() {
         return ownerId;
     }
 
+    /** 获取内容类型。 */
     public String getType() {
         return type;
     }
 
+    /** 获取标题。 */
     public String getTitle() {
         return title;
     }
 
+    /** 获取摘要。 */
     public String getSummary() {
         return summary;
     }
 
+    /** 获取正文。 */
     public String getBody() {
         return body;
     }
 
+    /** 获取附件提取文本。 */
     public String getAttachmentText() {
         return attachmentText;
     }
 
+    /** 获取内容状态。 */
     public String getStatus() {
         return status;
     }
 
+    /** 获取可见性。 */
     public String getVisibility() {
         return visibility;
     }
 
+    /** 获取最后更新时间戳。 */
     public long getUpdatedAt() {
         return updatedAt;
     }

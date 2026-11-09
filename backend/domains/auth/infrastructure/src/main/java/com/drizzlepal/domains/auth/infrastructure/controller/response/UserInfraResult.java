@@ -54,6 +54,7 @@ public class UserInfraResult implements InfrastructureResponse {
     @Schema(description = "是否系统内置")
     private boolean builtIn;
 
+    /** 构造UserInfraResult。 */
     public UserInfraResult() {}
 
     /**
@@ -97,90 +98,112 @@ public class UserInfraResult implements InfrastructureResponse {
         this.builtIn = builtIn;
     }
 
+    /** 获取用户编码。 */
     public String getId() {
         return id;
     }
 
+    /** 设置用户编码。 */
     public void setId(String id) {
         this.id = id;
     }
 
+    /** 获取用户名。 */
     public String getUsername() {
         return username;
     }
 
+    /** 设置用户名。 */
     public void setUsername(String username) {
         this.username = username;
     }
 
+    /** 获取邮箱。 */
     public String getEmail() {
         return email;
     }
 
+    /** 设置邮箱。 */
     public void setEmail(String email) {
         this.email = email;
     }
 
+    /** 获取手机号。 */
     public String getMobile() {
         return mobile;
     }
 
+    /** 设置手机号。 */
     public void setMobile(String mobile) {
         this.mobile = mobile;
     }
 
+    /** 获取状态。 */
     public String getStatus() {
         return status;
     }
 
+    /** 设置状态。 */
     public void setStatus(String status) {
         this.status = status;
     }
 
+    /** 获取角色编码集合。 */
     public Set<String> getRoleIds() {
         return roleIds;
     }
 
+    /** 设置角色编码集合。 */
     public void setRoleIds(Set<String> roleIds) {
         this.roleIds = roleIds;
     }
 
+    /** 获取创建人。 */
     public String getCreatedBy() {
         return createdBy;
     }
 
+    /** 设置创建人。 */
     public void setCreatedBy(String createdBy) {
         this.createdBy = createdBy;
     }
 
+    /** 获取更新人。 */
     public String getUpdatedBy() {
         return updatedBy;
     }
 
+    /** 设置更新人。 */
     public void setUpdatedBy(String updatedBy) {
         this.updatedBy = updatedBy;
     }
 
+    /** 获取创建时间。 */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
+    /** 设置创建时间。 */
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
 
+    /** 获取更新时间。 */
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
 
+    /** 设置更新时间。 */
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }
 
+    /** 是否是否系统内置。 */
     public boolean isBuiltIn() {
         return builtIn;
     }
 
+    /** 设置是否系统内置。 */
     public void setBuiltIn(boolean builtIn) {
         this.builtIn = builtIn;
     }

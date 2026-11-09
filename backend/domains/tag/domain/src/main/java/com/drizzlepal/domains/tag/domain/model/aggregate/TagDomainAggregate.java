@@ -84,10 +84,12 @@ public class TagDomainAggregate extends AbstractAuditableAggregate {
         }
     }
 
+    /** 获取标签标识。 */
     public TagIdDomainValueObj getId() {
         return id;
     }
 
+    /** 获取标签名。 */
     public String getName() {
         return name;
     }
@@ -102,6 +104,7 @@ public class TagDomainAggregate extends AbstractAuditableAggregate {
         this.name = name;
     }
 
+    /** 获取 URL 友好标识。 */
     public String getSlug() {
         return slug;
     }
@@ -116,6 +119,7 @@ public class TagDomainAggregate extends AbstractAuditableAggregate {
         this.slug = slug;
     }
 
+    /** 获取颜色。 */
     public String getColor() {
         return color;
     }
@@ -130,6 +134,7 @@ public class TagDomainAggregate extends AbstractAuditableAggregate {
         this.color = color;
     }
 
+    /** 获取描述。 */
     public String getDescription() {
         return description;
     }
@@ -144,6 +149,7 @@ public class TagDomainAggregate extends AbstractAuditableAggregate {
         this.description = description;
     }
 
+    /** 是否系统内置。 */
     public boolean isBuiltIn() {
         return builtIn;
     }
@@ -282,6 +288,7 @@ public class TagDomainAggregate extends AbstractAuditableAggregate {
         }
     }
 
+    /** 获取使用次数。 */
     public int getUsageCount() {
         return usageCount;
     }

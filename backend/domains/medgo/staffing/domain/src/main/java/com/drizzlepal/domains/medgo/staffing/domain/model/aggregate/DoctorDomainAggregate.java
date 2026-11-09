@@ -81,46 +81,57 @@ public class DoctorDomainAggregate extends AbstractAuditableAggregate {
         this.studioId = studioId;
     }
 
+    /** 获取医生标识。 */
     public DoctorIdDomainValueObj getId() {
         return id;
     }
 
+    /** 获取科室标识。 */
     public String getDeptId() {
         return deptId;
     }
 
+    /** 获取医生姓名。 */
     public String getName() {
         return name;
     }
 
+    /** 获取医生职称。 */
     public DoctorTitleDomainEnum getTitle() {
         return title;
     }
 
+    /** 获取擅长技能列表。 */
     public List<String> getSkills() {
         return skills;
     }
 
+    /** 获取医生简介。 */
     public String getIntro() {
         return intro;
     }
 
+    /** 获取头像地址。 */
     public String getAvatar() {
         return avatar;
     }
 
+    /** 获取医生评分。 */
     public BigDecimal getRating() {
         return rating;
     }
 
+    /** 获取浏览次数。 */
     public int getBrowseCount() {
         return browseCount;
     }
 
+    /** 是否接诊。 */
     public boolean isAccepting() {
         return accepting;
     }
 
+    /** 获取名医工作室标识。 */
     public String getStudioId() {
         return studioId;
     }

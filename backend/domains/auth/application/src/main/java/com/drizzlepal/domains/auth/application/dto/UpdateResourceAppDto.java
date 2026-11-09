@@ -43,18 +43,22 @@ public class UpdateResourceAppDto implements ApplicationDto {
         this.tagId = tagId;
     }
 
+    /** 获取资源ID。 */
     public String getId() {
         return id;
     }
 
+    /** 获取资源类型。 */
     public String getType() {
         return type;
     }
 
+    /** 获取资源名称。 */
     public String getName() {
         return name;
     }
 
+    /** 获取关联标签ID。 */
     public String getTagId() {
         return tagId;
     }

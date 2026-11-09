@@ -123,54 +123,67 @@ public class ResourceAccessRpcApiResult implements RpcApiResult {
         this.resourceTypeBlacklist = resourceTypeBlacklist;
     }
 
+    /** 是否已授权访问。 */
     public boolean isGranted() {
         return granted;
     }
 
+    /** 是否已配置数据范围策略。 */
     public boolean isScopeConfigured() {
         return scopeConfigured;
     }
 
+    /** 是否仅允许访问自有数据。 */
     public boolean isSelfOnly() {
         return selfOnly;
     }
 
+    /** 获取标签类别白名单。 */
     public List<String> getCategoryWhitelist() {
         return categoryWhitelist;
     }
 
+    /** 获取标签类别黑名单。 */
     public List<String> getCategoryBlacklist() {
         return categoryBlacklist;
     }
 
+    /** 获取标签白名单。 */
     public List<String> getTagWhitelist() {
         return tagWhitelist;
     }
 
+    /** 获取标签黑名单。 */
     public List<String> getTagBlacklist() {
         return tagBlacklist;
     }
 
+    /** 获取组织白名单。 */
     public List<String> getOrganizationWhitelist() {
         return organizationWhitelist;
     }
 
+    /** 获取组织黑名单。 */
     public List<String> getOrganizationBlacklist() {
         return organizationBlacklist;
     }
 
+    /** 获取所有者白名单。 */
     public List<String> getOwnerWhitelist() {
         return ownerWhitelist;
     }
 
+    /** 获取所有者黑名单。 */
     public List<String> getOwnerBlacklist() {
         return ownerBlacklist;
     }
 
+    /** 获取资源类型白名单。 */
     public List<String> getResourceTypeWhitelist() {
         return resourceTypeWhitelist;
     }
 
+    /** 获取资源类型黑名单。 */
     public List<String> getResourceTypeBlacklist() {
         return resourceTypeBlacklist;
     }

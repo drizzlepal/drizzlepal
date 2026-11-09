@@ -18,10 +18,13 @@ public interface ShiftAdminAppService extends ApplicationService {
     PageResult<ShiftAppDto> page(String doctorId, String deptId, LocalDate dateFrom, LocalDate dateTo, int page,
             int size);
 
+    /** 更新排班。 */
     ShiftAppDto update(UpdateShiftAppDto command);
 
+    /** 停诊排班。 */
     ShiftAppDto close(String shiftId);
 
+    /** 开放排班。 */
     ShiftAppDto open(String shiftId);
 
 }

@@ -12,10 +12,21 @@ public class IllegalStateTransitionException extends DomainException {
 
     private static final long serialVersionUID = 1L;
 
+    /**
+     * 构造非法状态迁移异常。
+     *
+     * @param message 异常消息
+     */
     public IllegalStateTransitionException(String message) {
         super(message);
     }
 
+    /**
+     * 构造非法状态迁移异常。
+     *
+     * @param message 异常消息
+     * @param cause   根因异常
+     */
     public IllegalStateTransitionException(String message, Throwable cause) {
         super(message, cause);
     }

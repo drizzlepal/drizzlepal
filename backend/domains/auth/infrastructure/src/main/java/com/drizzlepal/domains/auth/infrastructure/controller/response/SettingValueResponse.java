@@ -53,6 +53,7 @@ public class SettingValueResponse implements InfrastructureResponse {
      */
     LocalDateTime updatedAt;
 
+    /** 转换构造实例。 */
     public static SettingValueResponse from(SettingAppDto result) {
         return new SettingValueResponse(result.getCode(), null, null, null, result.getCreatedBy(),
                 result.getUpdatedBy(), result.getCreatedAt(), result.getUpdatedAt());

@@ -44,18 +44,22 @@ public class CommentPageAppDto implements ApplicationDto {
         this.size = size;
     }
 
+    /** 获取目标资源类型。 */
     public String getTargetType() {
         return targetType;
     }
 
+    /** 获取目标资源主键 ID。 */
     public String getTargetId() {
         return targetId;
     }
 
+    /** 获取页码，从 1 开始。 */
     public int getPage() {
         return page;
     }
 
+    /** 获取每页大小。 */
     public int getSize() {
         return size;
     }

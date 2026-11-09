@@ -9,10 +9,12 @@ public class LogoutAppDto implements ApplicationDto {
      */
     private final String sessionId;
 
+    /** 构造登出命令。 */
     public LogoutAppDto(String sessionId) {
         this.sessionId = sessionId;
     }
 
+    /** 获取会话ID。 */
     public String getSessionId() {
         return sessionId;
     }

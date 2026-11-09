@@ -23,6 +23,7 @@ public final class SettingIdDomainValueObj implements DomainValueObject {
         this.value = value.trim();
     }
 
+    /** 获取设置项 ID 值。 */
     public String getValue() {
         return value;
     }

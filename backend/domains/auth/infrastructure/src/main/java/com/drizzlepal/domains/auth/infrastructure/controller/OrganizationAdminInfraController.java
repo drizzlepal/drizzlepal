@@ -46,6 +46,7 @@ public class OrganizationAdminInfraController implements InfrastructureControlle
     /** 令牌上下文提供者（用于审计操作人）。 */
     private final TokenContextProvider tokenContextProvider;
 
+    /** 构造OrganizationAdminInfraController。 */
     public OrganizationAdminInfraController(OrganizationAppService organizationAdminService,
             TokenContextProvider tokenContextProvider) {
         this.organizationAdminService = organizationAdminService;
@@ -153,6 +154,7 @@ public class OrganizationAdminInfraController implements InfrastructureControlle
         organizationAdminService.delete(id, currentUserId());
         return ResponseEntity.noContent().build();
     }
+    /** 启用。 */
 
     @Operation(summary = "启用组织")
     @TraceLog
@@ -161,6 +163,7 @@ public class OrganizationAdminInfraController implements InfrastructureControlle
 
         return ResponseEntity.ok(toResponse(organizationAdminService.activate(id, currentUserId())));
     }
+    /** 禁用。 */
 
     @Operation(summary = "停用组织")
     @TraceLog

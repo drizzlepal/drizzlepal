@@ -63,6 +63,7 @@ public class PortExecutionExceptionDomainException extends DomainException {
         this.details = cause != null ? cause.getMessage() : null;
     }
 
+    /** 获取异常详情。 */
     public String getDetails() {
         return details;
     }

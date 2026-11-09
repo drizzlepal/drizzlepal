@@ -38,14 +38,17 @@ public class AuthTokenPolicyAppModel extends AbstractDomainValueObject implement
         this.sessionTtl = sessionTtl;
     }
 
+    /** 获取访问令牌有效期。 */
     public Duration getAccessTokenTtl() {
         return accessTokenTtl;
     }
 
+    /** 获取刷新令牌有效期。 */
     public Duration getRefreshTokenTtl() {
         return refreshTokenTtl;
     }
 
+    /** 获取会话有效期。 */
     public Duration getSessionTtl() {
         return sessionTtl;
     }

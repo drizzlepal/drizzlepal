@@ -95,42 +95,52 @@ public class ProjectInfraResult implements InfrastructureResponse {
         this.createdAt = createdAt;
     }
 
+    /** 获取项目经历 ID。 */
     public String getId() {
         return id;
     }
 
+    /** 获取项目名称。 */
     public String getName() {
         return name;
     }
 
+    /** 获取所属组织。 */
     public String getOrganization() {
         return organization;
     }
 
+    /** 获取担任角色。 */
     public String getRole() {
         return role;
     }
 
+    /** 获取开始时间（yyyy-MM）。 */
     public String getStartDate() {
         return startDate;
     }
 
+    /** 获取结束时间（yyyy-MM，可空表示至今）。 */
     public String getEndDate() {
         return endDate;
     }
 
+    /** 获取技术栈。 */
     public String getTechStack() {
         return techStack;
     }
 
+    /** 获取亮点。 */
     public String getHighlights() {
         return highlights;
     }
 
+    /** 获取描述。 */
     public String getDescription() {
         return description;
     }
 
+    /** 获取创建时间。 */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }

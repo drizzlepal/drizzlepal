@@ -13,8 +13,20 @@ import com.drizzlepal.domains.auth.api.result.UserBriefRpcApiResult;
 
 public interface AuthRpcApi extends RpcApi {
 
+    /**
+     * 获取认证信息。
+     *
+     * @param command 查询命令
+     * @return 认证信息结果
+     */
     AuthenticationInfoRpcApiResult getAuthenticationInfo(GetAuthenticationInfoRpcApiCommand command);
 
+    /**
+     * 解析资源访问权限。
+     *
+     * @param command 查询命令
+     * @return 资源访问结果
+     */
     ResourceAccessRpcApiResult resolveResourceAccess(ResolveResourceAccessRpcApiCommand command);
 
     /**

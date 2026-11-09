@@ -43,6 +43,7 @@ public class AuthInfraController implements InfrastructureController {
     /** JWT 令牌编解码器。 */
     private final TokenCodec tokenCodec;
 
+    /** 构造AuthInfraController。 */
     public AuthInfraController(AuthAppService authApplicationService, TokenCodec tokenCodec) {
         this.authApplicationService = authApplicationService;
         this.tokenCodec = tokenCodec;

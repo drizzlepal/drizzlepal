@@ -20,6 +20,7 @@ public class RegistrationRefundInfraResult implements InfrastructureResponse {
         this.refunded = refunded;
     }
 
+    /** 获取退号单数。 */
     public int getRefunded() {
         return refunded;
     }

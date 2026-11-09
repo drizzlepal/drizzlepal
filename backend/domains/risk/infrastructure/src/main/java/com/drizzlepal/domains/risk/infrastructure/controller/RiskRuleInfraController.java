@@ -40,6 +40,7 @@ public class RiskRuleInfraController implements InfrastructureController {
      */
     private final TokenContextProvider tokenContextProvider;
 
+    /** 构造风控规则管理控制器：规则 CRUD、启停、删除、分页查询与统计（只读/写）。 */
     public RiskRuleInfraController(RiskAppService riskAdminService, TokenContextProvider tokenContextProvider) {
         this.riskAdminService = riskAdminService;
         this.tokenContextProvider = tokenContextProvider;
@@ -74,6 +75,7 @@ public class RiskRuleInfraController implements InfrastructureController {
         return ResponseEntity.ok(toResponse(rule));
     }
 
+    /** 启用规则。 */
     @Operation(summary = "启用风控规则")
     @TraceLog
     @PutMapping("/{id}/enable")
@@ -82,6 +84,7 @@ public class RiskRuleInfraController implements InfrastructureController {
         return ResponseEntity.ok().build();
     }
 
+    /** 禁用规则。 */
     @Operation(summary = "停用风控规则")
     @TraceLog
     @PutMapping("/{id}/disable")
@@ -90,6 +93,7 @@ public class RiskRuleInfraController implements InfrastructureController {
         return ResponseEntity.ok().build();
     }
 
+    /** 删除规则。 */
     @Operation(summary = "删除风控规则")
     @TraceLog
     @DeleteMapping("/{id}")

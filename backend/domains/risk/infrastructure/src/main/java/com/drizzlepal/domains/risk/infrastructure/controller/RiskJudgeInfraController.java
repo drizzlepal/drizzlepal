@@ -30,6 +30,7 @@ public class RiskJudgeInfraController implements InfrastructureController {
      */
     private final RiskJudgeAppService riskJudgeService;
 
+    /** 构造风险判定控制器：业务域调用进行风控判定，CHALLENGE 决策时返回 captchaId，前端弹出图形验证码。 */
     public RiskJudgeInfraController(RiskJudgeAppService riskJudgeService) {
         this.riskJudgeService = riskJudgeService;
     }

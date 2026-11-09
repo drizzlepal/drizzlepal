@@ -74,30 +74,37 @@ public class DataScopeFilterAppDto implements ApplicationDto {
                 : new LinkedHashSet<>(resourceTypeBlacklist);
     }
 
+    /** 构造不限制数据范围的过滤器。 */
     public static DataScopeFilterAppDto allowAll() {
         return new DataScopeFilterAppDto(false, Set.of(), Set.of(), Set.of(), Set.of(), Set.of());
     }
 
+    /** 是否仅限自有数据。 */
     public boolean isSelfOnly() {
         return selfOnly;
     }
 
+    /** 获取类别黑名单。 */
     public Set<String> getCategoryBlacklist() {
         return categoryBlacklist;
     }
 
+    /** 获取标签黑名单。 */
     public Set<String> getTagBlacklist() {
         return tagBlacklist;
     }
 
+    /** 获取组织黑名单。 */
     public Set<String> getOrganizationBlacklist() {
         return organizationBlacklist;
     }
 
+    /** 获取所有者黑名单。 */
     public Set<String> getOwnerBlacklist() {
         return ownerBlacklist;
     }
 
+    /** 获取资源类型黑名单。 */
     public Set<String> getResourceTypeBlacklist() {
         return resourceTypeBlacklist;
     }

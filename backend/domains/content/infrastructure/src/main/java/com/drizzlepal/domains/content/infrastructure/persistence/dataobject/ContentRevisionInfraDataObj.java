@@ -40,74 +40,92 @@ public class ContentRevisionInfraDataObj extends BaseDO implements Infrastructur
     /** 创建时间。 */
     private LocalDateTime createdAt;
 
+    /** 获取主键 ID。 */
     public String getId() {
         return id;
     }
 
+    /** 设置主键 ID。 */
     public void setId(String id) {
         this.id = id;
     }
 
+    /** 获取所属内容 ID。 */
     public String getContentId() {
         return contentId;
     }
 
+    /** 设置所属内容 ID。 */
     public void setContentId(String contentId) {
         this.contentId = contentId;
     }
 
+    /** 获取修订版本号。 */
     public Integer getRevNo() {
         return revNo;
     }
 
+    /** 设置修订版本号。 */
     public void setRevNo(Integer revNo) {
         this.revNo = revNo;
     }
 
+    /** 获取标题。 */
     public String getTitle() {
         return title;
     }
 
+    /** 设置标题。 */
     public void setTitle(String title) {
         this.title = title;
     }
 
+    /** 获取摘要。 */
     public String getSummary() {
         return summary;
     }
 
+    /** 设置摘要。 */
     public void setSummary(String summary) {
         this.summary = summary;
     }
 
+    /** 获取正文。 */
     public String getBody() {
         return body;
     }
 
+    /** 设置正文。 */
     public void setBody(String body) {
         this.body = body;
     }
 
+    /** 获取变更说明。 */
     public String getChangeNote() {
         return changeNote;
     }
 
+    /** 设置变更说明。 */
     public void setChangeNote(String changeNote) {
         this.changeNote = changeNote;
     }
 
+    /** 获取更新人。 */
     public String getUpdatedBy() {
         return updatedBy;
     }
 
+    /** 设置更新人。 */
     public void setUpdatedBy(String updatedBy) {
         this.updatedBy = updatedBy;
     }
 
+    /** 获取创建时间。 */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
+    /** 设置创建时间。 */
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }

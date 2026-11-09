@@ -198,90 +198,112 @@ public class RegistrationAppDto implements ApplicationDto {
         this.cancelledAt = cancelledAt;
     }
 
+    /** 获取挂号单标识。 */
     public String getId() {
         return id;
     }
 
+    /** 获取挂号流水号。 */
     public String getSerialNo() {
         return serialNo;
     }
 
+    /** 获取用户会话标识。 */
     public String getSessionId() {
         return sessionId;
     }
 
+    /** 获取患者姓名。 */
     public String getPatientName() {
         return patientName;
     }
 
+    /** 获取患者电话。 */
     public String getPatientPhone() {
         return patientPhone;
     }
 
+    /** 获取患者身份证号。 */
     public String getPatientIdCard() {
         return patientIdCard;
     }
 
+    /** 获取患者性别。 */
     public GenderDomainEnum getGender() {
         return gender;
     }
 
+    /** 获取科室标识。 */
     public String getDeptId() {
         return deptId;
     }
 
+    /** 获取科室名称。 */
     public String getDeptName() {
         return deptName;
     }
 
+    /** 获取医生标识。 */
     public String getDoctorId() {
         return doctorId;
     }
 
+    /** 获取医生姓名。 */
     public String getDoctorName() {
         return doctorName;
     }
 
+    /** 获取医生职称。 */
     public String getDoctorTitle() {
         return doctorTitle;
     }
 
+    /** 获取号源排班标识。 */
     public String getShiftId() {
         return shiftId;
     }
 
+    /** 获取出诊日期。 */
     public LocalDate getDate() {
         return date;
     }
 
+    /** 获取出诊午别。 */
     public SlotPeriodDomainEnum getPeriod() {
         return period;
     }
 
+    /** 获取挂号费用。 */
     public BigDecimal getFee() {
         return fee;
     }
 
+    /** 获取挂号单状态。 */
     public String getStatus() {
         return status;
     }
 
+    /** 获取支付渠道。 */
     public String getPayChannel() {
         return payChannel;
     }
 
+    /** 获取备注。 */
     public String getRemark() {
         return remark;
     }
 
+    /** 获取创建时间。 */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
+    /** 获取支付时间。 */
     public LocalDateTime getPaidAt() {
         return paidAt;
     }
 
+    /** 获取取消/退号时间。 */
     public LocalDateTime getCancelledAt() {
         return cancelledAt;
     }

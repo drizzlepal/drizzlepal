@@ -44,6 +44,7 @@ public class RoleAdminInfraController implements InfrastructureController {
     /** 令牌上下文提供者（用于审计操作人）。 */
     private final TokenContextProvider tokenContextProvider;
 
+    /** 构造RoleAdminInfraController。 */
     public RoleAdminInfraController(RoleAppService roleAdminService, TokenContextProvider tokenContextProvider) {
         this.roleAdminService = roleAdminService;
         this.tokenContextProvider = tokenContextProvider;
@@ -147,6 +148,7 @@ public class RoleAdminInfraController implements InfrastructureController {
         roleAdminService.delete(id, currentUserId());
         return ResponseEntity.noContent().build();
     }
+    /** 启用。 */
 
     @Operation(summary = "启用角色")
     @TraceLog
@@ -155,6 +157,7 @@ public class RoleAdminInfraController implements InfrastructureController {
 
         return ResponseEntity.ok(toResponse(roleAdminService.activate(id, currentUserId())));
     }
+    /** 禁用。 */
 
     @Operation(summary = "停用角色")
     @TraceLog

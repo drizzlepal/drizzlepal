@@ -25,34 +25,42 @@ public class ResourceInfraDataObj extends BaseAuditDO implements InfrastructureD
     @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String tagId;
 
+    /** 获取资源类型。 */
     public String getType() {
         return type;
     }
 
+    /** 设置资源类型。 */
     public void setType(String type) {
         this.type = type;
     }
 
+    /** 获取资源名称。 */
     public String getName() {
         return name;
     }
 
+    /** 设置资源名称。 */
     public void setName(String name) {
         this.name = name;
     }
 
+    /** 获取是否内置。 */
     public Boolean getBuiltIn() {
         return builtIn;
     }
 
+    /** 设置是否内置。 */
     public void setBuiltIn(Boolean builtIn) {
         this.builtIn = builtIn;
     }
 
+    /** 获取唯一标签（最多一个）；置空即清除，更新时需显式写回 null。 */
     public String getTagId() {
         return tagId;
     }
 
+    /** 设置唯一标签（最多一个）；置空即清除，更新时需显式写回 null。 */
     public void setTagId(String tagId) {
         this.tagId = tagId;
     }

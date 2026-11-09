@@ -3,13 +3,10 @@ package com.drizzlepal.domains.audit.infrastructure.config;
 import org.slf4j.Marker;
 import java.util.List;
 
-import org.springframework.stereotype.Component;
 
-import com.drizzlepal.commons.logging.LogContext;
 import com.drizzlepal.commons.logging.LogMarkers;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.logging.sink.LogOutputStrategy;
-import com.drizzlepal.domains.audit.application.dto.OperationAuditAppDto;
 import com.drizzlepal.domains.audit.application.service.AuditIngestAppService;
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
@@ -23,6 +20,7 @@ public class AuditLogOutputStrategyInfraConfig implements InfrastructureConfig, 
      */
     private final AuditIngestAppService auditIngestService;
 
+    /** 构造AuditLogOutputStrategyInfraConfig。 */
     public AuditLogOutputStrategyInfraConfig(AuditIngestAppService auditIngestService) {
         this.auditIngestService = auditIngestService;
     }

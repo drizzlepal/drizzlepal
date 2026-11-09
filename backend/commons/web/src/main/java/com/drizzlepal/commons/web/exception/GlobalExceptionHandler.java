@@ -31,6 +31,9 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    /**
+     * 处理领域异常，映射为 HTTP 400。
+     */
     @ExceptionHandler(DomainException.class)
     public ResponseEntity<ErrorResponse> handleDomainException(DomainException ex) {
         LogUtils.warn("领域异常 code={} message={}", ex.getErrorCode(), ex.getMessage());
@@ -46,12 +49,18 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.NOT_FOUND, "NOT_FOUND", ex.getErrorCode(), ex.getMessage());
     }
 
+    /**
+     * 处理应用异常，映射为 HTTP 400。
+     */
     @ExceptionHandler(ApplicationException.class)
     public ResponseEntity<ErrorResponse> handleApplicationException(ApplicationException ex) {
         LogUtils.warn("应用异常 code={} message={}", ex.getErrorCode(), ex.getMessage());
         return build(HttpStatus.BAD_REQUEST, "APPLICATION", ex.getErrorCode(), ex.getMessage());
     }
 
+    /**
+     * 处理访问被拒绝异常，映射为 HTTP 403。
+     */
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ErrorResponse> handleAccessDenied(AccessDeniedException ex) {
         LogUtils.warn("访问被拒绝 message={}", ex.getMessage());
@@ -121,30 +130,45 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, "VALIDATION", "INVALID_REQUEST_BODY", "请求体解析失败");
     }
 
+    /**
+     * 处理缺少请求参数异常，映射为 HTTP 400。
+     */
     @ExceptionHandler(MissingServletRequestParameterException.class)
     public ResponseEntity<ErrorResponse> handleMissingParameter(MissingServletRequestParameterException ex) {
         LogUtils.warn("缺少请求参数 name={}", ex.getParameterName());
         return build(HttpStatus.BAD_REQUEST, "VALIDATION", "MISSING_PARAMETER", "缺少请求参数: " + ex.getParameterName());
     }
 
+    /**
+     * 处理请求参数类型不匹配异常，映射为 HTTP 400。
+     */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
         LogUtils.warn("请求参数类型不匹配 name={}", ex.getName());
         return build(HttpStatus.BAD_REQUEST, "VALIDATION", "TYPE_MISMATCH", "请求参数类型不匹配: " + ex.getName());
     }
 
+    /**
+     * 处理请求方法不支持异常，映射为 HTTP 405。
+     */
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ErrorResponse> handleMethodNotSupported(HttpRequestMethodNotSupportedException ex) {
         LogUtils.warn("请求方法不支持 method={}", ex.getMethod());
         return build(HttpStatus.METHOD_NOT_ALLOWED, "REQUEST", "METHOD_NOT_ALLOWED", "请求方法不支持: " + ex.getMethod());
     }
 
+    /**
+     * 处理请求媒体类型不支持异常，映射为 HTTP 415。
+     */
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
     public ResponseEntity<ErrorResponse> handleMediaTypeNotSupported(HttpMediaTypeNotSupportedException ex) {
         LogUtils.warn("请求媒体类型不支持 contentType={}", ex.getContentType());
         return build(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "REQUEST", "UNSUPPORTED_MEDIA_TYPE", "请求媒体类型不支持");
     }
 
+    /**
+     * 处理资源不存在异常，映射为 HTTP 404。
+     */
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ErrorResponse> handleNoResourceFound(NoResourceFoundException ex) {
         LogUtils.warn("请求资源不存在 resourcePath={}", ex.getResourcePath());

@@ -40,18 +40,22 @@ public final class CategoryInfoDomainValueObj extends AbstractDomainValueObject 
         this.children = children;
     }
 
+    /** 获取标签类别 ID。 */
     public String getId() {
         return id;
     }
 
+    /** 获取标签类别名称。 */
     public String getName() {
         return name;
     }
 
+    /** 获取父类别 ID。 */
     public String getParentId() {
         return parentId;
     }
 
+    /** 获取子类别列表。 */
     public List<CategoryInfoDomainValueObj> getChildren() {
         return children;
     }

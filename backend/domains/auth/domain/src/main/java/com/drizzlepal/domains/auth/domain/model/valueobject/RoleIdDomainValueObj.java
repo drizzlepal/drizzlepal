@@ -22,6 +22,7 @@ public class RoleIdDomainValueObj extends AbstractDomainValueObject {
         this.value = value;
     }
 
+    /** 获取角色 ID 值。 */
     public String getValue() {
         return value;
     }

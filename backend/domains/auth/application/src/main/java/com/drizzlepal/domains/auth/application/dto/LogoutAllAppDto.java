@@ -9,10 +9,12 @@ public class LogoutAllAppDto implements ApplicationDto {
      */
     private final String userId;
 
+    /** 构造全部登出命令。 */
     public LogoutAllAppDto(String userId) {
         this.userId = userId;
     }
 
+    /** 获取用户ID。 */
     public String getUserId() {
         return userId;
     }

@@ -10,22 +10,26 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
 
 public interface ContentRepositoryDomainRepository extends DomainRepository {
 
+    /** 保存内容。 */
     ContentDomainAggregate save(ContentDomainAggregate content);
 
-    /**
-     * 原子自增内容热度（阅览计数）：仅更新 heat_score 一列，不整行保存、不触碰 updated_at/updated_by。
+    /** 原子自增内容热度（阅览计数）：仅更新 heat_score 一列，不整行保存、不触碰 updated_at/updated_by。
      *
      * @param id
      *        内容标识
      */
     void increaseHeatScore(ContentIdDomainValueObj id);
 
+    /** 按 ID 查找内容。 */
     Optional<ContentDomainAggregate> findById(ContentIdDomainValueObj id);
 
+    /** 按 ID 删除内容。 */
     void deleteById(ContentIdDomainValueObj id);
 
+    /** 按 ID 批量查找内容。 */
     List<ContentDomainAggregate> findByIds(List<ContentIdDomainValueObj> ids);
 
+    /** 分页查询内容。 */
     PageResult<ContentDomainAggregate> findPage(int page, int size, String keyword, String type, List<String> tagIds,
             String ownerId);
 

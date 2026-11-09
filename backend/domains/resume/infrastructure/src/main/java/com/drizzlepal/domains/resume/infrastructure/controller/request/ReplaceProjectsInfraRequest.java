@@ -15,10 +15,12 @@ public class ReplaceProjectsInfraRequest implements InfrastructureRequest {
     @NotNull
     private List<String> projectIds;
 
+    /** 获取项目经历 ID 列表。 */
     public List<String> getProjectIds() {
         return projectIds;
     }
 
+    /** 设置项目经历 ID 列表。 */
     public void setProjectIds(List<String> projectIds) {
         this.projectIds = projectIds;
     }

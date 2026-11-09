@@ -11,6 +11,7 @@ import com.drizzlepal.domains.common.infrastructure.config.AbstractDomainSpringD
 @Configuration
 public class ContentSpringDocInfraConfig extends AbstractDomainSpringDocConfig implements InfrastructureConfig {
 
+    /** 构造ContentSpringDocInfraConfig。 */
     public ContentSpringDocInfraConfig() {
         super("content", "com.drizzlepal.domains.content");
     }

@@ -18,6 +18,7 @@ public class RiskEventIdDomainValueObj extends AbstractDomainValueObject {
         this.value = value;
     }
 
+    /** 获取风险事件 ID 值。 */
     public String getValue() {
         return value;
     }

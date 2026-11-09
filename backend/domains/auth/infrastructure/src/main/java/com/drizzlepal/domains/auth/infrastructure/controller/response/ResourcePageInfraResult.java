@@ -25,6 +25,7 @@ public class ResourcePageInfraResult implements InfrastructureResponse {
     @Schema(description = "每页大小")
     private int size;
 
+    /** 构造ResourcePageInfraResult。 */
     public ResourcePageInfraResult() {}
 
     /**
@@ -46,34 +47,42 @@ public class ResourcePageInfraResult implements InfrastructureResponse {
         this.size = size;
     }
 
+    /** 获取数据列表。 */
     public List<ResourceInfraResult> getRecords() {
         return records;
     }
 
+    /** 设置数据列表。 */
     public void setRecords(List<ResourceInfraResult> records) {
         this.records = records;
     }
 
+    /** 获取总记录数。 */
     public long getTotal() {
         return total;
     }
 
+    /** 设置总记录数。 */
     public void setTotal(long total) {
         this.total = total;
     }
 
+    /** 获取当前页码。 */
     public int getPage() {
         return page;
     }
 
+    /** 设置当前页码。 */
     public void setPage(int page) {
         this.page = page;
     }
 
+    /** 获取每页大小。 */
     public int getSize() {
         return size;
     }
 
+    /** 设置每页大小。 */
     public void setSize(int size) {
         this.size = size;
     }
