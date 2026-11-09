@@ -58,11 +58,12 @@
 		"[shellscript]": {
 			"editor.defaultFormatter": "mkhl.shfmt"
 		},
-		"shellformat.useEditorConfig": true,
 		"git.ignoreLimitWarning": true,
 		"shfmt.executablePath": "/home/songyu/data/organization/drizzlepal/infrastructure/vscode-plugin/shfmt_v3.13.0_linux_amd64",
 		"liveServer.settings.multiRootWorkspaceName": "backend",
 		"commentTranslate.targetLanguage": "zh-CN",
+		"java.dependency.packagePresentation": "hierarchical",
+		"java.project.explorer.showNonJavaResources": true,
 	},
 	"extensions": {
 		"recommendations": [

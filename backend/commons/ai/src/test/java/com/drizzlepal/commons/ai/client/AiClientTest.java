@@ -9,14 +9,12 @@ import com.drizzlepal.commons.ai.adapter.GeminiAdapter;
 import com.drizzlepal.commons.ai.config.AiProperties;
 import com.drizzlepal.commons.ai.config.ProviderProperties;
 import com.drizzlepal.commons.ai.model.ChatRequest;
-import com.drizzlepal.commons.ai.model.ChatResponse;
 import com.drizzlepal.commons.test.TestIo;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 

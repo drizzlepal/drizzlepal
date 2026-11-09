@@ -37,12 +37,9 @@ public class CacheInvalidationListener implements MessageListener {
     /**
      * 构造失效广播监听器。
      *
-     * @param redisTemplate
-     *        Redis 模板（byte[] 消息体直接反序列化，模板仅用于透传类型）
-     * @param selfId
-     *        本实例标识
-     * @param handler
-     *        本地失效处理动作
+     * @param redisTemplate Redis 模板（byte[] 消息体直接反序列化，模板仅用于透传类型）
+     * @param selfId        本实例标识
+     * @param handler       本地失效处理动作
      */
     public CacheInvalidationListener(RedisTemplate<String, byte[]> redisTemplate, String selfId,
             Consumer<CacheInvalidationMessage> handler) {

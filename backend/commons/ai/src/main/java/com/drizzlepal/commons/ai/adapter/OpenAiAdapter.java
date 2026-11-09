@@ -94,7 +94,6 @@ public class OpenAiAdapter implements AiAdapter {
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public ChatResponse parseResponse(Map<String, Object> raw, String model) {
         ChatResponse resp = new ChatResponse();
         resp.setId(getString(raw, "id"));
@@ -137,7 +136,6 @@ public class OpenAiAdapter implements AiAdapter {
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public ChatChunk parseChunk(String sseData, String model) {
         if ("[DONE]".equals(sseData)) {
             return null;
@@ -239,7 +237,6 @@ public class OpenAiAdapter implements AiAdapter {
         return result;
     }
 
-    @SuppressWarnings("unchecked")
     private Map<String, Object> toToolParamSchema(com.drizzlepal.commons.ai.model.ToolParameter param) {
         Map<String, Object> schema = new LinkedHashMap<>();
         schema.put("type", param.getType());

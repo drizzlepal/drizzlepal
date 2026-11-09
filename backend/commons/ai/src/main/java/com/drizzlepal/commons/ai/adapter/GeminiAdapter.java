@@ -115,7 +115,6 @@ public class GeminiAdapter implements AiAdapter {
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public ChatResponse parseResponse(Map<String, Object> raw, String model) {
         ChatResponse resp = new ChatResponse();
         resp.setModel(model);
@@ -165,7 +164,6 @@ public class GeminiAdapter implements AiAdapter {
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public ChatChunk parseChunk(String sseData, String model) {
         try {
             Map<String, Object> map = objectMapper.readValue(sseData, MAP_TYPE);
@@ -283,7 +281,6 @@ public class GeminiAdapter implements AiAdapter {
         return result;
     }
 
-    @SuppressWarnings("unchecked")
     private Map<String, Object> toToolParamSchema(com.drizzlepal.commons.ai.model.ToolParameter param) {
         Map<String, Object> schema = new LinkedHashMap<>();
         schema.put("type", param.getType());
