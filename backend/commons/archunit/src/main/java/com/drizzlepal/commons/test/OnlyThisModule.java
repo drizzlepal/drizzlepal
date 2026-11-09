@@ -6,6 +6,9 @@ import java.nio.file.Paths;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.core.importer.Location;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class OnlyThisModule implements ImportOption {
 
     /**
@@ -13,6 +16,10 @@ public class OnlyThisModule implements ImportOption {
      */
     // surefire 的工作目录默认是被测模块自己的 basedir
     private final Path moduleDir = Paths.get(System.getProperty("basedir", "")).toAbsolutePath().normalize();
+
+    public OnlyThisModule() {
+        log.info("\n===============OnlyThisModule===============\nmoduleDir={}", moduleDir);
+    }
 
     @Override
     public boolean includes(Location location) {

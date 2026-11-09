@@ -113,6 +113,27 @@
 			}
 		},
 		{
+			"label": "test drizzlepal BaseArchTest mvn",
+			"type": "shell",
+			"command": "/home/songyu/data/mise/installs/maven/3.9.11/apache-maven-3.9.11/bin/mvn",
+			"args": [
+				"-e",
+				"-s",
+				"${workspaceFolder}/backend/settings/settings.xml",
+				"-f",
+				"${workspaceFolder}/backend/pom.xml",
+				"'-Dmaven.test.skip=false'",
+				"-Dtest=BaseArchTest",
+				"clean",
+				"test"
+			],
+			"options": {
+				"env": {
+					"JAVA_HOME": "/home/songyu/data/mise/installs/java/liberica-17.0.16+12"
+				}
+			}
+		},
+		{
 			"label": "test drizzlepal domains mvn",
 			"type": "shell",
 			"command": "/home/songyu/data/mise/installs/maven/3.9.11/apache-maven-3.9.11/bin/mvn",
@@ -191,8 +212,7 @@
 				"clean",
 				"compile",
 				"package",
-				"install",
-				"deploy"
+				"install"
 			],
 			"options": {
 				"env": {

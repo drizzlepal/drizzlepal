@@ -49,15 +49,6 @@
 
     <build>
         <plugins>
-            <plugin>
-                <artifactId>maven-surefire-plugin</artifactId>
-                <configuration>
-                    <!-- 3) 让 surefire 额外扫描这个 jar 里的测试类 -->
-                    <dependenciesToScan>
-                        <dependency>com.drizzlepal.commons:drizzlepal-commons-archunit</dependency>
-                    </dependenciesToScan>
-                </configuration>
-            </plugin>
             <!-- PMD：禁止内部类（仅约束 domains 子模块） -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

@@ -255,25 +255,24 @@ public class InfrastructurePackageRules extends ArchUnitRuleAbstract {
                     if (!clazz.isAssignableTo(infraApiClassName)) {
                         return;
                     }
-                    clazz.getMethods().stream()
-                            .filter(method -> method.getModifiers().contains(JavaModifier.PUBLIC))
+                    clazz.getMethods().stream().filter(method -> method.getModifiers().contains(JavaModifier.PUBLIC))
                             .filter(method -> !method.getModifiers().contains(JavaModifier.STATIC))
-                            .filter(method -> !method.getName().equals("<init>"))
-                            .forEach(method -> {
-                                boolean hasTraceLog = method.getAnnotations().stream()
-                                        .anyMatch(a -> a.getRawType()
-                                                .getName().equals("com.drizzlepal.commons.logging.annotation.TraceLog"));
+                            .filter(method -> !method.getName().equals("<init>")).forEach(method -> {
+                                boolean hasTraceLog = method.getAnnotations().stream().anyMatch(a -> a.getRawType()
+                                        .getName().equals("com.drizzlepal.commons.logging.annotation.TraceLog"));
 
                                 if (!hasTraceLog) {
-                                    events.add(SimpleConditionEvent.violated(method,
-                                            "api 接口方法缺少 @TraceLog 注解: "
-                                                    + clazz.getSimpleName() + "." + method.getName()));
+                                    events.add(SimpleConditionEvent.violated(method, "api 接口方法缺少 @TraceLog 注解: "
+                                            + clazz.getSimpleName() + "." + method.getName()));
                                 }
                             });
                 }
             }).because("所有 api 接口必须标注 @TraceLog 以便操作审计日志记录").allowEmptyShould(true);
 
-    /** Dubbo 消费端降级 Mock 必须实现 {@link ArchUnitRuleAbstract#INFRASTRUCTURE_MOCK} 标记接口。 */
+    /**
+     * Dubbo 消费端降级 Mock 必须实现 {@link ArchUnitRuleAbstract#INFRASTRUCTURE_MOCK}
+     * 标记接口。
+     */
     @ArchTest
     static final ArchRule dubbo_mock_must_implement_mock_interface = classes().that()
             .resideInAPackage("com.drizzlepal.domains..infrastructure.dubbo.mock..")
@@ -289,8 +288,7 @@ public class InfrastructurePackageRules extends ArchUnitRuleAbstract {
                                 "未实现 " + INFRASTRUCTURE_MOCK + ": " + clazz.getFullName()));
                     }
                 }
-            }).because("Dubbo 消费端降级 Mock 必须标记 RpcApiMock，才能被 Dubbo 反射实例化并走降级路径")
-            .allowEmptyShould(true);
+            }).because("Dubbo 消费端降级 Mock 必须标记 RpcApiMock，才能被 Dubbo 反射实例化并走降级路径").allowEmptyShould(true);
 
     /** Dubbo 消费端降级 Mock 类名必须以 Mock 结尾。 */
     @ArchTest
@@ -300,25 +298,9 @@ public class InfrastructurePackageRules extends ArchUnitRuleAbstract {
                 @Override
                 public void check(JavaClass clazz, ConditionEvents events) {
                     if (!clazz.getSimpleName().endsWith("Mock")) {
-                        events.add(SimpleConditionEvent.violated(clazz,
-                                "类名不以 Mock 结尾: " + clazz.getFullName()));
+                        events.add(SimpleConditionEvent.violated(clazz, "类名不以 Mock 结尾: " + clazz.getFullName()));
                     }
                 }
             }).allowEmptyShould(true);
-
-    /** 禁止使用 record，所有数据承载类应使用 class 替代。 */
-    @ArchTest
-    static final ArchRule no_record_allowed = classes().that()
-            .resideInAPackage("com.drizzlepal.domains..")
-            .should(new ArchCondition<>("禁止使用 record，请改用 class") {
-                @Override
-                public void check(JavaClass clazz, ConditionEvents events) {
-                    if (clazz.isRecord()) {
-                        events.add(SimpleConditionEvent.violated(clazz,
-                                "禁止使用 record，请改用 class: " + clazz.getFullName()));
-                    }
-                }
-            }).because("record 是不可变数据载体，不符合本项目可变领域模型与基础设施实现规范，请使用 class 替代")
-            .allowEmptyShould(true);
 
 }

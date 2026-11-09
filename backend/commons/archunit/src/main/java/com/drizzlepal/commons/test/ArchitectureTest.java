@@ -18,7 +18,7 @@ public class ArchitectureTest {
     @ArchTest
     static final ArchTests dddPackageRules = ArchTests.in(PackageRules.class);
 
-    /** API 包规则：command/result  POJO 与 Serializable 接口。 */
+    /** API 包规则：command/result POJO 与 Serializable 接口。 */
     @ArchTest
     static final ArchTests dddApiPackageRules = ArchTests.in(ApiPackageRules.class);
 

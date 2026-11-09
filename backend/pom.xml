@@ -538,6 +538,7 @@
                             </goals>
                             <configuration>
                                 <outputDirectory>${project.build.directory}/jars</outputDirectory>
+                                <excludeArtifactIds>drizzlepal-commons-archunit</excludeArtifactIds>
                             </configuration>
                         </execution>
                     </executions>
@@ -547,6 +548,12 @@
         <plugins>
             <plugin>
                 <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!-- 3) 让 surefire 额外扫描这个 jar 里的测试类 -->
+                    <dependenciesToScan>
+                        <dependency>com.drizzlepal.commons:drizzlepal-commons-archunit</dependency>
+                    </dependenciesToScan>
+                </configuration>
                 <version>3.5.2</version>
             </plugin>
             <plugin>
