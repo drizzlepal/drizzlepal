@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.agentic.infrastructure.persistence.repository;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
-
 import com.drizzlepal.domains.agentic.domain.model.aggregate.SessionDomainAggregate;
 import com.drizzlepal.domains.agentic.domain.model.aggregate.SessionStatusDomainAggregate;
 import com.drizzlepal.domains.agentic.domain.model.valueobject.SessionIdDomainValueObj;
@@ -25,11 +23,8 @@ import java.util.stream.Collectors;
 /** 会话仓储实现。 */
 @Repository
 public class AgenticSessionInfraRepository
-        extends
-            BaseMybatisPlusRepository<AgenticSessionInfraMapper, SessionInfraDataObj>
-        implements
-            SessionRepositoryDomainRepository,
-            InfrastructureRepository {
+        extends BaseMybatisPlusRepository<AgenticSessionInfraMapper, SessionInfraDataObj>
+        implements SessionRepositoryDomainRepository {
 
     /** 构造会话仓储实现。 */
     public AgenticSessionInfraRepository(AgenticSessionInfraMapper mapper) {

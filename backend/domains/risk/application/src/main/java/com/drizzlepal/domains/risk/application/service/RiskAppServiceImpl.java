@@ -14,12 +14,11 @@ import com.drizzlepal.domains.risk.domain.model.valueobject.RiskRuleQueryDomainV
 import com.drizzlepal.domains.risk.application.dto.RuleStatsAppDto;
 import com.drizzlepal.domains.risk.domain.repository.RiskRuleRepositoryDomainRepository;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /**
  * 风控规则管理服务实现。
  */
-public class RiskAppServiceImpl implements RiskAppService, ApplicationService {
+public class RiskAppServiceImpl implements RiskAppService {
 
     /**
      * 风险规则仓储
@@ -52,8 +51,8 @@ public class RiskAppServiceImpl implements RiskAppService, ApplicationService {
                 .orElseThrow(() -> new RiskRuleNotFoundAppException("规则不存在: " + id));
         LocalDateTime now = LocalDateTime.now();
         RiskRuleDomainValueObj updated = new RiskRuleDomainValueObj(rule.getId(), rule.getCode(), name, scene, priority,
-                conditionsJson, action, message, rule.getStatus(), rule.getCreatedAt(), now, rule.getCreatedBy(), operatorId,
-                rule.isDeleted());
+                conditionsJson, action, message, rule.getStatus(), rule.getCreatedAt(), now, rule.getCreatedBy(),
+                operatorId, rule.isDeleted());
         ruleRepository.update(updated);
         return updated;
     }
@@ -63,9 +62,9 @@ public class RiskAppServiceImpl implements RiskAppService, ApplicationService {
         RiskRuleDomainValueObj rule = ruleRepository.findById(id)
                 .orElseThrow(() -> new RiskRuleNotFoundAppException("规则不存在: " + id));
         LocalDateTime now = LocalDateTime.now();
-        RiskRuleDomainValueObj updated = new RiskRuleDomainValueObj(rule.getId(), rule.getCode(), rule.getName(), rule.getScene(),
-                rule.getPriority(), rule.getConditionsJson(), rule.getAction(), rule.getMessage(), "ACTIVE", rule.getCreatedAt(), now,
-                rule.getCreatedBy(), operatorId, rule.isDeleted());
+        RiskRuleDomainValueObj updated = new RiskRuleDomainValueObj(rule.getId(), rule.getCode(), rule.getName(),
+                rule.getScene(), rule.getPriority(), rule.getConditionsJson(), rule.getAction(), rule.getMessage(),
+                "ACTIVE", rule.getCreatedAt(), now, rule.getCreatedBy(), operatorId, rule.isDeleted());
         ruleRepository.update(updated);
     }
 
@@ -74,9 +73,9 @@ public class RiskAppServiceImpl implements RiskAppService, ApplicationService {
         RiskRuleDomainValueObj rule = ruleRepository.findById(id)
                 .orElseThrow(() -> new RiskRuleNotFoundAppException("规则不存在: " + id));
         LocalDateTime now = LocalDateTime.now();
-        RiskRuleDomainValueObj updated = new RiskRuleDomainValueObj(rule.getId(), rule.getCode(), rule.getName(), rule.getScene(),
-                rule.getPriority(), rule.getConditionsJson(), rule.getAction(), rule.getMessage(), "INACTIVE", rule.getCreatedAt(),
-                now, rule.getCreatedBy(), operatorId, rule.isDeleted());
+        RiskRuleDomainValueObj updated = new RiskRuleDomainValueObj(rule.getId(), rule.getCode(), rule.getName(),
+                rule.getScene(), rule.getPriority(), rule.getConditionsJson(), rule.getAction(), rule.getMessage(),
+                "INACTIVE", rule.getCreatedAt(), now, rule.getCreatedBy(), operatorId, rule.isDeleted());
         ruleRepository.update(updated);
     }
 

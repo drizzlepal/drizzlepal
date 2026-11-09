@@ -22,9 +22,8 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.TagInfoDomainValueOb
 import com.drizzlepal.domains.auth.domain.port.TagQueryPortDomainPort;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.repository.OrganizationRepositoryDomainRepository;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
-public class OrganizationAppServiceImpl implements OrganizationAppService, ApplicationService {
+public class OrganizationAppServiceImpl implements OrganizationAppService {
 
     /**
      * 组织仓储
@@ -54,11 +53,11 @@ public class OrganizationAppServiceImpl implements OrganizationAppService, Appli
     /**
      * 构造组织应用服务。
      *
-     * @param organizationRepository    组织仓储
-     * @param authorizationService      授权应用服务
-     * @param domainLogger              领域日志端口
-     * @param tagQueryPort              标签查询端口
-     * @param organizationTagValidator  组织标签校验器
+     * @param organizationRepository   组织仓储
+     * @param authorizationService     授权应用服务
+     * @param domainLogger             领域日志端口
+     * @param tagQueryPort             标签查询端口
+     * @param organizationTagValidator 组织标签校验器
      */
     public OrganizationAppServiceImpl(OrganizationRepositoryDomainRepository organizationRepository,
             AuthorizationAppService authorizationService, DomainLogger domainLogger,

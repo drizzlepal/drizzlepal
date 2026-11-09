@@ -34,10 +34,9 @@ import com.drizzlepal.domains.auth.domain.port.BackupStoragePortDomainPort;
 import com.drizzlepal.domains.auth.domain.repository.SystemBackupRepositoryDomainRepository;
 
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /** 系统备份服务实现：导出、历史列表、预签名下载、导入（纯 upsert 逆放）与删除的用例编排。 */
-public class SystemBackupAppServiceImpl implements SystemBackupAppService, ApplicationService {
+public class SystemBackupAppServiceImpl implements SystemBackupAppService {
 
     /**
      * 备份对象键前缀
@@ -95,13 +94,13 @@ public class SystemBackupAppServiceImpl implements SystemBackupAppService, Appli
     /**
      * 构造系统备份应用服务。
      *
-     * @param systemBackupRepository 备份仓储
-     * @param backupDatabasePort     备份数据库端口
-     * @param backupStoragePort      备份存储端口
+     * @param systemBackupRepository  备份仓储
+     * @param backupDatabasePort      备份数据库端口
+     * @param backupStoragePort       备份存储端口
      * @param backupObjectStoragePort 备份对象存储端口
-     * @param domainLogger           领域日志端口
-     * @param backupArchiveReader    备份归档读取端口
-     * @param backupArchiveWriter    备份归档写入端口
+     * @param domainLogger            领域日志端口
+     * @param backupArchiveReader     备份归档读取端口
+     * @param backupArchiveWriter     备份归档写入端口
      */
     public SystemBackupAppServiceImpl(SystemBackupRepositoryDomainRepository systemBackupRepository,
             BackupDatabasePortDomainPort backupDatabasePort, BackupStoragePortDomainPort backupStoragePort,
@@ -141,10 +140,10 @@ public class SystemBackupAppServiceImpl implements SystemBackupAppService, Appli
             if (content.length != entry.getSize()) {
                 throw new BackupExportFailedAppException("备份对象实际大小与枚举不一致 objectKey=" + entry.getObjectKey());
             }
-            manifestObjects.add(new ObjectEntryAppModel(entry.getBucket(), entry.getObjectKey(),
-                    entry.getContentType(), entry.getSize()));
-            objectFiles
-                    .add(new BackupObjectFileAppModel(entry.getBucket(), entry.getObjectKey(), entry.getContentType(), content));
+            manifestObjects.add(new ObjectEntryAppModel(entry.getBucket(), entry.getObjectKey(), entry.getContentType(),
+                    entry.getSize()));
+            objectFiles.add(new BackupObjectFileAppModel(entry.getBucket(), entry.getObjectKey(),
+                    entry.getContentType(), content));
             objectBytes += entry.getSize();
         }
         BackupManifestAppModel manifest = new BackupManifestAppModel(BackupManifestAppModel.CURRENT_VERSION,
@@ -217,8 +216,8 @@ public class SystemBackupAppServiceImpl implements SystemBackupAppService, Appli
         backupDatabasePort.executeScript(archive.getScripts());
         long objectCount = 0;
         for (BackupObjectFileAppModel objectFile : archive.getObjects()) {
-            backupObjectStoragePort.putObject(objectFile.getBucket(), objectFile.getObjectKey(), objectFile.getContent(),
-                    objectFile.getContentType());
+            backupObjectStoragePort.putObject(objectFile.getBucket(), objectFile.getObjectKey(),
+                    objectFile.getContent(), objectFile.getContentType());
             objectCount++;
         }
         long statementCount = archive.getScripts().stream().mapToLong(file -> file.getStatements().size()).sum();

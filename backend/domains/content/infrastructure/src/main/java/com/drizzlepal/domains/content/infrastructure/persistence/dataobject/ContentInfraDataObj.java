@@ -1,12 +1,10 @@
 package com.drizzlepal.domains.content.infrastructure.persistence.dataobject;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject;
-
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
 @TableName("content")
-public class ContentInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
+public class ContentInfraDataObj extends BaseAuditDO {
 
     /** 属主 ID。 */
     private String ownerId;

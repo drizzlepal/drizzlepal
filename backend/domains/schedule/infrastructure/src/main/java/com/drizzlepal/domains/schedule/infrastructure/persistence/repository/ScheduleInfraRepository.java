@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.schedule.infrastructure.persistence.repository;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -24,7 +22,7 @@ import com.drizzlepal.domains.schedule.infrastructure.persistence.mapper.Schedul
 
 @Repository
 public class ScheduleInfraRepository extends BaseMybatisPlusRepository<ScheduleInfraMapper, ScheduleInfraDataObj>
-        implements ScheduleRepositoryDomainRepository, InfrastructureRepository {
+        implements ScheduleRepositoryDomainRepository {
 
     /**
      * 日程领域对象与数据对象的装配器

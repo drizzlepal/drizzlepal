@@ -1,13 +1,11 @@
 package com.drizzlepal.domains.resume.infrastructure.persistence.dataobject;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject;
-
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
 /** 项目经历数据对象。 */
 @TableName("project_experience")
-public class ProjectExperienceInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
+public class ProjectExperienceInfraDataObj extends BaseAuditDO {
 
     /**
      * 拥有者用户 ID。

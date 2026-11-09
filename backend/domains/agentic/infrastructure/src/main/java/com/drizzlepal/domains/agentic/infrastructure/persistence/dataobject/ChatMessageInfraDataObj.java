@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.agentic.infrastructure.persistence.dataobject;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject;
-
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
@@ -11,7 +9,7 @@ import lombok.EqualsAndHashCode;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @TableName("agentic_messages")
-public class ChatMessageInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
+public class ChatMessageInfraDataObj extends BaseAuditDO {
 
     /** 会话 ID。 */
     private String sessionId;

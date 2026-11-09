@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.medgo.shift.infrastructure.config;
 
-import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
-
 import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -10,7 +8,7 @@ import com.drizzlepal.domains.common.infrastructure.config.AbstractDomainSpringD
 
 /** 号源排班 OpenAPI 分组配置。 */
 @Configuration
-public class ShiftSpringDocInfraConfig extends AbstractDomainSpringDocConfig implements InfrastructureConfig {
+public class ShiftSpringDocInfraConfig extends AbstractDomainSpringDocConfig {
 
     /** 构造号源排班 OpenAPI 分组配置。 */
     public ShiftSpringDocInfraConfig() {

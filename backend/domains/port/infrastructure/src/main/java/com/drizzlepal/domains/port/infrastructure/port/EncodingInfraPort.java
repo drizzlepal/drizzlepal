@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.port.infrastructure.port;
 
-import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
-
 import java.util.Collections;
 import java.util.Map;
 
@@ -39,7 +37,7 @@ import com.drizzlepal.domains.port.domain.model.enums.PortTypeDomainEnum;
  * </p>
  */
 @Component
-public class EncodingInfraPort extends AbstractCryptoInfraPort implements InfrastructurePort {
+public class EncodingInfraPort extends AbstractCryptoInfraPort {
 
     @Override
     public Map<String, Object> execute(Map<String, Object> input, Map<String, Object> config)

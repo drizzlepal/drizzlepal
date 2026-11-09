@@ -13,10 +13,9 @@ import com.drizzlepal.domains.resume.domain.exception.ProjectExperienceNotFoundE
 import com.drizzlepal.domains.resume.domain.model.aggregate.ProjectExperienceDomainAggregate;
 import com.drizzlepal.domains.resume.domain.model.valueobject.ProjectExperienceIdDomainValueObj;
 import com.drizzlepal.domains.resume.domain.repository.ProjectExperienceRepositoryDomainRepository;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /** 项目经历应用服务实现：项目经历 CRUD 与属主列表。 */
-public class ProjectAppServiceImpl implements ProjectAppService, ApplicationService {
+public class ProjectAppServiceImpl implements ProjectAppService {
 
     /** 项目经历仓储。 */
     private final ProjectExperienceRepositoryDomainRepository projectRepository;

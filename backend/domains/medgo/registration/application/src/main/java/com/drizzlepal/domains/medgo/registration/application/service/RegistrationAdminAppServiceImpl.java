@@ -15,10 +15,9 @@ import com.drizzlepal.domains.medgo.registration.domain.model.enums.Registration
 import com.drizzlepal.domains.medgo.registration.domain.model.valueobject.RegistrationOrderIdDomainValueObj;
 import com.drizzlepal.domains.medgo.registration.domain.repository.RegistrationOrderRepositoryDomainRepository;
 import com.drizzlepal.domains.medgo.registration.domain.port.ShiftBookingPortDomainPort;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /** 挂号管理服务实现（后台管理端）。 */
-public class RegistrationAdminAppServiceImpl implements RegistrationAdminAppService, ApplicationService {
+public class RegistrationAdminAppServiceImpl implements RegistrationAdminAppService {
 
     /**
      * 挂号单仓储
@@ -40,7 +39,7 @@ public class RegistrationAdminAppServiceImpl implements RegistrationAdminAppServ
      *
      * @param registrationOrderRepository 挂号单仓储
      * @param shiftBookingPort            号源预约端口
-     * @param domainLogger                  领域日志器
+     * @param domainLogger                领域日志器
      */
     public RegistrationAdminAppServiceImpl(RegistrationOrderRepositoryDomainRepository registrationOrderRepository,
             ShiftBookingPortDomainPort shiftBookingPort, DomainLogger domainLogger) {

@@ -19,9 +19,8 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceIdDomainValu
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.port.PermissionCachePortDomainPort;
 import com.drizzlepal.domains.auth.domain.repository.PermissionRepositoryDomainRepository;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
-public class PermissionAppServiceImpl implements PermissionAppService, ApplicationService {
+public class PermissionAppServiceImpl implements PermissionAppService {
 
     /**
      * 权限仓储
@@ -46,10 +45,10 @@ public class PermissionAppServiceImpl implements PermissionAppService, Applicati
     /**
      * 构造权限应用服务。
      *
-     * @param permissionRepository   权限仓储
-     * @param authorizationService   授权应用服务
-     * @param permissionCachePort    权限缓存端口
-     * @param domainLogger           领域日志端口
+     * @param permissionRepository 权限仓储
+     * @param authorizationService 授权应用服务
+     * @param permissionCachePort  权限缓存端口
+     * @param domainLogger         领域日志端口
      */
     public PermissionAppServiceImpl(PermissionRepositoryDomainRepository permissionRepository,
             AuthorizationAppService authorizationService, PermissionCachePortDomainPort permissionCachePort,

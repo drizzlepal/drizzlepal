@@ -17,10 +17,9 @@ import com.drizzlepal.domains.tool.domain.model.valueobject.TagCategoryNodeDomai
 import com.drizzlepal.domains.tool.domain.model.valueobject.TagInfoDomainValueObj;
 import com.drizzlepal.domains.tool.domain.port.TagQueryPortDomainPort;
 import com.drizzlepal.domains.tool.domain.repository.ToolRepositoryDomainRepository;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /** 工具用户侧应用服务实现。 */
-public class ToolAppServiceImpl implements ToolAppService, ApplicationService {
+public class ToolAppServiceImpl implements ToolAppService {
 
     /**
      * 工具分页资源权限编码
@@ -55,9 +54,9 @@ public class ToolAppServiceImpl implements ToolAppService, ApplicationService {
     /**
      * 构造工具用户侧应用服务实现。
      *
-     * @param toolRepository     工具仓储
-     * @param toolExecutionPort   工具执行端口
-     * @param tagQueryPort       标签查询端口
+     * @param toolRepository        工具仓储
+     * @param toolExecutionPort     工具执行端口
+     * @param tagQueryPort          标签查询端口
      * @param toolAuthorizationPort 工具授权应用端口
      */
     public ToolAppServiceImpl(ToolRepositoryDomainRepository toolRepository, ToolExecutionAppPort toolExecutionPort,

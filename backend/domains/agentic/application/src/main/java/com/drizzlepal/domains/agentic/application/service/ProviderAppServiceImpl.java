@@ -17,10 +17,8 @@ import com.drizzlepal.domains.common.domain.repository.Pageable;
 import java.util.List;
 import java.util.Map;
 
-import com.drizzlepal.domains.common.application.service.ApplicationService;
-
 /** 提供商管理服务实现。 */
-public class ProviderAppServiceImpl implements ProviderAppService, ApplicationService {
+public class ProviderAppServiceImpl implements ProviderAppService {
 
     /**
      * 提供商仓储

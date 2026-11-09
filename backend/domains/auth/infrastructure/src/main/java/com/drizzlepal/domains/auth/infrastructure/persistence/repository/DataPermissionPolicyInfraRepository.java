@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.repository;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -29,7 +27,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 @Repository
 public class DataPermissionPolicyInfraRepository
         extends BaseMybatisPlusRepository<DataPermissionPolicyInfraMapper, DataPermissionPolicyInfraDataObj>
-        implements DataPermissionPolicyRepositoryDomainRepository, InfrastructureRepository {
+        implements DataPermissionPolicyRepositoryDomainRepository {
 
     /** 令牌上下文提供者（用于审计操作人）。 */
     private final TokenContextProvider tokenContextProvider;

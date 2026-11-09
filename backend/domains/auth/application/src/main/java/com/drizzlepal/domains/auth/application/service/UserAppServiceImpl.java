@@ -23,9 +23,8 @@ import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoderDomainPort;
 import com.drizzlepal.domains.auth.domain.port.PermissionCachePortDomainPort;
 import com.drizzlepal.domains.auth.domain.repository.UserRepositoryDomainRepository;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
-public class UserAppServiceImpl implements UserAppService, ApplicationService {
+public class UserAppServiceImpl implements UserAppService {
 
     /**
      * 用户仓储
@@ -55,11 +54,11 @@ public class UserAppServiceImpl implements UserAppService, ApplicationService {
     /**
      * 构造用户应用服务。
      *
-     * @param userRepository        用户仓储
-     * @param passwordEncoder       密码编码器端口
-     * @param authorizationService  授权应用服务
-     * @param permissionCachePort   权限缓存端口
-     * @param domainLogger          领域日志端口
+     * @param userRepository       用户仓储
+     * @param passwordEncoder      密码编码器端口
+     * @param authorizationService 授权应用服务
+     * @param permissionCachePort  权限缓存端口
+     * @param domainLogger         领域日志端口
      */
     public UserAppServiceImpl(UserRepositoryDomainRepository userRepository, PasswordEncoderDomainPort passwordEncoder,
             AuthorizationAppService authorizationService, PermissionCachePortDomainPort permissionCachePort,

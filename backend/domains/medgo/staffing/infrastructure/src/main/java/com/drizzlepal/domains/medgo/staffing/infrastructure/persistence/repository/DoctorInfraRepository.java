@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.repository;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
-
 import java.util.Optional;
 
 import org.springframework.stereotype.Component;
@@ -18,16 +16,16 @@ import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.mapper.D
 /** 医生仓储实现。 */
 @Component
 public class DoctorInfraRepository extends BaseMybatisPlusRepository<DoctorInfraMapper, DoctorInfraDataObj>
-        implements DoctorRepositoryDomainRepository, InfrastructureRepository {
+        implements DoctorRepositoryDomainRepository {
 
-/**
- * 医生装配器
- */
+    /**
+     * 医生装配器
+     */
     private final DoctorInfraAssembler assembler;
 
-/**
- * 令牌上下文提供者
- */
+    /**
+     * 令牌上下文提供者
+     */
     private final TokenContextProvider tokenContextProvider;
 
     /**

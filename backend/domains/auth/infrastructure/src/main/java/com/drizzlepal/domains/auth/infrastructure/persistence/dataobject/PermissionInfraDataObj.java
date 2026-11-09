@@ -1,12 +1,10 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.dataobject;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject;
-
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
 @TableName("permissions")
-public class PermissionInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
+public class PermissionInfraDataObj extends BaseAuditDO {
 
     /** 权限名称。 */
     private String name;

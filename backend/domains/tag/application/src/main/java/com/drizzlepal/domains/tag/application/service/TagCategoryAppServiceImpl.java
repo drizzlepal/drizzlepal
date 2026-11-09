@@ -30,9 +30,8 @@ import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryIdDomainVa
 import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepositoryDomainRepository;
 import com.drizzlepal.domains.tag.domain.port.TagCachePortDomainPort;
 import com.drizzlepal.domains.tag.domain.repository.TagRepositoryDomainRepository;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
-public class TagCategoryAppServiceImpl implements TagCategoryAppService, ApplicationService {
+public class TagCategoryAppServiceImpl implements TagCategoryAppService {
 
     /** 创建标签类别资源权限编码。 */
     private static final String RESOURCE_CREATE = "api.admin.tag-categories.create";
@@ -76,12 +75,12 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService, Applica
     /**
      * 构造标签类别应用服务。
      *
-     * @param tagCategoryRepository     标签类别仓储
-     * @param tagRepository             标签仓储
-     * @param tagCategoryDomainService  标签类别领域应用服务
-     * @param tagCachePort              标签缓存端口
-     * @param domainLogger              领域日志端口
-     * @param tagAuthorizationPort      标签授权端口
+     * @param tagCategoryRepository    标签类别仓储
+     * @param tagRepository            标签仓储
+     * @param tagCategoryDomainService 标签类别领域应用服务
+     * @param tagCachePort             标签缓存端口
+     * @param domainLogger             领域日志端口
+     * @param tagAuthorizationPort     标签授权端口
      */
     public TagCategoryAppServiceImpl(TagCategoryRepositoryDomainRepository tagCategoryRepository,
             TagRepositoryDomainRepository tagRepository, TagCategoryDomainAppService tagCategoryDomainService,

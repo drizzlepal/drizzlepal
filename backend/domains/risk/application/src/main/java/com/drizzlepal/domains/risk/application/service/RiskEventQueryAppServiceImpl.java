@@ -4,12 +4,11 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.risk.domain.model.valueobject.RiskEventDomainValueObj;
 import com.drizzlepal.domains.risk.domain.model.valueobject.RiskEventQueryDomainValueObj;
 import com.drizzlepal.domains.risk.domain.repository.RiskEventRepositoryDomainRepository;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /**
  * 风险事件查询服务实现。
  */
-public class RiskEventQueryAppServiceImpl implements RiskEventQueryAppService, ApplicationService {
+public class RiskEventQueryAppServiceImpl implements RiskEventQueryAppService {
 
     /**
      * 风险事件仓储

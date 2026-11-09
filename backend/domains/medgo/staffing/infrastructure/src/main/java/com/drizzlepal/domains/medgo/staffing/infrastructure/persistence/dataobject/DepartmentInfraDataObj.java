@@ -1,13 +1,11 @@
 package com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.dataobject;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject;
-
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
 /** 科室表数据对象。 */
 @TableName("medgo_department")
-public class DepartmentInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
+public class DepartmentInfraDataObj extends BaseAuditDO {
 
     /**
      * 科室名称

@@ -32,9 +32,7 @@ import org.springframework.stereotype.Repository;
  */
 @Repository
 public class LoginAuditRecordInfraRepository
-        implements
-            LoginAuditRecordRepositoryDomainRepository,
-            InfrastructureRepository {
+        implements LoginAuditRecordRepositoryDomainRepository, InfrastructureRepository {
 
     /**
      * 批量插入大小
@@ -54,10 +52,8 @@ public class LoginAuditRecordInfraRepository
     /**
      * 构造仓储实现。
      *
-     * @param mapper
-     *        登录日志 Mapper
-     * @param ipLocationPort
-     *        IP 归属地解析端口（落库前按 clientIp 补齐地域字段）
+     * @param mapper         登录日志 Mapper
+     * @param ipLocationPort IP 归属地解析端口（落库前按 clientIp 补齐地域字段）
      */
     public LoginAuditRecordInfraRepository(LoginLogInfraMapper mapper, IpLocationInfraPort ipLocationPort) {
         this.mapper = mapper;
@@ -129,8 +125,9 @@ public class LoginAuditRecordInfraRepository
     @Override
     public List<RegionStatDomainValueObj> regionStatsSince(LocalDateTime since) {
         return mapper
-                .selectMaps(new QueryWrapper<LoginLogInfraDataObj>().select("province", "city", "count(*) as login_count")
-                        .ge("occurred_at", since).isNotNull("province").groupBy("province", "city"))
+                .selectMaps(
+                        new QueryWrapper<LoginLogInfraDataObj>().select("province", "city", "count(*) as login_count")
+                                .ge("occurred_at", since).isNotNull("province").groupBy("province", "city"))
                 .stream().map(LoginAuditRecordInfraRepository::toLoginRegionStat).toList();
     }
 

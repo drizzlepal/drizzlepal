@@ -17,10 +17,9 @@ import com.drizzlepal.domains.medgo.shift.domain.model.aggregate.DoctorShiftDoma
 import com.drizzlepal.domains.medgo.shift.domain.model.valueobject.DoctorShiftIdDomainValueObj;
 import com.drizzlepal.domains.medgo.shift.domain.repository.DoctorShiftRepositoryDomainRepository;
 import com.drizzlepal.domains.medgo.shift.domain.port.StaffingQueryPortDomainPort;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /** 号源排班管理服务实现。 */
-public class ShiftAdminAppServiceImpl implements ShiftAdminAppService, ApplicationService {
+public class ShiftAdminAppServiceImpl implements ShiftAdminAppService {
 
     /**
      * 号源排班仓储

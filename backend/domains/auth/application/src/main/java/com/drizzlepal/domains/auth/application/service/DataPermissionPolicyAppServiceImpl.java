@@ -21,9 +21,8 @@ import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyReposit
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
-public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyAppService, ApplicationService {
+public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyAppService {
 
     /**
      * 数据权限策略仓储

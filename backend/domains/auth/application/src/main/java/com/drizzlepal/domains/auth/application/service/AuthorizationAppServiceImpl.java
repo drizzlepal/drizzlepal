@@ -15,9 +15,8 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.UserIdDomainValueObj
 import com.drizzlepal.domains.auth.domain.repository.AuthQueryRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepositoryDomainRepository;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
-public class AuthorizationAppServiceImpl implements AuthorizationAppService, ApplicationService {
+public class AuthorizationAppServiceImpl implements AuthorizationAppService {
 
     /**
      * 认证查询仓储
@@ -117,8 +116,7 @@ public class AuthorizationAppServiceImpl implements AuthorizationAppService, App
     /**
      * 把多角色策略归一化为统一 {@link DataAccessScopeDomainValueObj}（黑名单优先，类别与标签两级 AND）。
      *
-     * @param policies
-     *        角色数据权限策略列表
+     * @param policies 角色数据权限策略列表
      * @return 归一化后的数据访问范围
      */
     private DataAccessScopeDomainValueObj normalizeScope(List<DataPermissionPolicyDomainAggregate> policies) {

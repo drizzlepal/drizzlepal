@@ -1,12 +1,10 @@
 package com.drizzlepal.domains.tag.infrastructure.persistence.dataobject;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject;
-
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
 @TableName("tag")
-public class TagInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
+public class TagInfraDataObj extends BaseAuditDO {
 
     /**
      * 标签名称。

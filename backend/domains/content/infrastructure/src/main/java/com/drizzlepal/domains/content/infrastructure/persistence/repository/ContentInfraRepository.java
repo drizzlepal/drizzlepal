@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.content.infrastructure.persistence.repository;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -27,7 +25,7 @@ import com.drizzlepal.domains.content.infrastructure.persistence.mapper.ContentT
 
 @Repository
 public class ContentInfraRepository extends BaseMybatisPlusRepository<ContentInfraMapper, ContentInfraDataObj>
-        implements ContentRepositoryDomainRepository, InfrastructureRepository {
+        implements ContentRepositoryDomainRepository {
 
     /** 内容装配器。 */
     private final ContentInfraAssembler contentAssembler;

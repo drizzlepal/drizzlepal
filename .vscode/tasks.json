@@ -113,9 +113,9 @@
 			}
 		},
 		{
-			"label": "test drizzlepal BaseArchTest mvn",
+			"label": "test drizzlepal BaseArchTest mvnd",
 			"type": "shell",
-			"command": "/home/songyu/data/mise/installs/maven/3.9.11/apache-maven-3.9.11/bin/mvn",
+			"command": "/home/songyu/data/mise/installs/mvnd/1.0.6/maven-mvnd-1.0.6-linux-amd64/bin/mvnd",
 			"args": [
 				"-e",
 				"-s",

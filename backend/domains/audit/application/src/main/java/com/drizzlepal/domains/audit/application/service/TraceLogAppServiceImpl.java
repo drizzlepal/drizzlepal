@@ -27,12 +27,11 @@ import com.drizzlepal.domains.audit.domain.repository.LoginAuditRecordRepository
 import com.drizzlepal.domains.audit.domain.repository.OperationAuditRecordRepositoryDomainRepository;
 import com.drizzlepal.domains.audit.domain.repository.RuntimeLogRecordRepositoryDomainRepository;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /**
  * 审计日志查询应用服务实现：入口统一走动作级功能权限校验，查询直连各领域仓储。
  */
-public class TraceLogAppServiceImpl implements TraceLogAppService, ApplicationService {
+public class TraceLogAppServiceImpl implements TraceLogAppService {
 
     /** 操作日志分页资源编码。 */
     private static final String RESOURCE_OPERATIONS_PAGE = "api.admin.logs.operations.page";
@@ -125,8 +124,8 @@ public class TraceLogAppServiceImpl implements TraceLogAppService, ApplicationSe
                     describeEvent(record.getEventType()), describeLogin(record)));
         }
         for (RuntimeLogRecordDomainValueObj record : runtimeRepository.findByTraceId(traceId, from, to)) {
-            entries.add(new AuditTraceEntryAppDto("RUNTIME", record.getOccurredAt(), record.getLevel(), record.getLogger(),
-                    record.getMessage()));
+            entries.add(new AuditTraceEntryAppDto("RUNTIME", record.getOccurredAt(), record.getLevel(),
+                    record.getLogger(), record.getMessage()));
         }
         entries.sort(Comparator.comparing(AuditTraceEntryAppDto::getOccurredAt));
         return new AuditTraceViewAppDto(traceId, List.copyOf(entries));
@@ -163,8 +162,8 @@ public class TraceLogAppServiceImpl implements TraceLogAppService, ApplicationSe
 
     private void mergeOperationRegionStats(LocalDateTime since, Map<String, RegionStatAppDto> merged) {
         for (RegionStatDomainValueObj row : operationRepository.regionStatsSince(since)) {
-            merged.put(regionKey(row), new RegionStatAppDto(row.getProvince(), row.getCity(), row.getOperationCount(), 0L,
-                    row.getUniqueIpCount(), row.getErrorCount()));
+            merged.put(regionKey(row), new RegionStatAppDto(row.getProvince(), row.getCity(), row.getOperationCount(),
+                    0L, row.getUniqueIpCount(), row.getErrorCount()));
         }
     }
 
@@ -185,7 +184,8 @@ public class TraceLogAppServiceImpl implements TraceLogAppService, ApplicationSe
     }
 
     private String describeOperation(OperationAuditRecordDomainValueObj record) {
-        return record.getMethod() + " " + record.getPath() + (record.getUserId() != null ? " user=" + record.getUserId() : "");
+        return record.getMethod() + " " + record.getPath()
+                + (record.getUserId() != null ? " user=" + record.getUserId() : "");
     }
 
     private String describeEvent(String eventType) {

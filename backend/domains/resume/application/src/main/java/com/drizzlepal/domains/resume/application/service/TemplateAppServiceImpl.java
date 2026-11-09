@@ -14,10 +14,9 @@ import com.drizzlepal.domains.resume.domain.exception.ResumeTemplateNotFoundExce
 import com.drizzlepal.domains.resume.domain.model.aggregate.ResumeTemplateDomainAggregate;
 import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeTemplateIdDomainValueObj;
 import com.drizzlepal.domains.resume.domain.repository.ResumeTemplateRepositoryDomainRepository;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /** 简历模板应用服务实现：内置 + 自定义模板列表，自定义模板 CRUD，内置模板只读。 */
-public class TemplateAppServiceImpl implements TemplateAppService, ApplicationService {
+public class TemplateAppServiceImpl implements TemplateAppService {
 
     /** 模板仓储。 */
     private final ResumeTemplateRepositoryDomainRepository templateRepository;

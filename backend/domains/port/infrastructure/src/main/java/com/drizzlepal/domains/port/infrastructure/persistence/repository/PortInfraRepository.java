@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.port.infrastructure.persistence.repository;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -26,7 +24,7 @@ import com.drizzlepal.domains.port.infrastructure.persistence.mapper.PortInfraMa
 /** 端口仓储实现。 */
 @Repository
 public class PortInfraRepository extends BaseMybatisPlusRepository<PortInfraMapper, PortInfraDataObj>
-        implements PortRepositoryDomainRepository, InfrastructureRepository {
+        implements PortRepositoryDomainRepository {
 
     /**
      * 端口数据对象与领域模型的装配器。

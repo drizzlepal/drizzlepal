@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.resume.infrastructure.persistence.repository;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -22,7 +20,7 @@ import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.ResumeTem
 @Repository
 public class ResumeTemplateInfraRepository
         extends BaseMybatisPlusRepository<ResumeTemplateInfraMapper, ResumeTemplateInfraDataObj>
-        implements ResumeTemplateRepositoryDomainRepository, InfrastructureRepository {
+        implements ResumeTemplateRepositoryDomainRepository {
 
     /**
      * 模板装配器。

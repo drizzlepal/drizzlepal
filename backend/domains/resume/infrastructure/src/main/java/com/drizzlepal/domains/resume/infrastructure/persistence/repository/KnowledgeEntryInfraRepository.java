@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.resume.infrastructure.persistence.repository;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -27,7 +25,7 @@ import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.SkillKnow
 @Repository
 public class KnowledgeEntryInfraRepository
         extends BaseMybatisPlusRepository<KnowledgeEntryInfraMapper, KnowledgeEntryInfraDataObj>
-        implements KnowledgeEntryRepositoryDomainRepository, InfrastructureRepository {
+        implements KnowledgeEntryRepositoryDomainRepository {
 
     /**
      * 知识条目装配器。

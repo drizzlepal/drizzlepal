@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.repository;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -29,7 +27,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 
 @Repository
 public class RoleInfraRepository extends BaseMybatisPlusRepository<RoleInfraMapper, RoleInfraDataObj>
-        implements RoleRepositoryDomainRepository, InfrastructureRepository {
+        implements RoleRepositoryDomainRepository {
 
     /** 角色权限关系 Mapper。 */
     private final RolePermissionInfraMapper rolePermissionMapper;

@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.repository;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,9 +21,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 /** 设置项仓储实现。 */
 @Repository
 public class SettingInfraRepository extends BaseMybatisPlusRepository<SettingInfraMapper, SettingInfraDataObj>
-        implements
-            SettingRepositoryDomainRepository,
-            InfrastructureRepository {
+        implements SettingRepositoryDomainRepository {
 
     /** 设置项标签关系 Mapper。 */
     private final SettingTagInfraMapper settingTagMapper;

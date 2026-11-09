@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.agentic.infrastructure.persistence.repository;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
-
 import com.drizzlepal.domains.agentic.domain.model.aggregate.ProviderDomainAggregate;
 import com.drizzlepal.domains.agentic.domain.model.valueobject.ProviderIdDomainValueObj;
 import com.drizzlepal.domains.agentic.domain.repository.ProviderRepositoryDomainRepository;
@@ -21,7 +19,7 @@ import java.util.Optional;
 /** 提供商仓储实现。 */
 @Repository
 public class ProviderInfraRepository extends BaseMybatisPlusRepository<ProviderInfraMapper, ProviderInfraDataObj>
-        implements ProviderRepositoryDomainRepository, InfrastructureRepository {
+        implements ProviderRepositoryDomainRepository {
 
     /** 令牌上下文提供器，用于获取当前操作人 ID。 */
     private final TokenContextProvider tokenContextProvider;

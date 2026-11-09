@@ -24,10 +24,9 @@ import com.drizzlepal.domains.tool.domain.model.valueobject.TagInfoDomainValueOb
 import com.drizzlepal.domains.tool.domain.model.valueobject.ToolIdDomainValueObj;
 import com.drizzlepal.domains.tool.domain.port.TagQueryPortDomainPort;
 import com.drizzlepal.domains.tool.domain.repository.ToolRepositoryDomainRepository;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /** 工具管理应用服务实现。 */
-public class ToolAdminAppServiceImpl implements ToolAdminAppService, ApplicationService {
+public class ToolAdminAppServiceImpl implements ToolAdminAppService {
 
     /**
      * 工具创建资源权限编码
@@ -82,9 +81,9 @@ public class ToolAdminAppServiceImpl implements ToolAdminAppService, Application
     /**
      * 构造工具管理应用服务实现。
      *
-     * @param toolRepository   工具仓储
-     * @param domainLogger     领域日志器
-     * @param tagQueryPort     标签查询端口
+     * @param toolRepository        工具仓储
+     * @param domainLogger          领域日志器
+     * @param tagQueryPort          标签查询端口
      * @param toolAuthorizationPort 工具授权应用端口
      */
     public ToolAdminAppServiceImpl(ToolRepositoryDomainRepository toolRepository, DomainLogger domainLogger,

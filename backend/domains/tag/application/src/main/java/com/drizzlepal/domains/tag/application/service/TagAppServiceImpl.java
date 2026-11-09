@@ -32,9 +32,8 @@ import com.drizzlepal.domains.tag.domain.model.valueobject.TagIdDomainValueObj;
 import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepositoryDomainRepository;
 import com.drizzlepal.domains.tag.domain.port.TagCachePortDomainPort;
 import com.drizzlepal.domains.tag.domain.repository.TagRepositoryDomainRepository;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
-public class TagAppServiceImpl implements TagAppService, ApplicationService {
+public class TagAppServiceImpl implements TagAppService {
 
     /** 创建标签资源权限编码。 */
     private static final String RESOURCE_CREATE = "api.admin.tags.create";

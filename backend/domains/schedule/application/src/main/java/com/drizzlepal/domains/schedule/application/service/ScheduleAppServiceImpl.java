@@ -23,9 +23,8 @@ import com.drizzlepal.domains.schedule.domain.model.valueobject.TagInfoDomainVal
 import com.drizzlepal.domains.schedule.domain.port.TagQueryPortDomainPort;
 
 import com.drizzlepal.domains.schedule.domain.repository.ScheduleRepositoryDomainRepository;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
-public class ScheduleAppServiceImpl implements ScheduleAppService, ApplicationService {
+public class ScheduleAppServiceImpl implements ScheduleAppService {
 
     /**
      * 日程仓储

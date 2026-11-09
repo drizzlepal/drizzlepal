@@ -17,10 +17,9 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /** 设置值服务实现。 */
-public class SettingValueAppServiceImpl implements SettingValueAppService, ApplicationService {
+public class SettingValueAppServiceImpl implements SettingValueAppService {
 
     /**
      * 设置仓储

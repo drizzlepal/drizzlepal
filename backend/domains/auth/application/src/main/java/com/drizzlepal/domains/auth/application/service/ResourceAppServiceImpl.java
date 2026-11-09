@@ -18,9 +18,8 @@ import com.drizzlepal.domains.auth.domain.port.PermissionCachePortDomainPort;
 import com.drizzlepal.domains.auth.domain.repository.ResourceRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.domain.model.valueobject.TagInfoDomainValueObj;
 import com.drizzlepal.domains.auth.domain.port.TagQueryPortDomainPort;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
-public class ResourceAppServiceImpl implements ResourceAppService, ApplicationService {
+public class ResourceAppServiceImpl implements ResourceAppService {
 
     /**
      * 资源仓储
@@ -50,11 +49,11 @@ public class ResourceAppServiceImpl implements ResourceAppService, ApplicationSe
     /**
      * 构造资源应用服务。
      *
-     * @param resourceRepository     资源仓储
-     * @param authorizationService   授权应用服务
-     * @param permissionCachePort    权限缓存端口
-     * @param domainLogger           领域日志端口
-     * @param tagQueryPort           标签查询端口
+     * @param resourceRepository   资源仓储
+     * @param authorizationService 授权应用服务
+     * @param permissionCachePort  权限缓存端口
+     * @param domainLogger         领域日志端口
+     * @param tagQueryPort         标签查询端口
      */
     public ResourceAppServiceImpl(ResourceRepositoryDomainRepository resourceRepository,
             AuthorizationAppService authorizationService, PermissionCachePortDomainPort permissionCachePort,

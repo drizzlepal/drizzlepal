@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.content.infrastructure.persistence.repository;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -19,11 +17,8 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 
 @Repository
 public class ContentAttachmentInfraRepository
-        extends
-            BaseMybatisPlusRepository<ContentAttachmentInfraMapper, ContentAttachmentInfraDataObj>
-        implements
-            ContentAttachmentRepositoryDomainRepository,
-            InfrastructureRepository {
+        extends BaseMybatisPlusRepository<ContentAttachmentInfraMapper, ContentAttachmentInfraDataObj>
+        implements ContentAttachmentRepositoryDomainRepository {
 
     /** 内容附件 Mapper。 */
     private final ContentAttachmentInfraMapper contentAttachmentMapper;
@@ -34,10 +29,8 @@ public class ContentAttachmentInfraRepository
     /**
      * 构造 ContentAttachmentInfraRepository。
      *
-     * @param contentAttachmentMapper
-     *        内容附件 Mapper
-     * @param contentAttachmentAssembler
-     *        内容附件装配器
+     * @param contentAttachmentMapper    内容附件 Mapper
+     * @param contentAttachmentAssembler 内容附件装配器
      */
     public ContentAttachmentInfraRepository(ContentAttachmentInfraMapper contentAttachmentMapper,
             ContentAttachmentInfraAssembler contentAttachmentAssembler) {

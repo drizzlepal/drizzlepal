@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.content.infrastructure.persistence.dataobject;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject;
-
 import java.time.LocalDateTime;
 
 import com.baomidou.mybatisplus.annotation.IdType;
@@ -10,7 +8,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseDO;
 
 @TableName("content_revision")
-public class ContentRevisionInfraDataObj extends BaseDO implements InfrastructureDataObject {
+public class ContentRevisionInfraDataObj extends BaseDO {
 
     /** 主键 ID。 */
     @TableId(value = "id", type = IdType.INPUT)

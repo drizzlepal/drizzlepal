@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.resume.infrastructure.persistence.repository;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -27,7 +25,7 @@ import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.SkillInfr
 /** 技能仓储实现：技能 CRUD、属主查询与技能-知识关联表读写。 */
 @Repository
 public class SkillInfraRepository extends BaseMybatisPlusRepository<SkillInfraMapper, SkillInfraDataObj>
-        implements SkillRepositoryDomainRepository, InfrastructureRepository {
+        implements SkillRepositoryDomainRepository {
 
     /**
      * 技能装配器。

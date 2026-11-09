@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.tag.infrastructure.persistence.repository;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
-
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
@@ -27,7 +25,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 @Repository
 public class TagCategoryInfraRepository
         extends BaseMybatisPlusRepository<TagCategoryInfraMapper, TagCategoryInfraDataObj>
-        implements TagCategoryRepositoryDomainRepository, InfrastructureRepository {
+        implements TagCategoryRepositoryDomainRepository {
 
     /**
      * 标签类别装配器。

@@ -44,9 +44,8 @@ import com.drizzlepal.domains.auth.domain.repository.AuthQueryRepositoryDomainRe
 import com.drizzlepal.domains.auth.domain.repository.RefreshTokenRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.domain.repository.SessionRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.domain.repository.UserRepositoryDomainRepository;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
-public class AuthAppServiceImpl implements AuthAppService, ApplicationService {
+public class AuthAppServiceImpl implements AuthAppService {
 
     /**
      * 会话TTL系统设置编码

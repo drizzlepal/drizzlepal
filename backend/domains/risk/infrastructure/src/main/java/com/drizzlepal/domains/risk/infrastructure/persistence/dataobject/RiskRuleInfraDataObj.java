@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.risk.infrastructure.persistence.dataobject;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject;
-
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
@@ -9,7 +7,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
  * 风控规则持久化对象。
  */
 @TableName("risk_rule")
-public class RiskRuleInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
+public class RiskRuleInfraDataObj extends BaseAuditDO {
 
     /**
      * 规则代码（唯一标识）。

@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.medgo.shift.infrastructure.persistence.repository;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
-
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -30,7 +28,7 @@ import com.drizzlepal.domains.medgo.shift.infrastructure.persistence.mapper.Doct
 @Component
 public class DoctorShiftInfraRepository
         extends BaseMybatisPlusRepository<DoctorShiftInfraMapper, DoctorShiftInfraDataObj>
-        implements DoctorShiftRepositoryDomainRepository, InfrastructureRepository {
+        implements DoctorShiftRepositoryDomainRepository {
 
     /**
      * 号源排班装配器
@@ -50,10 +48,10 @@ public class DoctorShiftInfraRepository
     /**
      * 构造号源排班仓储实现。
      *
-     * @param mapper             号源排班映射器
-     * @param assembler          号源排班装配器
+     * @param mapper               号源排班映射器
+     * @param assembler            号源排班装配器
      * @param tokenContextProvider 令牌上下文提供者
-     * @param staffingQueryPort  科室医生查询端口
+     * @param staffingQueryPort    科室医生查询端口
      */
     public DoctorShiftInfraRepository(DoctorShiftInfraMapper mapper, DoctorShiftInfraAssembler assembler,
             TokenContextProvider tokenContextProvider, StaffingQueryPortDomainPort staffingQueryPort) {

@@ -26,10 +26,9 @@ import com.drizzlepal.domains.message.application.dto.MessageAppDto;
 import com.drizzlepal.domains.message.application.dto.MessagePageAppDto;
 import com.drizzlepal.domains.message.application.dto.MessageReadAllAppDto;
 import com.drizzlepal.domains.message.application.dto.ReadAllAppDto;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /** 消息与评论应用服务实现。 */
-public class MessageAppServiceImpl implements MessageAppService, ApplicationService {
+public class MessageAppServiceImpl implements MessageAppService {
 
     /**
      * 站内消息仓储
@@ -44,10 +43,8 @@ public class MessageAppServiceImpl implements MessageAppService, ApplicationServ
     /**
      * 构造消息与评论应用服务实现。
      *
-     * @param messageRepository
-     *        站内消息仓储
-     * @param commentRepository
-     *        评论仓储
+     * @param messageRepository 站内消息仓储
+     * @param commentRepository 评论仓储
      */
     public MessageAppServiceImpl(MessageRepositoryDomainRepository messageRepository,
             CommentRepositoryDomainRepository commentRepository) {
@@ -185,8 +182,7 @@ public class MessageAppServiceImpl implements MessageAppService, ApplicationServ
     /**
      * 将扁平评论列表构建为两层嵌套树（顶层评论 + 一级回复）。
      *
-     * @param comments
-     *        扁平评论列表
+     * @param comments 扁平评论列表
      * @return 嵌套后的评论 DTO 列表
      */
     private List<CommentAppDto> buildCommentTree(List<CommentDomainAggregate> comments) {

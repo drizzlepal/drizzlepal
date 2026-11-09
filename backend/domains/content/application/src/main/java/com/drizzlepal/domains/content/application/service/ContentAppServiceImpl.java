@@ -54,9 +54,8 @@ import com.drizzlepal.domains.content.domain.repository.ContentAttachmentReposit
 import com.drizzlepal.domains.content.domain.repository.ContentRepositoryDomainRepository;
 import com.drizzlepal.domains.content.domain.repository.ContentRevisionRepositoryDomainRepository;
 import com.drizzlepal.domains.content.domain.repository.ContentShareRepositoryDomainRepository;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
-public class ContentAppServiceImpl implements ContentAppService, ApplicationService {
+public class ContentAppServiceImpl implements ContentAppService {
 
     /** 公开分享链接路径前缀。 */
     private static final String SHARE_PATH = "/api/public/share/";
@@ -90,17 +89,17 @@ public class ContentAppServiceImpl implements ContentAppService, ApplicationServ
     /**
      * 构造内容应用服务。
      *
-     * @param contentRepository     内容仓储
-     * @param revisionRepository    内容修订仓储
-     * @param attachmentRepository  内容附件仓储
-     * @param shareRepository       内容分享仓储
-     * @param tagQueryPort          标签查询端口
-     * @param objectStoragePort     对象存储端口
-     * @param contentIndexPort      内容索引端口
-     * @param textExtractionPort    文本提取端口
-     * @param authorizationPort     内容授权端口
-     * @param contentAuthorPort     内容作者端口
-     * @param domainLogger          领域日志端口
+     * @param contentRepository    内容仓储
+     * @param revisionRepository   内容修订仓储
+     * @param attachmentRepository 内容附件仓储
+     * @param shareRepository      内容分享仓储
+     * @param tagQueryPort         标签查询端口
+     * @param objectStoragePort    对象存储端口
+     * @param contentIndexPort     内容索引端口
+     * @param textExtractionPort   文本提取端口
+     * @param authorizationPort    内容授权端口
+     * @param contentAuthorPort    内容作者端口
+     * @param domainLogger         领域日志端口
      */
     public ContentAppServiceImpl(ContentRepositoryDomainRepository contentRepository,
             ContentRevisionRepositoryDomainRepository revisionRepository,

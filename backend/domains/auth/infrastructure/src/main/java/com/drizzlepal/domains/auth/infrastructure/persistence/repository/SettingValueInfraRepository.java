@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.repository;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -18,11 +16,8 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 /** 设置值仓储实现。 */
 @Repository
 public class SettingValueInfraRepository
-        extends
-            BaseMybatisPlusRepository<SettingValueInfraMapper, SettingValueInfraDataObj>
-        implements
-            SettingValueRepositoryDomainRepository,
-            InfrastructureRepository {
+        extends BaseMybatisPlusRepository<SettingValueInfraMapper, SettingValueInfraDataObj>
+        implements SettingValueRepositoryDomainRepository {
 
     /** 构造设置值仓储实现。 */
     public SettingValueInfraRepository(SettingValueInfraMapper mapper) {

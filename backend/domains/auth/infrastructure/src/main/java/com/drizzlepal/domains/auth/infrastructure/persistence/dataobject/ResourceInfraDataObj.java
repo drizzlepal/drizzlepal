@@ -1,14 +1,12 @@
 package com.drizzlepal.domains.auth.infrastructure.persistence.dataobject;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject;
-
 import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
 @TableName("resources")
-public class ResourceInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
+public class ResourceInfraDataObj extends BaseAuditDO {
 
     /** 资源类型。 */
     private String type;

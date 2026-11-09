@@ -1,12 +1,11 @@
 package com.drizzlepal.domains.risk.application.service;
 
 import com.drizzlepal.domains.risk.application.dto.RiskCaptchaGenerateAppDto;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /**
  * 验证码服务基础设施实现（占位实现，后续接入 Kaptcha/Arcticus 等验证码库）。
  */
-public class RiskCaptchaAppServiceImpl implements RiskCaptchaAppService, ApplicationService {
+public class RiskCaptchaAppServiceImpl implements RiskCaptchaAppService {
 
     @Override
     public RiskCaptchaGenerateAppDto generate(String scene, String target) {

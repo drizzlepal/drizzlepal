@@ -1,13 +1,11 @@
 package com.drizzlepal.domains.resume.infrastructure.persistence.dataobject;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject;
-
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
 /** 简历模板数据对象（内置模板 owner_id 为空）。 */
 @TableName("resume_template")
-public class ResumeTemplateInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
+public class ResumeTemplateInfraDataObj extends BaseAuditDO {
 
     /**
      * 拥有者用户 ID。

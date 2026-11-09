@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.tag.infrastructure.persistence.repository;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
-
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
@@ -32,7 +30,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 
 @Repository
 public class TagInfraRepository extends BaseMybatisPlusRepository<TagInfraMapper, TagInfraDataObj>
-        implements TagRepositoryDomainRepository, InfrastructureRepository {
+        implements TagRepositoryDomainRepository {
 
     /**
      * 按类别ID查询标签ID的子查询模板。

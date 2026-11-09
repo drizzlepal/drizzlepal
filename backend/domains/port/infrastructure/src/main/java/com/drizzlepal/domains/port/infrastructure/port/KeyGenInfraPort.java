@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.port.infrastructure.port;
 
-import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
-
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.SecureRandom;
@@ -52,7 +50,7 @@ import com.drizzlepal.domains.port.domain.model.enums.PortTypeDomainEnum;
  * </p>
  */
 @Component
-public class KeyGenInfraPort extends AbstractCryptoInfraPort implements InfrastructurePort {
+public class KeyGenInfraPort extends AbstractCryptoInfraPort {
 
     @Override
     public Map<String, Object> execute(Map<String, Object> input, Map<String, Object> config)
@@ -72,17 +70,17 @@ public class KeyGenInfraPort extends AbstractCryptoInfraPort implements Infrastr
 
         try {
             switch (algorithm.toUpperCase()) {
-                case "AES" :
-                case "DESEDE" :
-                case "HMAСSHA256" :
-                case "HMACSHA256" :
+                case "AES":
+                case "DESEDE":
+                case "HMAСSHA256":
+                case "HMACSHA256":
                     return doGenerateSymmetricKey(input, config, algorithm, encoding);
-                case "RSA" :
+                case "RSA":
                     return doGenerateRsaKeyPair(config, encoding);
-                case "EC" :
-                case "ECDSA" :
+                case "EC":
+                case "ECDSA":
                     return doGenerateEcKeyPair(config, encoding);
-                default :
+                default:
                     fail("KEYGEN_ALGORITHM_INVALID", "不支持的算法: " + algorithm, "支持: AES, DESede, HmacSHA256, RSA, EC");
                     return Collections.emptyMap();
             }
@@ -102,17 +100,17 @@ public class KeyGenInfraPort extends AbstractCryptoInfraPort implements Infrastr
             keySize = Integer.parseInt(keySizeStr);
         } else {
             switch (algorithm.toUpperCase()) {
-                case "AES" :
+                case "AES":
                     keySize = 256;
                     break;
-                case "DESEDE" :
+                case "DESEDE":
                     keySize = 168;
                     break;
-                case "HMAСSHA256" :
-                case "HMACSHA256" :
+                case "HMAСSHA256":
+                case "HMACSHA256":
                     keySize = 256;
                     break;
-                default :
+                default:
                     keySize = 256;
             }
         }
@@ -145,8 +143,7 @@ public class KeyGenInfraPort extends AbstractCryptoInfraPort implements Infrastr
 
         if (count <= 1) {
             SecretKey key = kg.generateKey();
-            String keyStr = encoding.equalsIgnoreCase("hex")
-                    ? encodeHex(key.getEncoded())
+            String keyStr = encoding.equalsIgnoreCase("hex") ? encodeHex(key.getEncoded())
                     : encodeBase64(key.getEncoded());
             return success(Collections.singletonMap("key", keyStr));
         } else {
@@ -154,8 +151,7 @@ public class KeyGenInfraPort extends AbstractCryptoInfraPort implements Infrastr
             String[] keys = new String[count];
             for (int i = 0; i < count; i++) {
                 SecretKey key = kg.generateKey();
-                keys[i] = encoding.equalsIgnoreCase("hex")
-                        ? encodeHex(key.getEncoded())
+                keys[i] = encoding.equalsIgnoreCase("hex") ? encodeHex(key.getEncoded())
                         : encodeBase64(key.getEncoded());
             }
             result.put("keys", keys);
@@ -177,11 +173,9 @@ public class KeyGenInfraPort extends AbstractCryptoInfraPort implements Infrastr
         kpg.initialize(keySize, new SecureRandom());
         KeyPair kp = kpg.generateKeyPair();
 
-        String pubKey = encoding.equalsIgnoreCase("hex")
-                ? encodeHex(kp.getPublic().getEncoded())
+        String pubKey = encoding.equalsIgnoreCase("hex") ? encodeHex(kp.getPublic().getEncoded())
                 : encodeBase64(kp.getPublic().getEncoded());
-        String priKey = encoding.equalsIgnoreCase("hex")
-                ? encodeHex(kp.getPrivate().getEncoded())
+        String priKey = encoding.equalsIgnoreCase("hex") ? encodeHex(kp.getPrivate().getEncoded())
                 : encodeBase64(kp.getPrivate().getEncoded());
 
         Map<String, Object> result = new HashMap<>();
@@ -204,11 +198,9 @@ public class KeyGenInfraPort extends AbstractCryptoInfraPort implements Infrastr
         kpg.initialize(new ECGenParameterSpec(curve), new SecureRandom());
         KeyPair kp = kpg.generateKeyPair();
 
-        String pubKey = encoding.equalsIgnoreCase("hex")
-                ? encodeHex(kp.getPublic().getEncoded())
+        String pubKey = encoding.equalsIgnoreCase("hex") ? encodeHex(kp.getPublic().getEncoded())
                 : encodeBase64(kp.getPublic().getEncoded());
-        String priKey = encoding.equalsIgnoreCase("hex")
-                ? encodeHex(kp.getPrivate().getEncoded())
+        String priKey = encoding.equalsIgnoreCase("hex") ? encodeHex(kp.getPrivate().getEncoded())
                 : encodeBase64(kp.getPrivate().getEncoded());
 
         Map<String, Object> result = new HashMap<>();

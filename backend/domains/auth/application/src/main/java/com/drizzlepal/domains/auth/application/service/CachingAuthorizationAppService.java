@@ -9,13 +9,12 @@ import com.drizzlepal.domains.auth.application.model.CachedAccessAppModel;
 import com.drizzlepal.domains.auth.application.port.CacheableAppPort;
 import com.drizzlepal.domains.auth.domain.model.enums.DataScopeTypeDomainEnum;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /**
  * 授权服务缓存装饰器：缓存功能权限判定（布尔）、数据权限范围（枚举）与资源访问解析 （granted + 数据范围快照）结果，写路径失效由
  * {@link PermissionCacheInfraPort} 触发。
  */
-public class CachingAuthorizationAppService implements AuthorizationAppService, ApplicationService {
+public class CachingAuthorizationAppService implements AuthorizationAppService {
 
     /**
      * 授权服务委托
@@ -27,7 +26,10 @@ public class CachingAuthorizationAppService implements AuthorizationAppService, 
      */
     private final CacheableAppPort cacheablePort;
 
-    /** 构造授权服务缓存装饰器：缓存功能权限判定（布尔）、数据权限范围（枚举）与资源访问解析 （granted + 数据范围快照）结果，写路径失效由{@link PermissionCacheInfraPort} 触发。 */
+    /**
+     * 构造授权服务缓存装饰器：缓存功能权限判定（布尔）、数据权限范围（枚举）与资源访问解析 （granted +
+     * 数据范围快照）结果，写路径失效由{@link PermissionCacheInfraPort} 触发。
+     */
     public CachingAuthorizationAppService(AuthorizationAppService delegate, CacheableAppPort cacheablePort) {
         this.delegate = delegate;
         this.cacheablePort = cacheablePort;

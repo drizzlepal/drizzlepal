@@ -15,10 +15,9 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.SettingCodeDomainVal
 import com.drizzlepal.domains.auth.domain.model.valueobject.SettingIdDomainValueObj;
 import com.drizzlepal.domains.auth.domain.repository.SettingRepositoryDomainRepository;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /** 设置项管理服务实现。 */
-public class SettingAppServiceImpl implements SettingAppService, ApplicationService {
+public class SettingAppServiceImpl implements SettingAppService {
 
     /**
      * 设置仓储
@@ -61,7 +60,8 @@ public class SettingAppServiceImpl implements SettingAppService, ApplicationServ
         SettingDomainAggregate setting = new SettingDomainAggregate(
                 new SettingIdDomainValueObj(java.util.UUID.randomUUID().toString()),
                 new SettingCodeDomainValueObj(command.getCode()), command.getName(), command.getDescription(),
-                command.getSettingType(), command.getOptions(), command.getPlaceholder(), command.isRequired(), command.getSort());
+                command.getSettingType(), command.getOptions(), command.getPlaceholder(), command.isRequired(),
+                command.getSort());
         setting.markCreated(operatorId);
         setting.markUpdated(operatorId);
 

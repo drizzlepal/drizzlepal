@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.agentic.infrastructure.persistence.repository;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
-
 import com.drizzlepal.domains.agentic.domain.model.aggregate.ChatMessageDomainAggregate;
 import com.drizzlepal.domains.agentic.domain.model.valueobject.MessageIdDomainValueObj;
 import com.drizzlepal.domains.agentic.domain.model.valueobject.SessionIdDomainValueObj;
@@ -23,11 +21,8 @@ import java.util.stream.Collectors;
 /** 消息仓储实现。 */
 @Repository
 public class ChatMessageInfraRepository
-        extends
-            BaseMybatisPlusRepository<ChatMessageInfraMapper, ChatMessageInfraDataObj>
-        implements
-            ChatMessageRepositoryDomainRepository,
-            InfrastructureRepository {
+        extends BaseMybatisPlusRepository<ChatMessageInfraMapper, ChatMessageInfraDataObj>
+        implements ChatMessageRepositoryDomainRepository {
 
     /** 构造消息仓储实现。 */
     public ChatMessageInfraRepository(ChatMessageInfraMapper mapper) {

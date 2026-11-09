@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.repository;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -22,16 +20,16 @@ import com.drizzlepal.domains.medgo.staffing.infrastructure.persistence.mapper.D
 /** 科室仓储实现。 */
 @Component
 public class DepartmentInfraRepository extends BaseMybatisPlusRepository<DepartmentInfraMapper, DepartmentInfraDataObj>
-        implements DepartmentRepositoryDomainRepository, InfrastructureRepository {
+        implements DepartmentRepositoryDomainRepository {
 
-/**
- * 科室装配器
- */
+    /**
+     * 科室装配器
+     */
     private final DepartmentInfraAssembler assembler;
 
-/**
- * 令牌上下文提供者
- */
+    /**
+     * 令牌上下文提供者
+     */
     private final TokenContextProvider tokenContextProvider;
 
     /**

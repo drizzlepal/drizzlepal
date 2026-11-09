@@ -18,10 +18,9 @@ import com.drizzlepal.domains.resume.domain.model.valueobject.KnowledgeEntryIdDo
 import com.drizzlepal.domains.resume.domain.model.valueobject.SkillIdDomainValueObj;
 import com.drizzlepal.domains.resume.domain.repository.KnowledgeEntryRepositoryDomainRepository;
 import com.drizzlepal.domains.resume.domain.repository.SkillRepositoryDomainRepository;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /** 知识条目应用服务实现：知识 CRUD、条件列表与技能关联替换。 */
-public class KnowledgeAppServiceImpl implements KnowledgeAppService, ApplicationService {
+public class KnowledgeAppServiceImpl implements KnowledgeAppService {
 
     /** 知识条目仓储。 */
     private final KnowledgeEntryRepositoryDomainRepository knowledgeEntryRepository;

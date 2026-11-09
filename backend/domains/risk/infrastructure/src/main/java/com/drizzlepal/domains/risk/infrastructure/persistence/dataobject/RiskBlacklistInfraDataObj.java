@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.risk.infrastructure.persistence.dataobject;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject;
-
 import java.time.LocalDateTime;
 
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -11,7 +9,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
  * 黑名单持久化对象。
  */
 @TableName("risk_blacklist")
-public class RiskBlacklistInfraDataObj extends BaseAuditDO implements InfrastructureDataObject {
+public class RiskBlacklistInfraDataObj extends BaseAuditDO {
 
     /**
      * 名单类型。

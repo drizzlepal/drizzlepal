@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.resume.infrastructure.persistence.repository;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -22,7 +20,7 @@ import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.ProjectEx
 @Repository
 public class ProjectExperienceInfraRepository
         extends BaseMybatisPlusRepository<ProjectExperienceInfraMapper, ProjectExperienceInfraDataObj>
-        implements ProjectExperienceRepositoryDomainRepository, InfrastructureRepository {
+        implements ProjectExperienceRepositoryDomainRepository {
 
     /**
      * 项目经历装配器。

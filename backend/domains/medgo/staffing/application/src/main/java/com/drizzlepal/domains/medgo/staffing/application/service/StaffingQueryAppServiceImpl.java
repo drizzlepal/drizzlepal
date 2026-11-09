@@ -14,10 +14,9 @@ import com.drizzlepal.domains.medgo.staffing.domain.model.aggregate.DoctorDomain
 import com.drizzlepal.domains.medgo.staffing.domain.model.enums.DoctorTitleDomainEnum;
 import com.drizzlepal.domains.medgo.staffing.domain.repository.DepartmentRepositoryDomainRepository;
 import com.drizzlepal.domains.medgo.staffing.domain.repository.StaffingRepositoryDomainRepository;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /** 挂号查询服务实现。 */
-public class StaffingQueryAppServiceImpl implements StaffingQueryAppService, ApplicationService {
+public class StaffingQueryAppServiceImpl implements StaffingQueryAppService {
 
     /**
      * 挂号仓储
@@ -42,10 +41,10 @@ public class StaffingQueryAppServiceImpl implements StaffingQueryAppService, App
     /**
      * 构造挂号查询服务实现。
      *
-     * @param staffingRepository    挂号仓储
-     * @param departmentAssember    科室 DTO 装配器
-     * @param doctorAssember        医生 DTO 装配器
-     * @param departmentRepository  科室仓储
+     * @param staffingRepository   挂号仓储
+     * @param departmentAssember   科室 DTO 装配器
+     * @param doctorAssember       医生 DTO 装配器
+     * @param departmentRepository 科室仓储
      */
     public StaffingQueryAppServiceImpl(StaffingRepositoryDomainRepository staffingRepository,
             DepartmentAppAssembler departmentAssember, DoctorAppAssembler doctorAssember,

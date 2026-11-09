@@ -18,9 +18,8 @@ import com.drizzlepal.domains.schedule.domain.port.TagQueryPortDomainPort;
 import com.drizzlepal.domains.schedule.application.dto.ScheduleAppDto;
 import com.drizzlepal.domains.schedule.application.port.ScheduleAuthorizationAppPort;
 import com.drizzlepal.domains.schedule.domain.repository.ScheduleRepositoryDomainRepository;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
-public class ScheduleAdminAppServiceImpl implements ScheduleAdminAppService, ApplicationService {
+public class ScheduleAdminAppServiceImpl implements ScheduleAdminAppService {
 
     /**
      * 日程仓储
@@ -42,10 +41,10 @@ public class ScheduleAdminAppServiceImpl implements ScheduleAdminAppService, App
     /**
      * 构造日程管理应用服务。
      *
-     * @param scheduleRepository         日程仓储
-     * @param domainLogger               领域日志端口
-     * @param tagQueryPort               标签查询端口
-     * @param scheduleAuthorizationPort  日程授权应用端口
+     * @param scheduleRepository        日程仓储
+     * @param domainLogger              领域日志端口
+     * @param tagQueryPort              标签查询端口
+     * @param scheduleAuthorizationPort 日程授权应用端口
      */
     public ScheduleAdminAppServiceImpl(ScheduleRepositoryDomainRepository scheduleRepository, DomainLogger domainLogger,
             TagQueryPortDomainPort tagQueryPort, ScheduleAuthorizationAppPort scheduleAuthorizationPort) {

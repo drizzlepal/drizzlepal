@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.port.infrastructure.port;
 
-import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
-
 import java.nio.charset.StandardCharsets;
 import java.security.Key;
 import java.security.SecureRandom;
@@ -50,7 +48,7 @@ import com.drizzlepal.domains.port.domain.model.enums.PortTypeDomainEnum;
  * </p>
  */
 @Component
-public class AesInfraPort extends AbstractCryptoInfraPort implements InfrastructurePort {
+public class AesInfraPort extends AbstractCryptoInfraPort {
 
     /**
      * AES 算法名称。

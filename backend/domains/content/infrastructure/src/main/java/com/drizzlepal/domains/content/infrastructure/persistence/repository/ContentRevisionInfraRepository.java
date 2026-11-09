@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.content.infrastructure.persistence.repository;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
-
 import java.util.List;
 
 import org.springframework.stereotype.Repository;
@@ -17,7 +15,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseM
 @Repository
 public class ContentRevisionInfraRepository
         extends BaseMybatisPlusRepository<ContentRevisionInfraMapper, ContentRevisionInfraDataObj>
-        implements ContentRevisionRepositoryDomainRepository, InfrastructureRepository {
+        implements ContentRevisionRepositoryDomainRepository {
 
     /** 内容修订 Mapper。 */
     private final ContentRevisionInfraMapper contentRevisionMapper;

@@ -10,13 +10,12 @@ import com.drizzlepal.domains.tag.application.dto.TagCategoryTagNodeAppDto;
 import com.drizzlepal.domains.tag.application.dto.TagCategoryNodeAppDto;
 import com.drizzlepal.domains.tag.application.dto.UpdateTagCategoryAppDto;
 import com.drizzlepal.domains.tag.application.port.TagCacheAppPort;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /**
  * 标签类别管理服务缓存装饰器：类别树与类别+标签树按操作者维度缓存 （两棵树每次全量重建，且为 schedule 跨域高频消费点），其余方法直通委托。
  * 结果随数据权限按用户固化，权限变更的收敛窗口为缓存 TTL。
  */
-public class CachingTagCategoryAppService implements TagCategoryAppService, ApplicationService {
+public class CachingTagCategoryAppService implements TagCategoryAppService {
 
     /** 真实标签类别管理服务。 */
     private final TagCategoryAppService delegate;

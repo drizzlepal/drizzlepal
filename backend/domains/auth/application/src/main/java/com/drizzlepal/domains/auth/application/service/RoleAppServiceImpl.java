@@ -20,9 +20,8 @@ import com.drizzlepal.domains.auth.domain.model.enums.RoleStatusDomainEnum;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.port.PermissionCachePortDomainPort;
 import com.drizzlepal.domains.auth.domain.repository.RoleRepositoryDomainRepository;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
-public class RoleAppServiceImpl implements RoleAppService, ApplicationService {
+public class RoleAppServiceImpl implements RoleAppService {
 
     /**
      * 角色仓储
@@ -47,10 +46,10 @@ public class RoleAppServiceImpl implements RoleAppService, ApplicationService {
     /**
      * 构造角色应用服务。
      *
-     * @param roleRepository          角色仓储
-     * @param authorizationService    授权应用服务
-     * @param permissionCachePort     权限缓存端口
-     * @param domainLogger            领域日志端口
+     * @param roleRepository       角色仓储
+     * @param authorizationService 授权应用服务
+     * @param permissionCachePort  权限缓存端口
+     * @param domainLogger         领域日志端口
      */
     public RoleAppServiceImpl(RoleRepositoryDomainRepository roleRepository,
             AuthorizationAppService authorizationService, PermissionCachePortDomainPort permissionCachePort,

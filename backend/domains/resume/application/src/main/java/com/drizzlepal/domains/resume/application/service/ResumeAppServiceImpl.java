@@ -33,10 +33,9 @@ import com.drizzlepal.domains.resume.domain.repository.ProjectExperienceReposito
 import com.drizzlepal.domains.resume.domain.repository.ResumeRepositoryDomainRepository;
 import com.drizzlepal.domains.resume.domain.repository.ResumeTemplateRepositoryDomainRepository;
 import com.drizzlepal.domains.resume.domain.repository.SkillRepositoryDomainRepository;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /** 简历应用服务实现：主档 CRUD、分页与技能/项目关联替换，装配全程批量取数。 */
-public class ResumeAppServiceImpl implements ResumeAppService, ApplicationService {
+public class ResumeAppServiceImpl implements ResumeAppService {
 
     /** 简历仓储。 */
     private final ResumeRepositoryDomainRepository resumeRepository;

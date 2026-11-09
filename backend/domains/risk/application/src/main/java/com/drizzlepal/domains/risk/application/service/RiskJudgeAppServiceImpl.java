@@ -8,12 +8,11 @@ import com.drizzlepal.domains.risk.domain.model.valueobject.RiskEventDomainValue
 import com.drizzlepal.domains.risk.domain.repository.RiskEventRepositoryDomainRepository;
 import com.drizzlepal.domains.risk.domain.service.RiskEngineDomainService;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /**
  * 风险判定服务基础设施实现：调用 RiskEngineDomainService 执行判定，并将结果持久化为风险事件。
  */
-public class RiskJudgeAppServiceImpl implements RiskJudgeAppService, ApplicationService {
+public class RiskJudgeAppServiceImpl implements RiskJudgeAppService {
 
     /**
      * 风险引擎域服务

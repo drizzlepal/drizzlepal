@@ -12,12 +12,11 @@ import com.drizzlepal.domains.port.domain.model.enums.PortCategoryDomainEnum;
 import com.drizzlepal.domains.port.domain.model.enums.PortTypeDomainEnum;
 import com.drizzlepal.domains.port.domain.repository.PortRepositoryDomainRepository;
 import com.drizzlepal.domains.port.domain.model.valueobject.PortIdDomainValueObj;
-import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /**
  * PortDomainAggregate 应用服务实现。
  */
-public class PortAppServiceImpl implements PortAppService, ApplicationService {
+public class PortAppServiceImpl implements PortAppService {
 
     /**
      * 端口仓储
@@ -37,9 +36,9 @@ public class PortAppServiceImpl implements PortAppService, ApplicationService {
     /**
      * 构造端口应用服务实现。
      *
-     * @param portRepository     端口仓储
-     * @param portTypeRegistry   端口类型注册应用端口
-     * @param transactionPort    事务端口
+     * @param portRepository   端口仓储
+     * @param portTypeRegistry 端口类型注册应用端口
+     * @param transactionPort  事务端口
      */
     public PortAppServiceImpl(PortRepositoryDomainRepository portRepository, PortTypeRegistryAppPort portTypeRegistry,
             TransactionPort transactionPort) {

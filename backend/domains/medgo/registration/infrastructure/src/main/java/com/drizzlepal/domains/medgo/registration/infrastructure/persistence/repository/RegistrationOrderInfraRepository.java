@@ -1,7 +1,5 @@
 package com.drizzlepal.domains.medgo.registration.infrastructure.persistence.repository;
 
-import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
-
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -24,11 +22,8 @@ import com.drizzlepal.domains.medgo.registration.infrastructure.persistence.mapp
 /** 挂号单仓储实现。 */
 @Component
 public class RegistrationOrderInfraRepository
-        extends
-            BaseMybatisPlusRepository<RegistrationOrderInfraMapper, RegistrationOrderInfraDataObj>
-        implements
-            RegistrationOrderRepositoryDomainRepository,
-            InfrastructureRepository {
+        extends BaseMybatisPlusRepository<RegistrationOrderInfraMapper, RegistrationOrderInfraDataObj>
+        implements RegistrationOrderRepositoryDomainRepository {
 
     /**
      * 挂号单装配器
@@ -38,10 +33,8 @@ public class RegistrationOrderInfraRepository
     /**
      * 构造挂号单仓储实现。
      *
-     * @param mapper
-     *        挂号单 Mapper
-     * @param assembler
-     *        挂号单装配器
+     * @param mapper    挂号单 Mapper
+     * @param assembler 挂号单装配器
      */
     public RegistrationOrderInfraRepository(RegistrationOrderInfraMapper mapper,
             RegistrationOrderInfraAssembler assembler) {
