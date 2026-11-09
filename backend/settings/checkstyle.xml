@@ -25,13 +25,11 @@
 
         <!-- 类/接口/枚举必须有 Javadoc（package 级别） -->
         <module name="JavadocType">
-            <property name="scope" value="package" />
             <property name="allowMissingParamTags" value="true" />
         </module>
 
         <!-- 公开/受保护方法必须有 Javadoc（package 级别） -->
         <module name="MissingJavadocMethod">
-            <property name="scope" value="package" />
             <property name="allowedAnnotations"
                 value="Override,Test,BeforeEach,AfterEach,BeforeAll,AfterAll,ParameterizedTest,ValueSource,TestFactory,Bean,BeanDefinition,BeanMethod" />
             <property name="severity" value="error" />
