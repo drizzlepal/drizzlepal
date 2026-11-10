@@ -79,7 +79,7 @@ public class AuditLogOutputStrategy implements LogOutputStrategy {
         for (Marker marker : markerList) {
             if (LogMarkers.isKnownCategory(marker.getName())) {
                 if (LogMarkers.AUDIT.equals(marker)) {
-                    //TODO 记录审计日志
+                    //TODO 记录审计日志 logRpcApi.recordAuditLog(..)
                 } else if (LogMarkers.TRACE.equals(marker)) {
                     logRpcApi.recordTraceLog(new TraceLogRpcApiCommand(LogContext.getTraceId().get(),
                             LocalDateTime.ofInstant(
@@ -99,7 +99,7 @@ public class AuditLogOutputStrategy implements LogOutputStrategy {
                 return;
             }
         }
-        // TODO 记录系统运行日志 （记录error和warning等级的日志到系统日志表中）
+        // TODO 记录系统运行日志 （记录error和warning等级的日志到系统日志表中）logRpcApi.recordSystemLog(..);
     }
 
 }

@@ -100,7 +100,7 @@ public class LogAspect {
                         params.put(names != null ? names[i] : "arg" + i, value);
                     }
                     LogContext.setInterfaceParams(params);
-                    LogContext.setInterfaceCode(signature.toShortString());
+                    LogContext.setInterfaceCode(signature.toString());
                     Annotation[] annotations = methodSignature.getMethod().getAnnotations();
                     boolean hasOperationAnnotation = false;
                     for (Annotation annotation : annotations) {
