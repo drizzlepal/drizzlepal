@@ -14,7 +14,7 @@
             <column name="username" type="varchar(64)" />
             <column name="module" type="varchar(64)"><constraints nullable="false" /></column>
             <column name="action" type="varchar(64)"><constraints nullable="false" /></column>
-            <column name="method" type="varchar(64)"><constraints nullable="false" /></column>
+            <column name="method" type="varchar(1000)"><constraints nullable="false" /></column>
             <column name="path" type="varchar(512)" />
             <column name="params_digest" type="text" />
             <column name="result" type="text"></column>
