@@ -1,6 +1,8 @@
 package com.drizzlepal.domains.common.infrastructure.config;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 
 import com.drizzlepal.commons.logging.LogContext;
 import com.drizzlepal.commons.logging.LogUtils;
@@ -23,6 +25,13 @@ public class DomainLoggerAdapter implements DomainLogger {
     @Override
     public void audit(String format, Object... args) {
         LogUtils.audit(format, args);
+    }
+
+    @Override
+    public void auditEvent(String eventType, Map<String, Object> payload) {
+        Map<String, Object> safePayload = payload == null ? new LinkedHashMap<>() : new LinkedHashMap<>(payload);
+        safePayload.values().removeIf(Objects::isNull);
+        LogUtils.audit("{}", eventType + "|" + LogUtils.toJson(safePayload));
     }
 
     @Override

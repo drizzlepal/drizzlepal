@@ -17,7 +17,7 @@
         <domain>monolith</domain>
         <logPath>${LOG_PATH}</logPath>
         <fileName>${LOG_FILE}</fileName>
-        <markerStrategies>TRACE:AuditLogOutputStrategy</markerStrategies>
+        <markerStrategies>TRACE:AuditLogOutputStrategy;AUDIT:AuditLogOutputStrategy</markerStrategies>
     </appender>
 
     <root level="INFO">

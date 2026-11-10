@@ -75,6 +75,7 @@ public class TraceLogInfraApi implements LogRpcApi, InfrastructureApi {
      * @param command 操作审计事件命令
      */
     @Override
+    @TraceLog
     public void recordTraceLog(TraceLogRpcApiCommand command) {
         try {
             ingestService.enqueueOperation(
@@ -93,6 +94,7 @@ public class TraceLogInfraApi implements LogRpcApi, InfrastructureApi {
      * @param command 运行审计事件命令
      */
     @Override
+    @TraceLog
     public void recordSystemLog(SystemLogRpcApiCommand command) {
         try {
             ingestService.enqueueRuntime(new RuntimeLogAppDto(command.getOccurredAt(), command.getLevel(),

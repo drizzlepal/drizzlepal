@@ -14,7 +14,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 
-import org.slf4j.MDC;
 import org.slf4j.Marker;
 
 import com.drizzlepal.commons.logging.LogContext;

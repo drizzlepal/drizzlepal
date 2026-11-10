@@ -42,19 +42,22 @@ public class AuthDomainAppService implements ApplicationService {
             LocalDateTime now) {
         long start = System.currentTimeMillis();
         if (candidate.isEmpty()) {
-            domainLogger.audit("认证失败：用户不存在");
+            domainLogger.auditEvent(DomainLogger.EVENT_LOGIN_FAIL,
+                    Map.of(DomainLogger.FIELD_REASON, "认证失败：用户不存在"));
             throw new AuthenticationFailedExceptionDomainException("用户名或密码错误");
         }
         UserDomainAggregate user = candidate.get();
         if (user.isLocked(now)) {
-            domainLogger.audit("认证失败：账号已锁定 userId={}", user.getId().getValue());
+            domainLogger.auditEvent(DomainLogger.EVENT_LOGIN_LOCKED, Map.of(DomainLogger.FIELD_USER_ID,
+                    user.getId().getValue(), DomainLogger.FIELD_REASON, "认证失败：账号已锁定"));
             throw new AccountLockedExceptionDomainException("密码错误次数过多，账号已被锁定");
         }
         ensureUserActive(user);
         if (!user.verifyPassword(plainPassword, passwordEncoder)) {
             user.recordLoginFailure(maxLoginAttempts, lockoutDuration, now);
-            domainLogger.audit("认证失败：密码错误 userId={} failedLoginCount={}", user.getId().getValue(),
-                    user.getFailedLoginCount());
+            domainLogger.auditEvent(DomainLogger.EVENT_LOGIN_FAIL, Map.of(DomainLogger.FIELD_USER_ID,
+                    user.getId().getValue(), DomainLogger.FIELD_REASON, "认证失败：密码错误",
+                    "failedLoginCount", user.getFailedLoginCount()));
             throw new AuthenticationFailedExceptionDomainException("用户名或密码错误");
         }
         user.recordLoginSuccess();
@@ -69,7 +72,9 @@ public class AuthDomainAppService implements ApplicationService {
      */
     public void ensureUserActive(UserDomainAggregate user) {
         if (user.getStatus() != UserStatusDomainEnum.ACTIVE) {
-            domainLogger.audit("用户状态不可登录 userId={} status={}", user.getId().getValue(), user.getStatus());
+            domainLogger.auditEvent(DomainLogger.EVENT_LOGIN_FAIL,
+                    Map.of(DomainLogger.FIELD_USER_ID, user.getId().getValue(), DomainLogger.FIELD_REASON,
+                            "用户状态不可登录", "status", user.getStatus().name()));
             throw new InactiveUserExceptionDomainException("用户当前状态不可登录");
         }
     }

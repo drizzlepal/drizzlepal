@@ -85,6 +85,7 @@ public class RuntimeLogAppDto implements ApplicationDto {
         this.thread = thread;
         this.message = message;
         this.exception = exception;
+        this.deviceId = deviceId;
     }
 
 }

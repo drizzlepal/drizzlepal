@@ -4,6 +4,51 @@ import java.util.Map;
 
 public interface DomainLogger extends DomainPort {
 
+    /** 事件类型：登录成功（与 audit 域 LoginAuditEventTypeDomainValueObj 对齐）。 */
+    String EVENT_LOGIN_SUCCESS = "LOGIN_SUCCESS";
+
+    /** 事件类型：登录失败（密码错误/账号不存在/账号停用）。 */
+    String EVENT_LOGIN_FAIL = "LOGIN_FAIL";
+
+    /** 事件类型：登录失败（账号锁定）。 */
+    String EVENT_LOGIN_LOCKED = "LOGIN_LOCKED";
+
+    /** 事件类型：退出登录（单会话）。 */
+    String EVENT_LOGOUT = "LOGOUT";
+
+    /** 事件类型：退出全部登录。 */
+    String EVENT_LOGOUT_ALL = "LOGOUT_ALL";
+
+    /** 事件类型：刷新令牌被拒（过期/吊销/会话失效）。 */
+    String EVENT_REFRESH_REJECT = "REFRESH_REJECT";
+
+    /** 载荷字段：登录标识（用户名/用户编码）。 */
+    String FIELD_IDENTIFIER = "identifier";
+
+    /** 载荷字段：用户编码。 */
+    String FIELD_USER_ID = "userId";
+
+    /** 载荷字段：用户名。 */
+    String FIELD_USERNAME = "username";
+
+    /** 载荷字段：会话标识。 */
+    String FIELD_SESSION_ID = "sessionId";
+
+    /** 载荷字段：登录终端。 */
+    String FIELD_TERMINAL = "terminal";
+
+    /** 载荷字段：设备标识。 */
+    String FIELD_DEVICE_ID = "deviceId";
+
+    /** 载荷字段：客户端 IP。 */
+    String FIELD_CLIENT_IP = "clientIp";
+
+    /** 载荷字段：浏览器 UA。 */
+    String FIELD_USER_AGENT = "userAgent";
+
+    /** 载荷字段：失败原因。 */
+    String FIELD_REASON = "reason";
+
     /**
      * 记录接口访问日志。
      *
@@ -20,6 +65,17 @@ public interface DomainLogger extends DomainPort {
      * @param args   日志参数
      */
     void audit(String format, Object... args);
+
+    /**
+     * 记录结构化认证审计事件：适配实现应按「事件类型|JSON 载荷」约定（解析方为 commons/logging 的
+     * AuditLogOutputStrategy）序列化载荷后落审计日志；默认实现退化为拼接文本审计，不影响业务。
+     *
+     * @param eventType 事件类型（EVENT_* 常量，与 audit 域 LoginAuditEventTypeDomainValueObj 对齐）
+     * @param payload   载荷映射（FIELD_* 键，允许缺省，缺失字段由审计侧回退日志上下文）
+     */
+    default void auditEvent(String eventType, Map<String, Object> payload) {
+        audit("{}", eventType + "|" + payload);
+    }
 
     /**
      * 记录调试日志。

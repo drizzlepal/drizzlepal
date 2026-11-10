@@ -56,7 +56,7 @@
         </dependency>
         <dependency>
             <groupId>com.drizzlepal.domains.audit</groupId>
-            <artifactId>drizzlepal-domains-audit-api</artifactId>
+            <artifactId>drizzlepal-domains-audit-application</artifactId>
             <version>${revision}</version>
             <scope>provided</scope>
         </dependency>

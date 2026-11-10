@@ -2,6 +2,7 @@ package com.drizzlepal.domains.auth.application.service;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Optional;
@@ -205,11 +206,13 @@ public class AuthAppServiceImpl implements AuthAppService {
                     lockoutDuration, now);
         } catch (AccountLockedExceptionDomainException e) {
             candidate.ifPresent(userRepository::save);
-            domainLogger.audit("登录失败（锁定） identifier={} clientIp={}", command.getIdentifier(), command.getClientIp());
+            domainLogger.auditEvent(DomainLogger.EVENT_LOGIN_LOCKED,
+                    buildLoginAuditPayload(command.getIdentifier(), command.getClientIp(), "登录失败（锁定）"));
             throw e;
         } catch (AuthenticationFailedExceptionDomainException | InactiveUserExceptionDomainException e) {
             candidate.ifPresent(userRepository::save);
-            domainLogger.audit("登录失败 identifier={} clientIp={}", command.getIdentifier(), command.getClientIp());
+            domainLogger.auditEvent(DomainLogger.EVENT_LOGIN_FAIL,
+                    buildLoginAuditPayload(command.getIdentifier(), command.getClientIp(), "登录失败"));
             throw e;
         }
         userRepository.save(user);
@@ -223,6 +226,23 @@ public class AuthAppServiceImpl implements AuthAppService {
                 Map.of("userId", user.getId().getValue(), "sessionId", session.getId().getValue(), "username",
                         user.getUsername(), "deviceType", command.getDeviceType(), "clientIp", command.getClientIp()));
         return buildTokenResult(user, session, rawRefreshToken, refreshToken.getExpiresAt(), now);
+    }
+
+    /**
+     * 构造登录失败的结构化审计事件载荷：用 LinkedHashMap 保持键序并兼容可能为空的
+     * identifier/clientIp（Map.of 遇 null 值会 NPE），缺失字段由审计侧回退日志上下文。
+     *
+     * @param identifier 登录标识（用户名/用户编码）
+     * @param clientIp   客户端 IP
+     * @param reason     失败原因文案
+     * @return 载荷映射（identifier/clientIp/reason）
+     */
+    private Map<String, Object> buildLoginAuditPayload(String identifier, String clientIp, String reason) {
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put(DomainLogger.FIELD_IDENTIFIER, identifier);
+        payload.put(DomainLogger.FIELD_CLIENT_IP, clientIp);
+        payload.put(DomainLogger.FIELD_REASON, reason);
+        return payload;
     }
 
     @Override
