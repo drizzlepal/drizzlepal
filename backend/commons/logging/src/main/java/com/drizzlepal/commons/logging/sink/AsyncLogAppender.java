@@ -6,7 +6,6 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ArrayBlockingQueue;
@@ -15,8 +14,10 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 
+import org.slf4j.MDC;
 import org.slf4j.Marker;
 
+import com.drizzlepal.commons.logging.LogContext;
 import com.drizzlepal.commons.logging.LogMarkers;
 
 import ch.qos.logback.classic.spi.ILoggingEvent;
@@ -79,7 +80,7 @@ public class AsyncLogAppender extends AppenderBase<ILoggingEvent> {
     /** Marker 到可选策略名集合的路由映射。 */
     private final Map<String, Set<String>> markerStrategyRoutes = new ConcurrentHashMap<>();
     /** 已按名称解析并启动的策略缓存。 */
-    private final Map<String, LogOutputStrategy> resolvedStrategies = new ConcurrentHashMap<>();
+    private final Map<String, List<LogOutputStrategy>> resolvedStrategies = new ConcurrentHashMap<>();
     /** 上一次策略解析尝试的时间戳（ms）。 */
     private long lastResolveAttempt;
     /** 已提示缺失策略的名称集合，避免重复告警。 */
@@ -213,7 +214,7 @@ public class AsyncLogAppender extends AppenderBase<ILoggingEvent> {
             addError("文件日志策略初始化失败，AsyncLogAppender 无法启动", e);
             return;
         }
-        resolvedStrategies.put("file", fileStrategy);
+        resolvedStrategies.put("file", List.of(fileStrategy));
         if (OptionHelper.isNullOrEmpty(strategy) || "file".equalsIgnoreCase(strategy)) {
             strategy = "file";
         }
@@ -305,6 +306,7 @@ public class AsyncLogAppender extends AppenderBase<ILoggingEvent> {
 
     private void deliver(ILoggingEvent event) {
         try {
+            LogContext.threadExtends(event.getMDCPropertyMap());
             List<LogOutputStrategy> targets = resolveStrategy(resolveStrategyName(event));
             for (LogOutputStrategy target : targets) {
                 target.output(event);
@@ -347,32 +349,33 @@ public class AsyncLogAppender extends AppenderBase<ILoggingEvent> {
 
     private List<LogOutputStrategy> resolveStrategy(Set<String> names) {
         return names.stream().map(name -> {
-            LogOutputStrategy cached = resolvedStrategies.get(name);
-            if (cached != null) {
-                return cached;
+            List<LogOutputStrategy> result = Collections.emptyList();
+            result = resolvedStrategies.get(name);
+            if (result != null) {
+                return result;
             }
             long now = System.currentTimeMillis();
             if (now - lastResolveAttempt < RESOLVE_RETRY_INTERVAL_MS) {
-                return null;
+                return result;
             }
             lastResolveAttempt = now;
-            LogOutputStrategy candidate = LogOutputStrategies.find(name);
-            if (candidate == null) {
+            result = LogOutputStrategies.find(name).get();
+            if (result == null) {
                 if (!warnedStrategyMissing.containsKey(name)) {
                     warnedStrategyMissing.put(name, Boolean.TRUE);
                     addWarn("未找到日志输出策略: " + name + "，相关日志将被丢弃，直到策略注册");
                 }
-                return null;
+                return result;
             }
             try {
-                candidate.start(getContext());
-                resolvedStrategies.put(name, candidate);
+                result.forEach(strategy -> strategy.start(getContext()));
+                resolvedStrategies.put(name, result);
                 addInfo("日志输出策略已生效: " + name);
             } catch (Exception e) {
                 addError("日志输出策略启动失败: " + name, e);
             }
             return resolvedStrategies.get(name);
-        }).filter(Objects::nonNull).toList();
+        }).flatMap(l -> l.stream()).toList();
     }
 
     @Override
@@ -389,7 +392,7 @@ public class AsyncLogAppender extends AppenderBase<ILoggingEvent> {
                 Thread.currentThread().interrupt();
             }
         }
-        resolvedStrategies.values().forEach(LogOutputStrategy::stop);
+        resolvedStrategies.values().forEach(l -> l.forEach(i -> i.stop()));
         if (fileStrategy != null) {
             fileStrategy.stop();
         }

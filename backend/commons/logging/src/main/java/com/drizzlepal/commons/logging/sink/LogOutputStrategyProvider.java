@@ -1,5 +1,7 @@
 package com.drizzlepal.commons.logging.sink;
 
+import java.util.List;
+
 /**
  * 自定义日志输出策略的 SPI 工厂，经 {@link java.util.ServiceLoader} 发现。
  *
@@ -12,6 +14,6 @@ public interface LogOutputStrategyProvider {
     /**
      * 按策略名创建策略实例，不负责该名字时返回 null。
      */
-    LogOutputStrategy create(String name);
+    List<LogOutputStrategy> create(String name);
 
 }

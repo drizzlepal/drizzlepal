@@ -34,4 +34,9 @@ public @interface TraceLog {
      */
     long rateLimitIntervalMs() default 60_000;
 
+    /**
+     * 是否记录响应
+     */
+    boolean recordResult() default false;
+
 }

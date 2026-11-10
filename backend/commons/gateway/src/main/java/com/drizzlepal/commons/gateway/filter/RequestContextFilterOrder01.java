@@ -10,6 +10,7 @@ import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
 
+import com.drizzlepal.commons.gateway.config.SpecHeaders;
 import com.drizzlepal.commons.gateway.util.RemoteAddressResolver;
 import com.drizzlepal.commons.logging.LogContext;
 import com.drizzlepal.commons.logging.TraceId;
@@ -26,13 +27,14 @@ public class RequestContextFilterOrder01 implements Filter {
         if (request instanceof HttpServletRequest httpRequest) {
             String requestURI = httpRequest.getRequestURI();
             // 优先从请求头 X-Trace-Id 读取链路 ID（由前端或上游网关透传），缺省再从 MDC 获取或自动生成
-            String traceId = Optional.ofNullable(httpRequest.getHeader(TraceId.HTTP_HEADER))
+            String traceId = Optional.ofNullable(httpRequest.getHeader(SpecHeaders.TRACE_ID))
                     .orElseGet(() -> TraceId.getOrCreate());
             LogContext.setTraceId(traceId);
             LogContext.setTraceId(traceId);
-            LogContext.setDeviceId(httpRequest.getHeader("X-Device-Id"));
+            LogContext.setDeviceId(httpRequest.getHeader(SpecHeaders.DEVICE_ID));
             LogContext.setRemoteClientIp(RemoteAddressResolver.resolve(httpRequest));
             LogContext.setHttpPath(requestURI);
+            LogContext.setUserAgent(httpRequest.getHeader(SpecHeaders.USER_AGENT));
             LogContext.setHttpMethod(httpRequest.getMethod());
             try {
                 chain.doFilter(request, response);

@@ -7,6 +7,7 @@ import org.springframework.web.server.ServerWebExchange;
 import org.springframework.web.server.WebFilter;
 import org.springframework.web.server.WebFilterChain;
 
+import com.drizzlepal.commons.gateway.config.SpecHeaders;
 import com.drizzlepal.commons.logging.LogContext;
 import com.drizzlepal.commons.logging.TraceId;
 
@@ -29,13 +30,14 @@ public class RequestContextWebFilterOrder01 implements WebFilter, Ordered {
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {
-        String forwarded = exchange.getRequest().getHeaders().getFirst(TraceId.HTTP_HEADER);
+        String forwarded = exchange.getRequest().getHeaders().getFirst(SpecHeaders.TRACE_ID);
         String traceId = (forwarded != null && !forwarded.isBlank()) ? forwarded : TraceId.getOrCreate();
         Map<String, String> mdcMap = Map.of(LogContext.HTTP_METHOD, exchange.getRequest().getMethod().name(),
                 LogContext.HTTP_PATH, exchange.getRequest().getPath().value(), LogContext.TRACE_ID, traceId,
-                LogContext.REMOTE_CLIENT_IP, ReactiveAddressResolver.resolve(exchange.getRequest()));
+                LogContext.REMOTE_CLIENT_IP, ReactiveAddressResolver.resolve(exchange.getRequest()),
+                LogContext.USER_AGENT, exchange.getRequest().getHeaders().getFirst(SpecHeaders.USER_AGENT));
         Map<String, String> mdcMapAll = Map.copyOf(mdcMap);
-        ServerWebExchange mutated = exchange.mutate().request(r -> r.headers(h -> h.set(TraceId.HTTP_HEADER, traceId)))
+        ServerWebExchange mutated = exchange.mutate().request(r -> r.headers(h -> h.set(SpecHeaders.TRACE_ID, traceId)))
                 .build();
         return chain.filter(mutated).contextWrite(ctx -> ctx.put(MdcMapAccessor.KEY, mdcMapAll));
     }

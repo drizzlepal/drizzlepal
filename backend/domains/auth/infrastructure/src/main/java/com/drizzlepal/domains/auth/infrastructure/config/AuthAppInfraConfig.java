@@ -20,7 +20,6 @@ import com.drizzlepal.domains.auth.application.service.CachingAuthorizationAppSe
 import com.drizzlepal.domains.auth.application.service.SettingValueAppService;
 import com.drizzlepal.domains.auth.application.service.SettingValueAppServiceImpl;
 import com.drizzlepal.domains.auth.application.port.CacheableAppPort;
-import com.drizzlepal.domains.auth.application.port.LoginAuditRecorderAppPort;
 import com.drizzlepal.domains.auth.domain.port.IdentifierGeneratorDomainPort;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoderDomainPort;
 import com.drizzlepal.domains.auth.domain.repository.AuthQueryRepositoryDomainRepository;
@@ -54,10 +53,8 @@ public class AuthAppInfraConfig implements InfrastructureConfig {
     /**
      * 权限查询缓存装饰器（Primary）：替换真实仓储注入点，读路径走缓存。
      *
-     * @param authQueryRepositoryImpl
-     *        真实权限查询仓储实现
-     * @param cacheManager
-     *        缓存管理器
+     * @param authQueryRepositoryImpl 真实权限查询仓储实现
+     * @param cacheManager            缓存管理器
      * @return 缓存装饰器
      */
     @Bean
@@ -75,22 +72,18 @@ public class AuthAppInfraConfig implements InfrastructureConfig {
             IdentifierGeneratorDomainPort identifierGenerator, RefreshTokenGeneratorAppPort refreshTokenGenerator,
             RefreshTokenHasherAppPort refreshTokenHasher, TokenCodec tokenCodec,
             AuthTokenPolicyAppModel authTokenPolicy, AuthDomainAppService authDomainService,
-            SettingValueAppService settingValueService, DomainLogger domainLogger,
-            LoginAuditRecorderAppPort loginAuditRecorder) {
+            SettingValueAppService settingValueService, DomainLogger domainLogger) {
         return new AuthAppServiceImpl(userRepository, sessionRepository, refreshTokenRepository, authQueryRepository,
                 passwordEncoder, identifierGenerator, refreshTokenGenerator, refreshTokenHasher, tokenCodec,
-                authTokenPolicy, authDomainService, settingValueService, domainLogger, loginAuditRecorder);
+                authTokenPolicy, authDomainService, settingValueService, domainLogger);
     }
 
     /**
      * 授权服务（缓存装饰器）：功能权限/数据权限读路径走缓存。
      *
-     * @param authQueryRepository
-     *        权限查询仓储（缓存装饰器）
-     * @param dataPermissionPolicyRepository
-     *        数据权限策略仓储
-     * @param cacheManager
-     *        缓存管理器
+     * @param authQueryRepository            权限查询仓储（缓存装饰器）
+     * @param dataPermissionPolicyRepository 数据权限策略仓储
+     * @param cacheManager                   缓存管理器
      * @return 授权服务
      */
     @Bean

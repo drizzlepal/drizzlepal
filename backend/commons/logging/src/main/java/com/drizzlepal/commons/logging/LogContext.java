@@ -387,6 +387,70 @@ public class LogContext {
         MDC.put(RESULT, result);
     }
 
+    /** 用户 ID 上下文键 */
+    public static final String USER_ID = LogContext.class.getSimpleName() + ".userId";
+
+    /**
+     * 获取用户 ID。
+     *
+     * @return 用户 ID
+     */
+    public static Optional<String> getUserId() {
+        return Optional.ofNullable(MDC.get(USER_ID));
+    }
+
+    /**
+     * 添加用户 ID。
+     *
+     * @param userId 用户 ID
+     */
+    public static void setUserId(String userId) {
+        MDC.put(USER_ID, userId);
+    }
+
+    /** 用户名上下文键 */
+    public static final String USERNAME = LogContext.class.getSimpleName() + ".username";
+
+    /**
+     * 获取用户名。
+     *
+     * @return 用户名
+     */
+    public static Optional<String> getUsername() {
+        return Optional.ofNullable(MDC.get(USERNAME));
+    }
+
+    /**
+     * 添加用户名。
+     *
+     * @param username 用户名
+     */
+    public static void setUsername(String username) {
+        MDC.put(USERNAME, username);
+    }
+
+    /** 网关标识上下文键 */
+    public static final String GATEWAY_FALG = LogContext.class.getSimpleName() + ".gatewayFlag";
+
+    /**
+     * 添加网关标识。
+     *
+     * @param flag 网关标识
+     */
+    public static void setGatewayFlag(boolean flag) {
+        MDC.put(GATEWAY_FALG, String.valueOf(flag));
+    }
+
+    /**
+     * 获取网关标识。
+     *
+     * @return 网关标识
+     */
+    public static Optional<Boolean> getGatewayFlag() {
+        return Optional
+                .ofNullable(Optional.ofNullable(MDC.get(GATEWAY_FALG)).map(Boolean::valueOf).orElseGet(() -> false));
+    }
+
     /** 时间戳上下文键。 */
     private static final String TIMESTAMP = LogContext.class.getSimpleName() + ".timestamp";
 

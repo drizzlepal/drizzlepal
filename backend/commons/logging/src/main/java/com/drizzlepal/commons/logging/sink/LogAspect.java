@@ -26,6 +26,8 @@ import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.logging.TraceLogRequestRecord;
 import com.drizzlepal.commons.logging.annotation.AuditLog;
 import com.drizzlepal.commons.logging.annotation.TraceLog;
+import com.drizzlepal.commons.security.AccessToken;
+import com.drizzlepal.commons.security.TokenContext;
 
 import io.swagger.v3.oas.annotations.Operation;
 
@@ -75,9 +77,13 @@ public class LogAspect {
     public Object around(ProceedingJoinPoint pjp, TraceLog traceLog) throws Throwable {
         long start = System.currentTimeMillis();
         try {
-            Object result = pjp.proceed();
-            LogContext.setResult(JSON.toJSONString(result));
-            return result;
+            if (traceLog.recordResult()) {
+                Object result = pjp.proceed();
+                LogContext.setResult(JSON.toJSONString(result));
+                return result;
+            } else {
+                return pjp.proceed();
+            }
         } catch (Throwable e) {
             LogContext.setErrorCode(e.getClass().getSimpleName());
             throw e;
@@ -96,16 +102,29 @@ public class LogAspect {
                     LogContext.setInterfaceParams(params);
                     LogContext.setInterfaceCode(signature.toShortString());
                     Annotation[] annotations = methodSignature.getMethod().getAnnotations();
+                    boolean hasOperationAnnotation = false;
                     for (Annotation annotation : annotations) {
                         if (annotation.annotationType().getName().equals(Operation.class.getName())) {
                             Operation operation = (Operation) annotation;
+                            hasOperationAnnotation = true;
                             LogContext.setInterfaceDesc(operation.summary());
                             break;
                         }
                     }
-                    TraceLogRequestRecord requestRecord = tryGetTraceLogRequestRecord(pjp);
+                    if (!hasOperationAnnotation) {
+                        LogContext.setInterfaceDesc("内部调用");
+                    }
+                    TraceLogRequestRecord requestRecord = tryGetTraceLogRequestRecord(pjp, hasOperationAnnotation);
                     LogContext.setRpcUri(requestRecord.getUri());
                     LogContext.setHeaders(requestRecord.getHeaders());
+                    AccessToken accessToken = TokenContext.get();
+                    if (accessToken != null) {
+                        LogContext.setUserId(accessToken.getUserId());
+                        LogContext.setUsername(accessToken.getUsername());
+                    } else {
+                        LogContext.setUserId("-");
+                        LogContext.setUsername("-");
+                    }
                     LogUtils.trace(start);
                 } catch (Throwable ignored) {
                     // 序列化失败不能影响业务,也不要在这里打日志(避免被自己的 Appender 递归采集)
@@ -170,10 +189,10 @@ public class LogAspect {
     private static final boolean DUBBO_PRESENT = ClassUtils.isPresent("org.apache.dubbo.rpc.RpcContext",
             LogAspect.class.getClassLoader());
 
-    private TraceLogRequestRecord tryGetTraceLogRequestRecord(ProceedingJoinPoint pjp) {
+    private TraceLogRequestRecord tryGetTraceLogRequestRecord(ProceedingJoinPoint pjp, boolean isMappingMethod) {
         try {
             TraceLogRequestRecord record = null;
-            if (DUBBO_PRESENT) {
+            if (!isMappingMethod && DUBBO_PRESENT) {
                 record = DubboRecordReader.read(pjp); // 非 Dubbo 调用返回 null
             }
             if (record == null && SERVLET_PRESENT) {

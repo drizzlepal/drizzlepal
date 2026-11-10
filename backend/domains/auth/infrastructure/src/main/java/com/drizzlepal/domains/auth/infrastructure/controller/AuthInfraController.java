@@ -17,6 +17,7 @@ import com.drizzlepal.domains.auth.infrastructure.controller.request.RefreshToke
 import com.drizzlepal.domains.auth.infrastructure.controller.response.AuthInfoInfraResult;
 import com.drizzlepal.domains.auth.infrastructure.controller.response.AuthTokenInfraResult;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
+import com.drizzlepal.commons.logging.LogContext;
 import com.drizzlepal.commons.logging.annotation.TraceLog;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -61,23 +62,10 @@ public class AuthInfraController implements InfrastructureController {
     @PostMapping("/login")
     public ResponseEntity<AuthTokenInfraResult> login(@Valid @RequestBody LoginInfraRequest request,
             HttpServletRequest servletRequest) {
-        String clientIp = resolveClientIp(servletRequest);
-        String userAgent = servletRequest.getHeader("User-Agent");
         AuthTokenAppDto result = authApplicationService.login(new LoginAppDto(request.getIdentifier(),
-                request.getPassword(), request.getDeviceType(), request.getDeviceId(), clientIp, userAgent));
+                request.getPassword(), request.getDeviceType(), request.getDeviceId(),
+                LogContext.getRemoteClientIp().orElseGet(() -> "-"), LogContext.getUserAgent().orElseGet(() -> "-")));
         return ResponseEntity.ok(toResponse(result));
-    }
-
-    private static String resolveClientIp(HttpServletRequest request) {
-        String forwarded = request.getHeader("X-Forwarded-For");
-        if (forwarded != null && !forwarded.isBlank()) {
-            return forwarded.split(",")[0].trim();
-        }
-        String realIp = request.getHeader("X-Real-IP");
-        if (realIp != null && !realIp.isBlank()) {
-            return realIp;
-        }
-        return request.getRemoteAddr();
     }
 
     /**

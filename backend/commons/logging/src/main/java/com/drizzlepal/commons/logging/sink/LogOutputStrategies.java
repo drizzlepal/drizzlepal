@@ -1,8 +1,11 @@
 package com.drizzlepal.commons.logging.sink;
 
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.ServiceLoader;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import ch.qos.logback.core.util.OptionHelper;
 
@@ -16,7 +19,7 @@ import ch.qos.logback.core.util.OptionHelper;
 public final class LogOutputStrategies {
 
     /** 日志输出策略注册表，按策略名缓存策略实例。 */
-    private static final Map<String, LogOutputStrategy> REGISTRY = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<String, CopyOnWriteArrayList<LogOutputStrategy>> REGISTRY = new ConcurrentHashMap<>();
 
     private LogOutputStrategies() {}
 
@@ -27,7 +30,16 @@ public final class LogOutputStrategies {
         if (strategy == null) {
             return;
         }
-        REGISTRY.put(strategy.name(), strategy);
+        REGISTRY.compute(strategy.name(), (k, v) -> {
+            if (v == null) {
+                CopyOnWriteArrayList<LogOutputStrategy> res = new CopyOnWriteArrayList<>();
+                res.add(strategy);
+                return res;
+            } else {
+                v.add(strategy);
+                return v;
+            }
+        });
     }
 
     /**
@@ -40,25 +52,25 @@ public final class LogOutputStrategies {
     /**
      * 按策略名解析策略，注册表未命中时回退到 SPI。
      */
-    public static LogOutputStrategy find(String name) {
+    public static Optional<List<LogOutputStrategy>> find(String name) {
         if (OptionHelper.isNullOrEmpty(name)) {
-            return null;
+            return Optional.empty();
         }
-        LogOutputStrategy strategy = REGISTRY.get(name);
+        List<LogOutputStrategy> strategy = REGISTRY.get(name);
         if (strategy != null) {
-            return strategy;
+            return Optional.ofNullable(strategy);
         }
         return findByProvider(name);
     }
 
-    private static LogOutputStrategy findByProvider(String name) {
+    private static Optional<List<LogOutputStrategy>> findByProvider(String name) {
         for (LogOutputStrategyProvider provider : ServiceLoader.load(LogOutputStrategyProvider.class)) {
-            LogOutputStrategy strategy = provider.create(name);
+            List<LogOutputStrategy> strategy = provider.create(name);
             if (strategy != null) {
-                return strategy;
+                return Optional.ofNullable(strategy);
             }
         }
-        return null;
+        return Optional.empty();
     }
 
 }

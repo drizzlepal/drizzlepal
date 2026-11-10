@@ -4,6 +4,8 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.http.server.reactive.ServerHttpRequest;
 
+import com.drizzlepal.commons.gateway.config.SpecHeaders;
+
 /**
  * 客户端 IP 解析工具：优先取 {@code X-Forwarded-For} 首个地址（反向代理场景）， 否则回退到
  * {@code remoteAddr} / {@code remoteAddress}。
@@ -14,12 +16,12 @@ public final class RemoteAddressResolver {
 
     /** 从 Servlet 请求解析客户端 IP。 */
     public static String resolve(HttpServletRequest request) {
-        return parseForwarded(request.getHeader("X-Forwarded-For"), request.getRemoteAddr());
+        return parseForwarded(request.getHeader(SpecHeaders.CLIENT_IP), request.getRemoteAddr());
     }
 
     /** 从 WebFlux 请求解析客户端 IP。 */
     public static String resolve(ServerHttpRequest request) {
-        String forwarded = request.getHeaders().getFirst("X-Forwarded-For");
+        String forwarded = request.getHeaders().getFirst(SpecHeaders.CLIENT_IP);
         String fallback = request.getRemoteAddress() != null ? request.getRemoteAddress().getAddress().getHostAddress()
                 : "";
         return parseForwarded(forwarded, fallback);

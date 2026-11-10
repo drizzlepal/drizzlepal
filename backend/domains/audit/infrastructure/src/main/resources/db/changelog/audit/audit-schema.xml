@@ -14,10 +14,10 @@
             <column name="username" type="varchar(64)" />
             <column name="module" type="varchar(64)"><constraints nullable="false" /></column>
             <column name="action" type="varchar(64)"><constraints nullable="false" /></column>
-            <column name="method" type="varchar(16)"><constraints nullable="false" /></column>
+            <column name="method" type="varchar(64)"><constraints nullable="false" /></column>
             <column name="path" type="varchar(512)" />
             <column name="params_digest" type="text" />
-            <column name="result" type="varchar(32)"><constraints nullable="false" /></column>
+            <column name="result" type="text"></column>
             <column name="error_code" type="varchar(128)" />
             <column name="client_ip" type="varchar(64)" />
             <column name="user_agent" type="varchar(512)" />

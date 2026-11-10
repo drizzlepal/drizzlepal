@@ -2,6 +2,7 @@ package com.drizzlepal.commons.logging;
 
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -9,10 +10,12 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.core.env.Environment;
 
 import com.drizzlepal.commons.logging.annotation.TraceLog;
+import com.drizzlepal.commons.logging.sink.AuditLogOutputStrategy;
 import com.drizzlepal.commons.logging.sink.LogAspect;
 import com.drizzlepal.commons.logging.sink.LogOutputStrategy;
 import com.drizzlepal.commons.logging.sink.RecordPolicy;
 import com.drizzlepal.commons.logging.sink.RecordPolicyChecker;
+import com.drizzlepal.domains.audit.api.LogRpcApi;
 
 /**
  * 日志输出策略的 Spring Boot 自动装配：发现容器中的 {@link LogOutputStrategy} Bean 并批量注册，
@@ -21,6 +24,12 @@ import com.drizzlepal.commons.logging.sink.RecordPolicyChecker;
 @AutoConfiguration
 @ConditionalOnClass(LogOutputStrategy.class)
 public class LogOutputStrategyAutoConfiguration {
+
+    @Bean
+    public AuditLogOutputStrategy auditLogOutputStrategy(
+            @Value("${spring.application.name:UNKNOW_APPLICATION}") String model, LogRpcApi logRpcApi) {
+        return new AuditLogOutputStrategy(model, logRpcApi);
+    }
 
     @Bean
     @ConditionalOnMissingBean

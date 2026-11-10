@@ -28,8 +28,8 @@ public class AuthDubboInfraConfig implements InfrastructureConfig {
         return DubboReferenceBeanBuilders.ref(TagRpcApi.class, 1500, 2, "failover", TagRpcApiMock.class.getName());
     }
 
-    @Bean("traceLogApiService")
-    public ReferenceBean<LogRpcApi> traceLogApiService() {
+    @Bean("logRpcApi")
+    public ReferenceBean<LogRpcApi> logRpcApi() {
         // 审计上报无关紧要:failsafe 失败即放弃,Mock 丢弃事件并告警,不影响登录主流程
         return DubboReferenceBeanBuilders.ref(LogRpcApi.class, 2000, 0, "failsafe", TraceLogRpcApiMock.class.getName());
     }

@@ -12,7 +12,6 @@ import java.util.Set;
 import com.drizzlepal.commons.security.AccessToken;
 import com.drizzlepal.commons.security.TokenCodec;
 import com.drizzlepal.domains.auth.application.model.AuthTokenPolicyAppModel;
-import com.drizzlepal.domains.auth.application.port.LoginAuditRecorderAppPort;
 import com.drizzlepal.domains.auth.application.port.RefreshTokenGeneratorAppPort;
 import com.drizzlepal.domains.auth.application.port.RefreshTokenHasherAppPort;
 import com.drizzlepal.domains.auth.application.dto.AuthTokenAppDto;
@@ -87,8 +86,7 @@ class AuthApplicationServiceImplTestDomainService implements DomainService {
         domainLogger = mock(DomainLogger.class);
         service = new AuthAppServiceImpl(userRepository, sessionRepository, refreshTokenRepository, authQueryRepository,
                 passwordEncoder, identifierGenerator, refreshTokenGenerator, refreshTokenHasher, tokenCodec,
-                authTokenPolicy, authDomainService, settingValueService, domainLogger,
-                mock(LoginAuditRecorderAppPort.class));
+                authTokenPolicy, authDomainService, settingValueService, domainLogger);
     }
 
     @Test

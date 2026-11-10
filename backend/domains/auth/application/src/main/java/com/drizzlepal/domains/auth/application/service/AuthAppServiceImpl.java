@@ -9,9 +9,7 @@ import java.util.Set;
 
 import com.drizzlepal.commons.security.AccessToken;
 import com.drizzlepal.commons.security.TokenCodec;
-import com.drizzlepal.domains.auth.application.model.AuthLoginAuditEventAppModel;
 import com.drizzlepal.domains.auth.application.model.AuthTokenPolicyAppModel;
-import com.drizzlepal.domains.auth.application.port.LoginAuditRecorderAppPort;
 import com.drizzlepal.domains.auth.application.port.RefreshTokenGeneratorAppPort;
 import com.drizzlepal.domains.auth.application.port.RefreshTokenHasherAppPort;
 import com.drizzlepal.domains.auth.application.dto.AuthTokenAppDto;
@@ -138,11 +136,6 @@ public class AuthAppServiceImpl implements AuthAppService {
     private final DomainLogger domainLogger;
 
     /**
-     * 认证审计上报端口
-     */
-    private final LoginAuditRecorderAppPort loginAuditRecorder;
-
-    /**
      * 构造认证应用服务。
      *
      * @param userRepository         用户仓储
@@ -158,7 +151,6 @@ public class AuthAppServiceImpl implements AuthAppService {
      * @param authDomainService      认证领域服务
      * @param settingValueService    设置值服务
      * @param domainLogger           领域日志
-     * @param loginAuditRecorder     认证审计上报端口
      */
     public AuthAppServiceImpl(UserRepositoryDomainRepository userRepository,
             SessionRepositoryDomainRepository sessionRepository,
@@ -167,8 +159,7 @@ public class AuthAppServiceImpl implements AuthAppService {
             IdentifierGeneratorDomainPort identifierGenerator, RefreshTokenGeneratorAppPort refreshTokenGenerator,
             RefreshTokenHasherAppPort refreshTokenHasher, TokenCodec tokenCodec,
             AuthTokenPolicyAppModel authTokenPolicy, AuthDomainAppService authDomainService,
-            SettingValueAppService settingValueService, DomainLogger domainLogger,
-            LoginAuditRecorderAppPort loginAuditRecorder) {
+            SettingValueAppService settingValueService, DomainLogger domainLogger) {
         this.userRepository = userRepository;
         this.sessionRepository = sessionRepository;
         this.refreshTokenRepository = refreshTokenRepository;
@@ -182,7 +173,6 @@ public class AuthAppServiceImpl implements AuthAppService {
         this.authDomainService = authDomainService;
         this.settingValueService = settingValueService;
         this.domainLogger = domainLogger;
-        this.loginAuditRecorder = loginAuditRecorder;
     }
 
     @Override
@@ -216,12 +206,10 @@ public class AuthAppServiceImpl implements AuthAppService {
         } catch (AccountLockedExceptionDomainException e) {
             candidate.ifPresent(userRepository::save);
             domainLogger.audit("登录失败（锁定） identifier={} clientIp={}", command.getIdentifier(), command.getClientIp());
-            recordLoginAudit(EVENT_LOGIN_LOCKED, command, null, null, e.getMessage());
             throw e;
         } catch (AuthenticationFailedExceptionDomainException | InactiveUserExceptionDomainException e) {
             candidate.ifPresent(userRepository::save);
             domainLogger.audit("登录失败 identifier={} clientIp={}", command.getIdentifier(), command.getClientIp());
-            recordLoginAudit(EVENT_LOGIN_FAIL, command, null, null, e.getMessage());
             throw e;
         }
         userRepository.save(user);
@@ -231,7 +219,6 @@ public class AuthAppServiceImpl implements AuthAppService {
                 session.getExpiresAt());
         sessionRepository.save(session);
         refreshTokenRepository.save(refreshToken);
-        recordLoginAudit(EVENT_LOGIN_SUCCESS, command, user, session.getId().getValue(), null);
         domainLogger.trace(start, "登录成功",
                 Map.of("userId", user.getId().getValue(), "sessionId", session.getId().getValue(), "username",
                         user.getUsername(), "deviceType", command.getDeviceType(), "clientIp", command.getClientIp()));
@@ -240,14 +227,7 @@ public class AuthAppServiceImpl implements AuthAppService {
 
     @Override
     public AuthTokenAppDto refresh(RefreshAccessTokenAppDto command) {
-        try {
-            return doRefresh(command);
-        } catch (InvalidRefreshTokenExceptionDomainException | InvalidSessionExceptionDomainException
-                | InactiveUserExceptionDomainException e) {
-            loginAuditRecorder.record(new AuthLoginAuditEventAppModel(EVENT_REFRESH_REJECT, null, null, null, null,
-                    null, null, null, null, e.getMessage()));
-            throw e;
-        }
+        return doRefresh(command);
     }
 
     private AuthTokenAppDto doRefresh(RefreshAccessTokenAppDto command) {
@@ -275,8 +255,6 @@ public class AuthAppServiceImpl implements AuthAppService {
         SessionIdDomainValueObj sessionId = new SessionIdDomainValueObj(command.getSessionId());
         sessionRepository.revokeById(sessionId);
         refreshTokenRepository.revokeBySessionId(sessionId);
-        loginAuditRecorder.record(new AuthLoginAuditEventAppModel(EVENT_LOGOUT, null, null, null, sessionId.getValue(),
-                null, null, null, null, null));
         domainLogger.trace(start, "退出登录", Map.of("sessionId", sessionId.getValue()));
     }
 
@@ -288,36 +266,7 @@ public class AuthAppServiceImpl implements AuthAppService {
             refreshTokenRepository.revokeBySessionId(session.getId());
         }
         sessionRepository.revokeByUserId(userId);
-        loginAuditRecorder.record(new AuthLoginAuditEventAppModel(EVENT_LOGOUT_ALL, null, command.getUserId(), null,
-                null, null, null, null, null, null));
         domainLogger.trace(start, "退出全部登录", Map.of("userId", userId.getValue()));
-    }
-
-    /** 登录成功。 */
-    private static final String EVENT_LOGIN_SUCCESS = "LOGIN_SUCCESS";
-
-    /** 登录失败（密码错误/账号不存在/账号停用）。 */
-    private static final String EVENT_LOGIN_FAIL = "LOGIN_FAIL";
-
-    /** 登录失败（账号锁定）。 */
-    private static final String EVENT_LOGIN_LOCKED = "LOGIN_LOCKED";
-
-    /** 退出登录（单会话）。 */
-    private static final String EVENT_LOGOUT = "LOGOUT";
-
-    /** 退出全部登录。 */
-    private static final String EVENT_LOGOUT_ALL = "LOGOUT_ALL";
-
-    /** 刷新令牌被拒。 */
-    private static final String EVENT_REFRESH_REJECT = "REFRESH_REJECT";
-
-    /** 上报认证审计事件（由基础设施适配器吞住投递异常）。 */
-    private void recordLoginAudit(String eventType, LoginAppDto command, UserDomainAggregate user, String sessionId,
-            String failReason) {
-        loginAuditRecorder.record(new AuthLoginAuditEventAppModel(eventType, command.getIdentifier(),
-                user == null ? null : user.getId().getValue(), user == null ? null : user.getUsername(), sessionId,
-                command.getDeviceType(), command.getDeviceId(), command.getClientIp(), command.getUserAgent(),
-                failReason));
     }
 
     private SessionDomainAggregate buildSession(UserDomainAggregate user, LoginAppDto command, LocalDateTime now,
