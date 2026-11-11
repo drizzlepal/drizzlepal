@@ -61,6 +61,11 @@
             <scope>provided</scope>
         </dependency>
         <dependency>
+            <groupId>com.drizzlepal.domains.audit</groupId>
+            <artifactId>drizzlepal-domains-audit-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
             <groupId>io.swagger.core.v3</groupId>
             <artifactId>swagger-annotations-jakarta</artifactId>
             <optional>true</optional>

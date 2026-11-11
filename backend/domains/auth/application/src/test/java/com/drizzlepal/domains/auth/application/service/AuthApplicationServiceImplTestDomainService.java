@@ -99,7 +99,7 @@ class AuthApplicationServiceImplTestDomainService implements DomainService {
                 "t@t.com", "123", roleIds, UserStatusDomainEnum.ACTIVE);
         when(userRepository.findByUsernameOrId("testuser")).thenReturn(Optional.of(user));
         when(authDomainService.authenticate(any(), anyString(), any(), anyInt(), any(Duration.class),
-                any(LocalDateTime.class))).thenReturn(user);
+                any(LocalDateTime.class), anyString(), anyString())).thenReturn(user);
         when(identifierGenerator.generate()).thenReturn("sid1", "rtid1");
         when(refreshTokenGenerator.generate()).thenReturn("raw-rt");
         when(refreshTokenHasher.hash("raw-rt")).thenReturn("hashed-rt");
@@ -124,7 +124,7 @@ class AuthApplicationServiceImplTestDomainService implements DomainService {
         assertEquals("raw-rt", result.getRefreshToken());
         verify(userRepository).findByUsernameOrId("testuser");
         verify(authDomainService).authenticate(any(), eq("password"), eq(passwordEncoder), anyInt(),
-                any(Duration.class), any(LocalDateTime.class));
+                any(Duration.class), any(LocalDateTime.class), anyString(), anyString());
         verify(sessionRepository).save(any(SessionDomainAggregate.class));
         verify(refreshTokenRepository).save(any(RefreshTokenDomainAggregate.class));
     }
@@ -139,7 +139,7 @@ class AuthApplicationServiceImplTestDomainService implements DomainService {
                 "t@t.com", "123", roleIds, UserStatusDomainEnum.ACTIVE);
         when(userRepository.findByUsernameOrId("u1")).thenReturn(Optional.of(user));
         when(authDomainService.authenticate(any(), anyString(), any(), anyInt(), any(Duration.class),
-                any(LocalDateTime.class))).thenReturn(user);
+                any(LocalDateTime.class), anyString(), anyString())).thenReturn(user);
         when(identifierGenerator.generate()).thenReturn("sid1", "rtid1");
         when(refreshTokenGenerator.generate()).thenReturn("raw-rt");
         when(refreshTokenHasher.hash("raw-rt")).thenReturn("hashed-rt");
@@ -288,7 +288,7 @@ class AuthApplicationServiceImplTestDomainService implements DomainService {
                 "t@t.com", "123", roleIds, UserStatusDomainEnum.ACTIVE);
         when(userRepository.findByUsernameOrId("testuser")).thenReturn(Optional.of(user));
         when(authDomainService.authenticate(any(), anyString(), any(), anyInt(), any(Duration.class),
-                any(LocalDateTime.class))).thenReturn(user);
+                any(LocalDateTime.class), anyString(), anyString())).thenReturn(user);
         when(identifierGenerator.generate()).thenReturn("sid1", "rtid1");
         when(refreshTokenGenerator.generate()).thenReturn("raw-rt");
         when(refreshTokenHasher.hash("raw-rt")).thenReturn("hashed-rt");
