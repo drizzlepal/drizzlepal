@@ -708,7 +708,7 @@
             </build>
         </profile>
         <!-- 覆盖率门禁：JaCoCo（verify）。CI 激活；本地按需 -Pcoverage 验证。
-             门禁：行覆盖率 ≥ 60%、分支覆盖率 ≥ 50%、类覆盖率 ≥ 60%、方法覆盖率 ≥ 60%。
+             门禁：行覆盖率 ≥ 80%、分支覆盖率 ≥ 70%、类覆盖率 ≥ 80%、方法覆盖率 ≥ 80%。
              若某模块尚未达标，可在该模块 pom.xml 中单独配置 exclusion / 更低阈值。 -->
         <profile>
             <id>coverage</id>
@@ -747,22 +747,22 @@
                                                 <limit>
                                                     <counter>LINE</counter>
                                                     <value>COVEREDRATIO</value>
-                                                    <minimum>0.60</minimum>
+                                                    <minimum>0.80</minimum>
                                                 </limit>
                                                 <limit>
                                                     <counter>BRANCH</counter>
                                                     <value>COVEREDRATIO</value>
-                                                    <minimum>0.50</minimum>
+                                                    <minimum>0.70</minimum>
                                                 </limit>
                                                 <limit>
                                                     <counter>CLASS</counter>
                                                     <value>COVEREDRATIO</value>
-                                                    <minimum>0.60</minimum>
+                                                    <minimum>0.80</minimum>
                                                 </limit>
                                                 <limit>
                                                     <counter>METHOD</counter>
                                                     <value>COVEREDRATIO</value>
-                                                    <minimum>0.60</minimum>
+                                                    <minimum>0.80</minimum>
                                                 </limit>
                                             </limits>
                                         </rule>
