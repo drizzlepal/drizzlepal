@@ -601,7 +601,6 @@
                         -XX:+AllowRedefinitionToAddDeleteMethods
                     </argLine>
                     <reuseForks>true</reuseForks>
-                    <forkCount>0</forkCount>
                 </configuration>
             </plugin>
             <!-- 默认构建即开启 Checkstyle（compile 阶段），无需 -Pchecks -->
