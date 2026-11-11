@@ -83,15 +83,17 @@ public class AuthAppInfraConfig implements InfrastructureConfig {
      *
      * @param authQueryRepository            权限查询仓储（缓存装饰器）
      * @param dataPermissionPolicyRepository 数据权限策略仓储
+     * @param domainLogger                   领域日志
      * @param cacheManager                   缓存管理器
      * @return 授权服务
      */
     @Bean
     public AuthorizationAppService authorizationService(AuthQueryRepositoryDomainRepository authQueryRepository,
             DataPermissionPolicyRepositoryDomainRepository dataPermissionPolicyRepository,
-            CacheableAppPort cacheablePort) {
+            DomainLogger domainLogger, CacheableAppPort cacheablePort) {
         return new CachingAuthorizationAppService(
-                new AuthorizationAppServiceImpl(authQueryRepository, dataPermissionPolicyRepository), cacheablePort);
+                new AuthorizationAppServiceImpl(authQueryRepository, dataPermissionPolicyRepository, domainLogger),
+                cacheablePort);
     }
 
     @Bean

@@ -7,7 +7,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicLong;
 
-import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditRecordDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.AuthAuditRecordDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditRecordDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogRecordDomainValueObj;
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
@@ -28,8 +28,8 @@ public class AuditIngestAppDto implements ApplicationDto {
     /** 操作审计事件入队缓冲队列。 */
     private final ConcurrentLinkedQueue<OperationAuditAppDto> operations = new ConcurrentLinkedQueue<>();
 
-    /** 认证审计事件入队缓冲队列。 */
-    private final ConcurrentLinkedQueue<LoginAuditAppDto> logins = new ConcurrentLinkedQueue<>();
+    /** 审计事件入队缓冲队列。 */
+    private final ConcurrentLinkedQueue<AuditAppDto> audits = new ConcurrentLinkedQueue<>();
 
     /** 运行日志事件入队缓冲队列。 */
     private final ConcurrentLinkedQueue<RuntimeLogAppDto> runtimes = new ConcurrentLinkedQueue<>();
@@ -44,9 +44,9 @@ public class AuditIngestAppDto implements ApplicationDto {
         }
     }
 
-    /** 入队认证审计事件，队列满时丢弃并计数。 */
-    public void enqueueLogin(LoginAuditAppDto event) {
-        if (logins.size() >= MAX_QUEUE_SIZE || !logins.offer(event)) {
+    /** 入队审计事件，队列满时丢弃并计数。 */
+    public void enqueueAudit(AuditAppDto event) {
+        if (audits.size() >= MAX_QUEUE_SIZE || !audits.offer(event)) {
             droppedCount.incrementAndGet();
         }
     }
@@ -71,15 +71,16 @@ public class AuditIngestAppDto implements ApplicationDto {
         return drained;
     }
 
-    /** 出队全部待落库认证事件（转领域记录并补主键）。 */
-    public List<LoginAuditRecordDomainValueObj> drainLogins() {
-        List<LoginAuditRecordDomainValueObj> drained = new ArrayList<>();
-        LoginAuditAppDto event;
-        while ((event = logins.poll()) != null) {
-            drained.add(new LoginAuditRecordDomainValueObj(generateId(), event.getTraceId(), event.getOccurredAt(),
+    /** 出队全部待落库审计事件（转领域记录并补主键）。 */
+    public List<AuthAuditRecordDomainValueObj> drainAudits() {
+        List<AuthAuditRecordDomainValueObj> drained = new ArrayList<>();
+        AuditAppDto event;
+        while ((event = audits.poll()) != null) {
+            drained.add(new AuthAuditRecordDomainValueObj(generateId(), event.getTraceId(), event.getOccurredAt(),
                     event.getEventType(), event.getIdentifier(), event.getUserId(), event.getUsername(),
                     event.getSessionId(), event.getTerminal(), event.getDeviceId(), event.getClientIp(),
-                    event.getUserAgent(), event.getFailReason()));
+                    event.getUserAgent(), event.getFailReason(), event.getResourceId(), event.getResult(),
+                    event.getDetail()));
         }
         return drained;
     }
@@ -103,7 +104,7 @@ public class AuditIngestAppDto implements ApplicationDto {
 
     /** 各队列剩余未落库条数（观测用）。 */
     public Map<String, Integer> pendingSnapshot() {
-        return Map.of("operations", operations.size(), "logins", logins.size(), "runtimes", runtimes.size());
+        return Map.of("operations", operations.size(), "audits", audits.size(), "runtimes", runtimes.size());
     }
 
     /** 生成唯一主键。 */

@@ -9,25 +9,25 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.audit.application.dto.LoginAuditAppDto;
+import com.drizzlepal.domains.audit.application.dto.AuditAppDto;
 import com.drizzlepal.domains.audit.application.dto.OperationAuditAppDto;
 import com.drizzlepal.domains.audit.application.dto.RuntimeLogAppDto;
 import com.drizzlepal.domains.audit.application.service.AuditIngestAppService;
-import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditEventTypeDomainValueObj;
-import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditRecordDomainValueObj;
-import com.drizzlepal.domains.audit.domain.model.valueobject.LoginLogQueryDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.AuthAuditEventTypeDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.AuthAuditRecordDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.AuditQueryDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditRecordDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.OperationLogQueryDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.RegionStatDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogQueryDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogRecordDomainValueObj;
-import com.drizzlepal.domains.audit.domain.repository.LoginAuditRecordRepositoryDomainRepository;
+import com.drizzlepal.domains.audit.domain.repository.AuthAuditRecordRepositoryDomainRepository;
 import com.drizzlepal.domains.audit.domain.repository.OperationAuditRecordRepositoryDomainRepository;
 import com.drizzlepal.domains.audit.domain.repository.RuntimeLogRecordRepositoryDomainRepository;
 import com.drizzlepal.domains.audit.infrastructure.AbstractAuditIntegrationTest;
-import com.drizzlepal.domains.audit.infrastructure.persistence.dataobject.LoginLogInfraDataObj;
+import com.drizzlepal.domains.audit.infrastructure.persistence.dataobject.AuditInfraDataObj;
 import com.drizzlepal.domains.audit.infrastructure.persistence.dataobject.OperationLogInfraDataObj;
-import com.drizzlepal.domains.audit.infrastructure.persistence.mapper.LoginLogInfraMapper;
+import com.drizzlepal.domains.audit.infrastructure.persistence.mapper.AuditInfraMapper;
 import com.drizzlepal.domains.audit.infrastructure.persistence.mapper.OperationLogInfraMapper;
 import com.drizzlepal.domains.audit.infrastructure.persistence.mapper.RuntimeLogInfraMapper;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
@@ -45,10 +45,10 @@ class TraceLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
     private static final LocalDateTime NOW = LocalDateTime.now();
 
     @Autowired
-    private OperationLogInfraMapper operationLogMapper;
+    private AuditInfraMapper auditMapper;
 
     @Autowired
-    private LoginLogInfraMapper loginLogMapper;
+    private OperationLogInfraMapper operationLogMapper;
 
     @Autowired
     private RuntimeLogInfraMapper runtimeLogMapper;
@@ -60,7 +60,7 @@ class TraceLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
     private OperationAuditRecordRepositoryDomainRepository operationRepository;
 
     @Autowired
-    private LoginAuditRecordRepositoryDomainRepository loginRepository;
+    private AuthAuditRecordRepositoryDomainRepository auditRepository;
 
     @Autowired
     private RuntimeLogRecordRepositoryDomainRepository runtimeRepository;
@@ -68,7 +68,7 @@ class TraceLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
     @BeforeEach
     void cleanUp() {
         operationLogMapper.delete(null);
-        loginLogMapper.delete(null);
+        auditMapper.delete(null);
         runtimeLogMapper.delete(null);
     }
 
@@ -92,14 +92,15 @@ class TraceLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
     }
 
     @Test
-    void flushPending_shouldPersistLoginEventWithEventType() {
-        TestIo.input("event.eventType", LoginAuditEventTypeDomainValueObj.LOGIN_FAIL);
+    void flushPending_shouldPersistAuthAuditEventWithEventType() {
+        TestIo.input("event.eventType", AuthAuditEventTypeDomainValueObj.LOGIN_FAIL);
         auditIngestService
-                .enqueueLogin(new LoginAuditAppDto("tr-login", NOW, LoginAuditEventTypeDomainValueObj.LOGIN_FAIL,
-                        "admin", "super.admin.user", "admin", "sess-1", "mobile", "d1", "127.0.0.1", "ua", "账号密码错误"));
+                .enqueueAudit(new AuditAppDto("tr-login", NOW, AuthAuditEventTypeDomainValueObj.LOGIN_FAIL,
+                        "admin", "super.admin.user", "admin", "sess-1", "mobile", "d1", "127.0.0.1", "ua",
+                        "账号密码错误", null, null, null));
         auditIngestService.flushPending();
-        PageResult<LoginAuditRecordDomainValueObj> page = loginRepository.page(new LoginLogQueryDomainValueObj(1, 20,
-                null, null, LoginAuditEventTypeDomainValueObj.LOGIN_FAIL, null, null, null, null));
+        PageResult<AuthAuditRecordDomainValueObj> page = auditRepository.page(new AuditQueryDomainValueObj(1, 20,
+                null, null, AuthAuditEventTypeDomainValueObj.LOGIN_FAIL, null, null, null, null));
 
         TestIo.output("page.total", page.getTotal());
         assertEquals(1, page.getTotal());
@@ -154,34 +155,35 @@ class TraceLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
     }
 
     @Test
-    void saveAll_shouldBatchInsertLoginLogs() {
+    void saveAll_shouldBatchInsertAuthAuditLogs() {
         TestIo.input("batch.size", 250);
         for (int i = 0; i < 250; i++) {
-            auditIngestService.enqueueLogin(
-                    new LoginAuditAppDto("tr-batch-" + i, NOW, LoginAuditEventTypeDomainValueObj.LOGIN_SUCCESS, "admin",
-                            "super.admin.user", "admin", "s-" + i, "mobile", null, "127.0.0.1", "ua", null));
+            auditIngestService.enqueueAudit(
+                    new AuditAppDto("tr-batch-" + i, NOW, AuthAuditEventTypeDomainValueObj.LOGIN_SUCCESS, "admin",
+                            "super.admin.user", "admin", "s-" + i, "mobile", null, "127.0.0.1", "ua", null, null, null,
+                            null));
         }
         auditIngestService.flushPending();
-        PageResult<LoginAuditRecordDomainValueObj> page = loginRepository
-                .page(new LoginLogQueryDomainValueObj(1, 20, null, null, null, null, null, null, null));
+        PageResult<AuthAuditRecordDomainValueObj> page = auditRepository
+                .page(new AuditQueryDomainValueObj(1, 20, null, null, null, null, null, null, null));
 
         TestIo.output("page.total", page.getTotal());
         assertEquals(250, page.getTotal());
     }
 
     @Test
-    void regionStatsSince_shouldAggregateOperationAndLoginByRegion() {
+    void regionStatsSince_shouldAggregateOperationAndAuthAuditByRegion() {
         TestIo.input("region.rows", "浙江省/杭州市 ×2 op, 操作记录含内网 IP 不出省, 登录记录 ×1 同省市");
         operationLogMapper.insert(operationDo("op-r1", "SUCCESS", NOW, "浙江省", "杭州市", "1.1.1.1"));
         operationLogMapper.insert(operationDo("op-r2", "FAIL", NOW, "浙江省", "杭州市", "1.1.1.2"));
         operationLogMapper.insert(operationDo("op-r3", "SUCCESS", NOW, null, null, "127.0.0.1"));
-        loginLogMapper.insert(loginDo("lg-r1", NOW, "浙江省", "杭州市"));
+        auditMapper.insert(auditDo("lg-r1", NOW, "浙江省", "杭州市"));
 
         List<RegionStatDomainValueObj> operationStats = operationRepository.regionStatsSince(NOW.minusHours(1));
-        List<RegionStatDomainValueObj> loginStats = loginRepository.regionStatsSince(NOW.minusHours(1));
+        List<RegionStatDomainValueObj> authStats = auditRepository.regionStatsSince(NOW.minusHours(1));
 
         TestIo.output("operationStats.size", operationStats.size());
-        TestIo.output("loginStats.size", loginStats.size());
+        TestIo.output("authStats.size", authStats.size());
         assertEquals(1, operationStats.size());
         RegionStatDomainValueObj province = operationStats.get(0);
         assertEquals("浙江省", province.getProvince());
@@ -189,10 +191,10 @@ class TraceLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
         assertEquals(2L, province.getOperationCount());
         assertEquals(1L, province.getErrorCount());
         assertEquals(2L, province.getUniqueIpCount());
-        assertEquals(0L, province.getLoginCount());
-        assertEquals(1, loginStats.size());
-        assertEquals(1L, loginStats.get(0).getLoginCount());
-        assertEquals("浙江省", loginStats.get(0).getProvince());
+        assertEquals(0L, province.getAuditCount());
+        assertEquals(1, authStats.size());
+        assertEquals(1L, authStats.get(0).getAuditCount());
+        assertEquals("浙江省", authStats.get(0).getProvince());
     }
 
     private void enqueueOperationDirect(String result, LocalDateTime occurredAt) {
@@ -262,13 +264,13 @@ class TraceLogRepositoryImplIntegrationTest extends AbstractAuditIntegrationTest
         return dataObject;
     }
 
-    /** 直插登录日志 DO（绕过解析器，直接携带地域字段）。 */
-    private LoginLogInfraDataObj loginDo(String id, LocalDateTime occurredAt, String province, String city) {
-        LoginLogInfraDataObj dataObject = new LoginLogInfraDataObj();
+    /** 直插审计日志 DO（绕过解析器，直接携带地域字段）。 */
+    private AuditInfraDataObj auditDo(String id, LocalDateTime occurredAt, String province, String city) {
+        AuditInfraDataObj dataObject = new AuditInfraDataObj();
         dataObject.setId(id);
         dataObject.setTraceId(TRACE_ID);
         dataObject.setOccurredAt(occurredAt);
-        dataObject.setEvent(LoginAuditEventTypeDomainValueObj.LOGIN_SUCCESS);
+        dataObject.setEvent(AuthAuditEventTypeDomainValueObj.LOGIN_SUCCESS);
         dataObject.setClientIp("1.1.1.1");
         dataObject.setProvince(province);
         dataObject.setCity(city);

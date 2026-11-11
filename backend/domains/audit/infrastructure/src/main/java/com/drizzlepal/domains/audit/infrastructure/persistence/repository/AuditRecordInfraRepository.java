@@ -13,14 +13,14 @@ import java.util.stream.Collectors;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditIdDomainValueObj;
-import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditRecordDomainValueObj;
-import com.drizzlepal.domains.audit.domain.model.valueobject.LoginLogQueryDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.AuditQueryDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.AuthAuditIdDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.AuthAuditRecordDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.RegionStatDomainValueObj;
-import com.drizzlepal.domains.audit.domain.repository.LoginAuditRecordRepositoryDomainRepository;
+import com.drizzlepal.domains.audit.domain.repository.AuthAuditRecordRepositoryDomainRepository;
 import com.drizzlepal.domains.audit.infrastructure.assembler.AuditRecordInfraAssembler;
-import com.drizzlepal.domains.audit.infrastructure.persistence.dataobject.LoginLogInfraDataObj;
-import com.drizzlepal.domains.audit.infrastructure.persistence.mapper.LoginLogInfraMapper;
+import com.drizzlepal.domains.audit.infrastructure.persistence.dataobject.AuditInfraDataObj;
+import com.drizzlepal.domains.audit.infrastructure.persistence.mapper.AuditInfraMapper;
 import com.drizzlepal.domains.audit.infrastructure.port.IpLocationInfraPort;
 import com.drizzlepal.domains.audit.infrastructure.port.IpLocationResultInfraPort;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
@@ -28,11 +28,11 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
 import org.springframework.stereotype.Repository;
 
 /**
- * 认证审计记录仓储实现：MyBatis-Plus 直查，查询结果按 occurred_at 倒序。
+ * 审计记录仓储实现：MyBatis-Plus 直查，查询结果按 occurred_at 倒序。
  */
 @Repository
-public class LoginAuditRecordInfraRepository
-        implements LoginAuditRecordRepositoryDomainRepository, InfrastructureRepository {
+public class AuditRecordInfraRepository
+        implements AuthAuditRecordRepositoryDomainRepository, InfrastructureRepository {
 
     /**
      * 批量插入大小
@@ -40,9 +40,9 @@ public class LoginAuditRecordInfraRepository
     private static final int BATCH_INSERT_SIZE = 200;
 
     /**
-     * 登录日志 Mapper
+     * 审计日志 Mapper
      */
-    private final LoginLogInfraMapper mapper;
+    private final AuditInfraMapper mapper;
 
     /**
      * IP 归属地解析端口（落库前按 clientIp 补齐地域字段）
@@ -52,19 +52,19 @@ public class LoginAuditRecordInfraRepository
     /**
      * 构造仓储实现。
      *
-     * @param mapper         登录日志 Mapper
+     * @param mapper         审计日志 Mapper
      * @param ipLocationPort IP 归属地解析端口（落库前按 clientIp 补齐地域字段）
      */
-    public LoginAuditRecordInfraRepository(LoginLogInfraMapper mapper, IpLocationInfraPort ipLocationPort) {
+    public AuditRecordInfraRepository(AuditInfraMapper mapper, IpLocationInfraPort ipLocationPort) {
         this.mapper = mapper;
         this.ipLocationPort = ipLocationPort;
     }
 
     @Override
-    public void saveAll(List<LoginAuditRecordDomainValueObj> records) {
+    public void saveAll(List<AuthAuditRecordDomainValueObj> records) {
         Map<String, IpLocationResultInfraPort> locationMemo = new HashMap<>();
         for (int from = 0; from < records.size(); from += BATCH_INSERT_SIZE) {
-            for (LoginAuditRecordDomainValueObj record : records.subList(from,
+            for (AuthAuditRecordDomainValueObj record : records.subList(from,
                     Math.min(from + BATCH_INSERT_SIZE, records.size()))) {
                 mapper.insert(toEnrichedDo(record, locationMemo));
             }
@@ -72,9 +72,9 @@ public class LoginAuditRecordInfraRepository
     }
 
     /** 领域记录转 DO，并按 clientIp 补齐归属地三列（同批同 IP 只解析一次）。 */
-    private LoginLogInfraDataObj toEnrichedDo(LoginAuditRecordDomainValueObj record,
+    private AuditInfraDataObj toEnrichedDo(AuthAuditRecordDomainValueObj record,
             Map<String, IpLocationResultInfraPort> locationMemo) {
-        LoginLogInfraDataObj dataObject = AuditRecordInfraAssembler.toDo(record);
+        AuditInfraDataObj dataObject = AuditRecordInfraAssembler.toDo(record);
         if (dataObject.getClientIp() == null) {
             return dataObject;
         }
@@ -91,32 +91,32 @@ public class LoginAuditRecordInfraRepository
     }
 
     @Override
-    public Optional<LoginAuditRecordDomainValueObj> findById(LoginAuditIdDomainValueObj id) {
+    public Optional<AuthAuditRecordDomainValueObj> findById(AuthAuditIdDomainValueObj id) {
         return Optional.ofNullable(mapper.selectById(id.getValue())).map(AuditRecordInfraAssembler::toRecord);
     }
 
     @Override
-    public PageResult<LoginAuditRecordDomainValueObj> page(LoginLogQueryDomainValueObj query) {
-        Page<LoginLogInfraDataObj> page = new Page<>(query.getPage(), query.getSize());
+    public PageResult<AuthAuditRecordDomainValueObj> page(AuditQueryDomainValueObj query) {
+        Page<AuditInfraDataObj> page = new Page<>(query.getPage(), query.getSize());
         mapper.selectPage(page, toWrapper(query));
-        return new PageResult<>(AuditRecordInfraAssembler.toLoginRecords(page.getRecords()), page.getTotal(),
+        return new PageResult<>(AuditRecordInfraAssembler.toAudits(page.getRecords()), page.getTotal(),
                 query.getPage(), query.getSize());
     }
 
     @Override
-    public List<LoginAuditRecordDomainValueObj> findByTraceId(String traceId, LocalDateTime from, LocalDateTime to) {
-        LambdaQueryWrapper<LoginLogInfraDataObj> wrapper = new LambdaQueryWrapper<LoginLogInfraDataObj>()
-                .eq(LoginLogInfraDataObj::getTraceId, traceId)
-                .ge(from != null, LoginLogInfraDataObj::getOccurredAt, from)
-                .le(to != null, LoginLogInfraDataObj::getOccurredAt, to)
-                .orderByAsc(LoginLogInfraDataObj::getOccurredAt);
-        return AuditRecordInfraAssembler.toLoginRecords(mapper.selectList(wrapper));
+    public List<AuthAuditRecordDomainValueObj> findByTraceId(String traceId, LocalDateTime from, LocalDateTime to) {
+        LambdaQueryWrapper<AuditInfraDataObj> wrapper = new LambdaQueryWrapper<AuditInfraDataObj>()
+                .eq(AuditInfraDataObj::getTraceId, traceId)
+                .ge(from != null, AuditInfraDataObj::getOccurredAt, from)
+                .le(to != null, AuditInfraDataObj::getOccurredAt, to)
+                .orderByAsc(AuditInfraDataObj::getOccurredAt);
+        return AuditRecordInfraAssembler.toAudits(mapper.selectList(wrapper));
     }
 
     @Override
     public Map<String, Long> countByEventSince(LocalDateTime since) {
         return mapper
-                .selectMaps(new QueryWrapper<LoginLogInfraDataObj>().select("event", "count(*) as cnt")
+                .selectMaps(new QueryWrapper<AuditInfraDataObj>().select("event", "count(*) as cnt")
                         .ge("occurred_at", since).groupBy("event"))
                 .stream().collect(Collectors.toMap(row -> String.valueOf(row.get("event")),
                         row -> ((Number) row.get("cnt")).longValue()));
@@ -126,45 +126,45 @@ public class LoginAuditRecordInfraRepository
     public List<RegionStatDomainValueObj> regionStatsSince(LocalDateTime since) {
         return mapper
                 .selectMaps(
-                        new QueryWrapper<LoginLogInfraDataObj>().select("province", "city", "count(*) as login_count")
+                        new QueryWrapper<AuditInfraDataObj>().select("province", "city", "count(*) as audit_count")
                                 .ge("occurred_at", since).isNotNull("province").groupBy("province", "city"))
-                .stream().map(LoginAuditRecordInfraRepository::toLoginRegionStat).toList();
+                .stream().map(AuditRecordInfraRepository::toAuditRegionStat).toList();
     }
 
-    private static RegionStatDomainValueObj toLoginRegionStat(Map<String, Object> row) {
+    private static RegionStatDomainValueObj toAuditRegionStat(Map<String, Object> row) {
         return new RegionStatDomainValueObj(textOrNull(row.get("province")), textOrNull(row.get("city")), 0L,
-                countOf(row, "login_count"), 0L, 0L);
+                countOf(row, "audit_count"), 0L, 0L);
     }
 
     @Override
     public long deleteOccurredBefore(LocalDateTime threshold) {
         return mapper.delete(
-                new LambdaQueryWrapper<LoginLogInfraDataObj>().lt(LoginLogInfraDataObj::getOccurredAt, threshold));
+                new LambdaQueryWrapper<AuditInfraDataObj>().lt(AuditInfraDataObj::getOccurredAt, threshold));
     }
 
-    private LambdaQueryWrapper<LoginLogInfraDataObj> toWrapper(LoginLogQueryDomainValueObj query) {
-        LambdaQueryWrapper<LoginLogInfraDataObj> wrapper = new LambdaQueryWrapper<>();
-        wrapper.ge(query.getTimeFrom() != null, LoginLogInfraDataObj::getOccurredAt, query.getTimeFrom());
-        wrapper.le(query.getTimeTo() != null, LoginLogInfraDataObj::getOccurredAt, query.getTimeTo());
-        wrapper.eq(hasText(query.getEventType()), LoginLogInfraDataObj::getEvent, query.getEventType());
-        wrapper.eq(hasText(query.getTerminal()), LoginLogInfraDataObj::getTerminal, query.getTerminal());
-        wrapper.eq(hasText(query.getTraceId()), LoginLogInfraDataObj::getTraceId, query.getTraceId());
+    private LambdaQueryWrapper<AuditInfraDataObj> toWrapper(AuditQueryDomainValueObj query) {
+        LambdaQueryWrapper<AuditInfraDataObj> wrapper = new LambdaQueryWrapper<>();
+        wrapper.ge(query.getTimeFrom() != null, AuditInfraDataObj::getOccurredAt, query.getTimeFrom());
+        wrapper.le(query.getTimeTo() != null, AuditInfraDataObj::getOccurredAt, query.getTimeTo());
+        wrapper.eq(hasText(query.getEventType()), AuditInfraDataObj::getEvent, query.getEventType());
+        wrapper.eq(hasText(query.getTerminal()), AuditInfraDataObj::getTerminal, query.getTerminal());
+        wrapper.eq(hasText(query.getTraceId()), AuditInfraDataObj::getTraceId, query.getTraceId());
         if (hasText(query.getIdentifier())) {
-            wrapper.like(LoginLogInfraDataObj::getIdentifier, query.getIdentifier());
+            wrapper.like(AuditInfraDataObj::getIdentifier, query.getIdentifier());
         }
         if (hasText(query.getKeyword())) {
             String keyword = query.getKeyword();
-            Consumer<LambdaQueryWrapper<LoginLogInfraDataObj>> likeAny = likeAnyKeyword(keyword);
+            Consumer<LambdaQueryWrapper<AuditInfraDataObj>> likeAny = likeAnyKeyword(keyword);
             wrapper.and(likeAny);
         }
-        wrapper.orderByDesc(LoginLogInfraDataObj::getOccurredAt);
+        wrapper.orderByDesc(AuditInfraDataObj::getOccurredAt);
         return wrapper;
     }
 
-    private Consumer<LambdaQueryWrapper<LoginLogInfraDataObj>> likeAnyKeyword(String keyword) {
-        return wrapper -> wrapper.like(LoginLogInfraDataObj::getIdentifier, keyword).or()
-                .like(LoginLogInfraDataObj::getUsername, keyword).or()
-                .like(LoginLogInfraDataObj::getFailReason, keyword);
+    private Consumer<LambdaQueryWrapper<AuditInfraDataObj>> likeAnyKeyword(String keyword) {
+        return wrapper -> wrapper.like(AuditInfraDataObj::getIdentifier, keyword).or()
+                .like(AuditInfraDataObj::getUsername, keyword).or()
+                .like(AuditInfraDataObj::getFailReason, keyword);
     }
 
     private static boolean hasText(String value) {

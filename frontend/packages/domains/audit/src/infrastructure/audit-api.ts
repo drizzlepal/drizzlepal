@@ -11,8 +11,8 @@ import type {
 } from "../domain";
 import type {
   AuditRegionStatsResponse,
-  LoginLogPageResponse,
-  LoginLogQuery,
+  AuthAuditLogPageResponse,
+  AuthAuditLogQuery,
   OperationLogPageResponse,
   OperationLogQuery,
   RuntimeLogPageResponse,
@@ -48,11 +48,11 @@ export function createAuditApi(request: ApiRequest) {
     fetchOperationLogDetail: (id: string) =>
       request<OperationLog>(`/admin/logs/operations/${id}`),
 
-    // ============ 登录日志 ============
+    // ============ 认证审计日志 ============
 
-    /** 分页查询登录/登出/刷新拒绝等认证事件。 */
-    fetchLoginLogs: (query?: LoginLogQuery) =>
-      request<LoginLogPageResponse>(
+    /** 分页查询认证与授权审计事件（登录/登出/令牌刷新 + 权限授权）。 */
+    fetchAuthAuditLogs: (query?: AuthAuditLogQuery) =>
+      request<AuthAuditLogPageResponse>(
         `/admin/logs/logins${toQueryString(toParams(query))}`,
       ),
 

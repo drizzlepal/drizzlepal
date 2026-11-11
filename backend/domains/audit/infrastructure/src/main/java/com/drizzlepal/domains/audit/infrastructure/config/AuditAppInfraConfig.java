@@ -11,7 +11,7 @@ import com.drizzlepal.domains.audit.application.service.AuditIngestAppService;
 import com.drizzlepal.domains.audit.application.service.TraceLogAppService;
 import com.drizzlepal.domains.audit.application.service.TraceLogAppServiceImpl;
 import com.drizzlepal.domains.audit.application.service.AuditRetentionAppService;
-import com.drizzlepal.domains.audit.domain.repository.LoginAuditRecordRepositoryDomainRepository;
+import com.drizzlepal.domains.audit.domain.repository.AuthAuditRecordRepositoryDomainRepository;
 import com.drizzlepal.domains.audit.domain.repository.OperationAuditRecordRepositoryDomainRepository;
 import com.drizzlepal.domains.audit.domain.repository.RuntimeLogRecordRepositoryDomainRepository;
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
@@ -38,55 +38,55 @@ public class AuditAppInfraConfig implements InfrastructureConfig {
      *
      * @param buffer              采集缓冲
      * @param operationRepository 操作审计仓储
-     * @param loginRepository     认证审计仓储
+     * @param auditRepository     审计仓储
      * @param runtimeRepository   运行日志仓储
      * @return 采集服务
      */
     @Bean
     public AuditIngestAppService auditIngestService(AuditIngestAppDto buffer,
             OperationAuditRecordRepositoryDomainRepository operationRepository,
-            LoginAuditRecordRepositoryDomainRepository loginRepository,
+            AuthAuditRecordRepositoryDomainRepository auditRepository,
             RuntimeLogRecordRepositoryDomainRepository runtimeRepository) {
-        return new AuditIngestAppService(buffer, operationRepository, loginRepository, runtimeRepository);
+        return new AuditIngestAppService(buffer, operationRepository, auditRepository, runtimeRepository);
     }
 
     /**
      * 审计日志管理端查询服务。
      *
      * @param operationRepository 操作审计仓储
-     * @param loginRepository     认证审计仓储
+     * @param auditRepository     审计仓储
      * @param runtimeRepository   运行日志仓储
      * @param authorizationPort   授权端口
      * @return 管理端查询服务
      */
     @Bean
     public TraceLogAppService traceLogAdminService(OperationAuditRecordRepositoryDomainRepository operationRepository,
-            LoginAuditRecordRepositoryDomainRepository loginRepository,
+            AuthAuditRecordRepositoryDomainRepository auditRepository,
             RuntimeLogRecordRepositoryDomainRepository runtimeRepository, AuditAuthorizationAppPort authorizationPort) {
-        return new TraceLogAppServiceImpl(operationRepository, loginRepository, runtimeRepository, authorizationPort);
+        return new TraceLogAppServiceImpl(operationRepository, auditRepository, runtimeRepository, authorizationPort);
     }
 
     /**
      * 审计保留期清理服务。
      *
      * @param operationRepository 操作审计仓储
-     * @param loginRepository     认证审计仓储
+     * @param auditRepository     审计仓储
      * @param runtimeRepository   运行日志仓储
      * @param operationDays       操作日志保留天数
-     * @param loginDays           登录日志保留天数
+     * @param auditDays           审计日志保留天数
      * @param runtimeDays         运行日志保留天数
      * @return 清理服务
      */
     @Bean
     public AuditRetentionAppService auditRetentionService(
             OperationAuditRecordRepositoryDomainRepository operationRepository,
-            LoginAuditRecordRepositoryDomainRepository loginRepository,
+            AuthAuditRecordRepositoryDomainRepository auditRepository,
             RuntimeLogRecordRepositoryDomainRepository runtimeRepository,
             @Value("${drizzlepal.audit.retention.operation-days:90}") int operationDays,
-            @Value("${drizzlepal.audit.retention.login-days:90}") int loginDays,
+            @Value("${drizzlepal.audit.retention.login-days:90}") int auditDays,
             @Value("${drizzlepal.audit.retention.runtime-days:30}") int runtimeDays) {
-        return new AuditRetentionAppService(operationRepository, loginRepository, runtimeRepository, operationDays,
-                loginDays, runtimeDays);
+        return new AuditRetentionAppService(operationRepository, auditRepository, runtimeRepository, operationDays,
+                auditDays, runtimeDays);
     }
 
 }

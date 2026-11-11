@@ -5,9 +5,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditIdDomainValueObj;
-import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditRecordDomainValueObj;
-import com.drizzlepal.domains.audit.domain.model.valueobject.LoginLogQueryDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.AuthAuditIdDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.AuthAuditRecordDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.AuditQueryDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.RegionStatDomainValueObj;
 import com.drizzlepal.domains.common.domain.repository.DomainRepository;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
@@ -15,7 +15,7 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
 /**
  * 认证审计记录仓储。
  */
-public interface LoginAuditRecordRepositoryDomainRepository extends DomainRepository {
+public interface AuthAuditRecordRepositoryDomainRepository extends DomainRepository {
 
     /**
      * 批量落库（幂等：按 id 覆盖）。
@@ -23,7 +23,7 @@ public interface LoginAuditRecordRepositoryDomainRepository extends DomainReposi
      * @param records
      *        待落库记录
      */
-    void saveAll(List<LoginAuditRecordDomainValueObj> records);
+    void saveAll(List<AuthAuditRecordDomainValueObj> records);
 
     /**
      * 按编码查详情。
@@ -32,7 +32,7 @@ public interface LoginAuditRecordRepositoryDomainRepository extends DomainReposi
      *        记录编码
      * @return 记录（不存在返回空）
      */
-    Optional<LoginAuditRecordDomainValueObj> findById(LoginAuditIdDomainValueObj id);
+    Optional<AuthAuditRecordDomainValueObj> findById(AuthAuditIdDomainValueObj id);
 
     /**
      * 分页查询（occurred_at 倒序）。
@@ -41,7 +41,7 @@ public interface LoginAuditRecordRepositoryDomainRepository extends DomainReposi
      *        查询条件
      * @return 分页结果
      */
-    PageResult<LoginAuditRecordDomainValueObj> page(LoginLogQueryDomainValueObj query);
+    PageResult<AuthAuditRecordDomainValueObj> page(AuditQueryDomainValueObj query);
 
     /**
      * 按链路标识查询时间范围内的事件（occurred_at 正序）。
@@ -54,7 +54,7 @@ public interface LoginAuditRecordRepositoryDomainRepository extends DomainReposi
      *        结束时间（含）
      * @return 事件列表
      */
-    List<LoginAuditRecordDomainValueObj> findByTraceId(String traceId, LocalDateTime from, LocalDateTime to);
+    List<AuthAuditRecordDomainValueObj> findByTraceId(String traceId, LocalDateTime from, LocalDateTime to);
 
     /**
      * 统计起始时间以来各认证事件类型的数量。
@@ -66,7 +66,7 @@ public interface LoginAuditRecordRepositoryDomainRepository extends DomainReposi
     Map<String, Long> countByEventSince(LocalDateTime since);
 
     /**
-     * 统计起始时间以来按（省, 市）聚合的登录量（省非空行，其余计数恒为 0）。
+     * 统计起始时间以来按（省, 市）聚合的审计量（省非空行，其余计数恒为 0）。
      *
      * @param since
      *        起始时间（含）

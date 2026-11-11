@@ -2,7 +2,7 @@ package com.drizzlepal.domains.audit.application.service;
 
 import java.time.LocalDateTime;
 
-import com.drizzlepal.domains.audit.domain.repository.LoginAuditRecordRepositoryDomainRepository;
+import com.drizzlepal.domains.audit.domain.repository.AuthAuditRecordRepositoryDomainRepository;
 import com.drizzlepal.domains.audit.domain.repository.OperationAuditRecordRepositoryDomainRepository;
 import com.drizzlepal.domains.audit.domain.repository.RuntimeLogRecordRepositoryDomainRepository;
 import com.drizzlepal.domains.common.application.service.ApplicationService;
@@ -15,8 +15,8 @@ public class AuditRetentionAppService implements ApplicationService {
     /** 操作审计仓储。 */
     private final OperationAuditRecordRepositoryDomainRepository operationRepository;
 
-    /** 认证审计仓储。 */
-    private final LoginAuditRecordRepositoryDomainRepository loginRepository;
+    /** 审计仓储。 */
+    private final AuthAuditRecordRepositoryDomainRepository auditRepository;
 
     /** 运行日志仓储。 */
     private final RuntimeLogRecordRepositoryDomainRepository runtimeRepository;
@@ -24,8 +24,8 @@ public class AuditRetentionAppService implements ApplicationService {
     /** 操作日志保留天数。 */
     private final int operationDays;
 
-    /** 登录日志保留天数。 */
-    private final int loginDays;
+    /** 审计日志保留天数。 */
+    private final int auditDays;
 
     /** 运行日志保留天数。 */
     private final int runtimeDays;
@@ -35,26 +35,26 @@ public class AuditRetentionAppService implements ApplicationService {
      *
      * @param operationRepository
      *        操作审计仓储
-     * @param loginRepository
-     *        认证审计仓储
+     * @param auditRepository
+     *        审计仓储
      * @param runtimeRepository
      *        运行日志仓储
      * @param operationDays
      *        操作日志保留天数
-     * @param loginDays
-     *        登录日志保留天数
+     * @param auditDays
+     *        审计日志保留天数
      * @param runtimeDays
      *        运行日志保留天数
      */
     public AuditRetentionAppService(OperationAuditRecordRepositoryDomainRepository operationRepository,
-            LoginAuditRecordRepositoryDomainRepository loginRepository,
-            RuntimeLogRecordRepositoryDomainRepository runtimeRepository, int operationDays, int loginDays,
+            AuthAuditRecordRepositoryDomainRepository auditRepository,
+            RuntimeLogRecordRepositoryDomainRepository runtimeRepository, int operationDays, int auditDays,
             int runtimeDays) {
         this.operationRepository = operationRepository;
-        this.loginRepository = loginRepository;
+        this.auditRepository = auditRepository;
         this.runtimeRepository = runtimeRepository;
         this.operationDays = operationDays;
-        this.loginDays = loginDays;
+        this.auditDays = auditDays;
         this.runtimeDays = runtimeDays;
     }
 
@@ -66,7 +66,7 @@ public class AuditRetentionAppService implements ApplicationService {
     public long cleanup() {
         LocalDateTime now = LocalDateTime.now();
         long deleted = operationRepository.deleteOccurredBefore(now.minusDays(operationDays));
-        deleted += loginRepository.deleteOccurredBefore(now.minusDays(loginDays));
+        deleted += auditRepository.deleteOccurredBefore(now.minusDays(auditDays));
         deleted += runtimeRepository.deleteOccurredBefore(now.minusDays(runtimeDays));
         return deleted;
     }

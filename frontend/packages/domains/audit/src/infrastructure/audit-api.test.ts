@@ -10,7 +10,7 @@ describe("createAuditApi", () => {
     const api = createAuditApi(request as ApiRequest);
 
     await api.fetchOperationLogs({ page: 2, size: 10, result: "FAIL", keyword: "user" });
-    await api.fetchLoginLogs({ page: 1, size: 20, eventType: "LOGIN_SUCCESS" });
+    await api.fetchAuthAuditLogs({ page: 1, size: 20, eventType: "LOGIN_SUCCESS" });
     await api.fetchRuntimeLogs({ page: 1, size: 20, level: "ERROR" });
 
     expect(request).toHaveBeenNthCalledWith(
@@ -46,7 +46,7 @@ describe("createAuditApi", () => {
     const request = vi.fn(async () => ({ records: [], total: 0, page: 1, size: 20 }));
     const api = createAuditApi(request as ApiRequest);
 
-    await api.fetchLoginLogs({ traceId: "", keyword: undefined });
+    await api.fetchAuthAuditLogs({ traceId: "", keyword: undefined });
 
     expect(request).toHaveBeenCalledWith("/admin/logs/logins?page=1&size=20");
   });

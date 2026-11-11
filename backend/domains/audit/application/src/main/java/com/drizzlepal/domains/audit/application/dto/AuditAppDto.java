@@ -8,11 +8,11 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 
 /**
- * 认证审计事件应用入参：由跨域门面（或本域认证域适配器）构造，经 {@link AuditIngestAppDto} 入队批量落库。
+ * 审计事件应用入参：由跨域门面（或本域认证域适配器）构造，经 {@link AuditIngestAppDto} 入队批量落库。
  */
 @AllArgsConstructor
 @Data
-public class LoginAuditAppDto implements ApplicationDto {
+public class AuditAppDto implements ApplicationDto {
 
     /**
      * 链路追踪 ID
@@ -20,17 +20,17 @@ public class LoginAuditAppDto implements ApplicationDto {
     String traceId;
 
     /**
-     * 认证事件发生时间
+     * 审计事件发生时间
      */
     LocalDateTime occurredAt;
 
     /**
-     * 认证事件类型（登录/登出/刷新令牌等）
+     * 审计事件类型（登录/登出/刷新令牌等）
      */
     String eventType;
 
     /**
-     * 认证标识（如登录账号/手机号）
+     * 审计标识（如审计账号/手机号）
      */
     String identifier;
 
@@ -70,8 +70,23 @@ public class LoginAuditAppDto implements ApplicationDto {
     String userAgent;
 
     /**
-     * 认证失败原因（成功时为空）
+     * 审计失败原因（成功时为空）
      */
     String failReason;
+
+    /**
+     * 资源标识（权限审计事件的资源编码，如菜单/按钮/接口代码；登录类事件可为空）
+     */
+    String resourceId;
+
+    /**
+     * 操作结果（权限审计事件：granted/denied/resolved 等；登录类事件可为空）
+     */
+    String result;
+
+    /**
+     * 详情（权限审计事件的失败原因或补充说明；登录失败时为失败原因）
+     */
+    String detail;
 
 }

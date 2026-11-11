@@ -5,9 +5,9 @@ import com.drizzlepal.domains.common.domain.model.valueobject.DomainValueObject;
 import java.time.LocalDateTime;
 
 /**
- * 登录日志分页查询条件：全字段可空，为空即不过滤。
+ * 审计日志分页查询条件：全字段可空，为空即不过滤。
  */
-public class LoginLogQueryDomainValueObj implements DomainValueObject {
+public class AuditQueryDomainValueObj implements DomainValueObject {
 
     /** 分页页码，从 1 开始。 */
     private final int page;
@@ -21,10 +21,10 @@ public class LoginLogQueryDomainValueObj implements DomainValueObject {
     /** 结束时间（含），为空则不过滤。 */
     private final LocalDateTime timeTo;
 
-    /** 登录事件类型过滤条件。 */
+    /** 审计事件类型过滤条件。 */
     private final String eventType;
 
-    /** 登录标识（账号/手机号等）过滤条件。 */
+    /** 审计标识（账号/手机号等）过滤条件。 */
     private final String identifier;
 
     /** 终端类型过滤条件。 */
@@ -37,19 +37,19 @@ public class LoginLogQueryDomainValueObj implements DomainValueObject {
     private final String keyword;
 
     /**
-     * 构造登录日志分页查询条件。
+     * 构造审计日志分页查询条件。
      *
      * @param page       分页页码，从 1 开始
      * @param size       分页大小
      * @param timeFrom   开始时间（含），为空则不过滤
      * @param timeTo     结束时间（含），为空则不过滤
-     * @param eventType  登录事件类型过滤条件
-     * @param identifier 登录标识过滤条件
+     * @param eventType  审计事件类型过滤条件
+     * @param identifier 审计标识过滤条件
      * @param terminal   终端类型过滤条件
      * @param traceId    链路 ID 过滤条件
      * @param keyword    关键字过滤条件
      */
-    public LoginLogQueryDomainValueObj(int page, int size, LocalDateTime timeFrom, LocalDateTime timeTo,
+    public AuditQueryDomainValueObj(int page, int size, LocalDateTime timeFrom, LocalDateTime timeTo,
             String eventType, String identifier, String terminal, String traceId,
             String keyword) {
         this.page = page;
@@ -83,12 +83,12 @@ public class LoginLogQueryDomainValueObj implements DomainValueObject {
         return timeTo;
     }
 
-    /** 获取登录事件类型过滤条件。 */
+    /** 获取审计事件类型过滤条件。 */
     public String getEventType() {
         return eventType;
     }
 
-    /** 获取登录标识过滤条件。 */
+    /** 获取审计标识过滤条件。 */
     public String getIdentifier() {
         return identifier;
     }
@@ -116,7 +116,7 @@ public class LoginLogQueryDomainValueObj implements DomainValueObject {
         if (o == null || getClass() != o.getClass()) {
             return false;
         }
-        LoginLogQueryDomainValueObj that = (LoginLogQueryDomainValueObj) o;
+        AuditQueryDomainValueObj that = (AuditQueryDomainValueObj) o;
         return page == that.page && size == that.size && timeFrom.equals(that.timeFrom)
                 && timeTo.equals(that.timeTo) && eventType.equals(that.eventType)
                 && identifier.equals(that.identifier) && terminal.equals(that.terminal)
@@ -139,7 +139,7 @@ public class LoginLogQueryDomainValueObj implements DomainValueObject {
 
     @Override
     public String toString() {
-        return "LoginLogQueryDomainValueObj{page=" + page + ", size=" + size + ", timeFrom=" + timeFrom
+        return "AuditQueryDomainValueObj{page=" + page + ", size=" + size + ", timeFrom=" + timeFrom
                 + ", timeTo=" + timeTo + ", eventType='" + eventType + "', identifier='" + identifier
                 + "', terminal='" + terminal + "', traceId='" + traceId + "', keyword='" + keyword + "'}";
     }

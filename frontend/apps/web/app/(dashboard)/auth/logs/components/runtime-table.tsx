@@ -25,7 +25,7 @@ function occurredAtText(value: string) {
   return value.replace("T", " ").slice(0, 19);
 }
 
-/** 运行日志表：WARN/ERROR 级别事件 + 服务 / Logger / 消息摘要。 */
+/** 系统日志表：WARN/ERROR 级别事件 + 服务 / Logger / 消息摘要。 */
 export function RuntimeTable({
   records,
   loading,
@@ -49,8 +49,8 @@ export function RuntimeTable({
           loading={loading}
           isEmpty={records.length === 0}
           colSpan={6}
-          emptyTitle="暂无运行日志"
-          emptyDescription="各服务的 WARN/ERROR 运行日志在采集 Appender 挂载后记录到这里。"
+          emptyTitle="暂无系统日志"
+          emptyDescription="各服务的 WARN/ERROR 系统日志在采集 Appender 挂载后记录到这里。"
           emptyIcon={<Inbox className="text-muted-foreground" />}
         >
           {records.map((record) => (

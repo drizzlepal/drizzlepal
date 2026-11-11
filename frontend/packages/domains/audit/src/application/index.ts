@@ -32,7 +32,7 @@ export interface OperationLogPageResponse {
   size: number;
 }
 
-export interface LoginLogQuery extends DateRangeQuery {
+export interface AuthAuditLogQuery extends DateRangeQuery {
   page?: number;
   size?: number;
   eventType?: string;
@@ -43,8 +43,8 @@ export interface LoginLogQuery extends DateRangeQuery {
   keyword?: string;
 }
 
-export interface LoginLogPageResponse {
-  records: import("../domain").LoginLog[];
+export interface AuthAuditLogPageResponse {
+  records: import("../domain").AuthAuditLog[];
   total: number;
   page: number;
   size: number;

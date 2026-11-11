@@ -18,8 +18,8 @@ import com.drizzlepal.domains.audit.application.dto.AuditStatsAppDto;
 import com.drizzlepal.domains.audit.application.dto.AuditTraceViewAppDto;
 import com.drizzlepal.domains.audit.application.dto.RegionStatAppDto;
 import com.drizzlepal.domains.audit.application.service.TraceLogAppService;
-import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditRecordDomainValueObj;
-import com.drizzlepal.domains.audit.domain.model.valueobject.LoginLogQueryDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.AuditQueryDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.AuthAuditRecordDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditRecordDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.OperationLogQueryDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogQueryDomainValueObj;
@@ -27,8 +27,8 @@ import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogRecordDom
 import com.drizzlepal.domains.audit.infrastructure.controller.response.AuditRegionStatsInfraResult;
 import com.drizzlepal.domains.audit.infrastructure.controller.response.AuditStatsInfraResult;
 import com.drizzlepal.domains.audit.infrastructure.controller.response.AuditTraceInfraResult;
-import com.drizzlepal.domains.audit.infrastructure.controller.response.LoginLogPageInfraResult;
-import com.drizzlepal.domains.audit.infrastructure.controller.response.LoginLogInfraResult;
+import com.drizzlepal.domains.audit.infrastructure.controller.response.AuditPageInfraResult;
+import com.drizzlepal.domains.audit.infrastructure.controller.response.AuditInfraResult;
 import com.drizzlepal.domains.audit.infrastructure.controller.response.OperationLogPageInfraResult;
 import com.drizzlepal.domains.audit.infrastructure.controller.response.OperationLogInfraResult;
 import com.drizzlepal.domains.audit.infrastructure.controller.response.RegionStatInfraResult;
@@ -42,7 +42,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 /**
- * 审计日志管理端控制器：操作/登录/运行日志分页、操作详情、traceId 链路聚合与概览统计（只读）。
+ * 审计日志管理端控制器：操作/审计/运行日志分页、操作详情、traceId 链路聚合与概览统计（只读）。
  */
 @Tag(name = "审计日志管理")
 @RestController
@@ -125,34 +125,34 @@ public class TraceLogAdminInfraController implements InfrastructureController {
     }
 
     /**
-     * 分页查询登录日志。
+     * 分页查询审计日志。
      *
      * @param page       页码
      * @param size       每页数量
      * @param timeFrom   起始时间（含）
      * @param timeTo     截止时间（含）
      * @param eventType  事件类型
-     * @param identifier 登录标识模糊匹配
+     * @param identifier 审计标识模糊匹配
      * @param terminal   终端类型
      * @param traceId    链路追踪标识
      * @param keyword    关键字（标识/用户名/失败原因模糊匹配）
-     * @return 登录日志分页响应
+     * @return 审计日志分页响应
      */
-    @Operation(summary = "分页查询登录日志")
+    @Operation(summary = "分页查询审计日志")
     @TraceLog
     @GetMapping("/logins")
-    public ResponseEntity<LoginLogPageInfraResult> logins(@RequestParam(defaultValue = "1") int page,
+    public ResponseEntity<AuditPageInfraResult> logins(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) @DateTimeFormat(pattern = TIME_PATTERN) LocalDateTime timeFrom,
             @RequestParam(required = false) @DateTimeFormat(pattern = TIME_PATTERN) LocalDateTime timeTo,
             @RequestParam(required = false) String eventType, @RequestParam(required = false) String identifier,
             @RequestParam(required = false) String terminal, @RequestParam(required = false) String traceId,
             @RequestParam(required = false) String keyword) {
-        LoginLogQueryDomainValueObj query = new LoginLogQueryDomainValueObj(page, size, timeFrom, timeTo, eventType,
+        AuditQueryDomainValueObj query = new AuditQueryDomainValueObj(page, size, timeFrom, timeTo, eventType,
                 identifier, terminal, traceId, keyword);
-        PageResult<LoginAuditRecordDomainValueObj> result = traceLogAdminService.pageLogins(query, currentUserId());
+        PageResult<AuthAuditRecordDomainValueObj> result = traceLogAdminService.pageAuthAudits(query, currentUserId());
         return ResponseEntity
-                .ok(new LoginLogPageInfraResult(result.getRecords().stream().map(this::toResponse).toList(),
+                .ok(new AuditPageInfraResult(result.getRecords().stream().map(this::toResponse).toList(),
                         result.getTotal(), result.getPage(), result.getSize()));
     }
 
@@ -215,8 +215,8 @@ public class TraceLogAdminInfraController implements InfrastructureController {
     public ResponseEntity<AuditStatsInfraResult> stats() {
 
         AuditStatsAppDto result = traceLogAdminService.stats(currentUserId());
-        return ResponseEntity.ok(new AuditStatsInfraResult(result.getOperationTotal(), result.getLoginSuccessCount(),
-                result.getLoginFailCount(), result.getRuntimeErrorCount()));
+        return ResponseEntity.ok(new AuditStatsInfraResult(result.getOperationTotal(), result.getAuditSuccessCount(),
+                result.getAuditFailCount(), result.getRuntimeErrorCount()));
     }
 
     /**
@@ -234,7 +234,7 @@ public class TraceLogAdminInfraController implements InfrastructureController {
         List<RegionStatAppDto> regionStats = traceLogAdminService.regionStats(boundedDays, currentUserId());
         return ResponseEntity.ok(new AuditRegionStatsInfraResult(regionStats
                 .stream().map(dto -> new RegionStatInfraResult(dto.getProvince(), dto.getCity(),
-                        dto.getOperationCount(), dto.getLoginCount(), dto.getUniqueIpCount(), dto.getErrorCount()))
+                        dto.getOperationCount(), dto.getAuditCount(), dto.getUniqueIpCount(), dto.getErrorCount()))
                 .toList()));
     }
 
@@ -261,16 +261,17 @@ public class TraceLogAdminInfraController implements InfrastructureController {
     }
 
     /**
-     * 转换登录日志。
+     * 转换审计日志。
      *
-     * @param record 登录日志记录
-     * @return 登录日志响应
+     * @param record 审计日志记录
+     * @return 审计日志响应
      */
-    private LoginLogInfraResult toResponse(LoginAuditRecordDomainValueObj record) {
-        return new LoginLogInfraResult(record.getId(), record.getTraceId(), record.getOccurredAt(),
+    private AuditInfraResult toResponse(AuthAuditRecordDomainValueObj record) {
+        return new AuditInfraResult(record.getId(), record.getTraceId(), record.getOccurredAt(),
                 record.getEventType(), record.getIdentifier(), record.getUserId(), record.getUsername(),
                 record.getSessionId(), record.getTerminal(), record.getDeviceId(), record.getClientIp(),
-                record.getUserAgent(), record.getFailReason());
+                record.getUserAgent(), record.getFailReason(), record.getResourceId(), record.getResult(),
+                record.getDetail());
     }
 
     /**

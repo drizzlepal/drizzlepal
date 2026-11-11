@@ -13,7 +13,7 @@ import com.drizzlepal.domains.audit.api.LogRpcApi;
 import com.drizzlepal.domains.audit.api.command.AuditLogRpcApiCommand;
 import com.drizzlepal.domains.audit.api.command.SystemLogRpcApiCommand;
 import com.drizzlepal.domains.audit.api.command.TraceLogRpcApiCommand;
-import com.drizzlepal.domains.audit.application.dto.LoginAuditAppDto;
+import com.drizzlepal.domains.audit.application.dto.AuditAppDto;
 import com.drizzlepal.domains.audit.application.dto.OperationAuditAppDto;
 import com.drizzlepal.domains.audit.application.dto.RuntimeLogAppDto;
 import com.drizzlepal.domains.audit.application.service.AuditIngestAppService;
@@ -49,10 +49,11 @@ public class TraceLogInfraApi implements LogRpcApi, InfrastructureApi {
     public void recordAuditLog(AuditLogRpcApiCommand command) {
         // 采集契约：绝不向业务域抛异常，缓冲满丢弃计数即可
         try {
-            ingestService.enqueueLogin(new LoginAuditAppDto(command.getTraceId(), parseOccurredAt(command),
+            ingestService.enqueueAudit(new AuditAppDto(command.getTraceId(), parseOccurredAt(command),
                     command.getEventType(), command.getIdentifier(), command.getUserId(), command.getUsername(),
                     command.getSessionId(), command.getTerminal(), command.getDeviceId(), command.getClientIp(),
-                    command.getUserAgent(), command.getFailReason()));
+                    command.getUserAgent(), command.getDetail(), command.getResourceId(), command.getResult(),
+                    command.getDetail()));
         } catch (Exception exception) {
             LogUtils.warn("记录认证审计事件失败 eventType={} reason={}", command.getEventType(), exception.getMessage());
         }

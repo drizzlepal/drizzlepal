@@ -31,7 +31,7 @@ public class DomainLoggerAdapter implements DomainLogger {
     public void auditEvent(String eventType, Map<String, Object> payload) {
         Map<String, Object> safePayload = payload == null ? new LinkedHashMap<>() : new LinkedHashMap<>(payload);
         safePayload.values().removeIf(Objects::isNull);
-        LogUtils.audit("{}", eventType + "|" + LogUtils.toJson(safePayload));
+        LogUtils.audit(eventType, safePayload);
     }
 
     @Override

@@ -12,15 +12,15 @@ import {
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { DataTableState } from "@workspace/business-ui/components/data-table-state";
-import type { LoginLog } from "@workspace/domains-audit/domain";
+import type { AuthAuditLog } from "@workspace/domains-audit/domain";
 import {
-  LOGIN_AUDIT_EVENT_TYPE_LABELS,
+  AUTH_AUDIT_EVENT_TYPE_LABELS,
 } from "@workspace/domains-audit/domain";
 
-interface LoginsTableProps {
-  records: LoginLog[];
+interface AuthAuditsTableProps {
+  records: AuthAuditLog[];
   loading: boolean;
-  onDetailClick: (record: LoginLog) => void;
+  onDetailClick: (record: AuthAuditLog) => void;
   onTraceClick: (traceId: string) => void;
 }
 
@@ -28,15 +28,15 @@ function occurredAtText(value: string) {
   return value.replace("T", " ").slice(0, 19);
 }
 
-const EVENT_TYPE_LABELS: Record<string, string> = LOGIN_AUDIT_EVENT_TYPE_LABELS;
+const EVENT_TYPE_LABELS: Record<string, string> = AUTH_AUDIT_EVENT_TYPE_LABELS;
 
-/** 登录日志表：事件类型 / 标识 / 终端 / IP + traceId 链路跳转。 */
-export function LoginsTable({
+/** 认证与授权审计日志表：事件类型 / 标识 / 终端 / IP + traceId 链路跳转。 */
+export function AuthAuditsTable({
   records,
   loading,
   onDetailClick,
   onTraceClick,
-}: LoginsTableProps) {
+}: AuthAuditsTableProps) {
   const isFailure = (eventType: string) =>
     eventType === "LOGIN_FAIL" ||
     eventType === "LOGIN_LOCKED" ||
@@ -48,7 +48,7 @@ export function LoginsTable({
         <TableRow>
           <TableHead>发生时间</TableHead>
           <TableHead>事件类型</TableHead>
-          <TableHead>登录标识</TableHead>
+          <TableHead>审计标识</TableHead>
           <TableHead>用户</TableHead>
           <TableHead>终端 / IP</TableHead>
           <TableHead className="w-28">操作</TableHead>
@@ -59,8 +59,8 @@ export function LoginsTable({
           loading={loading}
           isEmpty={records.length === 0}
           colSpan={6}
-          emptyTitle="暂无登录日志"
-          emptyDescription="登录成功/失败/锁定、登出与刷新令牌拒绝事件会记录到这里。"
+          emptyTitle="暂无审计日志"
+          emptyDescription="登录/登出/令牌刷新与权限授权（权限检查、资源访问、数据权限、用户作用域）事件会记录到这里。"
           emptyIcon={<Inbox className="text-muted-foreground" />}
         >
           {records.map((record) => (

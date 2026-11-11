@@ -37,22 +37,22 @@ import {
 } from "@/lib/audit-api";
 import type {
   AuditTraceView,
-  LoginLog,
+  AuthAuditLog,
   OperationLog,
   RuntimeLog,
 } from "@workspace/domains-audit/domain";
 import type {
-  LoginLogPageResponse,
+  AuthAuditLogPageResponse,
   OperationLogPageResponse,
   RuntimeLogPageResponse,
 } from "@workspace/domains-audit/application";
 import {
   AUDIT_OPERATION_RESULT_LABELS,
   AUDIT_TRACE_ORIGIN_LABELS,
-  LOGIN_AUDIT_EVENT_TYPE_LABELS,
+  AUTH_AUDIT_EVENT_TYPE_LABELS,
 } from "@workspace/domains-audit/domain";
 import { OperationsTable } from "./operations-table";
-import { LoginsTable } from "./logins-table";
+import { AuthAuditsTable } from "./auth-audits-table";
 import { RuntimeTable } from "./runtime-table";
 
 export type LogsTab = "operations" | "logins" | "runtime";
@@ -75,7 +75,7 @@ interface LogsClientProps {
   initialEventType?: string;
   initialLevel?: string;
   initialOperations: OperationLogPageResponse | null;
-  initialLogins: LoginLogPageResponse | null;
+  initialAuthAudits: AuthAuditLogPageResponse | null;
   initialRuntime: RuntimeLogPageResponse | null;
 }
 
@@ -93,7 +93,7 @@ export function LogsClient(props: LogsClientProps) {
     initialEventType,
     initialLevel,
     initialOperations,
-    initialLogins,
+    initialAuthAudits,
     initialRuntime,
   } = props;
 
@@ -135,7 +135,7 @@ export function LogsClient(props: LogsClientProps) {
   const [trace, setTrace] = React.useState<AuditTraceView | null>(null);
   const [detail, setDetail] = React.useState<
     | { kind: "operation"; record: OperationLog }
-    | { kind: "login"; record: LoginLog }
+    | { kind: "auth"; record: AuthAuditLog }
     | { kind: "runtime"; record: RuntimeLog }
     | null
   >(null);
@@ -220,14 +220,14 @@ export function LogsClient(props: LogsClientProps) {
     tab === "operations"
       ? initialOperations
       : tab === "logins"
-        ? initialLogins
+        ? initialAuthAudits
         : initialRuntime;
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-4">
       <AdminToolbar
-        title="系统日志管理"
-        description="操作日志、登录日志与运行日志的查询、链路追踪与统计"
+        title="审计日志管理"
+        description="追踪日志、审计日志与系统日志的查询、链路追踪与统计"
         keyword={keywordInput}
         onKeywordChange={(value) => setKeywordInput(value)}
         onCreate={() => {}}
@@ -246,9 +246,9 @@ export function LogsClient(props: LogsClientProps) {
           onValueChange={(value) => updateParams({ tab: value as LogsTab })}
         >
           <TabsList variant="line">
-            <TabsTrigger value="operations">操作日志</TabsTrigger>
-            <TabsTrigger value="logins">登录日志</TabsTrigger>
-            <TabsTrigger value="runtime">运行日志</TabsTrigger>
+            <TabsTrigger value="operations">追踪日志</TabsTrigger>
+            <TabsTrigger value="logins">审计日志</TabsTrigger>
+            <TabsTrigger value="runtime">系统日志</TabsTrigger>
           </TabsList>
         </Tabs>
 
@@ -309,7 +309,7 @@ export function LogsClient(props: LogsClientProps) {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">全部事件</SelectItem>
-                  {Object.entries(LOGIN_AUDIT_EVENT_TYPE_LABELS).map(
+                  {Object.entries(AUTH_AUDIT_EVENT_TYPE_LABELS).map(
                     ([value, label]) => (
                       <SelectItem key={value} value={value}>
                         {label}
@@ -390,11 +390,11 @@ export function LogsClient(props: LogsClientProps) {
             onTraceClick={openTrace}
           />
         ) : tab === "logins" ? (
-          <LoginsTable
-            records={initialLogins?.records ?? []}
-            loading={!initialLogins}
+          <AuthAuditsTable
+            records={initialAuthAudits?.records ?? []}
+            loading={!initialAuthAudits}
             onDetailClick={(record) => {
-              setDetail({ kind: "login", record });
+              setDetail({ kind: "auth", record });
               setDetailOpen(true);
             }}
             onTraceClick={openTrace}
@@ -523,7 +523,7 @@ function TraceDrawer({
   );
 }
 
-/** 详情抽屉：操作/认证/运行日志三类按需展示字段。 */
+/** 详情抽屉：追踪/审计/系统日志三类按需展示字段。 */
 function DetailViewer({
   detail,
   open,
@@ -531,7 +531,7 @@ function DetailViewer({
 }: {
   detail:
     | { kind: "operation"; record: OperationLog }
-    | { kind: "login"; record: LoginLog }
+    | { kind: "auth"; record: AuthAuditLog }
     | { kind: "runtime"; record: RuntimeLog }
     | null;
   open: boolean;
@@ -545,10 +545,10 @@ function DetailViewer({
           <div className="space-y-1">
             <DrawerTitle>
               {detail.kind === "operation"
-                ? "操作日志详情"
-                : detail.kind === "login"
-                  ? "登录日志详情"
-                  : "运行日志详情"}
+                ? "追踪日志详情"
+                : detail.kind === "auth"
+                  ? "审计日志详情"
+                  : "系统日志详情"}
             </DrawerTitle>
             <DrawerDescription>
               {occurredAtText(detail.record.occurredAt)}
@@ -580,7 +580,7 @@ function DetailViewer({
 
 /** 详情字段（键值对）标注。 */
 function detailRowEntries(
-  detail: { kind: "operation" | "login" | "runtime"; record: OperationLog | LoginLog | RuntimeLog },
+  detail: { kind: "operation" | "auth" | "runtime"; record: OperationLog | AuthAuditLog | RuntimeLog },
 ): Array<[string, string]> {
   const record = detail.record as unknown as Record<string, unknown>;
   if (detail.kind === "operation") {
@@ -607,7 +607,7 @@ function detailRowEntries(
     ]);
 }
 
-const EVENT_TYPE_LABELS: Record<string, string> = LOGIN_AUDIT_EVENT_TYPE_LABELS;
+const EVENT_TYPE_LABELS: Record<string, string> = AUTH_AUDIT_EVENT_TYPE_LABELS;
 
 const FIELD_LABELS: Record<string, string> = {
   id: "记录编码",
@@ -627,11 +627,13 @@ const FIELD_LABELS: Record<string, string> = {
   userAgent: "User-Agent",
   costMs: "耗时",
   eventType: "事件类型",
-  identifier: "登录标识",
+  identifier: "审计标识",
   sessionId: "会话编码",
   terminal: "终端",
   deviceId: "设备编码",
-  failReason: "失败原因",
+  failReason: "详情（失败原因）",
+  resourceId: "资源标识",
+  detail: "详情",
   level: "级别",
   service: "服务",
   logger: "Logger",

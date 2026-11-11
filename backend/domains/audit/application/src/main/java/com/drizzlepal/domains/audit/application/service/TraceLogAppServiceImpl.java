@@ -14,16 +14,16 @@ import com.drizzlepal.domains.audit.application.dto.AuditTraceViewAppDto;
 import com.drizzlepal.domains.audit.application.dto.RegionStatAppDto;
 import com.drizzlepal.domains.audit.application.exception.EntityNotFoundAppException;
 import com.drizzlepal.domains.audit.application.port.AuditAuthorizationAppPort;
-import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditEventTypeDomainValueObj;
-import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditRecordDomainValueObj;
-import com.drizzlepal.domains.audit.domain.model.valueobject.LoginLogQueryDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.AuthAuditEventTypeDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.AuthAuditRecordDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.AuditQueryDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditIdDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditRecordDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.OperationLogQueryDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.RegionStatDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogQueryDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogRecordDomainValueObj;
-import com.drizzlepal.domains.audit.domain.repository.LoginAuditRecordRepositoryDomainRepository;
+import com.drizzlepal.domains.audit.domain.repository.AuthAuditRecordRepositoryDomainRepository;
 import com.drizzlepal.domains.audit.domain.repository.OperationAuditRecordRepositoryDomainRepository;
 import com.drizzlepal.domains.audit.domain.repository.RuntimeLogRecordRepositoryDomainRepository;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
@@ -39,7 +39,7 @@ public class TraceLogAppServiceImpl implements TraceLogAppService {
     /** 操作日志详情资源编码。 */
     private static final String RESOURCE_OPERATIONS_DETAIL = "api.admin.logs.operations.detail";
 
-    /** 登录日志分页资源编码。 */
+    /** 审计日志分页资源编码。 */
     private static final String RESOURCE_LOGINS_PAGE = "api.admin.logs.logins.page";
 
     /** 运行日志分页资源编码。 */
@@ -58,7 +58,7 @@ public class TraceLogAppServiceImpl implements TraceLogAppService {
     private final OperationAuditRecordRepositoryDomainRepository operationRepository;
 
     /** 认证审计仓储。 */
-    private final LoginAuditRecordRepositoryDomainRepository loginRepository;
+    private final AuthAuditRecordRepositoryDomainRepository authAuditRepository;
 
     /** 运行日志仓储。 */
     private final RuntimeLogRecordRepositoryDomainRepository runtimeRepository;
@@ -70,15 +70,15 @@ public class TraceLogAppServiceImpl implements TraceLogAppService {
      * 构造审计查询服务。
      *
      * @param operationRepository 操作审计仓储
-     * @param loginRepository     认证审计仓储
+     * @param auditRepository     认证审计仓储
      * @param runtimeRepository   运行日志仓储
      * @param authorizationPort   授权端口
      */
     public TraceLogAppServiceImpl(OperationAuditRecordRepositoryDomainRepository operationRepository,
-            LoginAuditRecordRepositoryDomainRepository loginRepository,
+            AuthAuditRecordRepositoryDomainRepository authAuditRepository,
             RuntimeLogRecordRepositoryDomainRepository runtimeRepository, AuditAuthorizationAppPort authorizationPort) {
         this.operationRepository = operationRepository;
-        this.loginRepository = loginRepository;
+        this.authAuditRepository = authAuditRepository;
         this.runtimeRepository = runtimeRepository;
         this.authorizationPort = authorizationPort;
     }
@@ -98,9 +98,10 @@ public class TraceLogAppServiceImpl implements TraceLogAppService {
     }
 
     @Override
-    public PageResult<LoginAuditRecordDomainValueObj> pageLogins(LoginLogQueryDomainValueObj query, String userId) {
+    public PageResult<AuthAuditRecordDomainValueObj> pageAuthAudits(AuditQueryDomainValueObj query,
+            String userId) {
         authorizationPort.ensureResourceGranted(userId, RESOURCE_LOGINS_PAGE);
-        return loginRepository.page(query);
+        return authAuditRepository.page(query);
     }
 
     @Override
@@ -119,9 +120,9 @@ public class TraceLogAppServiceImpl implements TraceLogAppService {
             entries.add(new AuditTraceEntryAppDto("OPERATION", record.getOccurredAt(), record.getResult(),
                     moduleAction(record.getModule(), record.getAction()), describeOperation(record)));
         }
-        for (LoginAuditRecordDomainValueObj record : loginRepository.findByTraceId(traceId, from, to)) {
-            entries.add(new AuditTraceEntryAppDto("LOGIN", record.getOccurredAt(), record.getEventType(),
-                    describeEvent(record.getEventType()), describeLogin(record)));
+        for (AuthAuditRecordDomainValueObj record : authAuditRepository.findByTraceId(traceId, from, to)) {
+            entries.add(new AuditTraceEntryAppDto("AUTH", record.getOccurredAt(), record.getEventType(),
+                    describeEvent(record.getEventType()), describeAuthAudit(record)));
         }
         for (RuntimeLogRecordDomainValueObj record : runtimeRepository.findByTraceId(traceId, from, to)) {
             entries.add(new AuditTraceEntryAppDto("RUNTIME", record.getOccurredAt(), record.getLevel(),
@@ -137,12 +138,14 @@ public class TraceLogAppServiceImpl implements TraceLogAppService {
         LocalDateTime todayStart = LocalDate.now().atStartOfDay();
         Map<String, Long> operationCounts = operationRepository.countByResultSince(todayStart);
         long operationTotal = operationCounts.values().stream().mapToLong(Long::longValue).sum();
-        Map<String, Long> loginCounts = loginRepository.countByEventSince(todayStart);
-        long loginSuccess = loginCounts.getOrDefault(LoginAuditEventTypeDomainValueObj.LOGIN_SUCCESS, 0L);
-        long loginFail = loginCounts.entrySet().stream()
-                .filter(entry -> !LoginAuditEventTypeDomainValueObj.LOGIN_SUCCESS.equals(entry.getKey()))
+        Map<String, Long> authCounts = authAuditRepository.countByEventSince(todayStart);
+        long auditSuccess = authCounts.getOrDefault(AuthAuditEventTypeDomainValueObj.LOGIN_SUCCESS, 0L);
+        // 审计失败只统计登录失败/锁定两类认证事件，权限授权类事件不计入失败口径
+        long auditFail = authCounts.entrySet().stream()
+                .filter(entry -> AuthAuditEventTypeDomainValueObj.LOGIN_FAIL.equals(entry.getKey())
+                        || AuthAuditEventTypeDomainValueObj.LOGIN_LOCKED.equals(entry.getKey()))
                 .mapToLong(Map.Entry::getValue).sum();
-        return new AuditStatsAppDto(operationTotal, loginSuccess, loginFail,
+        return new AuditStatsAppDto(operationTotal, auditSuccess, auditFail,
                 runtimeRepository.countErrorSince(todayStart));
     }
 
@@ -152,7 +155,7 @@ public class TraceLogAppServiceImpl implements TraceLogAppService {
         LocalDateTime since = LocalDate.now().minusDays(days - 1L).atStartOfDay();
         Map<String, RegionStatAppDto> merged = new LinkedHashMap<>();
         mergeOperationRegionStats(since, merged);
-        mergeLoginRegionStats(since, merged);
+        mergeAuditRegionStats(since, merged);
         return merged.values().stream()
                 .sorted(Comparator.comparingLong(RegionStatAppDto::getOperationCount).reversed()
                         .thenComparing(RegionStatAppDto::getProvince)
@@ -167,11 +170,11 @@ public class TraceLogAppServiceImpl implements TraceLogAppService {
         }
     }
 
-    private void mergeLoginRegionStats(LocalDateTime since, Map<String, RegionStatAppDto> merged) {
-        for (RegionStatDomainValueObj row : loginRepository.regionStatsSince(since)) {
+    private void mergeAuditRegionStats(LocalDateTime since, Map<String, RegionStatAppDto> merged) {
+        for (RegionStatDomainValueObj row : authAuditRepository.regionStatsSince(since)) {
             merged.computeIfAbsent(regionKey(row),
                     key -> new RegionStatAppDto(row.getProvince(), row.getCity(), 0L, 0L, 0L, 0L))
-                    .addLoginCount(row.getLoginCount());
+                    .addAuditCount(row.getAuditCount());
         }
     }
 
@@ -190,17 +193,21 @@ public class TraceLogAppServiceImpl implements TraceLogAppService {
 
     private String describeEvent(String eventType) {
         return switch (eventType) {
-            case LoginAuditEventTypeDomainValueObj.LOGIN_SUCCESS -> "登录成功";
-            case LoginAuditEventTypeDomainValueObj.LOGIN_FAIL -> "登录失败";
-            case LoginAuditEventTypeDomainValueObj.LOGIN_LOCKED -> "登录失败（账号锁定）";
-            case LoginAuditEventTypeDomainValueObj.LOGOUT -> "退出登录";
-            case LoginAuditEventTypeDomainValueObj.LOGOUT_ALL -> "退出全部登录";
-            case LoginAuditEventTypeDomainValueObj.REFRESH_REJECT -> "刷新令牌被拒";
+            case AuthAuditEventTypeDomainValueObj.LOGIN_SUCCESS -> "登录成功";
+            case AuthAuditEventTypeDomainValueObj.LOGIN_FAIL -> "登录失败";
+            case AuthAuditEventTypeDomainValueObj.LOGIN_LOCKED -> "登录失败（账号锁定）";
+            case AuthAuditEventTypeDomainValueObj.LOGOUT -> "退出登录";
+            case AuthAuditEventTypeDomainValueObj.LOGOUT_ALL -> "退出全部登录";
+            case AuthAuditEventTypeDomainValueObj.REFRESH_REJECT -> "刷新令牌被拒";
+            case AuthAuditEventTypeDomainValueObj.PERMISSION_GRANTED -> "资源权限检查通过";
+            case AuthAuditEventTypeDomainValueObj.RESOURCE_ACCESS_GRANTED -> "资源访问授权";
+            case AuthAuditEventTypeDomainValueObj.DATA_SCOPE_RESOLVED -> "数据权限范围解析";
+            case AuthAuditEventTypeDomainValueObj.USER_SCOPE_CHECKED -> "用户作用域检查通过";
             default -> eventType;
         };
     }
 
-    private String describeLogin(LoginAuditRecordDomainValueObj record) {
+    private String describeAuthAudit(AuthAuditRecordDomainValueObj record) {
         StringBuilder summary = new StringBuilder();
         if (record.getIdentifier() != null) {
             summary.append("identifier=").append(record.getIdentifier()).append(' ');

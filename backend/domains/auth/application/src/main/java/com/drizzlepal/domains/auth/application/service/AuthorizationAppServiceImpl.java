@@ -2,6 +2,7 @@ package com.drizzlepal.domains.auth.application.service;
 
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import com.drizzlepal.domains.auth.application.dto.DataScopeFilterAppDto;
@@ -15,6 +16,7 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.UserIdDomainValueObj
 import com.drizzlepal.domains.auth.domain.repository.AuthQueryRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepositoryDomainRepository;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
+import com.drizzlepal.domains.common.domain.port.DomainLogger;
 
 public class AuthorizationAppServiceImpl implements AuthorizationAppService {
 
@@ -28,11 +30,15 @@ public class AuthorizationAppServiceImpl implements AuthorizationAppService {
      */
     private final DataPermissionPolicyRepositoryDomainRepository dataPermissionPolicyRepository;
 
+    /** 领域日志。 */
+    private final DomainLogger domainLogger;
+
     /** 构造AuthorizationAppServiceImpl。 */
     public AuthorizationAppServiceImpl(AuthQueryRepositoryDomainRepository authQueryRepository,
-            DataPermissionPolicyRepositoryDomainRepository dataPermissionPolicyRepository) {
+            DataPermissionPolicyRepositoryDomainRepository dataPermissionPolicyRepository, DomainLogger domainLogger) {
         this.authQueryRepository = authQueryRepository;
         this.dataPermissionPolicyRepository = dataPermissionPolicyRepository;
+        this.domainLogger = domainLogger;
     }
 
     @Override
@@ -40,6 +46,9 @@ public class AuthorizationAppServiceImpl implements AuthorizationAppService {
         if (!isResourceGranted(userId, resourceId)) {
             throw new AccessDeniedException("无权访问资源: " + resourceId);
         }
+        domainLogger.auditEvent(DomainLogger.EVENT_PERMISSION_GRANTED,
+                Map.of(DomainLogger.FIELD_USER_ID, userId, DomainLogger.FIELD_RESOURCE_ID, resourceId,
+                        DomainLogger.FIELD_RESULT, "granted", DomainLogger.FIELD_REASON, "资源权限检查通过"));
     }
 
     @Override
@@ -81,8 +90,14 @@ public class AuthorizationAppServiceImpl implements AuthorizationAppService {
         List<DataPermissionPolicyDomainAggregate> policies = dataPermissionPolicyRepository
                 .findByRoleIdsAndResourceId(roleIds, new ResourceIdDomainValueObj(resourceId));
         if (policies.isEmpty()) {
+            domainLogger.auditEvent(DomainLogger.EVENT_DATA_SCOPE_RESOLVED,
+                    Map.of(DomainLogger.FIELD_USER_ID, userId, DomainLogger.FIELD_RESOURCE_ID, resourceId,
+                            DomainLogger.FIELD_RESULT, "resolved", DomainLogger.FIELD_REASON, "无数据权限策略配置，允许全部"));
             return DataScopeFilterAppDto.allowAll();
         }
+        domainLogger.auditEvent(DomainLogger.EVENT_DATA_SCOPE_RESOLVED,
+                Map.of(DomainLogger.FIELD_USER_ID, userId, DomainLogger.FIELD_RESOURCE_ID, resourceId,
+                        DomainLogger.FIELD_RESULT, "resolved", DomainLogger.FIELD_REASON, "数据权限策略已解析"));
         return toFilter(normalizeScope(policies));
     }
 
@@ -93,6 +108,9 @@ public class AuthorizationAppServiceImpl implements AuthorizationAppService {
         if (filter.isSelfOnly() && !operatorId.equals(targetUserId)) {
             throw new AccessDeniedException("仅允许操作自己的用户数据");
         }
+        domainLogger.auditEvent(DomainLogger.EVENT_USER_SCOPE_CHECKED,
+                Map.of(DomainLogger.FIELD_USER_ID, operatorId, DomainLogger.FIELD_RESOURCE_ID, resourceId,
+                        DomainLogger.FIELD_RESULT, "granted", DomainLogger.FIELD_REASON, "用户作用域检查通过"));
     }
 
     @Override
@@ -103,6 +121,9 @@ public class AuthorizationAppServiceImpl implements AuthorizationAppService {
         if (!granted) {
             return new ResourceAccessAppDto(false, null);
         }
+        domainLogger.auditEvent(DomainLogger.EVENT_RESOURCE_ACCESS_GRANTED,
+                Map.of(DomainLogger.FIELD_USER_ID, userId, DomainLogger.FIELD_RESOURCE_ID, resourceId,
+                        DomainLogger.FIELD_RESULT, "granted", DomainLogger.FIELD_REASON, "资源访问权限已授权"));
         Set<RoleIdDomainValueObj> roleIds = new LinkedHashSet<>(
                 authQueryRepository.findRoleIdsByUserId(new UserIdDomainValueObj(userId)));
         List<DataPermissionPolicyDomainAggregate> policies = dataPermissionPolicyRepository

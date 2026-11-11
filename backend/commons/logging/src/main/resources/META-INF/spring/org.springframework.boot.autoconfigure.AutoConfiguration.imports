@@ -1,1 +1,2 @@
 com.drizzlepal.commons.logging.LogOutputStrategyAutoConfiguration
+com.drizzlepal.commons.logging.AuditRuntimeLogAutoConfiguration

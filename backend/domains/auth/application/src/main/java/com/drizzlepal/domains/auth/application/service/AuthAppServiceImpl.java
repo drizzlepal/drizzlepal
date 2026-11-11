@@ -203,16 +203,17 @@ public class AuthAppServiceImpl implements AuthAppService {
         UserDomainAggregate user;
         try {
             user = authDomainService.authenticate(candidate, command.getPassword(), passwordEncoder, maxLoginAttempts,
-                    lockoutDuration, now);
+                    lockoutDuration, now, command.getIdentifier(), command.getClientIp());
         } catch (AccountLockedExceptionDomainException e) {
             candidate.ifPresent(userRepository::save);
-            domainLogger.auditEvent(DomainLogger.EVENT_LOGIN_LOCKED,
-                    buildLoginAuditPayload(command.getIdentifier(), command.getClientIp(), "登录失败（锁定）"));
             throw e;
-        } catch (AuthenticationFailedExceptionDomainException | InactiveUserExceptionDomainException e) {
+        } catch (AuthenticationFailedExceptionDomainException e) {
+            candidate.ifPresent(userRepository::save);
+            throw e;
+        } catch (InactiveUserExceptionDomainException e) {
             candidate.ifPresent(userRepository::save);
             domainLogger.auditEvent(DomainLogger.EVENT_LOGIN_FAIL,
-                    buildLoginAuditPayload(command.getIdentifier(), command.getClientIp(), "登录失败"));
+                    buildLoginAuditPayload(command.getIdentifier(), command.getClientIp(), "用户状态不可登录"));
             throw e;
         }
         userRepository.save(user);
@@ -222,6 +223,8 @@ public class AuthAppServiceImpl implements AuthAppService {
                 session.getExpiresAt());
         sessionRepository.save(session);
         refreshTokenRepository.save(refreshToken);
+        domainLogger.auditEvent(DomainLogger.EVENT_LOGIN_SUCCESS, buildLoginSuccessAuditPayload(command, user,
+                session));
         domainLogger.trace(start, "登录成功",
                 Map.of("userId", user.getId().getValue(), "sessionId", session.getId().getValue(), "username",
                         user.getUsername(), "deviceType", command.getDeviceType(), "clientIp", command.getClientIp()));
@@ -245,6 +248,33 @@ public class AuthAppServiceImpl implements AuthAppService {
         return payload;
     }
 
+    /**
+     * 构造登录成功的结构化审计事件载荷：携带登录标识、用户、会话与终端上下文，
+     * 缺省项由审计侧回退日志上下文。
+     *
+     * @param command 登录命令
+     * @param user    认证成功的用户
+     * @param session 新建的会话
+     * @return 载荷映射
+     */
+    private Map<String, Object> buildLoginSuccessAuditPayload(LoginAppDto command, UserDomainAggregate user,
+            SessionDomainAggregate session) {
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put(DomainLogger.FIELD_IDENTIFIER, command.getIdentifier());
+        payload.put(DomainLogger.FIELD_USER_ID, user.getId().getValue());
+        payload.put(DomainLogger.FIELD_USERNAME, user.getUsername());
+        payload.put(DomainLogger.FIELD_SESSION_ID, session.getId().getValue());
+        payload.put(DomainLogger.FIELD_TERMINAL, command.getDeviceType());
+        if (command.getDeviceId() != null) {
+            payload.put(DomainLogger.FIELD_DEVICE_ID, command.getDeviceId());
+        }
+        payload.put(DomainLogger.FIELD_CLIENT_IP, command.getClientIp());
+        if (command.getUserAgent() != null) {
+            payload.put(DomainLogger.FIELD_USER_AGENT, command.getUserAgent());
+        }
+        return payload;
+    }
+
     @Override
     public AuthTokenAppDto refresh(RefreshAccessTokenAppDto command) {
         return doRefresh(command);
@@ -253,20 +283,43 @@ public class AuthAppServiceImpl implements AuthAppService {
     private AuthTokenAppDto doRefresh(RefreshAccessTokenAppDto command) {
         long start = System.currentTimeMillis();
         LocalDateTime now = LocalDateTime.now();
-        RefreshTokenDomainAggregate refreshToken = loadRefreshToken(command.getRefreshToken(), now);
-        SessionDomainAggregate session = loadSession(refreshToken.getSessionId(), now);
-        UserDomainAggregate user = loadUser(session.getUserId());
-        authDomainService.ensureUserActive(user);
-        refreshTokenRepository.revokeById(refreshToken.getId());
-        SessionDomainAggregate updatedSession = touchSession(session, now);
-        sessionRepository.save(updatedSession);
-        String nextRawRefreshToken = refreshTokenGenerator.generate();
-        RefreshTokenDomainAggregate nextRefreshToken = buildRefreshToken(session.getId(), nextRawRefreshToken,
-                refreshToken.getId(), now, updatedSession.getExpiresAt());
-        refreshTokenRepository.save(nextRefreshToken);
-        domainLogger.trace(start, "刷新令牌成功",
-                Map.of("userId", user.getId().getValue(), "sessionId", updatedSession.getId().getValue()));
-        return buildTokenResult(user, updatedSession, nextRawRefreshToken, nextRefreshToken.getExpiresAt(), now);
+        try {
+            RefreshTokenDomainAggregate refreshToken = loadRefreshToken(command.getRefreshToken(), now);
+            SessionDomainAggregate session = loadSession(refreshToken.getSessionId(), now);
+            UserDomainAggregate user = loadUser(session.getUserId());
+            authDomainService.ensureUserActive(user);
+            refreshTokenRepository.revokeById(refreshToken.getId());
+            SessionDomainAggregate updatedSession = touchSession(session, now);
+            sessionRepository.save(updatedSession);
+            String nextRawRefreshToken = refreshTokenGenerator.generate();
+            RefreshTokenDomainAggregate nextRefreshToken = buildRefreshToken(session.getId(), nextRawRefreshToken,
+                    refreshToken.getId(), now, updatedSession.getExpiresAt());
+            refreshTokenRepository.save(nextRefreshToken);
+            domainLogger.trace(start, "刷新令牌成功",
+                    Map.of("userId", user.getId().getValue(), "sessionId", updatedSession.getId().getValue()));
+            return buildTokenResult(user, updatedSession, nextRawRefreshToken, nextRefreshToken.getExpiresAt(), now);
+        } catch (InvalidRefreshTokenExceptionDomainException | InvalidSessionExceptionDomainException
+                | AuthenticationFailedExceptionDomainException | InactiveUserExceptionDomainException exception) {
+            // 刷新被拒（令牌无效/过期/吊销、会话失效、账号停用）计入认证审计事件；
+            // 基础设施故障不在此列，避免误标
+            domainLogger.auditEvent(DomainLogger.EVENT_REFRESH_REJECT, refreshRejectAuditPayload(exception));
+            throw exception;
+        }
+    }
+
+    /**
+     * 构造刷新被拒的结构化审计事件载荷：仅携带原因文案（此时令牌不可信，
+     * 不回填任何由刷新令牌派生的用户/会话信息）。
+     *
+     * @param exception 刷新被拒异常
+     * @return 载荷映射
+     */
+    private static Map<String, Object> refreshRejectAuditPayload(RuntimeException exception) {
+        Map<String, Object> payload = new LinkedHashMap<>();
+        String message = exception.getMessage();
+        payload.put(DomainLogger.FIELD_REASON,
+                message == null || message.isBlank() ? "刷新令牌被拒" : "刷新令牌被拒：" + message);
+        return payload;
     }
 
     @Override
@@ -275,6 +328,8 @@ public class AuthAppServiceImpl implements AuthAppService {
         SessionIdDomainValueObj sessionId = new SessionIdDomainValueObj(command.getSessionId());
         sessionRepository.revokeById(sessionId);
         refreshTokenRepository.revokeBySessionId(sessionId);
+        domainLogger.auditEvent(DomainLogger.EVENT_LOGOUT,
+                Map.of(DomainLogger.FIELD_SESSION_ID, sessionId.getValue(), DomainLogger.FIELD_REASON, "退出登录"));
         domainLogger.trace(start, "退出登录", Map.of("sessionId", sessionId.getValue()));
     }
 
@@ -286,6 +341,8 @@ public class AuthAppServiceImpl implements AuthAppService {
             refreshTokenRepository.revokeBySessionId(session.getId());
         }
         sessionRepository.revokeByUserId(userId);
+        domainLogger.auditEvent(DomainLogger.EVENT_LOGOUT_ALL,
+                Map.of(DomainLogger.FIELD_USER_ID, userId.getValue(), DomainLogger.FIELD_REASON, "退出全部登录"));
         domainLogger.trace(start, "退出全部登录", Map.of("userId", userId.getValue()));
     }
 

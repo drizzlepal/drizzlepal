@@ -5,8 +5,8 @@ import java.util.List;
 import com.drizzlepal.domains.audit.application.dto.AuditStatsAppDto;
 import com.drizzlepal.domains.audit.application.dto.AuditTraceViewAppDto;
 import com.drizzlepal.domains.audit.application.dto.RegionStatAppDto;
-import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditRecordDomainValueObj;
-import com.drizzlepal.domains.audit.domain.model.valueobject.LoginLogQueryDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.AuthAuditRecordDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.AuditQueryDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditRecordDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.OperationLogQueryDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogQueryDomainValueObj;
@@ -15,7 +15,7 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.application.service.ApplicationService;
 
 /**
- * 审计日志管理端查询应用服务：操作日志/登录日志/运行日志分页、详情、链路聚合与概览统计。
+ * 审计日志管理端查询应用服务：操作日志/审计日志/运行日志分页、详情、链路聚合与概览统计。
  *
  * <p>
  * 动作级权限沿用 {@code api.admin.logs.*} 资源编码，入口统一经授权端口校验。
@@ -42,13 +42,13 @@ public interface TraceLogAppService extends ApplicationService {
     OperationAuditRecordDomainValueObj operationDetail(String id, String userId);
 
     /**
-     * 分页查询登录日志。
+     * 分页查询审计日志。
      *
      * @param query  查询条件
      * @param userId 当前用户编码
-     * @return 登录日志分页结果
+     * @return 审计日志分页结果
      */
-    PageResult<LoginAuditRecordDomainValueObj> pageLogins(LoginLogQueryDomainValueObj query, String userId);
+    PageResult<AuthAuditRecordDomainValueObj> pageAuthAudits(AuditQueryDomainValueObj query, String userId);
 
     /**
      * 分页查询运行日志。
@@ -77,7 +77,7 @@ public interface TraceLogAppService extends ApplicationService {
     AuditStatsAppDto stats(String userId);
 
     /**
-     * 近 N 天地域维度统计（按省/市聚合操作/登录/独立 IP/错误计数，操作次数倒序）。
+     * 近 N 天地域维度统计（按省/市聚合操作/审计/独立 IP/错误计数，操作次数倒序）。
      *
      * @param days   天数窗口（1~90）
      * @param userId 当前用户编码

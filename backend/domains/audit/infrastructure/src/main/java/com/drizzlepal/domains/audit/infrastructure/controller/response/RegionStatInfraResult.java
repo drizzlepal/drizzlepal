@@ -22,10 +22,8 @@ public class RegionStatInfraResult implements InfrastructureResponse {
      */
     private long operationCount;
 
-    /**
-     * 登录次数
-     */
-    private long loginCount;
+    /** 审计日志条数。 */
+    private long auditCount;
 
     /**
      * 唯一IP数
@@ -41,12 +39,12 @@ public class RegionStatInfraResult implements InfrastructureResponse {
     public RegionStatInfraResult() {}
 
     /** 全参构造。 */
-    public RegionStatInfraResult(String province, String city, long operationCount, long loginCount,
+    public RegionStatInfraResult(String province, String city, long operationCount, long auditCount,
             long uniqueIpCount, long errorCount) {
         this.province = province;
         this.city = city;
         this.operationCount = operationCount;
-        this.loginCount = loginCount;
+        this.auditCount = auditCount;
         this.uniqueIpCount = uniqueIpCount;
         this.errorCount = errorCount;
     }
@@ -66,9 +64,9 @@ public class RegionStatInfraResult implements InfrastructureResponse {
         return operationCount;
     }
 
-    /** 获取登录次数。 */
-    public long getLoginCount() {
-        return loginCount;
+    /** 获取审计日志条数。 */
+    public long getAuditCount() {
+        return auditCount;
     }
 
     /** 获取唯一IP数。 */

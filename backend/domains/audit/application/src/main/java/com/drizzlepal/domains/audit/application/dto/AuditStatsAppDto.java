@@ -10,11 +10,11 @@ public class AuditStatsAppDto implements ApplicationDto {
     /** 当日操作日志总量（含成功与失败）。 */
     private long operationTotal;
 
-    /** 当日登录成功次数。 */
-    private long loginSuccessCount;
+    /** 当日审计成功次数（审计成功/权限检查通过等）。 */
+    private long auditSuccessCount;
 
-    /** 当日登录失败次数。 */
-    private long loginFailCount;
+    /** 当日审计失败次数（审计失败/锁定/刷新拒绝等认证失败事件）。 */
+    private long auditFailCount;
 
     /** 当日 ERROR 级运行日志数量。 */
     private long runtimeErrorCount;
@@ -27,17 +27,17 @@ public class AuditStatsAppDto implements ApplicationDto {
      *
      * @param operationTotal
      *        当日操作日志总量（含成功与失败）
-     * @param loginSuccessCount
-     *        当日登录成功次数
-     * @param loginFailCount
-     *        当日登录失败次数（含锁定/刷新拒绝之外的失败事件）
+     * @param auditSuccessCount
+     *        当日审计成功次数（审计成功/权限检查通过等）
+     * @param auditFailCount
+     *        当日审计失败次数（审计失败/锁定/刷新拒绝等认证失败事件）
      * @param runtimeErrorCount
      *        当日 ERROR 级运行日志数量
      */
-    public AuditStatsAppDto(long operationTotal, long loginSuccessCount, long loginFailCount, long runtimeErrorCount) {
+    public AuditStatsAppDto(long operationTotal, long auditSuccessCount, long auditFailCount, long runtimeErrorCount) {
         this.operationTotal = operationTotal;
-        this.loginSuccessCount = loginSuccessCount;
-        this.loginFailCount = loginFailCount;
+        this.auditSuccessCount = auditSuccessCount;
+        this.auditFailCount = auditFailCount;
         this.runtimeErrorCount = runtimeErrorCount;
     }
 
@@ -46,14 +46,14 @@ public class AuditStatsAppDto implements ApplicationDto {
         return operationTotal;
     }
 
-    /** 获取当日登录成功次数。 */
-    public long getLoginSuccessCount() {
-        return loginSuccessCount;
+    /** 获取当日审计成功次数。 */
+    public long getAuditSuccessCount() {
+        return auditSuccessCount;
     }
 
-    /** 获取当日登录失败次数。 */
-    public long getLoginFailCount() {
-        return loginFailCount;
+    /** 获取当日审计失败次数。 */
+    public long getAuditFailCount() {
+        return auditFailCount;
     }
 
     /** 获取当日 ERROR 级运行日志数量。 */

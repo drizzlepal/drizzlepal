@@ -65,8 +65,8 @@ class TraceLogAdminControllerTest {
         TestIo.output("status", 200);
         TestIo.output("operationTotal", 12);
         mockMvc.perform(get("/api/admin/logs/stats")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.operationTotal").value(12)).andExpect(jsonPath("$.loginSuccessCount").value(5))
-                .andExpect(jsonPath("$.loginFailCount").value(2)).andExpect(jsonPath("$.runtimeErrorCount").value(3));
+                .andExpect(jsonPath("$.operationTotal").value(12)).andExpect(jsonPath("$.auditSuccessCount").value(5))
+                .andExpect(jsonPath("$.auditFailCount").value(2)).andExpect(jsonPath("$.runtimeErrorCount").value(3));
     }
 
     @Test
@@ -81,7 +81,7 @@ class TraceLogAdminControllerTest {
         mockMvc.perform(get("/api/admin/logs/stats/region")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.stats[0].province").value("浙江省"))
                 .andExpect(jsonPath("$.stats[0].operationCount").value(12))
-                .andExpect(jsonPath("$.stats[0].loginCount").value(5))
+                .andExpect(jsonPath("$.stats[0].auditCount").value(5))
                 .andExpect(jsonPath("$.stats[1].province").value("北京市"))
                 .andExpect(jsonPath("$.stats[1].operationCount").value(4));
     }

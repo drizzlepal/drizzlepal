@@ -1,31 +1,43 @@
 // Audit domain entities, enums and constants - match backend domains/audit.
 // Pure domain layer: no framework, no transport, no runtime dependencies.
 
-/** 认证事件类型（与后端 LoginAuditEventType 常量口径一致）。 */
-export type LoginAuditEventType =
+/** 认证与授权审计事件类型（与后端 AuthAuditEventTypeDomainValueObj 常量口径一致）。 */
+export type AuthAuditEventType =
   | "LOGIN_SUCCESS"
   | "LOGIN_FAIL"
   | "LOGIN_LOCKED"
   | "LOGOUT"
   | "LOGOUT_ALL"
-  | "REFRESH_REJECT";
+  | "REFRESH_REJECT"
+  | "PERMISSION_GRANTED"
+  | "RESOURCE_ACCESS_GRANTED"
+  | "DATA_SCOPE_RESOLVED"
+  | "USER_SCOPE_CHECKED";
 
-export const LOGIN_AUDIT_EVENT_TYPES: LoginAuditEventType[] = [
+export const AUTH_AUDIT_EVENT_TYPES: AuthAuditEventType[] = [
   "LOGIN_SUCCESS",
   "LOGIN_FAIL",
   "LOGIN_LOCKED",
   "LOGOUT",
   "LOGOUT_ALL",
   "REFRESH_REJECT",
+  "PERMISSION_GRANTED",
+  "RESOURCE_ACCESS_GRANTED",
+  "DATA_SCOPE_RESOLVED",
+  "USER_SCOPE_CHECKED",
 ];
 
-export const LOGIN_AUDIT_EVENT_TYPE_LABELS: Record<LoginAuditEventType, string> = {
+export const AUTH_AUDIT_EVENT_TYPE_LABELS: Record<AuthAuditEventType, string> = {
   LOGIN_SUCCESS: "登录成功",
   LOGIN_FAIL: "登录失败",
   LOGIN_LOCKED: "登录失败（锁定）",
   LOGOUT: "退出登录",
   LOGOUT_ALL: "退出全部登录",
   REFRESH_REJECT: "刷新令牌被拒",
+  PERMISSION_GRANTED: "资源权限检查通过",
+  RESOURCE_ACCESS_GRANTED: "资源访问授权",
+  DATA_SCOPE_RESOLVED: "数据权限范围解析",
+  USER_SCOPE_CHECKED: "用户作用域检查通过",
 };
 
 /** 操作审计记录（一次管理端写操作或显式 @TraceLog 方法调用）。 */
@@ -51,8 +63,8 @@ export interface OperationLog {
   costMs?: number | null;
 }
 
-/** 认证审计记录（登录成功/失败/锁定/登出/登出全部/刷新拒绝）。 */
-export interface LoginLog {
+/** 认证与授权审计记录（登录/登出/令牌刷新 + 权限检查/资源访问/数据权限/用户作用域事件）。 */
+export interface AuthAuditLog {
   id: string;
   traceId?: string | null;
   occurredAt: string;
@@ -66,6 +78,12 @@ export interface LoginLog {
   clientIp?: string | null;
   userAgent?: string | null;
   failReason?: string | null;
+  /** 资源标识（权限审计事件的资源编码；登录类事件为 null）。 */
+  resourceId?: string | null;
+  /** 操作结果（granted/denied/resolved 等；登录类事件为 null）。 */
+  result?: string | null;
+  /** 详情（失败原因或补充说明；登录失败时为失败原因）。 */
+  detail?: string | null;
 }
 
 /** 运行日志记录（WARN/ERROR 级别，带 traceId）。 */
@@ -83,7 +101,7 @@ export interface RuntimeLog {
 
 /** 链路视图条目：同一 traceId 下三类事件按时间混排的单条摘要。 */
 export interface AuditTraceEntry {
-  origin: "OPERATION" | "LOGIN" | "RUNTIME";
+  origin: "OPERATION" | "AUTH" | "RUNTIME";
   occurredAt: string;
   level: string;
   summary: string;
@@ -99,8 +117,8 @@ export interface AuditTraceView {
 /** 当日概览统计。 */
 export interface AuditStats {
   operationTotal: number;
-  loginSuccessCount: number;
-  loginFailCount: number;
+  auditSuccessCount: number;
+  auditFailCount: number;
   runtimeErrorCount: number;
 }
 
@@ -109,7 +127,7 @@ export interface AuditRegionStat {
   province: string;
   city?: string | null;
   operationCount: number;
-  loginCount: number;
+  auditCount: number;
   uniqueIpCount: number;
   errorCount: number;
 }
@@ -130,6 +148,6 @@ export type AuditRuntimeLevel = (typeof AUDIT_RUNTIME_LEVELS)[number];
 /** 链路视图来源标签。 */
 export const AUDIT_TRACE_ORIGIN_LABELS: Record<AuditTraceEntry["origin"], string> = {
   OPERATION: "操作",
-  LOGIN: "认证",
+  AUTH: "认证",
   RUNTIME: "运行日志",
 };

@@ -8,11 +8,11 @@ import java.time.LocalDateTime;
  * 认证审计记录：一次认证事件（登录成功/失败/锁定/登出/登出全部/刷新令牌拒绝）的事件快照。
  *
  * <p>
- * 事件类型枚举见 {@link LoginAuditEventTypeDomainValueObj}；登录失败但账号不存在时
+ * 事件类型枚举见 {@link AuthAuditEventTypeDomainValueObj}；登录失败但账号不存在时
  * user_id/username 可为空。
  * </p>
  */
-public class LoginAuditRecordDomainValueObj implements DomainValueObject {
+public class AuthAuditRecordDomainValueObj implements DomainValueObject {
 
     /** 认证审计记录 ID。 */
     private final String id;
@@ -54,6 +54,21 @@ public class LoginAuditRecordDomainValueObj implements DomainValueObject {
     private final String failReason;
 
     /**
+     * 资源标识（权限审计事件的资源编码，如菜单/按钮/接口代码；登录类事件可为空）
+     */
+    private final String resourceId;
+
+    /**
+     * 操作结果（权限审计事件：granted/denied/resolved 等；登录类事件可为空）
+     */
+    private final String result;
+
+    /**
+     * 详情（权限审计事件的失败原因或补充说明；登录失败时为失败原因）
+     */
+    private final String detail;
+
+    /**
      * 构造认证审计记录值对象。
      *
      * @param id        认证审计记录 ID
@@ -69,10 +84,13 @@ public class LoginAuditRecordDomainValueObj implements DomainValueObject {
      * @param clientIp  客户端 IP
      * @param userAgent 用户代理字符串
      * @param failReason 失败原因，成功时为空
+     * @param resourceId 资源标识（权限审计事件的资源编码；登录类事件可为空）
+     * @param result     操作结果（权限审计事件：granted/denied/resolved 等；登录类事件可为空）
+     * @param detail     详情（权限审计事件的失败原因或补充说明；登录失败时为失败原因）
      */
-    public LoginAuditRecordDomainValueObj(String id, String traceId, LocalDateTime occurredAt, String eventType,
+    public AuthAuditRecordDomainValueObj(String id, String traceId, LocalDateTime occurredAt, String eventType,
             String identifier, String userId, String username, String sessionId, String terminal, String deviceId,
-            String clientIp, String userAgent, String failReason) {
+            String clientIp, String userAgent, String failReason, String resourceId, String result, String detail) {
         this.id = id;
         this.traceId = traceId;
         this.occurredAt = occurredAt;
@@ -86,6 +104,9 @@ public class LoginAuditRecordDomainValueObj implements DomainValueObject {
         this.clientIp = clientIp;
         this.userAgent = userAgent;
         this.failReason = failReason;
+        this.resourceId = resourceId;
+        this.result = result;
+        this.detail = detail;
     }
 
     /** 获取认证审计记录 ID。 */
@@ -153,6 +174,21 @@ public class LoginAuditRecordDomainValueObj implements DomainValueObject {
         return failReason;
     }
 
+    /** 获取资源标识（权限审计事件的资源编码）。 */
+    public String getResourceId() {
+        return resourceId;
+    }
+
+    /** 获取操作结果（granted/denied/resolved 等）。 */
+    public String getResult() {
+        return result;
+    }
+
+    /** 获取详情（失败原因或补充说明）。 */
+    public String getDetail() {
+        return detail;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -161,12 +197,15 @@ public class LoginAuditRecordDomainValueObj implements DomainValueObject {
         if (o == null || getClass() != o.getClass()) {
             return false;
         }
-        LoginAuditRecordDomainValueObj that = (LoginAuditRecordDomainValueObj) o;
+        AuthAuditRecordDomainValueObj that = (AuthAuditRecordDomainValueObj) o;
         return id.equals(that.id) && traceId.equals(that.traceId) && occurredAt.equals(that.occurredAt)
                 && eventType.equals(that.eventType) && identifier.equals(that.identifier)
                 && userId.equals(that.userId) && username.equals(that.username) && sessionId.equals(that.sessionId)
                 && terminal.equals(that.terminal) && deviceId.equals(that.deviceId) && clientIp.equals(that.clientIp)
-                && userAgent.equals(that.userAgent) && failReason.equals(that.failReason);
+                && userAgent.equals(that.userAgent) && failReason.equals(that.failReason)
+                && java.util.Objects.equals(resourceId, that.resourceId)
+                && java.util.Objects.equals(result, that.result)
+                && java.util.Objects.equals(detail, that.detail);
     }
 
     @Override
@@ -183,17 +222,21 @@ public class LoginAuditRecordDomainValueObj implements DomainValueObject {
         result = 31 * result + deviceId.hashCode();
         result = 31 * result + clientIp.hashCode();
         result = 31 * result + userAgent.hashCode();
-        result = 31 * result + failReason.hashCode();
+        result = 31 * result + java.util.Objects.hashCode(failReason);
+        result = 31 * result + java.util.Objects.hashCode(resourceId);
+        result = 31 * result + java.util.Objects.hashCode(result);
+        result = 31 * result + java.util.Objects.hashCode(detail);
         return result;
     }
 
     @Override
     public String toString() {
-        return "LoginAuditRecordDomainValueObj{id='" + id + "', traceId='" + traceId + "', occurredAt="
+        return "AuthAuditRecordDomainValueObj{id='" + id + "', traceId='" + traceId + "', occurredAt="
                 + occurredAt + ", eventType='" + eventType + "', identifier='" + identifier + "', userId='" + userId
                 + "', username='" + username + "', sessionId='" + sessionId + "', terminal='" + terminal
                 + "', deviceId='" + deviceId + "', clientIp='" + clientIp + "', userAgent='" + userAgent
-                + "', failReason='" + failReason + "'}";
+                + "', failReason='" + failReason + "', resourceId='" + resourceId + "', result='" + result
+                + "', detail='" + detail + "'}";
     }
 
 }

@@ -3,7 +3,7 @@ package com.drizzlepal.domains.audit.application.dto;
 import com.drizzlepal.domains.common.application.dto.ApplicationDto;
 
 /**
- * 地域维度统计行：操作/登录/独立 IP/错误计数（由操作与登录两仓储结果合并而成）。
+ * 地域维度统计行：操作/审计/独立 IP/错误计数（由操作与审计两仓储结果合并而成）。
  */
 public class RegionStatAppDto implements ApplicationDto {
 
@@ -16,8 +16,8 @@ public class RegionStatAppDto implements ApplicationDto {
     /** 操作次数。 */
     private long operationCount;
 
-    /** 登录次数。 */
-    private long loginCount;
+    /** 审计次数。 */
+    private long auditCount;
 
     /** 独立 IP 数。 */
     private long uniqueIpCount;
@@ -37,26 +37,26 @@ public class RegionStatAppDto implements ApplicationDto {
      *        城市
      * @param operationCount
      *        操作次数
-     * @param loginCount
-     *        登录次数
+     * @param auditCount
+     *        审计次数
      * @param uniqueIpCount
      *        独立 IP 数
      * @param errorCount
      *        失败操作次数
      */
-    public RegionStatAppDto(String province, String city, long operationCount, long loginCount, long uniqueIpCount,
+    public RegionStatAppDto(String province, String city, long operationCount, long auditCount, long uniqueIpCount,
             long errorCount) {
         this.province = province;
         this.city = city;
         this.operationCount = operationCount;
-        this.loginCount = loginCount;
+        this.auditCount = auditCount;
         this.uniqueIpCount = uniqueIpCount;
         this.errorCount = errorCount;
     }
 
-    /** 累加登录次数（应用层合并登录仓储结果用）。 */
-    public void addLoginCount(long loginCount) {
-        this.loginCount += loginCount;
+    /** 累加审计次数（应用层合并审计仓储结果用）。 */
+    public void addAuditCount(long auditCount) {
+        this.auditCount += auditCount;
     }
 
     /** 获取省份。 */
@@ -74,9 +74,9 @@ public class RegionStatAppDto implements ApplicationDto {
         return operationCount;
     }
 
-    /** 获取登录次数。 */
-    public long getLoginCount() {
-        return loginCount;
+    /** 获取审计次数。 */
+    public long getAuditCount() {
+        return auditCount;
     }
 
     /** 获取独立 IP 数。 */

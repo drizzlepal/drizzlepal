@@ -45,9 +45,11 @@ public class RuntimeLogCollectorAppender extends UnsynchronizedAppenderBase<ILog
         try {
             buffer.enqueueRuntime(
                     new RuntimeLog(LocalDateTime.ofInstant(event.getInstant(), java.time.ZoneId.systemDefault()),
-                            event.getLevel().toString(), event.getMDCPropertyMap().get(TraceId.KEY), serviceName,
+                            event.getLevel().toString(),
+                            (String) event.getMDCPropertyMap().get(TraceId.KEY), serviceName,
                             event.getLoggerName(), event.getThreadName(), event.getFormattedMessage(),
-                            formatThrowable(event.getThrowableProxy()), event.getMDCPropertyMap().get("deviceId")));
+                            formatThrowable(event.getThrowableProxy()),
+                            (String) event.getMDCPropertyMap().get("deviceId")));
         } catch (RuntimeException exception) {
             // 采集链路自身异常不允许污染业务日志
         }

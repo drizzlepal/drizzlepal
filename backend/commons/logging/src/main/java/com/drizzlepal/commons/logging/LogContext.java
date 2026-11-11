@@ -408,6 +408,54 @@ public class LogContext {
         MDC.put(USER_ID, userId);
     }
 
+    /** 审计事件类型上下文键。 */
+    public static final String AUDIT_EVENT_TYPE = LogContext.class.getSimpleName() + ".auditEventType";
+
+    /** 审计事件载荷上下文键（JSON 字符串）。 */
+    public static final String AUDIT_PAYLOAD = LogContext.class.getSimpleName() + ".auditPayload";
+
+    /**
+     * 设置审计事件类型。
+     *
+     * @param eventType 事件类型
+     */
+    public static void setAuditEventType(String eventType) {
+        MDC.put(AUDIT_EVENT_TYPE, eventType);
+    }
+
+    /**
+     * 获取审计事件类型。
+     *
+     * @return 事件类型
+     */
+    public static Optional<String> getAuditEventType() {
+        return Optional.ofNullable(MDC.get(AUDIT_EVENT_TYPE));
+    }
+
+    /**
+     * 设置审计事件载荷（JSON 字符串）。
+     *
+     * @param payload 载荷 JSON
+     */
+    public static void setAuditPayload(String payload) {
+        MDC.put(AUDIT_PAYLOAD, payload);
+    }
+
+    /**
+     * 获取审计事件载荷（JSON 字符串）。
+     *
+     * @return 载荷 JSON
+     */
+    public static Optional<String> getAuditPayload() {
+        return Optional.ofNullable(MDC.get(AUDIT_PAYLOAD));
+    }
+
+    /** 清除审计事件上下文（避免线程复用残留）。 */
+    public static void clearAuditContext() {
+        MDC.remove(AUDIT_EVENT_TYPE);
+        MDC.remove(AUDIT_PAYLOAD);
+    }
+
     /** 用户名上下文键 */
     public static final String USERNAME = LogContext.class.getSimpleName() + ".username";
 

@@ -17,6 +17,7 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.RoleIdDomainValueObj
 import com.drizzlepal.domains.auth.domain.model.valueobject.UserIdDomainValueObj;
 import com.drizzlepal.domains.auth.domain.repository.AuthQueryRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepositoryDomainRepository;
+import com.drizzlepal.domains.common.domain.port.DomainLogger;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
@@ -32,13 +33,16 @@ class AuthorizationServiceImplTest {
 
     private DataPermissionPolicyRepositoryDomainRepository dataPermissionPolicyRepository;
 
+    private DomainLogger domainLogger;
+
     private AuthorizationAppServiceImpl service;
 
     @BeforeEach
     void setUp() {
         authQueryRepository = mock(AuthQueryRepositoryDomainRepository.class);
         dataPermissionPolicyRepository = mock(DataPermissionPolicyRepositoryDomainRepository.class);
-        service = new AuthorizationAppServiceImpl(authQueryRepository, dataPermissionPolicyRepository);
+        domainLogger = mock(DomainLogger.class);
+        service = new AuthorizationAppServiceImpl(authQueryRepository, dataPermissionPolicyRepository, domainLogger);
         when(authQueryRepository.findRoleIdsByUserId(new UserIdDomainValueObj(USER_ID)))
                 .thenReturn(Set.of(new RoleIdDomainValueObj("role-1")));
     }

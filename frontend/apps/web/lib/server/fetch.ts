@@ -68,14 +68,14 @@ export async function serverFetch<T>(
   const resolvedToken = token === undefined ? await getAccessToken() : token;
   const deviceIdCookie = (await cookies()).get("drizzlepal_device_id")?.value;
   const deviceFingerprintCookie = (await cookies()).get("drizzlepal_device_fingerprint")?.value;
-  // 从前端透传的 traceId 中读取，缺省则生成新的，确保操作日志能按链路关联
+  // 从前端透传的 traceId 中读取，缺省则生成新的，确保追踪日志能按链路关联
   const traceIdCookie = (await cookies()).get("drizzlepal_trace_id")?.value;
   const resolvedTraceId = traceIdCookie ?? randomUUID();
-  // 从前端透传的 User-Agent 中读取，确保后端操作日志记录的是浏览器真实 UA 而非 Node 默认值
+  // 从前端透传的 User-Agent 中读取，确保后端追踪日志记录的是浏览器真实 UA 而非 Node 默认值
   const userAgentCookie = (await cookies()).get("drizzlepal_user_agent")?.value;
   const resolvedUserAgent = userAgentCookie ? decodeURIComponent(userAgentCookie) : undefined;
   // 从前端透传的客户端 IP 中读取（经 nginx X-Forwarded-For / X-Real-IP 透传），确保后端
-  // 操作日志记录的是浏览器真实 IP 而非 Next.js 服务端 IP
+  // 追踪日志记录的是浏览器真实 IP 而非 Next.js 服务端 IP
   const clientIpCookie = (await cookies()).get("drizzlepal_client_ip")?.value;
   const resolvedClientIp = clientIpCookie ? decodeURIComponent(clientIpCookie) : undefined;
 

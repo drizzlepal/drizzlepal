@@ -66,7 +66,7 @@ public interface OperationAuditRecordRepositoryDomainRepository extends DomainRe
     Map<String, Long> countByResultSince(LocalDateTime since);
 
     /**
-     * 统计起始时间以来按（省, 市）聚合的地域分布（省非空行，loginCount 恒为 0）。
+     * 统计起始时间以来按（省, 市）聚合的地域分布（省非空行，auditCount 恒为 0）。
      *
      * @param since
      *        起始时间（含）

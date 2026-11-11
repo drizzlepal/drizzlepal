@@ -5,10 +5,10 @@ import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAsse
 import java.time.LocalDateTime;
 import java.util.List;
 
-import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditRecordDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.AuthAuditRecordDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditRecordDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogRecordDomainValueObj;
-import com.drizzlepal.domains.audit.infrastructure.persistence.dataobject.LoginLogInfraDataObj;
+import com.drizzlepal.domains.audit.infrastructure.persistence.dataobject.AuditInfraDataObj;
 import com.drizzlepal.domains.audit.infrastructure.persistence.dataobject.OperationLogInfraDataObj;
 import com.drizzlepal.domains.audit.infrastructure.persistence.dataobject.RuntimeLogInfraDataObj;
 
@@ -58,13 +58,14 @@ public final class AuditRecordInfraAssembler implements InfrastructureAssembler 
     }
 
     /** 领域记录转 DO（入库用）。 */
-    public static LoginLogInfraDataObj toDo(LoginAuditRecordDomainValueObj record) {
-        LoginLogInfraDataObj dataObject = new LoginLogInfraDataObj();
+    public static AuditInfraDataObj toDo(AuthAuditRecordDomainValueObj record) {
+        AuditInfraDataObj dataObject = new AuditInfraDataObj();
         dataObject.setId(record.getId());
         dataObject.setTraceId(record.getTraceId());
         dataObject.setOccurredAt(record.getOccurredAt());
         dataObject.setEvent(record.getEventType());
         dataObject.setIdentifier(record.getIdentifier());
+        dataObject.setResourceId(record.getResourceId());
         dataObject.setUserId(record.getUserId());
         dataObject.setUsername(record.getUsername());
         dataObject.setSessionId(record.getSessionId());
@@ -73,20 +74,24 @@ public final class AuditRecordInfraAssembler implements InfrastructureAssembler 
         dataObject.setClientIp(record.getClientIp());
         dataObject.setUserAgent(record.getUserAgent());
         dataObject.setFailReason(record.getFailReason());
+        dataObject.setResult(record.getResult());
+        dataObject.setDetail(record.getDetail());
         dataObject.setCreatedAt(LocalDateTime.now());
         return dataObject;
     }
 
     /** DO 转领域记录（查询用）。 */
-    public static LoginAuditRecordDomainValueObj toRecord(LoginLogInfraDataObj dataObject) {
-        return new LoginAuditRecordDomainValueObj(dataObject.getId(), dataObject.getTraceId(),
-                dataObject.getOccurredAt(), dataObject.getEvent(), dataObject.getIdentifier(), dataObject.getUserId(),
-                dataObject.getUsername(), dataObject.getSessionId(), dataObject.getTerminal(), dataObject.getDeviceId(),
-                dataObject.getClientIp(), dataObject.getUserAgent(), dataObject.getFailReason());
+    public static AuthAuditRecordDomainValueObj toRecord(AuditInfraDataObj dataObject) {
+        return new AuthAuditRecordDomainValueObj(dataObject.getId(), dataObject.getTraceId(),
+                dataObject.getOccurredAt(), dataObject.getEvent(), dataObject.getIdentifier(),
+                dataObject.getUserId(), dataObject.getUsername(), dataObject.getSessionId(),
+                dataObject.getTerminal(), dataObject.getDeviceId(), dataObject.getClientIp(),
+                dataObject.getUserAgent(), dataObject.getFailReason(),
+                dataObject.getResourceId(), dataObject.getResult(), dataObject.getDetail());
     }
 
     /** DO 列表转领域记录列表。 */
-    public static List<LoginAuditRecordDomainValueObj> toLoginRecords(List<LoginLogInfraDataObj> dataObjects) {
+    public static List<AuthAuditRecordDomainValueObj> toAudits(List<AuditInfraDataObj> dataObjects) {
         return dataObjects.stream().map(AuditRecordInfraAssembler::toRecord).toList();
     }
 

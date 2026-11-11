@@ -5,20 +5,20 @@ import com.drizzlepal.domains.common.domain.model.valueobject.AbstractDomainValu
 import java.util.Objects;
 
 /** 认证审计记录 ID 值对象。 */
-public class LoginAuditIdDomainValueObj extends AbstractDomainValueObject {
+public class AuthAuditIdDomainValueObj extends AbstractDomainValueObject {
 
-    /** 登录审计记录 ID 值。 */
+    /** 审计记录 ID 值。 */
     private final String value;
 
-    /** 构造登录审计 ID。 */
-    public LoginAuditIdDomainValueObj(String value) {
+    /** 构造审计 ID。 */
+    public AuthAuditIdDomainValueObj(String value) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException("认证审计记录 ID 不能为空");
         }
         this.value = value;
     }
 
-    /** 获取登录审计记录 ID 值。 */
+    /** 获取审计记录 ID 值。 */
     public String getValue() {
         return value;
     }
@@ -31,7 +31,7 @@ public class LoginAuditIdDomainValueObj extends AbstractDomainValueObject {
         if (o == null || getClass() != o.getClass()) {
             return false;
         }
-        LoginAuditIdDomainValueObj that = (LoginAuditIdDomainValueObj) o;
+        AuthAuditIdDomainValueObj that = (AuthAuditIdDomainValueObj) o;
         return Objects.equals(value, that.value);
     }
 

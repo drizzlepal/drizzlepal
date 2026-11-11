@@ -26,7 +26,7 @@ function occurredAtText(value: string) {
   return value.replace("T", " ").slice(0, 19);
 }
 
-/** 操作日志表：模块/动作/结果/耗时 + traceId 链路跳转。 */
+/** 追踪日志表：模块/动作/结果/耗时 + traceId 链路跳转。 */
 export function OperationsTable({
   records,
   loading,
@@ -51,7 +51,7 @@ export function OperationsTable({
           loading={loading}
           isEmpty={records.length === 0}
           colSpan={7}
-          emptyTitle="暂无操作日志"
+          emptyTitle="暂无追踪日志"
           emptyDescription="管理端写操作或显式标注 @TraceLog 的方法调用会记录到这里。"
           emptyIcon={<Inbox className="text-muted-foreground" />}
         >

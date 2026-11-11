@@ -173,10 +173,10 @@ export function OverviewClient({
     );
   }, [operations]);
 
-  const loginSuccessRate = React.useMemo(() => {
-    const total = (initialStats?.loginSuccessCount ?? 0) + (initialStats?.loginFailCount ?? 0);
+  const auditSuccessRate = React.useMemo(() => {
+    const total = (initialStats?.auditSuccessCount ?? 0) + (initialStats?.auditFailCount ?? 0);
     if (total === 0) return null;
-    return Math.round(((initialStats?.loginSuccessCount ?? 0) / total) * 100);
+    return Math.round(((initialStats?.auditSuccessCount ?? 0) / total) * 100);
   }, [initialStats]);
 
   /* ===== 并发吞吐：窗口内操作条数 / 窗口秒数（近似每秒请求数） ===== */
@@ -236,8 +236,8 @@ export function OverviewClient({
 
   const kpis = [
     { label: "今日操作", value: initialStats?.operationTotal, tone: "text-tel-text", dot: "text-tel-cyan" },
-    { label: "登录成功", value: initialStats?.loginSuccessCount, tone: "text-tel-emerald", dot: "text-tel-emerald" },
-    { label: "登录失败", value: initialStats?.loginFailCount, tone: "text-tel-coral", dot: "text-tel-coral" },
+    { label: "审计成功", value: initialStats?.auditSuccessCount, tone: "text-tel-emerald", dot: "text-tel-emerald" },
+    { label: "审计失败", value: initialStats?.auditFailCount, tone: "text-tel-coral", dot: "text-tel-coral" },
     { label: "运行错误", value: initialStats?.runtimeErrorCount, tone: "text-tel-coral", dot: "text-tel-amber" },
     { label: "独立 IP·窗口", value: regionTotals.uniqueIpCount, tone: "text-tel-cyan", dot: "text-tel-cyan" },
   ];
@@ -309,7 +309,7 @@ export function OverviewClient({
               {kpi.value === undefined || kpi.value === null ? "--" : kpi.value.toLocaleString("en-US")}
             </div>
             <p className="tel-mono mt-2 text-xs text-tel-faint">
-              {kpi.label === "独立 IP·窗口" ? `${regionTotals.provinces} 个省份来源` : kpi.label === "运行错误" ? "ERROR 级运行日志" : ""}
+              {kpi.label === "独立 IP·窗口" ? `${regionTotals.provinces} 个省份来源` : kpi.label === "运行错误" ? "ERROR 级系统日志" : ""}
             </p>
           </div>
         ))}
@@ -367,7 +367,7 @@ export function OverviewClient({
                   <th className="tel-label px-3 py-2 font-medium">省份</th>
                   <th className="tel-label px-3 py-2 font-medium">城市</th>
                   <th className="tel-label px-3 py-2 text-right font-medium">操作</th>
-                  <th className="tel-label px-3 py-2 text-right font-medium">登录</th>
+                  <th className="tel-label px-3 py-2 text-right font-medium">审计</th>
                   <th className="tel-label px-3 py-2 text-right font-medium">IP</th>
                   <th className="tel-label px-3 py-2 text-right font-medium">失败</th>
                 </tr>
@@ -385,7 +385,7 @@ export function OverviewClient({
                     <td className="tel-mono px-3 py-1.5 text-tel-text">{stat.province}</td>
                     <td className="tel-mono px-3 py-1.5 text-tel-text">{stat.city ?? "—"}</td>
                     <td className="tel-mono px-3 py-1.5 text-right tabular-nums text-tel-cyan">{stat.operationCount}</td>
-                    <td className="tel-mono px-3 py-1.5 text-right tabular-nums text-tel-violet">{stat.loginCount}</td>
+                    <td className="tel-mono px-3 py-1.5 text-right tabular-nums text-tel-violet">{stat.auditCount}</td>
                     <td className="tel-mono px-3 py-1.5 text-right tabular-nums text-tel-text-muted">{stat.uniqueIpCount}</td>
                     <td className="tel-mono px-3 py-1.5 text-right tabular-nums text-tel-coral">{stat.errorCount}</td>
                   </tr>
@@ -413,7 +413,7 @@ export function OverviewClient({
         <div className="flex flex-col gap-3 xl:col-span-4">
           {/* 登录健康环形 */}
           <section className="tel-panel flex items-center gap-5 p-4">
-            <HealthRing percentage={loginSuccessRate} />
+            <HealthRing percentage={auditSuccessRate} />
             <div className="min-w-0 flex-1 space-y-1.5">
               <h3 className="tel-mono text-xs font-semibold uppercase tracking-[0.08em] text-tel-text">
                 登录健康
@@ -434,7 +434,7 @@ export function OverviewClient({
             </header>
             <div className="flex-1 space-y-2 overflow-hidden">
               {runtimeTotal === 0 ? (
-                <p className="tel-mono py-6 text-center text-xs text-tel-faint">暂无运行日志</p>
+                <p className="tel-mono py-6 text-center text-xs text-tel-faint">暂无系统日志</p>
               ) : (
                 <>
                   <HealthLevelRow level="ERROR" count={levelStats.get("ERROR") ?? 0} tone="text-tel-coral" />
@@ -497,7 +497,7 @@ export function OverviewClient({
           </header>
           <HourlyWaveform counts={hourly.counts} anchorHour={hourly.anchorHour} max={maxHourly} />
           <p className="tel-label text-[0.6rem]">
-            波形基于操作日志 occurredAt 时间戳推导（过去 24h 窗口内最近条目；内网 IP 及未解析记录不计入地域，但仍计入时序）
+            波形基于追踪日志 occurredAt 时间戳推导（过去 24h 窗口内最近条目；内网 IP 及未解析记录不计入地域，但仍计入时序）
           </p>
         </section>
 
@@ -515,7 +515,7 @@ export function OverviewClient({
             <ThroughputCard label="峰值小时" value={`${hourly.counts[hourly.anchorHour]}`} unit="条/小时" tone="text-tel-emerald" />
           </div>
           <p className="tel-label text-[0.6rem]">
-            近似值：窗口内操作日志条数 ÷ 窗口跨度秒数；非真实并发连接数
+            近似值：窗口内追踪日志条数 ÷ 窗口跨度秒数；非真实并发连接数
           </p>
         </section>
 
@@ -797,7 +797,7 @@ function HealthLevelRow({
   );
 }
 
-/** 终端式单条事件行（操作日志 / 运行日志）。 */
+/** 终端式单条事件行（追踪日志 / 系统日志）。 */
 function StreamRow({ entry }: { entry: StreamEntry }) {
   if (entry.operation) {
     const operation = entry.operation;

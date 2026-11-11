@@ -38,7 +38,7 @@
             <column name="action" />
         </createIndex>
 
-        <createTable tableName="login_logs">
+        <createTable tableName="audit_logs">
             <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false" /></column>
             <column name="trace_id" type="varchar(64)" />
             <column name="occurred_at" type="timestamp"><constraints nullable="false" /></column>
@@ -54,13 +54,13 @@
             <column name="fail_reason" type="varchar(512)" />
             <column name="created_at" type="timestamp"><constraints nullable="false" /></column>
         </createTable>
-        <createIndex tableName="login_logs" indexName="idx_login_logs_occurred_at">
+        <createIndex tableName="audit_logs" indexName="idx_audit_logs_occurred_at">
             <column name="occurred_at" />
         </createIndex>
-        <createIndex tableName="login_logs" indexName="idx_login_logs_event">
+        <createIndex tableName="audit_logs" indexName="idx_audit_logs_event">
             <column name="event" />
         </createIndex>
-        <createIndex tableName="login_logs" indexName="idx_login_logs_trace_id">
+        <createIndex tableName="audit_logs" indexName="idx_audit_logs_trace_id">
             <column name="trace_id" />
         </createIndex>
 
@@ -110,7 +110,7 @@
             <column name="province" type="varchar(64)" />
             <column name="city" type="varchar(64)" />
         </addColumn>
-        <addColumn tableName="login_logs">
+        <addColumn tableName="audit_logs">
             <column name="country" type="varchar(32)" />
             <column name="province" type="varchar(64)" />
             <column name="city" type="varchar(64)" />
@@ -119,9 +119,27 @@
             <column name="province" />
             <column name="city" />
         </createIndex>
-        <createIndex tableName="login_logs" indexName="idx_login_logs_region">
+        <createIndex tableName="audit_logs" indexName="idx_audit_logs_region">
             <column name="province" />
             <column name="city" />
+        </createIndex>
+    </changeSet>
+
+    <!-- audit 域 0004：认证审计表新增资源标识/结果/详情列，供权限审计事件（资源访问/数据权限等）
+         存储 resource_id/result/detail，避免复用 identifier/fail_reason 导致字段语义歧义。 -->
+
+    <changeSet id="audit-0004-resource-result-detail" author="songyu">
+        <addColumn tableName="audit_logs">
+            <column name="resource_id" type="varchar(128)" />
+        </addColumn>
+        <addColumn tableName="audit_logs">
+            <column name="result" type="varchar(32)" />
+        </addColumn>
+        <addColumn tableName="audit_logs">
+            <column name="detail" type="varchar(512)" />
+        </addColumn>
+        <createIndex tableName="audit_logs" indexName="idx_audit_logs_resource_id">
+            <column name="resource_id" />
         </createIndex>
     </changeSet>
 </databaseChangeLog>

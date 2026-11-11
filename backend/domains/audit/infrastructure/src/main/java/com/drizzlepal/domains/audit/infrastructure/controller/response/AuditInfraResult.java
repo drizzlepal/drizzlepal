@@ -5,9 +5,9 @@ import com.drizzlepal.domains.common.infrastructure.controller.response.Infrastr
 import java.time.LocalDateTime;
 
 /**
- * 登录日志响应体。
+ * 审计日志响应体。
  */
-public class LoginLogInfraResult implements InfrastructureResponse {
+public class AuditInfraResult implements InfrastructureResponse {
 
     /**
      * 主键ID
@@ -25,12 +25,12 @@ public class LoginLogInfraResult implements InfrastructureResponse {
     private LocalDateTime occurredAt;
 
     /**
-     * 事件类型（登录/登出/刷新等）
+     * 事件类型（审计事件等）
      */
     private String eventType;
 
     /**
-     * 登录标识（手机号/邮箱/用户名等）
+     * 审计标识（手机号/邮箱/用户名等）
      */
     private String identifier;
 
@@ -74,13 +74,28 @@ public class LoginLogInfraResult implements InfrastructureResponse {
      */
     private String failReason;
 
+    /**
+     * 资源标识（权限审计事件的资源编码）
+     */
+    private String resourceId;
+
+    /**
+     * 操作结果（granted/denied/resolved 等）
+     */
+    private String result;
+
+    /**
+     * 详情（失败原因或补充说明）
+     */
+    private String detail;
+
     /** 无参构造。 */
-    public LoginLogInfraResult() {}
+    public AuditInfraResult() {}
 
     /** 全参构造。 */
-    public LoginLogInfraResult(String id, String traceId, LocalDateTime occurredAt, String eventType, String identifier,
+    public AuditInfraResult(String id, String traceId, LocalDateTime occurredAt, String eventType, String identifier,
             String userId, String username, String sessionId, String terminal, String deviceId, String clientIp,
-            String userAgent, String failReason) {
+            String userAgent, String failReason, String resourceId, String result, String detail) {
         this.id = id;
         this.traceId = traceId;
         this.occurredAt = occurredAt;
@@ -94,6 +109,9 @@ public class LoginLogInfraResult implements InfrastructureResponse {
         this.clientIp = clientIp;
         this.userAgent = userAgent;
         this.failReason = failReason;
+        this.resourceId = resourceId;
+        this.result = result;
+        this.detail = detail;
     }
 
     /** 获取主键ID。 */
@@ -111,12 +129,12 @@ public class LoginLogInfraResult implements InfrastructureResponse {
         return occurredAt;
     }
 
-    /** 获取事件类型（登录/登出/刷新等）。 */
+    /** 获取事件类型（审计事件等）。 */
     public String getEventType() {
         return eventType;
     }
 
-    /** 获取登录标识（手机号/邮箱/用户名等）。 */
+    /** 获取审计标识（手机号/邮箱/用户名等）。 */
     public String getIdentifier() {
         return identifier;
     }
@@ -159,6 +177,21 @@ public class LoginLogInfraResult implements InfrastructureResponse {
     /** 获取失败原因。 */
     public String getFailReason() {
         return failReason;
+    }
+
+    /** 获取资源标识（权限审计事件的资源编码）。 */
+    public String getResourceId() {
+        return resourceId;
+    }
+
+    /** 获取操作结果（granted/denied/resolved 等）。 */
+    public String getResult() {
+        return result;
+    }
+
+    /** 获取详情（失败原因或补充说明）。 */
+    public String getDetail() {
+        return detail;
     }
 
 }

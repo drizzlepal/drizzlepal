@@ -12,7 +12,7 @@ const api = createAuditApi(serverFetch);
 
 export const fetchOperationLogs = api.fetchOperationLogs;
 export const fetchOperationLogDetail = api.fetchOperationLogDetail;
-export const fetchLoginLogs = api.fetchLoginLogs;
+export const fetchAuthAuditLogs = api.fetchAuthAuditLogs;
 export const fetchRuntimeLogs = api.fetchRuntimeLogs;
 export const fetchAuditTrace = api.fetchAuditTrace;
 export const fetchAuditStats = api.fetchAuditStats;

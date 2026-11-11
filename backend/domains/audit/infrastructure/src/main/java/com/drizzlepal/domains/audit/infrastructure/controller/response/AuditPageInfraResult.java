@@ -5,14 +5,14 @@ import com.drizzlepal.domains.common.infrastructure.controller.response.Infrastr
 import java.util.List;
 
 /**
- * 登录日志分页响应体。
+ * 审计日志分页响应体。
  */
-public class LoginLogPageInfraResult implements InfrastructureResponse {
+public class AuditPageInfraResult implements InfrastructureResponse {
 
     /**
-     * 登录日志记录列表
+     * 审计日志记录列表
      */
-    private List<LoginLogInfraResult> records;
+    private List<AuditInfraResult> records;
 
     /**
      * 总记录数
@@ -30,18 +30,18 @@ public class LoginLogPageInfraResult implements InfrastructureResponse {
     private int size;
 
     /** 无参构造。 */
-    public LoginLogPageInfraResult() {}
+    public AuditPageInfraResult() {}
 
     /** 全参构造。 */
-    public LoginLogPageInfraResult(List<LoginLogInfraResult> records, long total, int page, int size) {
+    public AuditPageInfraResult(List<AuditInfraResult> records, long total, int page, int size) {
         this.records = records;
         this.total = total;
         this.page = page;
         this.size = size;
     }
 
-    /** 获取登录日志记录列表。 */
-    public List<LoginLogInfraResult> getRecords() {
+    /** 获取审计日志记录列表。 */
+    public List<AuditInfraResult> getRecords() {
         return records;
     }
 

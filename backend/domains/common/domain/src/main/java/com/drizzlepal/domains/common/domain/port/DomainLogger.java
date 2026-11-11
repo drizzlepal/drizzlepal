@@ -4,7 +4,7 @@ import java.util.Map;
 
 public interface DomainLogger extends DomainPort {
 
-    /** 事件类型：登录成功（与 audit 域 LoginAuditEventTypeDomainValueObj 对齐）。 */
+    /** 事件类型：登录成功（与 audit 域 AuthAuditEventTypeDomainValueObj 对齐）。 */
     String EVENT_LOGIN_SUCCESS = "LOGIN_SUCCESS";
 
     /** 事件类型：登录失败（密码错误/账号不存在/账号停用）。 */
@@ -21,6 +21,18 @@ public interface DomainLogger extends DomainPort {
 
     /** 事件类型：刷新令牌被拒（过期/吊销/会话失效）。 */
     String EVENT_REFRESH_REJECT = "REFRESH_REJECT";
+
+    /** 事件类型：资源权限检查通过（ensureResourceGranted/ensureUserScope 未抛异常）。 */
+    String EVENT_PERMISSION_GRANTED = "PERMISSION_GRANTED";
+
+    /** 事件类型：资源访问授权（resolveResourceAccess 返回 granted=true）。 */
+    String EVENT_RESOURCE_ACCESS_GRANTED = "RESOURCE_ACCESS_GRANTED";
+
+    /** 事件类型：数据权限范围解析成功（resolveDataScopeFilter 正常返回）。 */
+    String EVENT_DATA_SCOPE_RESOLVED = "DATA_SCOPE_RESOLVED";
+
+    /** 事件类型：用户作用域检查通过（ensureUserScope 未抛异常）。 */
+    String EVENT_USER_SCOPE_CHECKED = "USER_SCOPE_CHECKED";
 
     /** 载荷字段：登录标识（用户名/用户编码）。 */
     String FIELD_IDENTIFIER = "identifier";
@@ -46,7 +58,13 @@ public interface DomainLogger extends DomainPort {
     /** 载荷字段：浏览器 UA。 */
     String FIELD_USER_AGENT = "userAgent";
 
-    /** 载荷字段：失败原因。 */
+    /** 载荷字段：资源标识（菜单/页面/按钮/接口等资源编码）。 */
+    String FIELD_RESOURCE_ID = "resourceId";
+
+    /** 载荷字段：操作结果（granted/denied/resolved 等）。 */
+    String FIELD_RESULT = "result";
+
+    /** 载荷字段：失败原因/操作描述。 */
     String FIELD_REASON = "reason";
 
     /**
@@ -70,7 +88,7 @@ public interface DomainLogger extends DomainPort {
      * 记录结构化认证审计事件：适配实现应按「事件类型|JSON 载荷」约定（解析方为 commons/logging 的
      * AuditLogOutputStrategy）序列化载荷后落审计日志；默认实现退化为拼接文本审计，不影响业务。
      *
-     * @param eventType 事件类型（EVENT_* 常量，与 audit 域 LoginAuditEventTypeDomainValueObj 对齐）
+     * @param eventType 事件类型（EVENT_* 常量，与 audit 域 AuthAuditEventTypeDomainValueObj 对齐）
      * @param payload   载荷映射（FIELD_* 键，允许缺省，缺失字段由审计侧回退日志上下文）
      */
     default void auditEvent(String eventType, Map<String, Object> payload) {

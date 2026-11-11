@@ -1,5 +1,6 @@
 package com.drizzlepal.commons.logging;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -8,7 +9,6 @@ import org.slf4j.LoggerFactory;
 import org.slf4j.Marker;
 
 import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONWriter;
 import com.drizzlepal.commons.logging.sink.AsyncLogAppender;
 
 import ch.qos.logback.classic.Level;
@@ -36,8 +36,13 @@ public final class LogUtils {
      */
     public static void trace(long startMs) {
         LogContext.setTraceHappenedAt(startMs);
-        log(LogMarkers.TRACE, Level.INFO, "链路追踪日志: 此层级耗时 {}ms; 层级上下文{}", LogContext.getTraceCostMs(),
-                JSON.toJSONString(LogContext.getAll(), JSONWriter.Feature.PrettyFormat));
+        log(LogMarkers.TRACE, Level.INFO,
+                "链路追踪日志: 此层级耗时 {}ms; TraceId: {}; Code: {}; Desc: {}; InterfaceParams {}; DomainParams: {};",
+                LogContext.getTraceCostMs().orElseGet(() -> null), LogContext.getTraceId().orElseGet(() -> null),
+                LogContext.getInterfaceCode().orElseGet(() -> null),
+                LogContext.getInterfaceDesc().orElseGet(() -> null),
+                LogContext.getInterfaceParams().orElseGet(() -> null),
+                LogContext.getDomainTraceParams().orElseGet(() -> null));
     }
 
     /**
@@ -56,12 +61,33 @@ public final class LogUtils {
 
     /** 记录一条审计日志（INFO 级别，带 AUDIT Marker）。 */
     public static void audit(String format, Object... args) {
-        log(LogMarkers.AUDIT, Level.INFO, null, format, args);
+        log(LogMarkers.AUDIT, Level.INFO, "安全审计日志：{}", String.format(format, args));
+    }
+
+    /**
+     * 记录一条结构化认证审计日志（INFO 级别，带 AUDIT Marker）。
+     *
+     * <p>
+     * 按「事件类型|JSON 载荷」约定输出，供 {@code AuditLogOutputStrategy} 按第一个 {@code |} 分隔
+     * 解析事件类型与载荷。载荷中 {@code null} 值会被 {@code fastjson2} 序列化为
+     * {@code null}，不做额外过滤。
+     * </p>
+     *
+     * @param eventType 事件类型（LOGIN_SUCCESS/LOGIN_FAIL/LOGIN_LOCKED/LOGOUT/LOGOUT_ALL/REFRESH_REJECT）
+     * @param payload   载荷映射（identifier/userId/username/sessionId/terminal/deviceId/clientIp/userAgent/reason）
+     */
+    public static void audit(String eventType, Map<String, Object> payload) {
+        // 审计事件类型与载荷写入 MDC，供 AsyncLogAppender worker 线程通过 LogContext 读取，
+        // 避免从消息字符串解析（前缀/分隔符干扰）。
+        LogContext.setAuditEventType(eventType);
+        LogContext.setAuditPayload(toJson(payload));
+        String message = "安全审计日志：" + eventType + "|" + toJson(payload);
+        log(LogMarkers.AUDIT, Level.INFO, message);
     }
 
     /** 记录一条带异常的审计日志（ERROR 级别，带 AUDIT Marker）。 */
     public static void audit(Throwable throwable, String format, Object... args) {
-        log(LogMarkers.AUDIT, Level.ERROR, throwable, format, args);
+        log(LogMarkers.AUDIT, Level.ERROR, throwable, "安全审计日志：{}", String.format(format, args));
     }
 
     /** 记录一条常规 DEBUG 日志（无 Marker）。 */

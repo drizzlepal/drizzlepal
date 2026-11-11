@@ -3,9 +3,9 @@ package com.drizzlepal.domains.audit.domain.model.valueobject;
 import com.drizzlepal.domains.common.domain.model.valueobject.DomainValueObject;
 
 /**
- * 地域维度统计行：按（省, 市）聚合的操作/登录/独立 IP/错误计数。
+ * 地域维度统计行：按（省, 市）聚合的操作/审计/独立 IP/错误计数。
  *
- * <p>loginCount 仅登录仓储填充、operationCount 及其余仅操作仓储填充，由应用层合并。</p>
+ * <p>auditCount 仅审计仓储填充、operationCount 及其余仅操作仓储填充，由应用层合并。</p>
  */
 public class RegionStatDomainValueObj implements DomainValueObject {
 
@@ -18,8 +18,8 @@ public class RegionStatDomainValueObj implements DomainValueObject {
     /** 操作日志条数。 */
     private final long operationCount;
 
-    /** 登录日志条数。 */
-    private final long loginCount;
+    /** 审计日志条数。 */
+    private final long auditCount;
 
     /** 独立 IP 数。 */
     private final long uniqueIpCount;
@@ -33,16 +33,16 @@ public class RegionStatDomainValueObj implements DomainValueObject {
      * @param province       省份名称
      * @param city           城市名称
      * @param operationCount 操作日志条数
-     * @param loginCount     登录日志条数
+     * @param auditCount     审计日志条数
      * @param uniqueIpCount  独立 IP 数
      * @param errorCount     错误日志条数
      */
-    public RegionStatDomainValueObj(String province, String city, long operationCount, long loginCount,
+    public RegionStatDomainValueObj(String province, String city, long operationCount, long auditCount,
             long uniqueIpCount, long errorCount) {
         this.province = province;
         this.city = city;
         this.operationCount = operationCount;
-        this.loginCount = loginCount;
+        this.auditCount = auditCount;
         this.uniqueIpCount = uniqueIpCount;
         this.errorCount = errorCount;
     }
@@ -62,9 +62,9 @@ public class RegionStatDomainValueObj implements DomainValueObject {
         return operationCount;
     }
 
-    /** 获取登录日志条数。 */
-    public long getLoginCount() {
-        return loginCount;
+    /** 获取审计日志条数。 */
+    public long getAuditCount() {
+        return auditCount;
     }
 
     /** 获取独立 IP 数。 */
@@ -86,7 +86,7 @@ public class RegionStatDomainValueObj implements DomainValueObject {
             return false;
         }
         RegionStatDomainValueObj that = (RegionStatDomainValueObj) o;
-        return operationCount == that.operationCount && loginCount == that.loginCount
+        return operationCount == that.operationCount && auditCount == that.auditCount
                 && uniqueIpCount == that.uniqueIpCount && errorCount == that.errorCount
                 && province.equals(that.province) && city.equals(that.city);
     }
@@ -96,7 +96,7 @@ public class RegionStatDomainValueObj implements DomainValueObject {
         int result = province.hashCode();
         result = 31 * result + city.hashCode();
         result = 31 * result + Long.hashCode(operationCount);
-        result = 31 * result + Long.hashCode(loginCount);
+        result = 31 * result + Long.hashCode(auditCount);
         result = 31 * result + Long.hashCode(uniqueIpCount);
         result = 31 * result + Long.hashCode(errorCount);
         return result;
@@ -105,7 +105,7 @@ public class RegionStatDomainValueObj implements DomainValueObject {
     @Override
     public String toString() {
         return "RegionStatDomainValueObj{province='" + province + "', city='" + city
-                + "', operationCount=" + operationCount + ", loginCount=" + loginCount + ", uniqueIpCount="
+                + "', operationCount=" + operationCount + ", auditCount=" + auditCount + ", uniqueIpCount="
                 + uniqueIpCount + ", errorCount=" + errorCount + "}";
     }
 

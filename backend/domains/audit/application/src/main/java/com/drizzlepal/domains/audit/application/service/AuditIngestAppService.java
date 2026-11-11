@@ -2,14 +2,14 @@ package com.drizzlepal.domains.audit.application.service;
 
 import java.util.List;
 
+import com.drizzlepal.domains.audit.application.dto.AuditAppDto;
 import com.drizzlepal.domains.audit.application.dto.AuditIngestAppDto;
-import com.drizzlepal.domains.audit.application.dto.LoginAuditAppDto;
 import com.drizzlepal.domains.audit.application.dto.OperationAuditAppDto;
 import com.drizzlepal.domains.audit.application.dto.RuntimeLogAppDto;
-import com.drizzlepal.domains.audit.domain.model.valueobject.LoginAuditRecordDomainValueObj;
+import com.drizzlepal.domains.audit.domain.model.valueobject.AuthAuditRecordDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.OperationAuditRecordDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.RuntimeLogRecordDomainValueObj;
-import com.drizzlepal.domains.audit.domain.repository.LoginAuditRecordRepositoryDomainRepository;
+import com.drizzlepal.domains.audit.domain.repository.AuthAuditRecordRepositoryDomainRepository;
 import com.drizzlepal.domains.audit.domain.repository.OperationAuditRecordRepositoryDomainRepository;
 import com.drizzlepal.domains.audit.domain.repository.RuntimeLogRecordRepositoryDomainRepository;
 import com.drizzlepal.domains.common.application.service.ApplicationService;
@@ -33,8 +33,8 @@ public class AuditIngestAppService implements ApplicationService {
     /** 操作审计仓储。 */
     private final OperationAuditRecordRepositoryDomainRepository operationRepository;
 
-    /** 认证审计仓储。 */
-    private final LoginAuditRecordRepositoryDomainRepository loginRepository;
+    /** 审计仓储。 */
+    private final AuthAuditRecordRepositoryDomainRepository auditRepository;
 
     /** 运行日志仓储。 */
     private final RuntimeLogRecordRepositoryDomainRepository runtimeRepository;
@@ -46,18 +46,18 @@ public class AuditIngestAppService implements ApplicationService {
      *        有界入队缓冲
      * @param operationRepository
      *        操作审计仓储
-     * @param loginRepository
+     * @param auditRepository
      *        认证审计仓储
      * @param runtimeRepository
      *        运行日志仓储
      */
     public AuditIngestAppService(AuditIngestAppDto buffer,
             OperationAuditRecordRepositoryDomainRepository operationRepository,
-            LoginAuditRecordRepositoryDomainRepository loginRepository,
+            AuthAuditRecordRepositoryDomainRepository auditRepository,
             RuntimeLogRecordRepositoryDomainRepository runtimeRepository) {
         this.buffer = buffer;
         this.operationRepository = operationRepository;
-        this.loginRepository = loginRepository;
+        this.auditRepository = auditRepository;
         this.runtimeRepository = runtimeRepository;
     }
 
@@ -66,9 +66,9 @@ public class AuditIngestAppService implements ApplicationService {
         buffer.enqueueOperation(event);
     }
 
-    /** 入队认证审计事件。 */
-    public void enqueueLogin(LoginAuditAppDto event) {
-        buffer.enqueueLogin(event);
+    /** 入队审计事件。 */
+    public void enqueueAudit(AuditAppDto event) {
+        buffer.enqueueAudit(event);
     }
 
     /** 入队运行日志事件。 */
@@ -83,7 +83,7 @@ public class AuditIngestAppService implements ApplicationService {
      */
     public int flushPending() {
         int flushed = flushOperations();
-        flushed += flushLogins();
+        flushed += flushAudits();
         flushed += flushRuntimes();
         return flushed;
     }
@@ -106,10 +106,10 @@ public class AuditIngestAppService implements ApplicationService {
         return records.size();
     }
 
-    private int flushLogins() {
-        List<LoginAuditRecordDomainValueObj> records = buffer.drainLogins();
+    private int flushAudits() {
+        List<AuthAuditRecordDomainValueObj> records = buffer.drainAudits();
         for (int from = 0; from < records.size(); from += BATCH_SIZE) {
-            loginRepository.saveAll(records.subList(from, Math.min(from + BATCH_SIZE, records.size())));
+            auditRepository.saveAll(records.subList(from, Math.min(from + BATCH_SIZE, records.size())));
         }
         return records.size();
     }

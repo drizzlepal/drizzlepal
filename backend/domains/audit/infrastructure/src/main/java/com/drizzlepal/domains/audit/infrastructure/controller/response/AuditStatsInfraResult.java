@@ -13,14 +13,14 @@ public class AuditStatsInfraResult implements InfrastructureResponse {
     private long operationTotal;
 
     /**
-     * 登录成功次数
+     * 审计成功次数
      */
-    private long loginSuccessCount;
+    private long auditSuccessCount;
 
     /**
-     * 登录失败次数
+     * 审计失败次数
      */
-    private long loginFailCount;
+    private long auditFailCount;
 
     /**
      * 运行错误次数
@@ -31,11 +31,11 @@ public class AuditStatsInfraResult implements InfrastructureResponse {
     public AuditStatsInfraResult() {}
 
     /** 全参构造。 */
-    public AuditStatsInfraResult(long operationTotal, long loginSuccessCount, long loginFailCount,
+    public AuditStatsInfraResult(long operationTotal, long auditSuccessCount, long auditFailCount,
             long runtimeErrorCount) {
         this.operationTotal = operationTotal;
-        this.loginSuccessCount = loginSuccessCount;
-        this.loginFailCount = loginFailCount;
+        this.auditSuccessCount = auditSuccessCount;
+        this.auditFailCount = auditFailCount;
         this.runtimeErrorCount = runtimeErrorCount;
     }
 
@@ -44,14 +44,14 @@ public class AuditStatsInfraResult implements InfrastructureResponse {
         return operationTotal;
     }
 
-    /** 获取登录成功次数。 */
-    public long getLoginSuccessCount() {
-        return loginSuccessCount;
+    /** 获取审计成功次数。 */
+    public long getAuditSuccessCount() {
+        return auditSuccessCount;
     }
 
-    /** 获取登录失败次数。 */
-    public long getLoginFailCount() {
-        return loginFailCount;
+    /** 获取审计失败次数。 */
+    public long getAuditFailCount() {
+        return auditFailCount;
     }
 
     /** 获取运行错误次数。 */

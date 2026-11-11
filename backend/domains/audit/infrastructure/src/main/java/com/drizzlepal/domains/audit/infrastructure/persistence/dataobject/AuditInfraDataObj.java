@@ -11,8 +11,8 @@ import com.baomidou.mybatisplus.annotation.TableName;
 /**
  * 认证审计日志持久化对象（不可变事件，无软删除/审计列）。
  */
-@TableName("login_logs")
-public class LoginLogInfraDataObj implements InfrastructureDataObject {
+@TableName("audit_logs")
+public class AuditInfraDataObj implements InfrastructureDataObject {
 
     /**
      * 主键ID
@@ -31,12 +31,12 @@ public class LoginLogInfraDataObj implements InfrastructureDataObject {
     private LocalDateTime occurredAt;
 
     /**
-     * 事件类型（登录/登出/刷新等）
+     * 事件类型（审计事件/权限检查/资源访问等审计事件）。
      */
     private String event;
 
     /**
-     * 登录标识（手机号/邮箱/用户名等）
+     * 审计标识（账号/手机号/资源编码等）。
      */
     private String identifier;
 
@@ -96,6 +96,21 @@ public class LoginLogInfraDataObj implements InfrastructureDataObject {
     private String failReason;
 
     /**
+     * 资源标识（权限审计事件的资源编码，如菜单/按钮/接口代码）
+     */
+    private String resourceId;
+
+    /**
+     * 操作结果（权限审计事件：granted/denied/resolved 等）
+     */
+    private String result;
+
+    /**
+     * 详情（权限审计事件的失败原因或补充说明）
+     */
+    private String detail;
+
+    /**
      * 创建时间
      */
     private LocalDateTime createdAt;
@@ -130,22 +145,22 @@ public class LoginLogInfraDataObj implements InfrastructureDataObject {
         this.occurredAt = occurredAt;
     }
 
-    /** 获取事件类型（登录/登出/刷新等）。 */
+    /** 获取事件类型（审计事件等）。 */
     public String getEvent() {
         return event;
     }
 
-    /** 设置事件类型（登录/登出/刷新等）。 */
+    /** 设置事件类型（审计事件等）。 */
     public void setEvent(String event) {
         this.event = event;
     }
 
-    /** 获取登录标识（手机号/邮箱/用户名等）。 */
+    /** 获取审计标识（手机号/邮箱/用户名等）。 */
     public String getIdentifier() {
         return identifier;
     }
 
-    /** 设置登录标识（手机号/邮箱/用户名等）。 */
+    /** 设置审计标识（手机号/邮箱/用户名等）。 */
     public void setIdentifier(String identifier) {
         this.identifier = identifier;
     }
@@ -258,6 +273,36 @@ public class LoginLogInfraDataObj implements InfrastructureDataObject {
     /** 设置失败原因。 */
     public void setFailReason(String failReason) {
         this.failReason = failReason;
+    }
+
+    /** 获取资源标识（权限审计事件的资源编码）。 */
+    public String getResourceId() {
+        return resourceId;
+    }
+
+    /** 设置资源标识。 */
+    public void setResourceId(String resourceId) {
+        this.resourceId = resourceId;
+    }
+
+    /** 获取操作结果（granted/denied/resolved 等）。 */
+    public String getResult() {
+        return result;
+    }
+
+    /** 设置操作结果。 */
+    public void setResult(String result) {
+        this.result = result;
+    }
+
+    /** 获取详情（权限审计事件的失败原因或补充说明）。 */
+    public String getDetail() {
+        return detail;
+    }
+
+    /** 设置详情。 */
+    public void setDetail(String detail) {
+        this.detail = detail;
     }
 
     /** 获取创建时间。 */
