@@ -1,6 +1,6 @@
 // 后端单服务 CI 流水线（开发阶段校验）
 // 每个服务一个 Job（backend-ci-<svc>），Job 上已固化默认 SERVICE，本文件按参数分派。
-// 阶段：编译+Checkstyle → 单测 → 集成测试(Testcontainers) → PMD/SpotBugs
+// 阶段：编译+Checkstyle → 单测（含 JaCoCo 覆盖率数据采集） → 集成测试(Testcontainers) → PMD/SpotBugs → Coverage Gate (JaCoCo 门禁)
 pipeline {
     agent any
     options {
@@ -31,7 +31,7 @@ pipeline {
         }
         stage('Unit Tests') {
             steps {
-                sh "mvn -s settings/settings.xml -B -Pcoverage -pl ${env.SVC_CTX} -am test " +
+                sh "mvn -s settings/settings.xml -B -pl ${env.SVC_CTX} -am test " +
                    "-Dtest='!*IntegrationTest' -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false " +
                    "-Dsurefire.rerunFailingTestsCount=2 -Dapi.version=1.44"
             }
@@ -59,7 +59,7 @@ pipeline {
         }
         stage('Coverage Gate (JaCoCo)') {
             steps {
-                sh "mvn -s settings/settings.xml -B -Pcoverage -Dmaven.test.skip=true -pl ${env.SVC_CTX} -am verify"
+                sh "mvn -s settings/settings.xml -B -Dmaven.test.skip=true -pl ${env.SVC_CTX} -am verify"
             }
         }
     }
