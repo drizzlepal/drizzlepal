@@ -275,6 +275,9 @@ public class AuditLogOutputStrategy implements LogOutputStrategy {
      * @return 第一个非空白字符串，均空白时为 null
      */
     private static String firstNonBlank(String... values) {
+        if (values == null) {
+            return null;
+        }
         for (String value : values) {
             if (value != null && !value.isBlank()) {
                 return value;
