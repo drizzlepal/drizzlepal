@@ -31,7 +31,7 @@ pipeline {
         }
         stage('Unit Tests') {
             steps {
-                sh "mvn -s settings/settings.xml -B -pl ${env.SVC_CTX} -am test " +
+                sh "mvn -s settings/settings.xml -B -Pcoverage -pl ${env.SVC_CTX} -am test " +
                    "-Dtest='!*IntegrationTest' -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false " +
                    "-Dsurefire.rerunFailingTestsCount=2 -Dapi.version=1.44"
             }
