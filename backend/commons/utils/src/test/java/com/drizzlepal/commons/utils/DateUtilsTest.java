@@ -114,4 +114,34 @@ class DateUtilsTest {
         assertEquals("2024-01-15 10:30:00", result);
     }
 
+    @Test
+    void transformToShouldCatchParseExceptionWhenMultiPatternParseThrows() {
+        // DateUtil.parse("not-a-date") 抛出 DateException，被第一个 catch 捕获，
+        // 随后 tryStrictParse 也抛出并被第二个 catch 捕获，最终返回原值
+        TestIo.input("date", "not-a-date");
+        TestIo.input("format", "yyyy-MM-dd");
+        TestIo.output("result", DateUtils.transformTo("not-a-date", "yyyy-MM-dd"));
+        assertEquals("not-a-date", DateUtils.transformTo("not-a-date", "yyyy-MM-dd"));
+    }
+
+    @Test
+    void transformToShouldCatchStrictParseException() {
+        // 非 yyyy-MM-dd 格式导致 tryStrictParse 内部 DateUtil.parse(date, "yyyy-MM-dd") 抛出，
+        // 被 catch 捕获后返回 null，最终返回原值
+        TestIo.input("date", "xxxx-xx-xx");
+        TestIo.input("format", "yyyy-MM-dd");
+        TestIo.output("result", DateUtils.transformTo("xxxx-xx-xx", "yyyy-MM-dd"));
+        assertEquals("xxxx-xx-xx", DateUtils.transformTo("xxxx-xx-xx", "yyyy-MM-dd"));
+    }
+
+    @Test
+    void transformToShouldCatchFormatExceptionWhenStrictParseSucceedsButFormatThrows() {
+        // 日期能被 yyyy-MM-dd 严格解析，但目标 format 非法导致 DateUtil.format 抛出，
+        // 被 catch 捕获后返回原值
+        TestIo.input("date", "2024-01-15");
+        TestIo.input("format", "invalid-format");
+        TestIo.output("result", DateUtils.transformTo("2024-01-15", "invalid-format"));
+        assertEquals("2024-01-15", DateUtils.transformTo("2024-01-15", "invalid-format"));
+    }
+
 }
