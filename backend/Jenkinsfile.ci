@@ -57,6 +57,11 @@ pipeline {
                    "-Dspotbugs.excludeFilterFile=spotbugs-exclude.xml"
             }
         }
+        stage('Coverage Gate (JaCoCo)') {
+            steps {
+                sh "mvn -s settings/settings.xml -B -Pcoverage -Dmaven.test.skip=true -pl ${env.SVC_CTX} -am verify"
+            }
+        }
     }
     post {
         always { deleteDir() }
