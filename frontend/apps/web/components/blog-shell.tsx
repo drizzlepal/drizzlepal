@@ -13,7 +13,7 @@ import {
 export function BlogShell({ children }: { children: React.ReactNode }) {
   return (
     <PageLayoutBody>
-      <main className="h-full overflow-auto">{children}</main>
+      <main className="h-full">{children}</main>
     </PageLayoutBody>
   );
 }

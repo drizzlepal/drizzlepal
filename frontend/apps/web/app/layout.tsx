@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 
-import Script from "next/script";
 import { Geist, Geist_Mono } from "next/font/google";
 
 import "@workspace/ui/globals.css";
@@ -23,6 +22,8 @@ import {
   resolveAppearanceServerMode,
   resolveAppearanceThemePreference,
   rootFontSizeForZoom,
+  THEME_COOKIE,
+  THEME_MODE_COOKIE,
   ZOOM_DEFAULT,
 } from "@/lib/appearance";
 import { resolveBranding } from "@/lib/appearance";
@@ -31,6 +32,7 @@ import { getAccessToken } from "@/lib/server/session";
 import {
   fetchEffectiveAppearanceSetting,
   getAppearanceSettingFromCookie,
+  getThemeCookieOverride,
 } from "@/lib/server/appearance-session";
 
 /**
@@ -99,12 +101,25 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const appearance = await getAppearanceSettingFromCookie();
-  const themePreference = appearance
-    ? (resolveAppearanceThemePreference(appearance) as Theme)
-    : undefined;
-  const serverTheme = appearance ? resolveAppearanceServerMode(appearance) : undefined;
+  // 主题 cookie 是 localStorage 的 SSR 镜像（theme-init 脚本首帧前写入）：
+  // 顶部导航的主题切换只写 localStorage，外观 cookie 里的 defaultTheme 会滞后，
+  // 因此主题偏好/明暗以主题 cookie 为先，避免 SSR 渲染出与客户端不一致的主题。
+  const themeOverride = await getThemeCookieOverride();
+  const themePreference = themeOverride?.pref
+    ? (themeOverride.pref as Theme)
+    : appearance
+      ? (resolveAppearanceThemePreference(appearance) as Theme)
+      : undefined;
+  const serverTheme = themeOverride
+    ? (themeOverride.mode ??
+      (themeOverride.pref === "light" ? "light" : "dark"))
+    : appearance
+      ? resolveAppearanceServerMode(appearance)
+      : undefined;
+  // pref 显式传入：SSR 变量按客户端激活的偏好取色（含 system 模式集），
+  // 与 AppearanceProvider 水合后的 buildAppearanceCssVars 调用完全一致。
   const appearanceVars = appearance && serverTheme
-    ? buildAppearanceCssVars(appearance, serverTheme)
+    ? buildAppearanceCssVars(appearance, serverTheme, themePreference)
     : {};
   const zoom = appearance ? normalizeZoom(appearance.zoom) : ZOOM_DEFAULT;
   const rootFontSize = zoom !== ZOOM_DEFAULT ? rootFontSizeForZoom(zoom) : undefined;
@@ -117,6 +132,10 @@ export default async function RootLayout({
       data-session-theme={themePreference}
       style={{ ...appearanceVars, fontSize: rootFontSize } as React.CSSProperties}
     >
+      {/* 应用自带完整明暗主题（theme-init + ThemeProvider），禁用 Dark Reader 扩展：
+          它在水合前注入 --darkreader-inline-* 变量与 data-darkreader-inline-* 属性，
+          会在 body/svg 等元素上造成 hydration mismatch 报错。 */}
+      <meta name="darkreader-lock" />
       <body
         className={`${fontSans.variable} ${fontMono.variable} font-sans antialiased`}
         style={{
@@ -125,9 +144,11 @@ export default async function RootLayout({
           minHeight: "100vh",
         }}
       >
-        <Script
+        {/* 主题初始化：同步内联脚本，在首帧绘制前解析并应用主题（消除刷新时明暗跳变）。
+            解析结果写回主题 cookie（THEME_COOKIE/THEME_MODE_COOKIE），下次 SSR 直接
+            渲染同一主题与外观变量；fallback 与 ThemeProvider 缺省一致（system）。 */}
+        <script
           id="theme-init"
-          strategy="afterInteractive"
           dangerouslySetInnerHTML={{
             __html: `(function () {
   try {
@@ -142,7 +163,7 @@ export default async function RootLayout({
         theme = session;
       }
     }
-    if (!theme) theme = ${JSON.stringify(themePreference ?? "dark")};
+    if (!theme) theme = ${JSON.stringify(themePreference ?? "system")};
     var isDark =
       theme === "dark" ||
       (theme === "system" &&
@@ -151,6 +172,9 @@ export default async function RootLayout({
     var root = document.documentElement;
     root.classList.toggle("dark", !!isDark);
     root.style.colorScheme = isDark ? "dark" : "light";
+    var cookieAttrs = "path=/; max-age=31536000; samesite=lax";
+    document.cookie = "${THEME_COOKIE}=" + theme + "; " + cookieAttrs;
+    document.cookie = "${THEME_MODE_COOKIE}=" + (isDark ? "dark" : "light") + "; " + cookieAttrs;
   } catch (e) {}
 })();`,
           }}
@@ -159,7 +183,7 @@ export default async function RootLayout({
           <AuthProvider>
             <AppearanceProvider initialAppearance={appearance}>
               <PageLayout className="min-h-screen">
-                <PageLayoutHeader>
+                <PageLayoutHeader className="sticky top-0 z-40">
                   <AppTopNav />
                 </PageLayoutHeader>
                 <PageLayoutBody>{children}</PageLayoutBody>

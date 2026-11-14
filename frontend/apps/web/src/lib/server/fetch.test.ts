@@ -59,7 +59,7 @@ describe("serverFetch", () => {
     });
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "http://127.0.0.1:8088/api/admin/users",
+      "http://127.0.0.1:9005/api/admin/users",
       expect.objectContaining({
         method: "POST",
         body: JSON.stringify({ q: 1 }),

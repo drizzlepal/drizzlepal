@@ -83,9 +83,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const isContentSection =
     pathname === "/contents" || pathname.startsWith("/contents/");
 
-  const isWorkflowSection =
-    pathname === "/workflow" || pathname.startsWith("/workflow/");
-
   const isMedgoSection =
     pathname === "/medgo" || pathname.startsWith("/medgo/");
 
@@ -99,7 +96,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     pathname === "/resumes" || pathname.startsWith("/resumes/");
 
   const isStandaloneSection =
-    isTagSection || isScheduleSection || isContentSection || isWorkflowSection || isMedgoSection || isAgenticSection || isToolSection || isResumeSection;
+    isTagSection || isScheduleSection || isContentSection || isMedgoSection || isAgenticSection || isToolSection || isResumeSection;
 
   const selectedKey = visibleNavItems.find((item) => item.href === pathname)?.key ?? visibleNavItems[0]?.key;
   const sidebarTitle = "认证管理后台";

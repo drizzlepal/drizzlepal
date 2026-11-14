@@ -1,0 +1,150 @@
+# DrizzlePal — Agent Instructions
+
+Polyglot monorepo: Java 17 backend (Maven), TypeScript frontend (pnpm + Turborepo), Python agentic project (uv). Each stack has its own toolchain and conventions — do not assume one applies to another.
+
+## Repo layout
+
+| Directory | Stack | Role |
+|-----------|-------|------|
+| `backend/` | Java 17, Maven, Spring Boot 3.5 | Micro-service backend, ports 9000-9999 |
+| `frontend/` | pnpm workspaces + Turborepo, Next.js 16 | Frontend monorepo (apps + packages) |
+| `infrastructure/` | Docker Compose | Local dev infra (Postgres/Redis/Nacos/etc.), ports 10000-39999 |
+| `agentic/` | Python 3.14+, uv, pytest | Agent tooling |
+| `scripts/` | Bash | Repo-level ops: `infra.sh`, `jenkins-trigger.sh`, `jenkins-poll.sh`, `subtree-push.sh` |
+
+Backend service → port mapping (from `backend/.env`): gateway 9005, auth 9010, tag 9020, schedule 9030, content 9040, workflow 9060, medgo-staffing 9070, medgo-shift 9080, medgo-registration 9090, auth-shift 9100, agentic 9110, tool 9120, resume 9130, audit 9140. Each service also has +1 Dubbo / +2 Metadata / +3 QOS. `backend/domains/` also contains `combined/`, `message/`, `port/`, `risk/` (CI-only or api-less modules — see `backend/Jenkinsfile.ci` `serviceMap()`).
+
+---
+
+## Backend (Java / Maven)
+
+**Use `mvnd`, not `mvn`.** Always pass `-s settings/settings.xml`. `JAVA_HOME` must be Java 17 (workspace `.vscode` defaults to Java 21 — override it).
+
+```bash
+JAVA_HOME=$JAVA17 mvnd -s settings/settings.xml -f pom.xml <goals>
+```
+
+Build order matters (reactor handles it, but `-pl X -am` must respect it):
+`commons/utils → commons/{jdbc,test,logging,security,cache} → domains/common/domain → commons/{web,rpc,gateway} → domains/* → bootstrap → gateway`
+
+Common commands:
+
+- Compile (skip tests): `mvnd -s settings/settings.xml -f pom.xml -Dmaven.test.skip=true clean compile`
+- Single module unit test: `mvnd -s settings/settings.xml -f domains/tag/application/pom.xml clean test`
+- Integration test (Testcontainers, full PG/Redis/Nacos, **one class at a time**):
+  `mvnd -s settings/settings.xml -f domains/auth/infrastructure/pom.xml -Dapi.version=1.44 -Dtest=AuthQueryRepositoryImplIntegrationTest -DfailIfNoTests=false clean test`
+- Quality gate (Checkstyle + PMD + SpotBugs via `-Pchecks`):
+  `mvnd -s settings/settings.xml -f domains/tag/pom.xml -Pchecks clean install`
+- Format (Spotless): `mvnd -s settings/settings.xml -f pom.xml -Pformat`
+
+Checkstyle rules: 120 columns (imports/comments exempt), 4-space indent, methods ≤80 lines, Chinese Javadoc, import-control bans hutool outside `commons/utils`, `org.junit` only in `commons/test`.
+
+Test conventions:
+- Every test must instrument `TestIo.input/output` (`commons/test` auto-registers the extension); reports via `backend/scripts/test-report.sh`.
+- Integration tests use Testcontainers; run **serially** (`forkCount=1`) to avoid container port conflicts.
+- `@ConditionalOnMissingBean` must not go directly on a `@Component` scanned by `@ComponentScan` — use `@Configuration + @Bean` (or AutoConfiguration + imports).
+- Cross-domain Dubbo: consumer domain defines the port interface + `XxxPortImpl` (`@Resource ApiService`); provider exposes `XxxApiServiceImpl` (`@Component @DubboService`).
+- Audit operator: `TokenContextProvider.getUserId()`, persisted in repository hooks — never bypass via mapper.xml.
+
+Env / config:
+- `backend/.env` is hand-maintained: service ports, Nacos/Redis/PG/JDBC, Dubbo ports. Domain JDBC URLs must use `currentSchema=<domain>` — no database-level fallback URL.
+- Nacos config sources live in `backend/config/nacos/*.yaml` (committed with git). Publish to Nacos: `backend/scripts/nacos-import.sh` (honors `NACOS_SERVER_ADDRS`/`NAMESPACE`/`GROUP` env).
+- `SPRING_PROFILES_ACTIVE=microservice` is required for independent micro-service deployment (loads Dubbo `ReferenceBean` + Nacos `application-microservice.yml`).
+
+API docs:
+- Monolith (`bootstrap`): `/swagger-ui.html`, `/v3/api-docs`, `/drizzlepal/apidoc/<group>/swagger` — groups: auth/tag/schedule/content/workflow/medgo-staffing/medgo-shift/medgo-registration (no `medgo` aggregate; unknown group → 500).
+- Micro-services: `/docs/<domain>/swagger-ui.html` and `/docs/<domain>/v3/api-docs` via gateway, or direct to service port. medgo sub-domains use `/docs/medgo-staffing/**`, etc.
+
+Release (Jenkins `backend-release-<svc>`):
+- Version single source of truth: `backend/pom.xml` `<revision>`. Strip `-SNAPSHOT` for release. Never derive from `TAG_NAME`/`BUILD_NUMBER`.
+- Git tag `<svc>-v<version>`, images `drizzlepal/<svc>:<version>` / `:sha-<short>` / `:latest` pushed to Nexus (`localhost:18082`).
+
+---
+
+## Frontend (TypeScript / pnpm / Turborepo)
+
+Package manager: **pnpm 10.4.1** (managed by mise). Node ≥ 20.9 (`apps/web` pins 22.21.1). `node_modules` at repo root and per-workspace.
+
+No root `test`/`typecheck` scripts — always scope to a package:
+
+```bash
+pnpm --filter web dev        # Next.js 16, port 3000
+pnpm --filter web dev:test   # dev server on 10003 — test/secondary instance
+pnpm --filter web build
+pnpm --filter web lint
+pnpm --filter web typecheck  # tsc --noEmit
+pnpm --filter web test       # vitest
+pnpm --filter web e2e        # playwright (requires backend on 9005/9000)
+pnpm --filter ui-docs dev    # port 3001
+pnpm --filter med-go dev:weapp
+```
+
+CI stage order (enforced by Jenkins `frontend-ci-<app>`): **install → lint → typecheck → test → build**. E2E is non-blocking and skipped if backend unreachable.
+
+Apps: `apps/web` (Next.js management), `apps/ui-docs` (MDX docs site), `apps/med-go` (Taro + React mini-program).
+Shared packages: `packages/ui` (Radix + Tailwind v4), `packages/taro-ui`, `packages/business-ui`, `packages/commons`, `packages/domains/*`, `packages/eslint-config`, `packages/typescript-config`.
+
+Quirks:
+- `apps/web` uses Next.js 16 — APIs/conventions may differ from training data; check `node_modules/next/dist/docs/` before writing code. The `apps/web/AGENTS.md` block is regenerated by `next dev`; committing it keeps the tree clean.
+- `reactStrictMode: false` in `next.config.mjs` (FlowRendererRegistry crash under double-invocation).
+- Port 3000 is often held by a **standalone preview server** (`next start` running from `.next/standalone/apps/web`) serving the last production build — it does NOT hot-reload source edits. For testing source changes use `pnpm --filter web dev:test` (port 10003) or restart the preview via a fresh `next build`.
+- **Restart dev servers after dependency changes**: `pnpm install` rewrites `node_modules/.pnpm` paths (hash changes with the dep tree); a dev server started before the install keeps stale module paths and every SSR render fails with `ENOENT`/`MODULE_NOT_FOUND` (jest-worker) → plain 500s. Symptom seen as "Internal Server Error" on pages the gateway serves fine.
+- Theme flash-free refresh: theme is resolved pre-paint by the inline `theme-init` script in `app/layout.tsx`, which mirrors the resolved preference/mode into `drizzlepal_theme` / `drizzlepal_theme_mode` cookies; SSR (`getThemeCookieOverride` in `lib/server/appearance-session.ts`) reads them first, so the nav ThemeToggle (localStorage-only) still SSRs consistently. Don't reintroduce `next/script afterInteractive` for it.
+- Hydration mismatch reports full of `--darkreader-inline-*` / `data-darkreader-inline-*` attrs = the **Dark Reader browser extension** mutating the DOM pre-hydration (not app code). The app self-hosts dark mode, so `<meta name="darkreader-lock" />` in `app/layout.tsx` disables the extension for this site — keep it.
+- API calls: server `apps/web/lib/server/fetch.ts` (httpOnly token + gateway direct); browser `apps/web/lib/client.ts` (unpacks `{success,data,message}` envelope).
+- Auth: `apps/web/components/auth-context.tsx` (sessionStorage + client permission filtering).
+- Default gateway base URL: `http://127.0.0.1:9005` (overridable via `GATEWAY_BASE_URL`/`NEXT_PUBLIC_GATEWAY_BASE_URL`).
+- Route rewrites in `next.config.mjs` map `/api/*` to gateway/backend paths — check there before adding new API proxies.
+- Vitest aliases `@workspace/*` → `packages/*/src` (no build step for UI packages).
+- 文章详情页左侧大纲导航（`apps/web/components/article-toc.tsx`）：
+  - `packages/ui/src/lib/markdown.ts` 的 `renderToken` heading case 会给每个标题注入 `id="<slug>"`（中文保留，重复追加 `-N` 后缀），所有 markdown 消费方受益；TOC 从水合后的 `.markdown-body h[id]` 提取标题列表，SSR 先渲染为空避免水合差异。
+  - TOC 是 `fixed` 定位左侧悬浮 rail，`left-[calc(50%-40.5rem)]` 配合 `max-w-3xl`（48rem）+ `px-6` 版心，右侧留 3rem（48px）间隙，`w-60`（15rem）宽；`top-40` 位于导航头（h-16）与粘性元信息条之下；仅 `2xl` 以上显示（窄视口无法并置）。
+  - 点击条目按导航高度 + 粘性元信息条高度（`data-article-sticky` 标记，h-16 + 约 12px 余量）滚动定位，并把 `history.replaceState` 的 `#<id>` 写回地址栏；滚动监听（rAF 节流的 `scroll` 监听器）按视口阈值高亮当前章节，滚到底部兜底点亮最后一项。
+  - 页面需在 `app/article/[id]/page.tsx` 的 `<article>` 内渲染 `<ArticleToc />`，并把吸顶容器标上 `data-article-sticky` 供 TOC 读取实际高度。
+  - 只在 `bodyFormat === "MARKDOWN"` 路径有效（`MarkdownPreview` 渲染），纯文本/`pre` 路径无标题，TOC 自动隐藏。
+- 首页标签云吸顶（`apps/web/app/components/home-article-feed.tsx` + `apps/web/components/blog-shell.tsx`）：
+  - `blog-shell.tsx` 移除了 `<main>` 的 `overflow-auto`，页面统一在 html 层面滚动；否则侧边栏的 `position: sticky` 相对未滚动的 main 会失效，随文档一起滚出视口。
+  - `home-article-feed.tsx` 里标签云 `<aside>` 的 `lg:top-6` 改为 `lg:top-24`（`top-24` = 6rem = 导航头高度 `h-16` 再加 2rem 间距），并加 `z-20`，使标签云滚动时紧贴吸顶导航头下方且与顶部保留一定间距，不被导航遮挡。
+
+Release (Jenkins `frontend-release-<app>`):
+- Version single source: `apps/<app>/package.json` `version`. Tag `<app>-v<version>`. Root `package.json` version is only advisory.
+
+---
+
+## Infrastructure (Docker Compose)
+
+Two tool scripts — don't confuse them:
+
+- `scripts/infra.sh` (repo root): guarded, agent-safe channel. Subcommands: `ps [filter]`, `status <c>`, `logs <c> [n]`, `restart|start|stop <c…>`, `exec <c> <cmd…>` (read-only whitelist: ls/cat/head/tail/grep/ps/df/du/stat/date/curl/psql SELECT-only), `compose-up <file.yml…>`, `compose-restart <file.yml…>`, `compose-down <file.yml…> confirm`. Script-enforced red lines: no `docker rm/rmi/prune/volume`, no `-f/--force`, no write commands in `exec`.
+- `infrastructure/docker/scripts/dev.sh`: developer loop — `up [svc]`, `down`, `ps`, `config [svc]` (render-validate), `logs`, `up-all`, `down-all`. Service name = yml basename under `docker/developments/`.
+
+```bash
+bash scripts/infra.sh compose-up nacos-without-auth              # guarded compose up
+bash infrastructure/docker/scripts/dev.sh up redis-7.2-cluster   # developer loop up
+bash infrastructure/docker/scripts/dev.sh config postgres-18-ha  # render-validate compose
+bash infrastructure/docker/scripts/redis-cluster-init.sh 7.2     # extra init AFTER Redis 7.2 cluster containers are up
+```
+
+Gotchas:
+- `dev.sh` pre-renders `.tpl` templates (`postgres/18-ha/haproxy.cfg.tpl`, `postgres/18-ha/keepalived.conf.tpl`, `mysql/8.0-mgr/proxysql.cnf.tpl`, `nexus3/nexus.properties.tpl`) — Docker Compose does **not** expand `${VAR}` inside mounted files, so bring these services up through `dev.sh`, not raw `docker compose`.
+- `dev.sh` exports runtime host env (`MINIO_HOST_IP`, `KEEPALIVED_IFACE`, `POSTGRES18_HA_VIRTUAL_IP` = current-subnet `.200`): WSL network changes break the MinIO grid and keepalived VIP if the stale `.env` snapshot is used.
+
+Compose files live in `infrastructure/docker/developments/<name>.yml`, host networking (no port mappings), all ports/passwords in `infrastructure/docker/developments/.env` (infra 10000-39999, backend 9000-9999). Data volumes under `data/` (gitignored).
+
+Deploy (Jenkins `deploy-backend-<svc>` / `deploy-frontend-<app>`): compose rolling rebuild with image tag; readiness probe is HTTP (gateway `/`, bootstrap `/v3/api-docs/swagger-config`, micro-services `/docs/<domain>/v3/api-docs/swagger-config`).
+
+---
+
+## Agentic (Python)
+
+Python 3.14+, `uv`. Commands: `uv sync --dev`; unit tests `uv run pytest -v -m "not integration"`; integration tests (`-m integration`) only run when `INTEGRATION_API_KEY` or `OPENAI_API_KEY` is set. Deps: httpx, openai, pydantic. Entry script: `agentic = "agentic:main"`.
+
+---
+
+## Cross-cutting gotchas
+
+- Local dev uses `mvnd`; backend Jenkins pipelines use plain `mvn` (JAVA_HOME `/var/lib/jenkins/.mise-java`, Nexus mirror in `settings/settings.xml`, local repo `/var/lib/jenkins/.m2/repository`). Don't rewrite `mvn` → `mvnd` inside Jenkinsfiles.
+- Backend CI (`backend-ci-<svc>`) stage order: compile+Checkstyle → unit tests (`-Dtest='!*IntegrationTest'`, `rerunFailingTestsCount=2`) → Testcontainers integration tests (serial) → PMD/SpotBugs → JaCoCo coverage gate.
+- Nacos password must not contain `# ? /` (Dubbo URL parsing truncates at `#`).
+- Liquibase changelogs live per-domain under `domains/<domain>/infrastructure/db/changelog/<domain>/`; deploy compose does `down -v` to avoid Liquibase checksum failures.
+- Infra ports are centralized in `infrastructure/docker/developments/.env` and validated by `infrastructure/docker/scripts/check-ports.sh`; per-service configs/init scripts go in `docker/developments/<service>/` subdirectories.

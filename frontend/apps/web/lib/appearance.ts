@@ -12,6 +12,16 @@ export const ZOOM_LEVELS = [0.8, 0.9, 1, 1.1, 1.25] as const;
 export type ZoomLevel = (typeof ZOOM_LEVELS)[number];
 export const ZOOM_DEFAULT: ZoomLevel = 1;
 
+/**
+ * 主题 Cookie（由根布局内联 theme-init 脚本在首帧前写入）：
+ * - THEME_COOKIE 记录用户活动主题偏好（light/dark/system）；
+ * - THEME_MODE_COOKIE 记录预解析出的实际明暗（light/dark，system 已按 OS 解析）。
+ * SSR 读这两个 cookie 渲染 <html> 的 dark class 与外观 CSS 变量，与客户端
+ * AppearanceProvider 水合后的计算结果完全一致，消除刷新时的明暗/布局跳变。
+ */
+export const THEME_COOKIE = "drizzlepal_theme";
+export const THEME_MODE_COOKIE = "drizzlepal_theme_mode";
+
 /** 把任意输入吸附到最近的合法缩放档位。 */
 export function normalizeZoom(value: unknown): ZoomLevel {
   if (typeof value === "number" && Number.isFinite(value)) {

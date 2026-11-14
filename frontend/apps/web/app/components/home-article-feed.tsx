@@ -5,10 +5,10 @@
 // 节奏是严格手势驱动：每批加载后哨兵必须先离开视口（用户滚回去），
 // 再滑到底才解锁下一批——停在底部不会连发取完。
 
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { animate, stagger } from "animejs";
-import { ArrowRight, CalendarDays, Clock, Flame, Loader2, RotateCcw, Search, SearchX, User, X } from "lucide-react";
+import { CalendarDays, Clock, Flame, Loader2, Search, SearchX, User, X } from "lucide-react";
 import { Badge } from "@workspace/ui/components/badge";
 import { cn } from "@workspace/ui/lib/utils";
 import type { ArticleCard, TagPill } from "@/lib/article-card";
@@ -167,7 +167,6 @@ export function HomeArticleFeed({
 
   // 侧边栏标签云多选筛选：直接存 tag id（无类别级联，树形语义已不需要）。
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
-  const pillMap = useMemo(() => new Map(pills.map((pill) => [pill.id, pill])), [pills]);
   // 过滤条件全部经 ref 读取，检索回调保持稳定引用（不因选签变化重建）。
   const tagIdsRef = useRef<string[]>([]);
   useEffect(() => {
@@ -177,7 +176,6 @@ export function HomeArticleFeed({
   const filterSeqRef = useRef(0);
   const armedRef = useRef(true);
   const firstRunRef = useRef(true);
-  const [filtering, setFiltering] = useState(false);
 
   // 按当前标签（可空）重拉第 1 页替换默认信息流；清选时直接复位为 SSR 初始数据。
   const refetchDefault = useCallback(
@@ -191,12 +189,10 @@ export function HomeArticleFeed({
         settledRef.current = initialArticles.length;
         armedRef.current = true;
         setNextPage(initialPage < initialTotalPages ? initialPage + 1 : null);
-        setFiltering(false);
         return;
       }
       const seq = ++filterSeqRef.current;
       searchSeqRef.current += 1;
-      setFiltering(true);
       setError(null);
       try {
         const result = await fetchContentPage({
@@ -221,10 +217,6 @@ export function HomeArticleFeed({
           return;
         }
         setError("按标签筛选失败，请稍后重试。");
-      } finally {
-        if (filterSeqRef.current === seq) {
-          setFiltering(false);
-        }
       }
     },
     [initialArticles, initialPage, initialTotalPages, size, total],
@@ -437,53 +429,6 @@ export function HomeArticleFeed({
         ref={feedRef}
         className={cn("flex flex-col gap-1", hasTagsColumn && "order-2 lg:order-none lg:col-span-8")}
       >
-      {/* 筛选状态条：当前视图 + 激活标签 chips（可点移除）+ 计数 + 重置 */}
-      <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-border/60 bg-muted/40 px-4 py-3 backdrop-blur-sm">
-        <span className="flex items-center gap-2 text-sm text-muted-foreground">
-          {results === null && selectedTagIds.length > 0 ? (
-            <span className="relative flex size-2">
-              <span className="absolute inline-flex h-full w-full rounded-full bg-primary opacity-60 motion-safe:animate-ping" />
-              <span className="relative inline-flex size-2 rounded-full bg-primary" />
-            </span>
-          ) : (
-            <ArrowRight className="size-4" />
-          )}
-          {results !== null ? "检索结果" : selectedTagIds.length > 0 ? "标签筛选" : "最新文章"}
-        </span>
-        {selectedTagIds.length > 0 && (
-          <span className="flex flex-wrap gap-1.5">
-            {selectedTagIds.map((id) => (
-              <button
-                key={id}
-                type="button"
-                aria-label={`移除标签 ${pillMap.get(id)?.name ?? id}`}
-                onClick={() => handleTagToggle(id)}
-                className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/10 px-2.5 py-0.5 text-xs text-primary transition-colors hover:bg-primary/20"
-              >
-                {pillMap.get(id)?.name ?? id}
-                <X className="size-3" />
-              </button>
-            ))}
-          </span>
-        )}
-        <span className="text-sm text-muted-foreground">
-          {results !== null ? `共 ${resultTotal} 篇命中` : `共 ${feedTotal} 篇`}
-        </span>
-        {(filtering || searching) && (
-          <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" />
-        )}
-        {selectedTagIds.length > 0 && (
-          <button
-            type="button"
-            onClick={handleTagClear}
-            className="ml-auto inline-flex items-center gap-1 rounded-full border border-border/60 px-2.5 py-0.5 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
-          >
-            <RotateCcw className="size-3" />
-            重置
-          </button>
-        )}
-      </div>
-
       {error && nextPage !== null && (
         <p className="mb-2 text-sm text-destructive" role="alert">
           {error}
@@ -590,7 +535,10 @@ export function HomeArticleFeed({
       {hasTagsColumn && (
         <aside
           aria-label="首页侧边栏"
-          className={cn(hasTagsColumn && "order-1 lg:order-none lg:col-span-4 lg:sticky lg:top-6")}
+          className={cn(
+            hasTagsColumn &&
+              "order-1 lg:order-none lg:col-span-4 lg:sticky lg:top-24 z-20"
+          )}
         >
           <HomeTagCloud
             pills={pills}

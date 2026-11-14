@@ -58,7 +58,7 @@ export default async function ContentDetailPage({ params }: ContentDetailPagePro
       <div className="mx-auto w-full max-w-3xl px-6 py-12">
         <article className="flex flex-col gap-6">
           {/* 文章元信息：粘性布局在文章容器级别，滚动正文时固定在顶部，不参与正文滚动 */}
-          <div className="sticky top-0 z-20 bg-background/95 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground py-3">
+          <div className="sticky top-16 z-20 bg-background/95 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground py-3">
             <Badge variant="outline">
               {CONTENT_TYPE_LABELS[content.type as ContentType] ?? content.type}
             </Badge>

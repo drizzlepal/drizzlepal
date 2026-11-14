@@ -3,8 +3,8 @@ import { cookies } from "next/headers";
 
 import { createSettingsApi } from "@workspace/domains-auth/infrastructure";
 
-import type { AppearanceSetting } from "@/lib/appearance";
-import { toAppearanceSetting } from "@/lib/appearance";
+import type { AppearanceSetting, ThemeMode, ThemePreference } from "@/lib/appearance";
+import { THEME_COOKIE, THEME_MODE_COOKIE, toAppearanceSetting } from "@/lib/appearance";
 
 import { cookieOptions, expiredCookieOptions } from "./session";
 import { serverFetch } from "./fetch";
@@ -35,6 +35,29 @@ export function parseAppearanceSetting(raw: string | undefined): AppearanceSetti
 export async function getAppearanceSettingFromCookie(): Promise<AppearanceSetting | null> {
   const store = await cookies();
   return parseAppearanceSetting(store.get(APPEARANCE_COOKIE)?.value);
+}
+
+export interface ThemeCookieOverride {
+  /** 用户活动主题偏好（theme-init 脚本写入，localStorage 的 SSR 镜像）。 */
+  pref: ThemePreference;
+  /** 预解析的实际明暗；system 偏好也已按 OS 解析成 light/dark。 */
+  mode: ThemeMode | null;
+}
+
+/**
+ * 读取 theme-init 脚本写入的主题 cookie（见 lib/appearance.ts THEME_COOKIE 注释）。
+ * 存在时优先于外观 cookie 里的 defaultTheme/enableSystemTheme —— 顶部导航的主题
+ * 切换只写 localStorage，SSR 必须靠这份镜像才能渲染出与客户端一致的主题。
+ */
+export async function getThemeCookieOverride(): Promise<ThemeCookieOverride | null> {
+  const store = await cookies();
+  const prefRaw = store.get(THEME_COOKIE)?.value;
+  const pref =
+    prefRaw === "light" || prefRaw === "dark" || prefRaw === "system" ? prefRaw : null;
+  if (!pref) return null;
+  const modeRaw = store.get(THEME_MODE_COOKIE)?.value;
+  const mode = modeRaw === "light" || modeRaw === "dark" ? modeRaw : null;
+  return { pref, mode };
 }
 
 export function setAppearanceCookie(response: NextResponse, setting: AppearanceSetting | null) {

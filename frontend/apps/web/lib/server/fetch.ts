@@ -37,7 +37,7 @@ function resolveBackendUrl(path: string): string {
   }
   if (path.startsWith("/tag-categories/")) return `${BACKEND_BASE}/tag/categories/${path.slice("/tag-categories/".length)}`;
   if (path.startsWith("/tags/")) return `${BACKEND_BASE}/tag/${path.slice("/tags/".length)}`;
-  if (path.startsWith("/workflow/")) return `${BACKEND_BASE}/api/workflow/${path.slice("/workflow/".length)}`;
+  if (path.startsWith("/tool/")) return `${BACKEND_BASE}/tool/${path.slice("/tool/".length)}`;
   // 工具域区分用户侧(/tools)与管理侧(/admin/tools)；后者已被上面的 /admin/ 分支接走，
   // 这里只补前缀。查询串要在匹配前剥离。
   const [toolsPathPart, toolsQuery] = splitPathAndQuery(path);

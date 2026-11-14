@@ -4,6 +4,7 @@ import { Badge } from "@workspace/ui/components/badge";
 import Link from "next/link";
 import { MarkdownPreview } from "@workspace/ui/components/markdown-preview";
 import { fetchContentById } from "@/lib/content-api";
+import { ArticleToc } from "@/components/article-toc";
 import {
   CONTENT_STATUS_LABELS,
   CONTENT_TYPE_LABELS,
@@ -60,14 +61,16 @@ export default async function ContentDetailPage({ params }: ContentDetailPagePro
   return (
     <div className="min-h-full bg-background text-foreground">
       <div className="mx-auto w-full max-w-3xl px-6 py-12">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors mb-6"
-        >
-          ← 返回首页
-        </Link>
         <article className="flex flex-col gap-6">
-          <div className="sticky top-0 z-20 bg-background/95 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground py-3 border-b border-border/70 pb-3">
+          {/* 吸顶块：返回首页 + 元信息条，整体吸附在顶部导航（h-16）正下方 */}
+          <div data-article-sticky className="sticky top-16 z-30 -mx-6 border-b border-border/70 bg-background/95 px-6 backdrop-blur-sm">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1 py-2.5 text-xs text-muted-foreground hover:text-primary transition-colors"
+            >
+              ← 返回首页
+            </Link>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground pb-3">
             <Badge variant="outline">
               {CONTENT_TYPE_LABELS[content.type as ContentType] ?? content.type}
             </Badge>
@@ -103,6 +106,7 @@ export default async function ContentDetailPage({ params }: ContentDetailPagePro
                 ))}
               </span>
             ) : null}
+            </div>
           </div>
 
           <header className="flex flex-col gap-4">
@@ -153,6 +157,9 @@ export default async function ContentDetailPage({ params }: ContentDetailPagePro
               <p className="text-sm text-muted-foreground">本文没有正文内容。</p>
             )}
           </div>
+
+          {/* 左侧悬浮大纲导航（fixed 定位不占流内空间） */}
+          <ArticleToc />
         </article>
       </div>
     </div>

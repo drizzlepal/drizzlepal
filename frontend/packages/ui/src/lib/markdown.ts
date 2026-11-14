@@ -15,6 +15,8 @@ interface Token {
   type: TokenType;
   content: string;
   level?: number;
+  /** 标题锚点 id（slug 化并去重），用于文章大纲导航。 */
+  id?: string;
   language?: string;
   items?: string[];
   ordered?: boolean;
@@ -73,9 +75,26 @@ function parseInline(text: string): string {
   return result;
 }
 
+/**
+ * 标题 slug 化：去掉行内标记与链接语法，保留字母（含中文）、数字、空格、连字符，
+ * 空格折叠为连字符。全标点标题（如纯符号）回退为 "heading"。
+ */
+function slugifyHeading(text: string): string {
+  const slug = text
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1") // 链接只保留文字
+    .replace(/[*_`~]/g, "") // 去掉行内加粗/斜体/代码/删除线标记
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s-]/gu, "")
+    .replace(/\s+/g, "-");
+  return slug || "heading";
+}
+
 function parseBlock(code: string): Token[] {
   const lines = code.split("\n");
   const tokens: Token[] = [];
+  // 标题 slug 去重计数（parseBlock 每次 parseMarkdown 调用只跑一次，天然按篇重置）。
+  const seenSlugs = new Map<string, number>();
   let i = 0;
 
   while (i < lines.length) {
@@ -101,10 +120,14 @@ function parseBlock(code: string): Token[] {
     if (line.match(/^#{1,6}\s/)) {
       const match = line.match(/^(#{1,6})\s+(.*)/);
       if (match?.[1] && match?.[2]) {
+        const base = slugifyHeading(match[2]);
+        const seen = seenSlugs.get(base) ?? 0;
+        seenSlugs.set(base, seen + 1);
         tokens.push({
           type: "heading",
           level: match[1].length,
           content: match[2],
+          id: seen === 0 ? base : `${base}-${seen}`,
         });
       }
       i++;
@@ -207,7 +230,7 @@ function parseBlock(code: string): Token[] {
 function renderToken(token: Token): string {
   switch (token.type) {
     case "heading":
-      return `<h${token.level}>${parseInline(token.content)}</h${token.level}>`;
+      return `<h${token.level}${token.id ? ` id="${token.id}"` : ""}>${parseInline(token.content)}</h${token.level}>`;
 
     case "paragraph":
       return `<p>${parseInline(token.content)}</p>`;
