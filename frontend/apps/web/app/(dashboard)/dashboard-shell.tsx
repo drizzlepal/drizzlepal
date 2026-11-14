@@ -129,7 +129,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const sidebarTitle = "认证管理后台";
 
   return (
-    <>
+    <div className="flex-1">
       {isStandaloneSection ? (
         <main className="h-full overflow-auto">
           <PageTransition>{children}</PageTransition>
@@ -155,6 +155,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </main>
         </SidebarNav>
       )}
-    </>
+    </div>
   );
 }
