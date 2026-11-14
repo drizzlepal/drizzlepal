@@ -107,8 +107,10 @@ Quirks:
   - `home-article-feed.tsx` 里标签云 `<aside>` 的 `lg:top-6` 改为 `lg:top-24`（`top-24` = 6rem = 导航头高度 `h-16` 再加 2rem 间距），并加 `z-20`，使标签云滚动时紧贴吸顶导航头下方且与顶部保留一定间距，不被导航遮挡。
 - 页面中间区域最低高度（`packages/ui/src/components/page-layout.tsx`）：
   - `pageLayoutVariants` 改为 `flex min-h-screen flex-col`，确保布局容器至少占满一个视口高度。
-  - `pageLayoutSectionVariants.middle` 为 `flex-1`，在 flex 列布局下中间区域天然占据 `100vh - page-layout-top - page-layout-bottom` 的剩余空间；内容不足时页脚被推至视口底部，内容超出时正常撑开。
-  - `PageLayout`、`PageLayoutHeader`、`PageLayoutBody`、`PageLayoutFooter` 均为普通 React 组件（非客户端组件），无需 `"use client"`。
+  - `pageLayoutSectionVariants.middle` 为 `flex-1`，且 `PageLayoutSection` 会给 middle 分区加上内联样式 `min-height: calc(100vh - var(--dp-layout-top-h,0px) - var(--dp-layout-bottom-h,0px))`，使中间区域最小高度精确等于 `100vh - page-layout-top - page-layout-bottom`。
+  - `PageLayout` 是 `"use client"` 客户端组件，在 `useLayoutEffect` 中通过 `querySelector` 测量 top/bottom 分区的实际高度，直接写入布局容器的 CSS 变量 `--dp-layout-top-h` / `--dp-layout-bottom-h`，无闪烁、无重新渲染。
+  - `PageLayoutHeader`、`PageLayoutBody`、`PageLayoutFooter` 为 `React.forwardRef` 客户端组件，`PageLayout` 不再通过 `cloneElement` 透传 ref，而是在 `useLayoutEffect` 中按 `data-slot` 查找 top/bottom 分区。
+  - 内容不足时页脚被推至视口底部，内容超出时正常撑开。
 
 Release (Jenkins `frontend-release-<app>`):
 - Version single source: `apps/<app>/package.json` `version`. Tag `<app>-v<version>`. Root `package.json` version is only advisory.
