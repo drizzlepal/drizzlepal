@@ -14,7 +14,7 @@ import com.drizzlepal.commons.test.TestIo;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class SessionTestDomainAggregate {
+class SessionDomainAggregateTest {
 
     private final SessionIdDomainValueObj sessionId = new SessionIdDomainValueObj("s1");
     private final UserIdDomainValueObj userId = new UserIdDomainValueObj("u1");

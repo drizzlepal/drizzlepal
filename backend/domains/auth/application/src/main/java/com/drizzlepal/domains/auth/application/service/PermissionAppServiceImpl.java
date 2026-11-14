@@ -12,7 +12,6 @@ import com.drizzlepal.domains.auth.application.dto.UpdatePermissionAppDto;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.auth.domain.exception.PermissionNameDuplicateExceptionDomainException;
-import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedExceptionDomainException;
 import com.drizzlepal.domains.auth.domain.model.aggregate.PermissionDomainAggregate;
 import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionIdDomainValueObj;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceIdDomainValueObj;

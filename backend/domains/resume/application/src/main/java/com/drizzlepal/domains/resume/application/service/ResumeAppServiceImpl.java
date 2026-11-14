@@ -18,7 +18,6 @@ import com.drizzlepal.domains.resume.application.dto.SkillAppDto;
 import com.drizzlepal.domains.resume.application.dto.UpdateResumeAppDto;
 import com.drizzlepal.domains.resume.application.model.ResumeQueryAppModel;
 import com.drizzlepal.domains.resume.domain.exception.ProjectExperienceNotFoundExceptionDomainException;
-import com.drizzlepal.domains.resume.domain.exception.ResumeNotBelongToUserExceptionDomainException;
 import com.drizzlepal.domains.resume.domain.exception.ResumeNotFoundExceptionDomainException;
 import com.drizzlepal.domains.resume.domain.exception.SkillNotFoundExceptionDomainException;
 import com.drizzlepal.domains.resume.domain.model.aggregate.ProjectExperienceDomainAggregate;

@@ -12,7 +12,6 @@ import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.auth.domain.model.aggregate.ResourceDomainAggregate;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceIdDomainValueObj;
 import com.drizzlepal.domains.auth.domain.model.enums.ResourceTypeDomainEnum;
-import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedExceptionDomainException;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.port.PermissionCachePortDomainPort;
 import com.drizzlepal.domains.auth.domain.repository.ResourceRepositoryDomainRepository;
