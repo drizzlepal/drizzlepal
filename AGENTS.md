@@ -112,6 +112,12 @@ Quirks:
   - `PageLayoutHeader`、`PageLayoutBody`、`PageLayoutFooter` 为 `React.forwardRef` 客户端组件，`PageLayout` 不再通过 `cloneElement` 透传 ref，而是在 `useLayoutEffect` 中按 `data-slot` 查找 top/bottom 分区。
   - 内容不足时页脚被推至视口底部，内容超出时正常撑开。
 
+- 字体设计令牌（`packages/ui/src/styles/globals.css`）：
+  - `--dp-font-family`: Inter / PingFang SC / Microsoft YaHei / sans-serif（中英文兼容）
+  - 基础字号 `--dp-font-size-md`: 1rem（16px，从 0.875rem 调整），行高 `--dp-leading-body`: 1.6（从 1.5 调整），提升中文可读性
+  - 其他级联：xs 0.75rem / sm 0.875rem / lg 1.125rem / xl 1.5rem / display 2rem，紧凑行高 1.25
+  - 全局 `body` 使用 `var(--dp-font-family)`、`var(--dp-font-size-md)`、`var(--dp-leading-body)`；各页面标题及组件应优先使用 `text-dp-*` / `ui-page-title` / `ui-eyebrow` 等设计令牌类，避免硬编码字号
+
 Release (Jenkins `frontend-release-<app>`):
 - Version single source: `apps/<app>/package.json` `version`. Tag `<app>-v<version>`. Root `package.json` version is only advisory.
 

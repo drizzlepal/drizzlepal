@@ -21,12 +21,12 @@ export default async function HomePage() {
     <BlogShell>
       <div className="min-h-full bg-background text-foreground">
         <div className="mx-auto w-full max-w-7xl px-6 pb-24">
-          <section className="flex flex-col gap-5 border-b border-border/70 py-16">
-            <div className="flex flex-col gap-2 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-4 motion-safe:duration-700">
+          <section className="flex flex-col gap-3 border-b border-border/70 py-8">
+            <div className="flex flex-col gap-1.5 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-500">
               <span className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
                 内容中心
               </span>
-              <h1 className="text-4xl font-semibold tracking-[-0.03em] text-foreground sm:text-5xl">
+              <h1 className="text-3xl font-semibold tracking-[-0.03em] text-foreground sm:text-4xl">
                 精选文章
               </h1>
             </div>

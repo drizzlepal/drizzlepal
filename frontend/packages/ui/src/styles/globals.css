@@ -244,14 +244,14 @@
 
   /* DrizzlePal design tokens consumed by every UI component. */
   --dp-font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --dp-font-size-xs: 0.6875rem;
-  --dp-font-size-sm: 0.8125rem;
-  --dp-font-size-md: 0.875rem;
-  --dp-font-size-lg: 1rem;
-  --dp-font-size-xl: 1.25rem;
-  --dp-font-size-display: 1.75rem;
-  --dp-leading-tight: 1.2;
-  --dp-leading-body: 1.5;
+  --dp-font-size-xs: 0.75rem;
+  --dp-font-size-sm: 0.875rem;
+  --dp-font-size-md: 1rem;
+  --dp-font-size-lg: 1.125rem;
+  --dp-font-size-xl: 1.5rem;
+  --dp-font-size-display: 2rem;
+  --dp-leading-tight: 1.25;
+  --dp-leading-body: 1.6;
   --dp-space-page: 1.75rem;
   --dp-space-section: 1.25rem;
   --dp-space-control: 0.75rem;
