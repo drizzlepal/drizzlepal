@@ -3,13 +3,13 @@ import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-const pageLayoutVariants = cva("flex min-h-0 flex-col")
+const pageLayoutVariants = cva("flex min-h-screen flex-col")
 
 const pageLayoutSectionVariants = cva("min-w-0", {
   variants: {
     section: {
       top: "shrink-0",
-      middle: "min-h-0 flex-1",
+      middle: "flex-1",
       bottom: "shrink-0",
     },
     inset: {
@@ -27,10 +27,6 @@ interface PageLayoutSectionProps
   section: "top" | "middle" | "bottom"
 }
 
-function PageLayout({ className, ...props }: PageLayoutProps) {
-  return <div data-slot="page-layout" className={cn(pageLayoutVariants(), className)} {...props} />
-}
-
 function PageLayoutSection({ className, inset, section, ...props }: PageLayoutSectionProps) {
   return (
     <div
@@ -38,6 +34,14 @@ function PageLayoutSection({ className, inset, section, ...props }: PageLayoutSe
       className={cn(pageLayoutSectionVariants({ section, inset }), className)}
       {...props}
     />
+  )
+}
+
+function PageLayout({ className, children, ...props }: PageLayoutProps) {
+  return (
+    <div data-slot="page-layout" className={cn(pageLayoutVariants(), className)} {...props}>
+      {children}
+    </div>
   )
 }
 

@@ -23,12 +23,32 @@ import { PageTransition } from "@/components/page-transition";
 const AUTH_NAV_ITEMS: NavItem[] = [
   { key: "users", label: "用户管理", icon: Users, href: "/auth/users" },
   { key: "roles", label: "角色管理", icon: Shield, href: "/auth/roles" },
-  { key: "permissions", label: "权限管理", icon: KeyRound, href: "/auth/permissions" },
+  {
+    key: "permissions",
+    label: "权限管理",
+    icon: KeyRound,
+    href: "/auth/permissions",
+  },
   { key: "resources", label: "资源管理", icon: Boxes, href: "/auth/resources" },
-  { key: "organizations", label: "组织管理", icon: Boxes, href: "/auth/organizations" },
-  { key: "data-permission-policies", label: "数据权限", icon: Boxes, href: "/auth/data-permission-policies" },
+  {
+    key: "organizations",
+    label: "组织管理",
+    icon: Boxes,
+    href: "/auth/organizations",
+  },
+  {
+    key: "data-permission-policies",
+    label: "数据权限",
+    icon: Boxes,
+    href: "/auth/data-permission-policies",
+  },
   { key: "logs", label: "日志管理", icon: ScrollText, href: "/auth/logs" },
-  { key: "overview", label: "站长大屏", icon: LayoutDashboard, href: "/overview" },
+  {
+    key: "overview",
+    label: "站长大屏",
+    icon: LayoutDashboard,
+    href: "/overview",
+  },
 ];
 
 const AUTH_MENU_RESOURCES: Record<string, string> = {
@@ -89,47 +109,52 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const isAgenticSection =
     pathname === "/agentic" || pathname.startsWith("/agentic/");
 
-  const isToolSection =
-    pathname === "/tools" || pathname.startsWith("/tools/");
+  const isToolSection = pathname === "/tools" || pathname.startsWith("/tools/");
 
   const isResumeSection =
     pathname === "/resumes" || pathname.startsWith("/resumes/");
 
   const isStandaloneSection =
-    isTagSection || isScheduleSection || isContentSection || isMedgoSection || isAgenticSection || isToolSection || isResumeSection;
+    isTagSection ||
+    isScheduleSection ||
+    isContentSection ||
+    isMedgoSection ||
+    isAgenticSection ||
+    isToolSection ||
+    isResumeSection;
 
-  const selectedKey = visibleNavItems.find((item) => item.href === pathname)?.key ?? visibleNavItems[0]?.key;
+  const selectedKey =
+    visibleNavItems.find((item) => item.href === pathname)?.key ??
+    visibleNavItems[0]?.key;
   const sidebarTitle = "认证管理后台";
 
   return (
-    <PageLayout>
-      <PageLayoutBody>
-        {isStandaloneSection ? (
+    <>
+      {isStandaloneSection ? (
+        <main className="h-full overflow-auto">
+          <PageTransition>{children}</PageTransition>
+        </main>
+      ) : (
+        <SidebarNav
+          items={visibleNavItems}
+          selectedKey={selectedKey}
+          onSelect={(item) => item.href && router.push(item.href)}
+          brand={(collapsed) =>
+            collapsed ? (
+              <Shield className="size-4 shrink-0 text-primary" />
+            ) : (
+              <div className="flex min-w-0 items-center gap-2 text-sm font-medium tracking-[-0.01em]">
+                <Shield className="size-4 shrink-0 text-primary" />
+                <span className="truncate">{sidebarTitle}</span>
+              </div>
+            )
+          }
+        >
           <main className="h-full overflow-auto">
             <PageTransition>{children}</PageTransition>
           </main>
-        ) : (
-          <SidebarNav
-            items={visibleNavItems}
-            selectedKey={selectedKey}
-            onSelect={(item) => item.href && router.push(item.href)}
-            brand={(collapsed) =>
-              collapsed ? (
-                <Shield className="size-4 shrink-0 text-primary" />
-              ) : (
-                <div className="flex min-w-0 items-center gap-2 text-sm font-medium tracking-[-0.01em]">
-                  <Shield className="size-4 shrink-0 text-primary" />
-                  <span className="truncate">{sidebarTitle}</span>
-                </div>
-              )
-            }
-          >
-            <main className="h-full overflow-auto">
-              <PageTransition>{children}</PageTransition>
-            </main>
-          </SidebarNav>
-        )}
-      </PageLayoutBody>
-    </PageLayout>
+        </SidebarNav>
+      )}
+    </>
   );
 }

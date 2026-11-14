@@ -105,6 +105,10 @@ Quirks:
 - 首页标签云吸顶（`apps/web/app/components/home-article-feed.tsx` + `apps/web/components/blog-shell.tsx`）：
   - `blog-shell.tsx` 移除了 `<main>` 的 `overflow-auto`，页面统一在 html 层面滚动；否则侧边栏的 `position: sticky` 相对未滚动的 main 会失效，随文档一起滚出视口。
   - `home-article-feed.tsx` 里标签云 `<aside>` 的 `lg:top-6` 改为 `lg:top-24`（`top-24` = 6rem = 导航头高度 `h-16` 再加 2rem 间距），并加 `z-20`，使标签云滚动时紧贴吸顶导航头下方且与顶部保留一定间距，不被导航遮挡。
+- 页面中间区域最低高度（`packages/ui/src/components/page-layout.tsx`）：
+  - `pageLayoutVariants` 改为 `flex min-h-screen flex-col`，确保布局容器至少占满一个视口高度。
+  - `pageLayoutSectionVariants.middle` 为 `flex-1`，在 flex 列布局下中间区域天然占据 `100vh - page-layout-top - page-layout-bottom` 的剩余空间；内容不足时页脚被推至视口底部，内容超出时正常撑开。
+  - `PageLayout`、`PageLayoutHeader`、`PageLayoutBody`、`PageLayoutFooter` 均为普通 React 组件（非客户端组件），无需 `"use client"`。
 
 Release (Jenkins `frontend-release-<app>`):
 - Version single source: `apps/<app>/package.json` `version`. Tag `<app>-v<version>`. Root `package.json` version is only advisory.
@@ -148,3 +152,5 @@ Python 3.14+, `uv`. Commands: `uv sync --dev`; unit tests `uv run pytest -v -m "
 - Nacos password must not contain `# ? /` (Dubbo URL parsing truncates at `#`).
 - Liquibase changelogs live per-domain under `domains/<domain>/infrastructure/db/changelog/<domain>/`; deploy compose does `down -v` to avoid Liquibase checksum failures.
 - Infra ports are centralized in `infrastructure/docker/developments/.env` and validated by `infrastructure/docker/scripts/check-ports.sh`; per-service configs/init scripts go in `docker/developments/<service>/` subdirectories.
+- 推送子树：`scripts/subtree-push.sh [all|backend|infrastructure|frontend] [-f]` —— 推单仓库 origin/main 及各子树（frontend→gitea-frontend:main 等）到本地 Gitea。`all` 推全部；`-f` 强制推送。每次 `git commit` 后记得同步推送相关子树。
+- 上下文压缩与分支约束：上下文超过百分之五十时自动压缩上下文；**禁止切换到子树相关的分支**（如 gitea-frontend/main 等子树上游分支），仅在本地 main 操作，再通过 `subtree-push.sh` 推送。
