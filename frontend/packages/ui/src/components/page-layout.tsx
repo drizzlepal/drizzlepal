@@ -11,7 +11,7 @@ const pageLayoutSectionVariants = cva("min-w-0", {
   variants: {
     section: {
       top: "shrink-0",
-      middle: "flex flex-1",
+      middle: "flex flex-1 w-full",
       bottom: "shrink-0",
     },
     inset: {

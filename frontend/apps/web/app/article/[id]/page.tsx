@@ -38,13 +38,18 @@ export async function generateMetadata({ params }: ContentDetailPageProps) {
   const { id } = await params;
   try {
     const content = await fetchContentById(id);
-    return { title: `${content.title} · 内容中心 · Drizzlepal`, description: content.summary };
+    return {
+      title: `${content.title} · 内容中心 · Drizzlepal`,
+      description: content.summary,
+    };
   } catch {
     return { title: "内容详情 · Drizzlepal" };
   }
 }
 
-export default async function ContentDetailPage({ params }: ContentDetailPageProps) {
+export default async function ContentDetailPage({
+  params,
+}: ContentDetailPageProps) {
   const { id } = await params;
 
   const [content, appearance] = await Promise.all([
@@ -55,15 +60,20 @@ export default async function ContentDetailPage({ params }: ContentDetailPagePro
     notFound();
   }
 
-  const serverTheme = appearance ? resolveAppearanceServerMode(appearance) : undefined;
+  const serverTheme = appearance
+    ? resolveAppearanceServerMode(appearance)
+    : undefined;
   const bodyFormat = (content.bodyFormat ?? "MARKDOWN").toUpperCase();
 
   return (
-    <div className="min-h-full bg-background text-foreground">
+    <div className="min-h-full bg-background text-foreground w-full">
       <div className="mx-auto w-full max-w-3xl px-6 py-12">
         <article className="flex flex-col gap-6">
           {/* 吸顶块：返回首页 + 元信息条，整体吸附在顶部导航（h-16）正下方 */}
-          <div data-article-sticky className="sticky top-16 z-30 -mx-6 border-b border-border/70 bg-background/95 px-6 backdrop-blur-sm">
+          <div
+            data-article-sticky
+            className="sticky top-16 z-30 -mx-6 border-b border-border/70 bg-background/95 px-6 backdrop-blur-sm"
+          >
             <Link
               href="/"
               className="inline-flex items-center gap-1 py-2.5 text-xs text-muted-foreground hover:text-primary transition-colors"
@@ -71,58 +81,73 @@ export default async function ContentDetailPage({ params }: ContentDetailPagePro
               ← 返回首页
             </Link>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground pb-3">
-            <Badge variant="outline">
-              {CONTENT_TYPE_LABELS[content.type as ContentType] ?? content.type}
-            </Badge>
-            <Badge variant="secondary">
-              {CONTENT_STATUS_LABELS[content.status as ContentStatus] ?? content.status}
-            </Badge>
-            {content.heatScore != null && content.heatScore > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/10 px-2.5 py-0.5 text-[0.6875rem] font-medium text-primary">
-                <Flame className="size-3" />
-                {content.heatScore} 次阅读
-              </span>
-            )}
-            {content.authorName ? (
+              <Badge variant="outline">
+                {CONTENT_TYPE_LABELS[content.type as ContentType] ??
+                  content.type}
+              </Badge>
+              <Badge variant="secondary">
+                {CONTENT_STATUS_LABELS[content.status as ContentStatus] ??
+                  content.status}
+              </Badge>
+              {content.heatScore != null && content.heatScore > 0 && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/10 px-2.5 py-0.5 text-[0.6875rem] font-medium text-primary">
+                  <Flame className="size-3" />
+                  {content.heatScore} 次阅读
+                </span>
+              )}
+              {content.authorName ? (
+                <span className="inline-flex items-center gap-1.5">
+                  <User className="size-3.5" />
+                  {content.authorName}
+                </span>
+              ) : null}
               <span className="inline-flex items-center gap-1.5">
-                <User className="size-3.5" />
-                {content.authorName}
+                <CalendarDays className="size-3.5" />
+                {content.updatedAt
+                  ? formatDate(content.updatedAt)
+                  : formatDate(content.createdAt)}
               </span>
-            ) : null}
-            <span className="inline-flex items-center gap-1.5">
-              <CalendarDays className="size-3.5" />
-              {content.updatedAt ? formatDate(content.updatedAt) : formatDate(content.createdAt)}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Clock className="size-3.5" />
-              {readingMinutes(content)} 分钟阅读
-            </span>
-            {content.tags && content.tags.length > 0 ? (
-              <span className="flex flex-wrap gap-1.5">
-                {content.tags.map((tag) => (
-                  <Badge key={tag.id} variant="outline">
-                    {tag.name}
-                  </Badge>
-                ))}
+              <span className="inline-flex items-center gap-1.5">
+                <Clock className="size-3.5" />
+                {readingMinutes(content)} 分钟阅读
               </span>
-            ) : null}
+              {content.tags && content.tags.length > 0 ? (
+                <span className="flex flex-wrap gap-1.5">
+                  {content.tags.map((tag) => (
+                    <Badge key={tag.id} variant="outline">
+                      {tag.name}
+                    </Badge>
+                  ))}
+                </span>
+              ) : null}
             </div>
           </div>
 
           <header className="flex flex-col gap-4">
-            <h1 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">{content.title}</h1>
+            <h1 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
+              {content.title}
+            </h1>
             {content.summary ? (
-              <p className="text-base leading-7 text-muted-foreground">{content.summary}</p>
+              <p className="text-base leading-7 text-muted-foreground">
+                {content.summary}
+              </p>
             ) : null}
           </header>
 
           {content.attachments && content.attachments.length > 0 && (
             <div className="border-t border-border/70 pt-6 pb-4">
-              <h3 className="text-sm font-semibold text-muted-foreground mb-3">附件</h3>
+              <h3 className="text-sm font-semibold text-muted-foreground mb-3">
+                附件
+              </h3>
               <ul className="space-y-2">
                 {content.attachments.map((attachment) => (
-                  <li key={attachment.id} className="flex items-center gap-3 text-sm">
-                    <span className="text-muted-foreground">{attachment.fileName}</span>
+                  <li
+                    key={attachment.id}
+                    className="flex items-center gap-3 text-sm"
+                  >
+                    <span className="text-muted-foreground">
+                      {attachment.fileName}
+                    </span>
                     <span className="text-[0.6875rem] text-muted-foreground">
                       ({Math.round(attachment.sizeBytes / 1024)} KB)
                     </span>
@@ -136,7 +161,9 @@ export default async function ContentDetailPage({ params }: ContentDetailPagePro
                         下载
                       </a>
                     ) : (
-                      <span className="ml-auto text-xs text-muted-foreground/60">下载链接不可用</span>
+                      <span className="ml-auto text-xs text-muted-foreground/60">
+                        下载链接不可用
+                      </span>
                     )}
                   </li>
                 ))}
@@ -154,7 +181,9 @@ export default async function ContentDetailPage({ params }: ContentDetailPagePro
                 </pre>
               )
             ) : (
-              <p className="text-sm text-muted-foreground">本文没有正文内容。</p>
+              <p className="text-sm text-muted-foreground">
+                本文没有正文内容。
+              </p>
             )}
           </div>
 
