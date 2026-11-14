@@ -27,8 +27,10 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -99,6 +101,55 @@ class PortControllerTest {
         mockMvc.perform(post("/api/ports/port-1/invoke").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.encoded").value("aGVsbG8="));
         verify(portService).invokePort(eq("port-1"), eq(Map.of("data", "hello")));
+    }
+
+    @Test
+    void createPort_shouldReturnCreatedPort() throws Exception {
+        PortDomainAggregate newPort = new PortDomainAggregate(PortIdDomainValueObj.of("port-2"), "RSA 端口",
+                "crypto.rsa", PortTypeDomainEnum.INTERNAL, PortCategoryDomainEnum.CRYPTO, "{\"key\":\"rsakey\"}", true);
+        when(portService.createPort(any())).thenReturn(newPort);
+
+        String body = "{\"id\":{\"value\":\"port-2\"},\"name\":\"RSA 端口\",\"code\":\"crypto.rsa\",\"type\":\"INTERNAL\",\"category\":\"CRYPTO\",\"configJson\":\"{\\\"key\\\":\\\"rsakey\\\"}\",\"enabled\":true}";
+
+        TestIo.input("body", body);
+        TestIo.output("status", 200);
+        mockMvc.perform(post("/api/ports").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.id.value").value("port-2"))
+                .andExpect(jsonPath("$.name").value("RSA 端口"));
+    }
+
+    @Test
+    void updatePort_shouldReturnUpdatedPort() throws Exception {
+        PortDomainAggregate updatedPort = new PortDomainAggregate(PortIdDomainValueObj.of("port-1"), "AES 端口 已更新",
+                "aes-port", PortTypeDomainEnum.INTERNAL, PortCategoryDomainEnum.CRYPTO, "{\"key\":\"aeskey\"}", true);
+        when(portService.updatePort(any())).thenReturn(updatedPort);
+
+        String body = "{\"id\":{\"value\":\"port-1\"},\"name\":\"AES 端口 已更新\",\"code\":\"aes-port\",\"type\":\"INTERNAL\",\"category\":\"CRYPTO\",\"configJson\":\"{\\\"key\\\":\\\"aeskey\\\"}\",\"enabled\":true}";
+
+        TestIo.input("body", body);
+        TestIo.output("status", 200);
+        mockMvc.perform(put("/api/ports/port-1").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.id.value").value("port-1"))
+                .andExpect(jsonPath("$.name").value("AES 端口 已更新"));
+    }
+
+    @Test
+    void deletePort_shouldReturnNoContent() throws Exception {
+        TestIo.input("portId", "port-1");
+        TestIo.output("status", 204);
+        mockMvc.perform(delete("/api/ports/port-1")).andExpect(status().isNoContent());
+    }
+
+    @Test
+    void getPortsByCategory_shouldReturnList() throws Exception {
+        when(portService.getPortsByCategory("CRYPTO"))
+                .thenReturn(List.of(port("port-1", "AES 端口"), port("port-2", "RSA 端口")));
+
+        TestIo.input("category", "CRYPTO");
+        TestIo.output("status", 200);
+        mockMvc.perform(get("/api/ports/category/CRYPTO")).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id.value").value("port-1"))
+                .andExpect(jsonPath("$[1].id.value").value("port-2"));
     }
 
     /** 构造端口聚合假数据。 */

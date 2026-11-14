@@ -79,4 +79,15 @@ class ProviderTestDomainAggregate {
         provider.delete();
         assertFalse(provider.isAvailable());
     }
+
+    @Test
+    void fullConstructor_shouldDefaultEnabledTrueWhenNull() {
+        // enabled 传 null → 默认 true；显式 false → 不可用
+        ProviderDomainAggregate defaultEnabled = new ProviderDomainAggregate(ProviderIdDomainValueObj.newId(), "A",
+                "https://a", "k", "m", null);
+        assertTrue(defaultEnabled.isAvailable());
+        ProviderDomainAggregate explicitDisabled = new ProviderDomainAggregate(ProviderIdDomainValueObj.newId(), "A",
+                "https://a", "k", "m", false);
+        assertFalse(explicitDisabled.isAvailable());
+    }
 }

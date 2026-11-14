@@ -93,4 +93,53 @@ class AiClientTest {
             assertNotNull(e.getMessage());
         }
     }
+
+    @Test
+    void chatThrowsWhenAdapterNotFound() {
+        ObjectMapper mapper = new ObjectMapper();
+        AiAdapterRegistry registry = new AiAdapterRegistry();
+        // 只注册 AnthropicAdapter（不支持 unknown-type），且不注册 OpenAiAdapter，确保无兜底
+        registry.init(List.of(new AnthropicAdapter(mapper)), List.of("anthropic"));
+
+        AiProperties props = new AiProperties();
+        props.setDefaultProvider("unknown");
+        ProviderProperties unknown = new ProviderProperties();
+        unknown.setName("unknown");
+        unknown.setType("unknown-type");
+        unknown.setBaseUrl("https://api.example.com");
+        unknown.setApiKey("key");
+        props.getProviders().put("unknown", unknown);
+
+        AiClient client2 = new AiClient(registry, props, mapper);
+        ChatRequest request = new ChatRequest();
+        request.setProvider("unknown");
+        request.setModel("model");
+        request.setMessages(List.of());
+
+        assertThrows(IllegalStateException.class, () -> client2.chat(request));
+    }
+
+    @Test
+    void streamRoutesToAdapterAndCallsListenerOnError() {
+        ChatRequest request = new ChatRequest();
+        request.setProvider("openai");
+        request.setModel("gpt-4o");
+        request.setMessages(List.of(new com.drizzlepal.commons.ai.model.ChatMessage(com.drizzlepal.commons.ai.model.ChatRole.USER, "hi")));
+
+        TestIo.input("provider", "openai");
+        client.stream(request, new StreamListener() {
+            @Override
+            public void onChunk(String delta, com.drizzlepal.commons.ai.model.ChatChunk chunk) {
+            }
+
+            @Override
+            public void onComplete() {
+            }
+
+            @Override
+            public void onError(Throwable t) {
+                assertNotNull(t);
+            }
+        });
+    }
 }

@@ -138,6 +138,35 @@ public class KnowledgeEntryDomainAggregate extends AbstractAuditableAggregate {
         this.skillIds = normalizeIds(skillIds);
     }
 
+    /**
+     * 更新知识条目基本信息。
+     *
+     * @param title
+     *        标题
+     * @param summary
+     *        摘要
+     * @param body
+     *        正文
+     * @param bodyFormat
+     *        正文格式
+     */
+    public void updateInfo(String title, String summary, String body, String bodyFormat) {
+        this.title = requireText(title, "知识条目标题不能为空");
+        this.summary = summary;
+        this.body = body;
+        this.bodyFormat = bodyFormat == null || bodyFormat.isBlank() ? DEFAULT_BODY_FORMAT : bodyFormat;
+    }
+
+    /**
+     * 替换关联技能标识列表（归一化后设置）。
+     *
+     * @param skillIds
+     *        新技能 ID 列表
+     */
+    public void replaceSkillIds(List<String> skillIds) {
+        this.skillIds = normalizeIds(skillIds);
+    }
+
     private static List<String> normalizeIds(List<String> ids) {
         if (ids == null) {
             return List.of();

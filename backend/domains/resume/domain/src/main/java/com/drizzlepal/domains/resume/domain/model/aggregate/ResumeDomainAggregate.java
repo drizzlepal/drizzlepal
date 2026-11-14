@@ -5,6 +5,7 @@ import java.util.Objects;
 
 import com.drizzlepal.domains.common.domain.model.aggregate.AbstractAuditableAggregate;
 import com.drizzlepal.domains.resume.domain.model.enums.ResumeStatusDomainEnum;
+import com.drizzlepal.domains.resume.domain.exception.ResumeNotBelongToUserExceptionDomainException;
 import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeIdDomainValueObj;
 
 /** 简历聚合：个人简历主档，引用技能与项目经历并携带模板标识与档案 JSON。 */
@@ -169,6 +170,79 @@ public class ResumeDomainAggregate extends AbstractAuditableAggregate {
     /** 设置项目经历标识列表。 */
     public void setProjectIds(List<String> projectIds) {
         this.projectIds = normalizeIds(projectIds);
+    }
+
+    /**
+     * 更新简历基本信息（不含状态，状态需通过专门方法变更）。
+     *
+     * @param name
+     *        简历名称
+     * @param targetPosition
+     *        目标岗位
+     * @param templateId
+     *        模板标识
+     * @param profileJson
+     *        个人档案 JSON
+     */
+    public void updateInfo(String name, String targetPosition, String templateId, String profileJson) {
+        this.name = requireText(name, "简历名称不能为空");
+        this.targetPosition = targetPosition;
+        this.templateId = templateId;
+        this.profileJson = profileJson;
+    }
+
+    /**
+     * 发布简历：仅 DRAFT 状态可发布，发布后进入 COMPLETED。
+     */
+    public void publish() {
+        if (this.status != ResumeStatusDomainEnum.DRAFT) {
+            throw new IllegalStateException("只有草稿状态的简历才能发布");
+        }
+        this.status = ResumeStatusDomainEnum.COMPLETED;
+    }
+
+    /**
+     * 撤回简历：仅 COMPLETED 状态可撤回，撤回后进入 DRAFT。
+     */
+    public void withdraw() {
+        if (this.status != ResumeStatusDomainEnum.COMPLETED) {
+            return;
+        }
+        this.status = ResumeStatusDomainEnum.DRAFT;
+    }
+
+    /**
+     * 替换技能标识列表（归一化后设置）。
+     *
+     * @param skillIds
+     *        新技能 ID 列表
+     */
+    public void replaceSkills(List<String> skillIds) {
+        this.skillIds = normalizeIds(skillIds);
+    }
+
+    /**
+     * 替换项目经历标识列表（归一化后设置）。
+     *
+     * @param projectIds
+     *        新项目 ID 列表
+     */
+    public void replaceProjects(List<String> projectIds) {
+        this.projectIds = normalizeIds(projectIds);
+    }
+
+    /**
+     * 断言简历属于指定用户。
+     *
+     * @param ownerId
+     *        用户 ID
+     * @throws ResumeNotBelongToUserExceptionDomainException
+     *         不属于该用户时抛出
+     */
+    public void assertOwnedBy(String ownerId) {
+        if (!this.ownerId.equals(ownerId)) {
+            throw new ResumeNotBelongToUserExceptionDomainException(this.id.getValue());
+        }
     }
 
     /**

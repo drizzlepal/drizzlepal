@@ -46,7 +46,7 @@ public final class ResourceInfraAssembler implements InfrastructureAssembler {
         resource.setDeletedBy(resourceDO.getDeletedBy());
         resource.setDeletedAt(resourceDO.getDeletedAt());
         resource.setBuiltIn(Boolean.TRUE.equals(resourceDO.getBuiltIn()));
-        resource.setTagId(resourceDO.getTagId());
+        resource.bindTag(resourceDO.getTagId());
         return resource;
     }
 

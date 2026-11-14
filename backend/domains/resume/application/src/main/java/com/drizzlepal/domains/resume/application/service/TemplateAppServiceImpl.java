@@ -57,9 +57,7 @@ public class TemplateAppServiceImpl implements TemplateAppService {
     public TemplateAppDto update(UpdateTemplateAppDto command, String ownerId) {
         long start = System.currentTimeMillis();
         ResumeTemplateDomainAggregate template = requireOwnedTemplate(command.getId(), ownerId);
-        template.setName(command.getName());
-        template.setDescription(command.getDescription());
-        template.setLayoutJson(command.getLayout());
+        template.updateInfo(command.getName(), command.getDescription(), command.getLayout());
         template = templateRepository.save(template);
         domainLogger.trace(start, "更新自定义模板",
                 Map.of("templateId", template.getId().getValue(), "ownerId", ownerId, "name", template.getName()));
@@ -70,6 +68,7 @@ public class TemplateAppServiceImpl implements TemplateAppService {
     public void delete(String id, String ownerId) {
         long start = System.currentTimeMillis();
         ResumeTemplateDomainAggregate template = requireOwnedTemplate(id, ownerId);
+        template.assertNotBuiltin();
         templateRepository.deleteById(template.getId());
         domainLogger.trace(start, "删除自定义模板", Map.of("templateId", template.getId().getValue(), "ownerId", ownerId));
     }

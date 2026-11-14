@@ -78,7 +78,8 @@ public class DataPermissionPolicyInfraRepository
             DataPermissionPolicyDomainAggregate policy = DataPermissionPolicyInfraAssembler.toDomain(dataObject);
             List<DataPermissionPolicyScopeValueInfraDataObj> values = scopeValueMapper
                     .selectByPolicyId(policyId.getValue());
-            policy.setScopeValues(values.stream().map(DataPermissionPolicyScopeValueInfraDataObj::getValue).toList());
+            policy.updateScope(policy.getScopeType(),
+                    values.stream().map(DataPermissionPolicyScopeValueInfraDataObj::getValue).toList());
             return policy;
         });
     }
@@ -96,8 +97,9 @@ public class DataPermissionPolicyInfraRepository
         List<DataPermissionPolicyScopeValueInfraDataObj> valueObjects = scopeValueMapper.selectByPolicyIds(policyIds);
         return policyObjects.stream().map(dataObject -> {
             DataPermissionPolicyDomainAggregate policy = DataPermissionPolicyInfraAssembler.toDomain(dataObject);
-            policy.setScopeValues(valueObjects.stream().filter(value -> value.getPolicyId().equals(dataObject.getId()))
-                    .map(DataPermissionPolicyScopeValueInfraDataObj::getValue).toList());
+            policy.updateScope(policy.getScopeType(),
+                    valueObjects.stream().filter(value -> value.getPolicyId().equals(dataObject.getId()))
+                            .map(DataPermissionPolicyScopeValueInfraDataObj::getValue).toList());
             return policy;
         }).toList();
     }
@@ -112,8 +114,9 @@ public class DataPermissionPolicyInfraRepository
         List<DataPermissionPolicyScopeValueInfraDataObj> valueObjects = scopeValueMapper.selectByPolicyIds(policyIds);
         return policyObjects.stream().map(dataObject -> {
             DataPermissionPolicyDomainAggregate policy = DataPermissionPolicyInfraAssembler.toDomain(dataObject);
-            policy.setScopeValues(valueObjects.stream().filter(value -> value.getPolicyId().equals(dataObject.getId()))
-                    .map(DataPermissionPolicyScopeValueInfraDataObj::getValue).toList());
+            policy.updateScope(policy.getScopeType(),
+                    valueObjects.stream().filter(value -> value.getPolicyId().equals(dataObject.getId()))
+                            .map(DataPermissionPolicyScopeValueInfraDataObj::getValue).toList());
             return policy;
         }).toList();
     }

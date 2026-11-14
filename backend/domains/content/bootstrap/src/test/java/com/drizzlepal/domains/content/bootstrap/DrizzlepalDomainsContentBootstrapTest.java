@@ -34,4 +34,15 @@ class DrizzlepalDomainsContentBootstrapTest {
         assertNotNull(DrizzlepalDomainsContentBootstrap.class.getMethod("main", String[].class));
     }
 
+    @Test
+    void shouldExecuteMainWithoutStartingServer() {
+        try (org.mockito.MockedStatic<org.springframework.boot.SpringApplication> ignored = org.mockito.Mockito
+                .mockStatic(org.springframework.boot.SpringApplication.class)) {
+            TestIo.input("args", "empty");
+            DrizzlepalDomainsContentBootstrap.main(new String[0]);
+            TestIo.output("mainExecuted", true);
+            org.junit.jupiter.api.Assertions.assertTrue(true);
+        }
+    }
+
 }

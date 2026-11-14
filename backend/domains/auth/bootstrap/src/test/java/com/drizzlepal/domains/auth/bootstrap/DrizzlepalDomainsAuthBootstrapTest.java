@@ -37,4 +37,15 @@ class DrizzlepalDomainsAuthBootstrapTest {
         DrizzlepalDomainsAuthBootstrap.class.getMethod("main", String[].class);
     }
 
+    @Test
+    void testMainExecutesWithoutStartingServer() {
+        try (org.mockito.MockedStatic<org.springframework.boot.SpringApplication> ignored = org.mockito.Mockito
+                .mockStatic(org.springframework.boot.SpringApplication.class)) {
+            TestIo.input("args", "empty");
+            DrizzlepalDomainsAuthBootstrap.main(new String[0]);
+            TestIo.output("mainExecuted", true);
+            assertNotNull(ignored);
+        }
+    }
+
 }

@@ -161,6 +161,38 @@ public class SkillDomainAggregate extends AbstractAuditableAggregate {
         this.knowledgeIds = normalizeIds(knowledgeIds);
     }
 
+    /**
+     * 更新技能基本信息。
+     *
+     * @param name
+     *        技能名称
+     * @param category
+     *        技能类别
+     * @param proficiency
+     *        熟练度（1~5）
+     * @param years
+     *        使用年限
+     * @param description
+     *        描述
+     */
+    public void updateInfo(String name, String category, int proficiency, Integer years, String description) {
+        this.name = requireText(name, "技能名称不能为空");
+        this.category = category;
+        this.proficiency = requireProficiency(proficiency);
+        this.years = years;
+        this.description = description;
+    }
+
+    /**
+     * 替换关联知识条目标识列表（归一化后设置）。
+     *
+     * @param knowledgeIds
+     *        新知识条目 ID 列表
+     */
+    public void replaceKnowledgeIds(List<String> knowledgeIds) {
+        this.knowledgeIds = normalizeIds(knowledgeIds);
+    }
+
     private static int requireProficiency(int proficiency) {
         if (proficiency < MIN_PROFICIENCY || proficiency > MAX_PROFICIENCY) {
             throw new IllegalArgumentException("技能熟练度必须在1~5之间: " + proficiency);

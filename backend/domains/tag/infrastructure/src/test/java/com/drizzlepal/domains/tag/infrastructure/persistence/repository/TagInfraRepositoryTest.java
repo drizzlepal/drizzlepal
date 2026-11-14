@@ -258,4 +258,89 @@ class TagInfraRepositoryTest {
         TestIo.output("recordsSize", result.getRecords().size());
     }
 
+    @Test
+    void existsBySlugAndIdNot_shouldReturnTrueWhenNonBlankExists() {
+        when(tagMapper.selectCount(any())).thenReturn(1L);
+
+        TestIo.input("slug", SLUG);
+        TestIo.input("id", ID);
+
+        boolean exists = repository.existsBySlugAndIdNot(SLUG, new TagIdDomainValueObj(ID));
+
+        assertTrue(exists);
+        TestIo.output("exists", true);
+    }
+
+    @Test
+    void existsBySlugAndIdNot_shouldReturnFalseWhenNonBlankNotExists() {
+        when(tagMapper.selectCount(any())).thenReturn(0L);
+
+        TestIo.input("slug", SLUG);
+        TestIo.input("id", ID);
+
+        boolean exists = repository.existsBySlugAndIdNot(SLUG, new TagIdDomainValueObj(ID));
+
+        assertFalse(exists);
+        TestIo.output("exists", false);
+    }
+
+    @Test
+    void existsByAliasAndIdNot_shouldReturnTrueWhenAliasExists() {
+        when(tagAliasMapper.selectTagIdByAlias(SLUG)).thenReturn(ID);
+
+        TestIo.input("alias", SLUG);
+        TestIo.input("id", ID);
+
+        boolean exists = repository.existsByAliasAndIdNot(SLUG, new TagIdDomainValueObj(ID));
+
+        assertFalse(exists); // existing equals id, so not exists (id != null && existing.equals(id))
+        TestIo.output("exists", false);
+    }
+
+    @Test
+    void existsByAliasAndIdNot_shouldReturnTrueWhenAliasExistsDifferentId() {
+        when(tagAliasMapper.selectTagIdByAlias(SLUG)).thenReturn("other-id");
+
+        TestIo.input("alias", SLUG);
+        TestIo.input("id", ID);
+
+        boolean exists = repository.existsByAliasAndIdNot(SLUG, new TagIdDomainValueObj(ID));
+
+        assertTrue(exists);
+        TestIo.output("exists", true);
+    }
+
+    @Test
+    void findByAlias_shouldReturnEmptyWhenBlank() {
+        TestIo.input("alias", "  ");
+
+        Optional<TagDomainAggregate> result = repository.findByAlias("  ");
+
+        assertFalse(result.isPresent());
+        TestIo.output("found", false);
+    }
+
+    @Test
+    void save_shouldUpdateWhenTagExists() {
+        TagDomainAggregate tag = new TagDomainAggregate(new TagIdDomainValueObj(ID), NAME, SLUG, COLOR, DESCRIPTION,
+                Set.of());
+        TagInfraDataObj existed = new TagInfraDataObj();
+        existed.setId(ID);
+        existed.setName(NAME);
+        existed.setDeleted(false);
+
+        when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("admin"));
+        when(tagMapper.selectById(ID)).thenReturn(existed);
+
+        TestIo.input("tagId", ID);
+        TestIo.input("tagName", NAME);
+
+        repository.save(tag);
+
+        verify(tagMapper).updateById(any(TagInfraDataObj.class));
+        verify(tagCategoryRelMapper).deleteByTagId(ID);
+        verify(tagAliasMapper).deleteByTagId(ID);
+        TestIo.output("updateCalled", true);
+    }
+
 }

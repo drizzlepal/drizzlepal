@@ -5,6 +5,9 @@ import org.junit.jupiter.api.Test;
 import com.drizzlepal.domains.agentic.domain.model.valueobject.ProviderIdDomainValueObj;
 import com.drizzlepal.domains.agentic.domain.model.valueobject.SessionIdDomainValueObj;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -123,5 +126,40 @@ class SessionTestDomainAggregate {
     void sessionId_ofString_shouldParse() {
         SessionIdDomainValueObj id = SessionIdDomainValueObj.of("550e8400-e29b-41d4-a716-446655440000");
         assertEquals("550e8400-e29b-41d4-a716-446655440000", id.toString());
+    }
+
+    @Test
+    void fullConstructor_shouldDefaultStatusAndNormalizeMessageCount() {
+        // status 为 null → 默认 ACTIVE；messageCount 为负 → 归零
+        SessionDomainAggregate session = new SessionDomainAggregate(SessionIdDomainValueObj.newId(), "标题",
+                ProviderIdDomainValueObj.newId(), "gpt-4", "user-1", null, -5);
+        assertTrue(session.isActive());
+        assertEquals(0, session.getMessageCount());
+    }
+
+    @Test
+    void restore_whenAlreadyActive_shouldBeIdempotent() {
+        SessionDomainAggregate session = SessionDomainAggregate.create("标题", ProviderIdDomainValueObj.newId(), "gpt-4",
+                "user-1");
+        session.restore();
+        assertTrue(session.isActive());
+    }
+
+    @Test
+    void setMessagesInternal_shouldReplaceAndCount() {
+        SessionDomainAggregate session = SessionDomainAggregate.create("标题", ProviderIdDomainValueObj.newId(), "gpt-4",
+                "user-1");
+        session.setMessagesInternal(null);
+        assertEquals(0, session.getMessageCount());
+
+        List<ChatMessageDomainAggregate> messages = new ArrayList<>();
+        messages.add(ChatMessageDomainAggregate.createUserMessage(session.getId(), "m1"));
+        messages.add(ChatMessageDomainAggregate.createAssistantMessage(session.getId(), "m2", 5));
+        session.setMessagesInternal(messages);
+        assertEquals(2, session.getMessageCount());
+        assertEquals(2, session.getMessages().size());
+        // 不可变视图：直接修改外部列表不影响内部
+        messages.clear();
+        assertEquals(2, session.getMessages().size());
     }
 }

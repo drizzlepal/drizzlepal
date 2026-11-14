@@ -73,7 +73,7 @@ public class ResourceAppServiceImpl implements ResourceAppService {
         ResourceIdDomainValueObj id = new ResourceIdDomainValueObj(command.getId());
         ResourceDomainAggregate resource = new ResourceDomainAggregate(id,
                 ResourceTypeDomainEnum.valueOf(command.getType()), command.getName());
-        resource.setTagId(command.getTagId());
+        resource.bindTag(command.getTagId());
         resourceRepository.save(resource);
         permissionCachePort.evictAll();
         domainLogger.trace(start, "创建资源",
@@ -93,7 +93,8 @@ public class ResourceAppServiceImpl implements ResourceAppService {
         ResourceDomainAggregate resource = new ResourceDomainAggregate(id,
                 ResourceTypeDomainEnum.valueOf(command.getType()), command.getName());
         resource.setBuiltIn(builtIn);
-        resource.setTagId(command.getTagId());
+        resource.rename(command.getName());
+        resource.bindTag(command.getTagId());
         resourceRepository.save(resource);
         permissionCachePort.evictAll();
         domainLogger.trace(start, "更新资源",
@@ -132,10 +133,7 @@ public class ResourceAppServiceImpl implements ResourceAppService {
         ResourceIdDomainValueObj resourceId = new ResourceIdDomainValueObj(id);
         ResourceDomainAggregate resource = resourceRepository.findById(resourceId)
                 .orElseThrow(() -> new EntityNotFoundAppException("资源不存在"));
-        if (resource.isBuiltIn()
-                && !authorizationService.isResourceGranted(operatorId, "button.admin.builtin.delete")) {
-            throw new BuiltInEntityProtectedExceptionDomainException("资源", id);
-        }
+        resource.assertDeletable(authorizationService.isResourceGranted(operatorId, "button.admin.builtin.delete"));
         resourceRepository.deleteById(resourceId);
         permissionCachePort.evictAll();
         domainLogger.trace(start, "删除资源", Map.of("resourceId", resourceId.getValue()));

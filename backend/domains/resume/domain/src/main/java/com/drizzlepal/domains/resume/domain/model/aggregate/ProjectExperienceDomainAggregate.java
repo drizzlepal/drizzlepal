@@ -185,6 +185,38 @@ public class ProjectExperienceDomainAggregate extends AbstractAuditableAggregate
         this.description = description;
     }
 
+    /**
+     * 更新项目经历基本信息。
+     *
+     * @param name
+     *        项目名称
+     * @param organization
+     *        所属组织
+     * @param role
+     *        担任角色
+     * @param startDate
+     *        开始时间（yyyy-MM）
+     * @param endDate
+     *        结束时间（yyyy-MM，为空表示至今）
+     * @param techStack
+     *        技术栈
+     * @param highlights
+     *        亮点
+     * @param description
+     *        描述
+     */
+    public void updateInfo(String name, String organization, String role, String startDate, String endDate,
+            String techStack, String highlights, String description) {
+        this.name = requireText(name, "项目名称不能为空");
+        this.organization = organization;
+        this.role = role;
+        this.startDate = startDate;
+        this.endDate = endDate;
+        this.techStack = techStack;
+        this.highlights = highlights;
+        this.description = description;
+    }
+
     private static String requireText(String value, String message) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(message);

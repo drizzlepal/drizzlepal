@@ -68,4 +68,14 @@ class AiAdapterRegistryTest {
         assertNotNull(adapter);
         assertEquals("OpenAiAdapter", adapter.getClass().getSimpleName());
     }
+
+    @Test
+    void initAndAllAdapters() {
+        AiAdapterRegistry fresh = new AiAdapterRegistry();
+        ObjectMapper mapper = new ObjectMapper();
+        fresh.init(List.of(new OpenAiAdapter(mapper)), List.of("openai"));
+        List<AiAdapter> all = fresh.allAdapters();
+        assertEquals(1, all.size());
+        assertEquals("OpenAiAdapter", all.get(0).getClass().getSimpleName());
+    }
 }

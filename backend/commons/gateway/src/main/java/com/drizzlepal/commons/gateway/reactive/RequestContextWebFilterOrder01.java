@@ -32,10 +32,15 @@ public class RequestContextWebFilterOrder01 implements WebFilter, Ordered {
     public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {
         String forwarded = exchange.getRequest().getHeaders().getFirst(SpecHeaders.TRACE_ID);
         String traceId = (forwarded != null && !forwarded.isBlank()) ? forwarded : TraceId.getOrCreate();
-        Map<String, String> mdcMap = Map.of(LogContext.HTTP_METHOD, exchange.getRequest().getMethod().name(),
-                LogContext.HTTP_PATH, exchange.getRequest().getPath().value(), LogContext.TRACE_ID, traceId,
-                LogContext.REMOTE_CLIENT_IP, ReactiveAddressResolver.resolve(exchange.getRequest()),
-                LogContext.USER_AGENT, exchange.getRequest().getHeaders().getFirst(SpecHeaders.USER_AGENT));
+        Map<String, String> mdcMap = new java.util.HashMap<>();
+        mdcMap.put(LogContext.HTTP_METHOD, exchange.getRequest().getMethod().name());
+        mdcMap.put(LogContext.HTTP_PATH, exchange.getRequest().getPath().value());
+        mdcMap.put(LogContext.TRACE_ID, traceId);
+        mdcMap.put(LogContext.REMOTE_CLIENT_IP, ReactiveAddressResolver.resolve(exchange.getRequest()));
+        String userAgent = exchange.getRequest().getHeaders().getFirst(SpecHeaders.USER_AGENT);
+        if (userAgent != null) {
+            mdcMap.put(LogContext.USER_AGENT, userAgent);
+        }
         Map<String, String> mdcMapAll = Map.copyOf(mdcMap);
         ServerWebExchange mutated = exchange.mutate().request(r -> r.headers(h -> h.set(SpecHeaders.TRACE_ID, traceId)))
                 .build();

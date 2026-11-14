@@ -163,4 +163,133 @@ class RiskRuleInfraRepositoryTest {
         TestIo.output("count", count);
     }
 
+    @Test
+    void countByScene_nullScene_shouldReturnCountWithoutSceneFilter() {
+        when(mapper.selectCount(any())).thenReturn(5L);
+
+        TestIo.input("scene", "null");
+        long count = repository.countByScene(null);
+
+        assertEquals(5, count);
+        TestIo.output("count", count);
+    }
+
+    @Test
+    void countByScene_blankScene_shouldReturnCountWithoutSceneFilter() {
+        when(mapper.selectCount(any())).thenReturn(5L);
+
+        TestIo.input("scene", "");
+        long count = repository.countByScene("");
+
+        assertEquals(5, count);
+        TestIo.output("count", count);
+    }
+
+    @Test
+    void page_withCodeFilter_shouldApplyCodeEq() {
+        RiskRuleQueryDomainValueObj query = new RiskRuleQueryDomainValueObj(1, 10, CODE, null, null, null, null);
+        RiskRuleInfraDataObj dataObject = new RiskRuleInfraDataObj();
+        dataObject.setId(ID);
+        dataObject.setCode(CODE);
+        dataObject.setDeleted(false);
+
+        Page<RiskRuleInfraDataObj> pageResult = new Page<>(1, 10);
+        pageResult.setRecords(List.of(dataObject));
+        pageResult.setTotal(1L);
+        when(mapper.selectPage(any(Page.class), any())).thenReturn(pageResult);
+
+        TestIo.input("code", CODE);
+        PageResult<RiskRuleDomainValueObj> result = repository.page(query);
+
+        assertEquals(1, result.getTotal());
+        TestIo.output("total", result.getTotal());
+    }
+
+    @Test
+    void page_withNameFilter_shouldApplyNameLike() {
+        RiskRuleQueryDomainValueObj query = new RiskRuleQueryDomainValueObj(1, 10, null, NAME, null, null, null);
+        RiskRuleInfraDataObj dataObject = new RiskRuleInfraDataObj();
+        dataObject.setId(ID);
+        dataObject.setDeleted(false);
+
+        Page<RiskRuleInfraDataObj> pageResult = new Page<>(1, 10);
+        pageResult.setRecords(List.of(dataObject));
+        pageResult.setTotal(1L);
+        when(mapper.selectPage(any(Page.class), any())).thenReturn(pageResult);
+
+        TestIo.input("name", NAME);
+        PageResult<RiskRuleDomainValueObj> result = repository.page(query);
+
+        assertEquals(1, result.getTotal());
+        TestIo.output("total", result.getTotal());
+    }
+
+    @Test
+    void page_withSceneFilter_shouldApplySceneEq() {
+        RiskRuleQueryDomainValueObj query = new RiskRuleQueryDomainValueObj(1, 10, null, null, SCENE, null, null);
+        RiskRuleInfraDataObj dataObject = new RiskRuleInfraDataObj();
+        dataObject.setId(ID);
+        dataObject.setDeleted(false);
+
+        Page<RiskRuleInfraDataObj> pageResult = new Page<>(1, 10);
+        pageResult.setRecords(List.of(dataObject));
+        pageResult.setTotal(1L);
+        when(mapper.selectPage(any(Page.class), any())).thenReturn(pageResult);
+
+        TestIo.input("scene", SCENE);
+        PageResult<RiskRuleDomainValueObj> result = repository.page(query);
+
+        assertEquals(1, result.getTotal());
+        TestIo.output("total", result.getTotal());
+    }
+
+    @Test
+    void page_withStatusFilter_shouldApplyStatusEq() {
+        RiskRuleQueryDomainValueObj query = new RiskRuleQueryDomainValueObj(1, 10, null, null, null, STATUS, null);
+        RiskRuleInfraDataObj dataObject = new RiskRuleInfraDataObj();
+        dataObject.setId(ID);
+        dataObject.setDeleted(false);
+
+        Page<RiskRuleInfraDataObj> pageResult = new Page<>(1, 10);
+        pageResult.setRecords(List.of(dataObject));
+        pageResult.setTotal(1L);
+        when(mapper.selectPage(any(Page.class), any())).thenReturn(pageResult);
+
+        TestIo.input("status", STATUS);
+        PageResult<RiskRuleDomainValueObj> result = repository.page(query);
+
+        assertEquals(1, result.getTotal());
+        TestIo.output("total", result.getTotal());
+    }
+
+    @Test
+    void page_withKeywordFilter_shouldApplyKeywordLike() {
+        RiskRuleQueryDomainValueObj query = new RiskRuleQueryDomainValueObj(1, 10, null, null, null, null, CODE);
+        RiskRuleInfraDataObj dataObject = new RiskRuleInfraDataObj();
+        dataObject.setId(ID);
+        dataObject.setDeleted(false);
+
+        Page<RiskRuleInfraDataObj> pageResult = new Page<>(1, 10);
+        pageResult.setRecords(List.of(dataObject));
+        pageResult.setTotal(1L);
+        when(mapper.selectPage(any(Page.class), any())).thenReturn(pageResult);
+
+        TestIo.input("keyword", CODE);
+        PageResult<RiskRuleDomainValueObj> result = repository.page(query);
+
+        assertEquals(1, result.getTotal());
+        TestIo.output("total", result.getTotal());
+    }
+
+    @Test
+    void findByCode_notFound_shouldReturnEmpty() {
+        when(mapper.selectOne(any())).thenReturn(null);
+
+        TestIo.input("code", CODE);
+        Optional<RiskRuleDomainValueObj> result = repository.findByCode(CODE);
+
+        assertFalse(result.isPresent());
+        TestIo.output("found", false);
+    }
+
 }

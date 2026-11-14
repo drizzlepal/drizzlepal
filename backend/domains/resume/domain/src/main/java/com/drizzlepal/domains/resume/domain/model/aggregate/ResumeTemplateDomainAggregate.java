@@ -112,6 +112,46 @@ public class ResumeTemplateDomainAggregate extends AbstractAuditableAggregate {
         this.builtin = builtin;
     }
 
+    /**
+     * 更新模板基本信息（内置模板不可变更名称与布局）。
+     *
+     * @param name
+     *        模板名称
+     * @param description
+     *        模板描述
+     * @param layoutJson
+     *        布局 JSON 字符串
+     * @throws IllegalStateException
+     *         内置模板不允许变更名称与布局
+     */
+    public void updateInfo(String name, String description, String layoutJson) {
+        if (builtin) {
+            throw new IllegalStateException("内置模板不允许变更名称与布局");
+        }
+        this.name = requireText(name, "模板名称不能为空");
+        this.description = description;
+        this.layoutJson = requireText(layoutJson, "模板布局不能为空");
+    }
+
+    /**
+     * 标记为内置模板（仅限基础设施装配时调用）。
+     */
+    public void markBuiltin() {
+        this.builtin = true;
+    }
+
+    /**
+     * 断言当前模板非内置（内置模板禁止删除）。
+     *
+     * @throws IllegalStateException
+     *         内置模板时抛出
+     */
+    public void assertNotBuiltin() {
+        if (builtin) {
+            throw new IllegalStateException("内置模板禁止删除");
+        }
+    }
+
     private static String requireText(String value, String message) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(message);

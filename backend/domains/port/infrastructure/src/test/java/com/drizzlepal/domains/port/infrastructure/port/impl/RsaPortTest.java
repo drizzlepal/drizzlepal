@@ -2,6 +2,7 @@ package com.drizzlepal.domains.port.infrastructure.port.impl;
 
 import org.junit.jupiter.api.Test;
 
+import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.port.domain.exception.PortExecutionExceptionDomainException;
 import com.drizzlepal.domains.port.infrastructure.port.RsaInfraPort;
 
@@ -96,6 +97,72 @@ class RsaPortTest {
         Map<String, Object> input = Map.of("data", TEST_DATA, "operation", "sign");
 
         assertThrows(PortExecutionExceptionDomainException.class, () -> port.execute(input, config));
+    }
+
+    @Test
+    void invalidOperation_shouldThrow() {
+        RsaInfraPort port = port();
+        Map<String, Object> config = Map.of("encoding", "base64");
+
+        TestIo.input("operation", "invalid");
+        assertThrows(PortExecutionExceptionDomainException.class,
+                () -> port.execute(Map.of("operation", "invalid"), config));
+        TestIo.output("result", "PortExecutionExceptionDomainException");
+    }
+
+    @Test
+    void encrypt_missingData_shouldThrow() {
+        RsaInfraPort port = port();
+        Map<String, Object> config = Map.of("publicKey", "dummy", "encoding", "base64");
+        Map<String, Object> input = Map.of("operation", "encrypt");
+
+        TestIo.input("data", "missing");
+        assertThrows(PortExecutionExceptionDomainException.class, () -> port.execute(input, config));
+        TestIo.output("result", "PortExecutionExceptionDomainException");
+    }
+
+    @Test
+    void decrypt_missingPrivateKey_shouldThrow() {
+        RsaInfraPort port = port();
+        Map<String, Object> config = Map.of("encoding", "base64");
+        Map<String, Object> input = Map.of("data", "ciphertext", "operation", "decrypt");
+
+        TestIo.input("privateKey", "missing");
+        assertThrows(PortExecutionExceptionDomainException.class, () -> port.execute(input, config));
+        TestIo.output("result", "PortExecutionExceptionDomainException");
+    }
+
+    @Test
+    void sign_missingData_shouldThrow() {
+        RsaInfraPort port = port();
+        Map<String, Object> config = Map.of("encoding", "base64");
+        Map<String, Object> input = Map.of("operation", "sign");
+
+        TestIo.input("data", "missing");
+        assertThrows(PortExecutionExceptionDomainException.class, () -> port.execute(input, config));
+        TestIo.output("result", "PortExecutionExceptionDomainException");
+    }
+
+    @Test
+    void verify_missingSignature_shouldThrow() {
+        RsaInfraPort port = port();
+        Map<String, Object> config = Map.of("publicKey", "dummy", "encoding", "base64");
+        Map<String, Object> input = Map.of("data", TEST_DATA, "operation", "verify");
+
+        TestIo.input("signature", "missing");
+        assertThrows(PortExecutionExceptionDomainException.class, () -> port.execute(input, config));
+        TestIo.output("result", "PortExecutionExceptionDomainException");
+    }
+
+    @Test
+    void verify_missingData_shouldThrow() {
+        RsaInfraPort port = port();
+        Map<String, Object> config = Map.of("publicKey", "dummy", "encoding", "base64");
+        Map<String, Object> input = Map.of("signature", "sig", "operation", "verify");
+
+        TestIo.input("data", "missing");
+        assertThrows(PortExecutionExceptionDomainException.class, () -> port.execute(input, config));
+        TestIo.output("result", "PortExecutionExceptionDomainException");
     }
 
     @Test

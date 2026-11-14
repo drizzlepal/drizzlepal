@@ -113,8 +113,13 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService {
         category.setCreatedBy(operatorId);
         category = tagCategoryRepository.save(category);
         tagCachePort.evictAll();
-        domainLogger.trace(start, "创建标签类别", Map.of("categoryId", category.getId().getValue(), "name",
-                category.getName(), "parentId", parentId == null ? null : parentId.getValue()));
+        Map<String, Object> traceMap = new java.util.LinkedHashMap<>(3);
+        traceMap.put("categoryId", category.getId().getValue());
+        traceMap.put("name", category.getName());
+        if (parentId != null) {
+            traceMap.put("parentId", parentId.getValue());
+        }
+        domainLogger.trace(start, "创建标签类别", traceMap);
         return toResult(category);
     }
 
@@ -142,8 +147,13 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService {
         category.changeDescription(command.getDescription());
         category = tagCategoryRepository.save(category);
         tagCachePort.evictAll();
-        domainLogger.trace(start, "更新标签类别", Map.of("categoryId", category.getId().getValue(), "name",
-                category.getName(), "parentId", parentId == null ? null : parentId.getValue()));
+        Map<String, Object> traceMap = new java.util.LinkedHashMap<>(3);
+        traceMap.put("categoryId", category.getId().getValue());
+        traceMap.put("name", category.getName());
+        if (parentId != null) {
+            traceMap.put("parentId", parentId.getValue());
+        }
+        domainLogger.trace(start, "更新标签类别", traceMap);
         return toResult(category);
     }
 

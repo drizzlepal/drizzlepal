@@ -42,7 +42,7 @@ public final class CommentInfraAssembler implements InfrastructureAssembler {
         }
         CommentDomainAggregate comment = new CommentDomainAggregate(dataObject.getId(), dataObject.getTargetType(),
                 dataObject.getTargetId(), dataObject.getAuthorId(), dataObject.getParentId(), dataObject.getContent());
-        comment.setLikeCount(dataObject.getLikeCount());
+        comment.restoreLikeCount(dataObject.getLikeCount());
         comment.setStatus(dataObject.getStatus());
         comment.setCreatedAt(dataObject.getCreatedAt());
         comment.setUpdatedAt(dataObject.getUpdatedAt());

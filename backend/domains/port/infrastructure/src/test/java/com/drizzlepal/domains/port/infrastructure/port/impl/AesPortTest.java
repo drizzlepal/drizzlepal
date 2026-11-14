@@ -2,6 +2,7 @@ package com.drizzlepal.domains.port.infrastructure.port.impl;
 
 import org.junit.jupiter.api.Test;
 
+import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.port.domain.exception.PortExecutionExceptionDomainException;
 import com.drizzlepal.domains.port.infrastructure.port.AesInfraPort;
 
@@ -100,6 +101,30 @@ class AesPortTest {
         Map<String, Object> input = Map.of("data", "data", "operation", "encrypt");
 
         assertThrows(PortExecutionExceptionDomainException.class, () -> port.execute(input, config));
+    }
+
+    @Test
+    void cbc_wrongIvLength_shouldThrow() {
+        AesInfraPort port = port();
+        // 8 字节 IV，CBC 要求 16 字节
+        String shortIvB64 = "aGVsbG8="; // 5 字节
+        Map<String, Object> config = Map.of("key", KEY_B64, "mode", "CBC", "iv", shortIvB64, "outputEncoding", "base64");
+        Map<String, Object> input = Map.of("data", "data", "operation", "encrypt");
+
+        TestIo.input("ivLength", "short");
+        assertThrows(PortExecutionExceptionDomainException.class, () -> port.execute(input, config));
+        TestIo.output("result", "PortExecutionExceptionDomainException");
+    }
+
+    @Test
+    void decrypt_missingIv_shouldThrow() {
+        AesInfraPort port = port();
+        Map<String, Object> config = Map.of("key", KEY_B64, "mode", "GCM", "outputEncoding", "base64");
+        Map<String, Object> input = Map.of("data", "ciphertext", "operation", "decrypt");
+
+        TestIo.input("iv", "missing");
+        assertThrows(PortExecutionExceptionDomainException.class, () -> port.execute(input, config));
+        TestIo.output("result", "PortExecutionExceptionDomainException");
     }
 
     @Test

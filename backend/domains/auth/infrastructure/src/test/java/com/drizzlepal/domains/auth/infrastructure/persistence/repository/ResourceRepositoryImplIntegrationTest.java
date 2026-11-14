@@ -42,7 +42,7 @@ class ResourceRepositoryImplIntegrationTest extends AbstractIntegrationTest {
                 ResourceTypeDomainEnum.API, "测试资源A"));
         ResourceDomainAggregate withTag = new ResourceDomainAggregate(new ResourceIdDomainValueObj(TEST_RESOURCE_ID),
                 ResourceTypeDomainEnum.API, "测试资源A");
-        withTag.setTagId("test.tag.001");
+        withTag.bindTag("test.tag.001");
         resourceRepository.save(withTag);
 
         TestIo.output("tagIdAfterSet", resourceMapper.selectById(TEST_RESOURCE_ID).getTagId());
@@ -50,7 +50,7 @@ class ResourceRepositoryImplIntegrationTest extends AbstractIntegrationTest {
 
         ResourceDomainAggregate cleared = new ResourceDomainAggregate(new ResourceIdDomainValueObj(TEST_RESOURCE_ID),
                 ResourceTypeDomainEnum.API, "测试资源A");
-        cleared.setTagId(null);
+        cleared.bindTag(null);
         resourceRepository.save(cleared);
 
         TestIo.output("tagIdAfterClear", resourceMapper.selectById(TEST_RESOURCE_ID).getTagId());

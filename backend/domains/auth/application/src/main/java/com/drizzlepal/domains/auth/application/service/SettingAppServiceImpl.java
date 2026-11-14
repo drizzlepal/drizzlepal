@@ -77,23 +77,8 @@ public class SettingAppServiceImpl implements SettingAppService {
         SettingDomainAggregate setting = settingRepository.findById(new SettingIdDomainValueObj(command.getId()))
                 .orElseThrow(() -> new SettingNotFoundExceptionDomainException(command.getId()));
 
-        if (command.getName() != null) {
-            setting.setName(command.getName());
-        }
-        if (command.getDescription() != null) {
-            setting.setDescription(command.getDescription());
-        }
-        if (command.getSettingType() != null) {
-            // settingType 不允许修改
-        }
-        if (command.getOptions() != null) {
-            setting.setOptions(command.getOptions());
-        }
-        if (command.getPlaceholder() != null) {
-            setting.setPlaceholder(command.getPlaceholder());
-        }
-        setting.setRequired(command.isRequired());
-        setting.setSort(command.getSort());
+        setting.updateInfo(command.getName(), command.getDescription(), command.getOptions(), command.getPlaceholder(),
+                command.isRequired(), command.getSort());
         setting.markUpdated(operatorId);
 
         SettingDomainAggregate saved = settingRepository.save(setting);

@@ -66,16 +66,14 @@ public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyA
     public DataPermissionPolicyAppDto create(CreateDataPermissionPolicyAppDto command, String operatorId) {
         long start = System.currentTimeMillis();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.data-permission-policies.create");
-        DataScopeTypeDomainEnum scopeType = parseScopeType(command.getScopeType());
-        validateScopeValues(scopeType, command.getScopeValues());
         DataPermissionPolicyIdDomainValueObj id = new DataPermissionPolicyIdDomainValueObj(command.getId());
         DataPermissionPolicyDomainAggregate policy = new DataPermissionPolicyDomainAggregate(id,
                 new RoleIdDomainValueObj(command.getRoleId()), new ResourceIdDomainValueObj(command.getResourceId()),
-                scopeType, command.getScopeValues());
+                parseScopeType(command.getScopeType()), command.getScopeValues());
         dataPermissionPolicyRepository.save(policy);
         permissionCachePort.evictAll();
         domainLogger.trace(start, "创建数据权限策略", Map.of("policyId", id.getValue(), "roleId", command.getRoleId(),
-                "resourceId", command.getResourceId(), "scopeType", scopeType.name()));
+                "resourceId", command.getResourceId(), "scopeType", policy.getScopeType().name()));
         return toResult(policy);
     }
 
@@ -84,16 +82,13 @@ public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyA
         long start = System.currentTimeMillis();
         authorizationService.ensureResourceGranted(operatorId, "api.admin.data-permission-policies.update");
         DataPermissionPolicyIdDomainValueObj id = new DataPermissionPolicyIdDomainValueObj(command.getId());
-        dataPermissionPolicyRepository.findById(id).orElseThrow(() -> new EntityNotFoundAppException("数据权限策略不存在"));
-        DataScopeTypeDomainEnum scopeType = parseScopeType(command.getScopeType());
-        validateScopeValues(scopeType, command.getScopeValues());
-        DataPermissionPolicyDomainAggregate policy = new DataPermissionPolicyDomainAggregate(id,
-                new RoleIdDomainValueObj(command.getRoleId()), new ResourceIdDomainValueObj(command.getResourceId()),
-                scopeType, command.getScopeValues());
+        DataPermissionPolicyDomainAggregate policy = dataPermissionPolicyRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundAppException("数据权限策略不存在"));
+        policy.updateScope(parseScopeType(command.getScopeType()), command.getScopeValues());
         dataPermissionPolicyRepository.save(policy);
         permissionCachePort.evictAll();
         domainLogger.trace(start, "更新数据权限策略", Map.of("policyId", id.getValue(), "roleId", command.getRoleId(),
-                "resourceId", command.getResourceId(), "scopeType", scopeType.name()));
+                "resourceId", command.getResourceId(), "scopeType", policy.getScopeType().name()));
         return toResult(policy);
     }
 
@@ -140,13 +135,11 @@ public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyA
             if (createCommand.getId() != null && !seenIds.add(createCommand.getId())) {
                 throw new InvalidDataScopeExceptionDomainException("导入清单中存在重复策略 ID: " + createCommand.getId());
             }
-            DataScopeTypeDomainEnum scopeType = parseScopeType(createCommand.getScopeType());
-            validateScopeValues(scopeType, createCommand.getScopeValues());
             DataPermissionPolicyIdDomainValueObj id = new DataPermissionPolicyIdDomainValueObj(createCommand.getId());
             policies.add(
                     new DataPermissionPolicyDomainAggregate(id, new RoleIdDomainValueObj(createCommand.getRoleId()),
-                            new ResourceIdDomainValueObj(createCommand.getResourceId()), scopeType,
-                            createCommand.getScopeValues()));
+                            new ResourceIdDomainValueObj(createCommand.getResourceId()),
+                            parseScopeType(createCommand.getScopeType()), createCommand.getScopeValues()));
         }
         List<DataPermissionPolicyDomainAggregate> saved = dataPermissionPolicyRepository.saveAll(policies);
         permissionCachePort.evictAll();
@@ -169,17 +162,6 @@ public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyA
             return DataScopeTypeDomainEnum.valueOf(scopeType);
         } catch (IllegalArgumentException | NullPointerException e) {
             throw new InvalidDataScopeExceptionDomainException("不支持的数据权限策略类型: " + scopeType);
-        }
-    }
-
-    private static void validateScopeValues(DataScopeTypeDomainEnum scopeType, List<String> scopeValues) {
-        List<String> normalized = scopeValues == null ? List.of()
-                : scopeValues.stream().filter(value -> value != null && !value.isBlank()).toList();
-        if (scopeType.requiresScopeValues() && normalized.isEmpty()) {
-            throw new InvalidDataScopeExceptionDomainException("策略类型 " + scopeType.name() + " 必须配置非空的 scopeValues");
-        }
-        if (!scopeType.requiresScopeValues() && !normalized.isEmpty()) {
-            throw new InvalidDataScopeExceptionDomainException("策略类型 " + scopeType.name() + " 不允许配置 scopeValues");
         }
     }
 

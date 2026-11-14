@@ -96,7 +96,7 @@ public class ProviderAppServiceImpl implements ProviderAppService {
         // In a real implementation, we would add search capability to the repository
         List<ProviderAppDto> allResults = providerRepository.findAll().stream().map(this::toResult).toList();
 
-        int start = pageable.getPage() * pageable.getSize();
+        int start = (pageable.getPage() - 1) * pageable.getSize();
         int end = Math.min(start + pageable.getSize(), allResults.size());
         List<ProviderAppDto> pageResults = allResults.subList(start, end);
 

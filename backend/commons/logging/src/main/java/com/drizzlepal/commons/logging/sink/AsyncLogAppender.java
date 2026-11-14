@@ -334,7 +334,6 @@ public class AsyncLogAppender extends AppenderBase<ILoggingEvent> {
         }
         Set<String> routed = markerStrategyRoutes.get(marker.getName());
         if (routed != null) {
-            routed.add(strategy);
             return routed;
         }
         Iterator<Marker> references = marker.iterator();

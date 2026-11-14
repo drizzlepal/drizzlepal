@@ -2,12 +2,14 @@ package com.drizzlepal.domains.port.infrastructure.port.impl;
 
 import org.junit.jupiter.api.Test;
 
+import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.port.domain.exception.PortExecutionExceptionDomainException;
 import com.drizzlepal.domains.port.infrastructure.port.EncodingInfraPort;
 
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /** {@link EncodingInfraPort} 单元测试：Base64/Hex/URL/Plain 编解码互转。 */
@@ -87,6 +89,28 @@ class EncodingPortTest {
 
         assertThrows(PortExecutionExceptionDomainException.class,
                 () -> port.execute(Map.of("data", "x", "operation", "encode"), config));
+    }
+
+    @Test
+    void invalidOutputEncoding_shouldThrow() {
+        EncodingInfraPort port = port();
+        Map<String, Object> config = Map.of("inputEncoding", "plain", "outputEncoding", "unknown");
+
+        TestIo.input("outputEncoding", "unknown");
+        assertThrows(PortExecutionExceptionDomainException.class,
+                () -> port.execute(Map.of("data", "x", "operation", "encode"), config));
+        TestIo.output("result", "PortExecutionExceptionDomainException");
+    }
+
+    @Test
+    void urlWithGbkCharset_encodeDecode() {
+        EncodingInfraPort port = port();
+        Map<String, Object> config = Map.of("inputEncoding", "plain", "outputEncoding", "url", "charset", "GBK");
+        Map<String, Object> result = port.execute(Map.of("data", "中文测试", "operation", "encode"), config);
+
+        TestIo.input("data", "中文测试");
+        TestIo.output("encoded", result.get("data"));
+        assertNotNull(result.get("data"));
     }
 
     @Test

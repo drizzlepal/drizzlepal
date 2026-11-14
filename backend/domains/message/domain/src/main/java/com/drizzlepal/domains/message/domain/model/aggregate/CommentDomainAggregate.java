@@ -128,14 +128,48 @@ public class CommentDomainAggregate extends AbstractAuditableAggregate {
         this.content = content;
     }
 
+    /**
+     * 更新评论内容（内容不能为空）。
+     *
+     * @param newContent
+     *        新评论内容
+     */
+    public void updateContent(String newContent) {
+        if (newContent == null || newContent.isBlank()) {
+            throw new IllegalArgumentException("评论内容不能为空");
+        }
+        this.content = newContent;
+    }
+
     /** 获取点赞数。 */
     public Integer getLikeCount() {
         return likeCount;
     }
 
-    /** 设置点赞数。 */
-    public void setLikeCount(Integer likeCount) {
-        this.likeCount = likeCount;
+    /**
+     * 点赞（赞数 +1）。
+     */
+    public void like() {
+        this.likeCount = (this.likeCount == null ? 0 : this.likeCount) + 1;
+    }
+
+    /**
+     * 取消点赞（赞数 -1，最低为 0）。
+     */
+    public void unlike() {
+        if (this.likeCount != null && this.likeCount > 0) {
+            this.likeCount = this.likeCount - 1;
+        }
+    }
+
+    /**
+     * 恢复点赞数（持久化回填用）。
+     *
+     * @param likeCount
+     *        点赞数
+     */
+    public void restoreLikeCount(Integer likeCount) {
+        this.likeCount = likeCount == null ? 0 : likeCount;
     }
 
     /** 获取评论状态。 */
@@ -146,6 +180,27 @@ public class CommentDomainAggregate extends AbstractAuditableAggregate {
     /** 设置评论状态。 */
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    /**
+     * 发布评论（状态置为 PUBLISHED）。
+     */
+    public void publish() {
+        this.status = "PUBLISHED";
+    }
+
+    /**
+     * 隐藏评论（状态置为 HIDDEN）。
+     */
+    public void hide() {
+        this.status = "HIDDEN";
+    }
+
+    /**
+     * 恢复评论（状态置为 NORMAL）。
+     */
+    public void restore() {
+        this.status = "NORMAL";
     }
 
     /**

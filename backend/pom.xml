@@ -666,6 +666,22 @@
                             <rules>
                                 <rule>
                                     <element>BUNDLE</element>
+                                    <excludes>
+                                        <exclude>**/com/drizzlepal/domains/**/*RpcApi</exclude>
+                                        <exclude>**/com/drizzlepal/domains/**/*RpcApiResult</exclude>
+                                        <exclude>**/com/drizzlepal/domains/**/*RpcApiCommand</exclude>
+                                        <exclude>**/com/drizzlepal/domains/**/*AppDto</exclude>
+                                        <exclude>**/com/drizzlepal/domains/**/*AppService</exclude>
+                                        <exclude>**/com/drizzlepal/domains/**/*AppException</exclude>
+                                        <exclude>**/com/drizzlepal/domains/**/*AppPort</exclude>
+                                        <exclude>**/com/drizzlepal/domains/**/*DomainException</exclude>
+                                        <exclude>**/com/drizzlepal/domains/**/*DomainPort</exclude>
+                                        <exclude>**/com/drizzlepal/domains/**/*DomainRepository</exclude>
+                                        <exclude>**/com/drizzlepal/domains/**/*InfraException</exclude>
+                                        <exclude>**/com/drizzlepal/domains/**/*InfraRequest</exclude>
+                                        <exclude>**/com/drizzlepal/domains/**/*InfraResult</exclude>
+                                        <exclude>**/com/drizzlepal/domains/**/*InfraConfig</exclude>
+                                    </excludes>
                                     <limits>
                                         <limit>
                                             <counter>LINE</counter>

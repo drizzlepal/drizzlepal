@@ -88,10 +88,8 @@ public class ResumeAppServiceImpl implements ResumeAppService {
     public ResumeAppDto update(UpdateResumeAppDto command, String ownerId) {
         long start = System.currentTimeMillis();
         ResumeDomainAggregate resume = requireOwnedResume(command.getId(), ownerId);
-        resume.setName(command.getName());
-        resume.setTargetPosition(command.getTargetPosition());
-        resume.setTemplateId(command.getTemplateId());
-        resume.setProfileJson(command.getProfile());
+        resume.updateInfo(command.getName(), command.getTargetPosition(), command.getTemplateId(),
+                command.getProfile());
         if (command.getStatus() != null) {
             resume.setStatus(command.getStatus());
         }
@@ -127,7 +125,7 @@ public class ResumeAppServiceImpl implements ResumeAppService {
     public void replaceSkills(String resumeId, List<String> skillIds, String ownerId) {
         long start = System.currentTimeMillis();
         ResumeDomainAggregate resume = requireOwnedResume(resumeId, ownerId);
-        resume.setSkillIds(skillIds);
+        resume.replaceSkills(skillIds);
         List<String> normalized = resume.getSkillIds();
         requireSkillsExist(normalized);
         resumeRepository.replaceSkills(resumeId, normalized);
@@ -138,7 +136,7 @@ public class ResumeAppServiceImpl implements ResumeAppService {
     public void replaceProjects(String resumeId, List<String> projectIds, String ownerId) {
         long start = System.currentTimeMillis();
         ResumeDomainAggregate resume = requireOwnedResume(resumeId, ownerId);
-        resume.setProjectIds(projectIds);
+        resume.replaceProjects(projectIds);
         List<String> normalized = resume.getProjectIds();
         requireProjectsExist(normalized);
         resumeRepository.replaceProjects(resumeId, normalized);
@@ -148,9 +146,7 @@ public class ResumeAppServiceImpl implements ResumeAppService {
     private ResumeDomainAggregate requireOwnedResume(String id, String ownerId) {
         ResumeDomainAggregate resume = resumeRepository.findById(new ResumeIdDomainValueObj(id))
                 .orElseThrow(() -> new ResumeNotFoundExceptionDomainException(id));
-        if (!resume.getOwnerId().equals(ownerId)) {
-            throw new ResumeNotBelongToUserExceptionDomainException(id);
-        }
+        resume.assertOwnedBy(ownerId);
         return resume;
     }
 

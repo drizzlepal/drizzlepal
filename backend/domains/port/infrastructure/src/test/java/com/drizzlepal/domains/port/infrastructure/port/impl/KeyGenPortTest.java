@@ -2,6 +2,7 @@ package com.drizzlepal.domains.port.infrastructure.port.impl;
 
 import org.junit.jupiter.api.Test;
 
+import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.port.domain.exception.PortExecutionExceptionDomainException;
 import com.drizzlepal.domains.port.infrastructure.port.KeyGenInfraPort;
 
@@ -92,6 +93,71 @@ class KeyGenPortTest {
 
         assertThrows(PortExecutionExceptionDomainException.class,
                 () -> port.execute(Map.of("operation", "generateKey"), config));
+    }
+
+    @Test
+    void generateDesedeKey() {
+        KeyGenInfraPort port = port();
+        Map<String, Object> config = Map.of("algorithm", "DESEDE", "keySize", 168, "encoding", "base64");
+        Map<String, Object> result = port.execute(Map.of("operation", "generateKey"), config);
+
+        String key = (String) result.get("key");
+        assertNotNull(key);
+        assertTrue(key.length() > 0);
+    }
+
+    @Test
+    void generateHmacSha256Key() {
+        KeyGenInfraPort port = port();
+        Map<String, Object> config = Map.of("algorithm", "HmacSHA256", "keySize", 256, "encoding", "base64");
+        Map<String, Object> result = port.execute(Map.of("operation", "generateKey"), config);
+
+        String key = (String) result.get("key");
+        assertNotNull(key);
+    }
+
+    @Test
+    void invalidDesedeKeySize_shouldThrow() {
+        KeyGenInfraPort port = port();
+        Map<String, Object> config = Map.of("algorithm", "DESEDE", "keySize", 128);
+
+        TestIo.input("keySize", "128");
+        assertThrows(PortExecutionExceptionDomainException.class,
+                () -> port.execute(Map.of("operation", "generateKey"), config));
+        TestIo.output("result", "PortExecutionExceptionDomainException");
+    }
+
+    @Test
+    void invalidHmacKeySize_shouldThrow() {
+        KeyGenInfraPort port = port();
+        Map<String, Object> config = Map.of("algorithm", "HmacSHA256", "keySize", 128);
+
+        TestIo.input("keySize", "128");
+        assertThrows(PortExecutionExceptionDomainException.class,
+                () -> port.execute(Map.of("operation", "generateKey"), config));
+        TestIo.output("result", "PortExecutionExceptionDomainException");
+    }
+
+    @Test
+    void invalidRsaKeySize_shouldThrow() {
+        KeyGenInfraPort port = port();
+        Map<String, Object> config = Map.of("algorithm", "RSA", "keySize", 512);
+
+        TestIo.input("keySize", "512");
+        assertThrows(PortExecutionExceptionDomainException.class,
+                () -> port.execute(Map.of("operation", "generateKeyPair"), config));
+        TestIo.output("result", "PortExecutionExceptionDomainException");
+    }
+
+    @Test
+    void invalidEcCurve_shouldThrow() {
+        KeyGenInfraPort port = port();
+        Map<String, Object> config = Map.of("algorithm", "EC", "curve", "invalid");
+
+        TestIo.input("curve", "invalid");
+        assertThrows(PortExecutionExceptionDomainException.class,
+                () -> port.execute(Map.of("operation", "generateKeyPair"), config));
+        TestIo.output("result", "PortExecutionExceptionDomainException");
     }
 
     @Test

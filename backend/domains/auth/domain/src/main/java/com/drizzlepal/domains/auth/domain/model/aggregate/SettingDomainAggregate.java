@@ -168,4 +168,33 @@ public class SettingDomainAggregate extends AbstractAuditableAggregate {
         this.tagIds = tagIds != null ? List.copyOf(tagIds) : List.of();
     }
 
+    /**
+     * 更新设置项的基本信息（不含类型，类型不可变更）。
+     *
+     * @param name
+     *        设置项名称
+     * @param description
+     *        设置项描述
+     * @param options
+     *        SELECT 类型选项列表（JSON 格式）
+     * @param placeholder
+     *        占位提示文本
+     * @param required
+     *        是否必填
+     * @param sort
+     *        排序值
+     */
+    public void updateInfo(String name, String description, String options, String placeholder, boolean required,
+            int sort) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("设置项名称不能为空");
+        }
+        this.name = name;
+        this.description = description;
+        this.options = options;
+        this.placeholder = placeholder;
+        this.required = required;
+        this.sort = sort;
+    }
+
 }

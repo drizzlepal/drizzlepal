@@ -115,7 +115,7 @@ class ResourceAdminServiceImplTest {
     void updateClearsTag() {
         ResourceDomainAggregate existed = new ResourceDomainAggregate(new ResourceIdDomainValueObj("api.demo.page"),
                 ResourceTypeDomainEnum.API, "演示页面");
-        existed.setTagId("tag-1");
+        existed.bindTag("tag-1");
         when(resourceRepository.findById(new ResourceIdDomainValueObj("api.demo.page")))
                 .thenReturn(Optional.of(existed));
         when(resourceRepository.save(any(ResourceDomainAggregate.class)))

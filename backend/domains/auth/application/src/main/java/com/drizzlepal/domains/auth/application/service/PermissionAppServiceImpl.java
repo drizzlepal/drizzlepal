@@ -85,6 +85,8 @@ public class PermissionAppServiceImpl implements PermissionAppService {
         Set<ResourceIdDomainValueObj> resourceIds = mapResourceIds(command.getResourceIds());
         PermissionDomainAggregate permission = new PermissionDomainAggregate(id, command.getName(), resourceIds);
         permission.setBuiltIn(builtIn);
+        permission.rename(command.getName());
+        permission.replaceResources(resourceIds);
         permissionRepository.save(permission);
         permissionCachePort.evictAll();
         domainLogger.trace(start, "更新权限", Map.of("permissionId", id.getValue(), "name", command.getName()));
@@ -122,10 +124,7 @@ public class PermissionAppServiceImpl implements PermissionAppService {
         PermissionIdDomainValueObj permissionId = new PermissionIdDomainValueObj(id);
         PermissionDomainAggregate permission = permissionRepository.findById(permissionId)
                 .orElseThrow(() -> new EntityNotFoundAppException("权限不存在"));
-        if (permission.isBuiltIn()
-                && !authorizationService.isResourceGranted(operatorId, "button.admin.builtin.delete")) {
-            throw new BuiltInEntityProtectedExceptionDomainException("权限", id);
-        }
+        permission.assertDeletable(authorizationService.isResourceGranted(operatorId, "button.admin.builtin.delete"));
         permissionRepository.deleteById(permissionId);
         permissionCachePort.evictAll();
         domainLogger.trace(start, "删除权限", Map.of("permissionId", permissionId.getValue()));
