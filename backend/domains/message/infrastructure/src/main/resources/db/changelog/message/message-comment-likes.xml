@@ -46,4 +46,14 @@
 
     </changeSet>
 
+    <!-- 为已存在数据库补充 comment_likes.updated_at 列（BaseDO 要求） -->
+    <changeSet id="message-0003-comment-likes-updated-at" author="codex">
+        <addColumn schemaName="message" tableName="comment_likes">
+            <column name="updated_at" type="timestamp"/>
+        </addColumn>
+        <sql dbms="postgresql">
+            COMMENT ON COLUMN message.comment_likes.updated_at IS '更新时间';
+        </sql>
+    </changeSet>
+
 </databaseChangeLog>
