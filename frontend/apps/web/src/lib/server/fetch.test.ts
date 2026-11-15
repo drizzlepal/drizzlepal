@@ -1,19 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { redirectError, redirectMock, getAccessTokenMock } = vi.hoisted(() => {
-  const redirectError = new Error("NEXT_REDIRECT");
-
-  return {
-    redirectError,
-    redirectMock: vi.fn(() => {
-      throw redirectError;
-    }),
-    getAccessTokenMock: vi.fn(),
-  };
-});
-
-vi.mock("next/navigation", () => ({
-  redirect: redirectMock,
+const { getAccessTokenMock } = vi.hoisted(() => ({
+  getAccessTokenMock: vi.fn(),
 }));
 
 vi.mock("next/headers", () => ({
@@ -41,7 +29,6 @@ describe("serverFetch", () => {
   beforeEach(() => {
     getAccessTokenMock.mockReset();
     getAccessTokenMock.mockResolvedValue("access-token");
-    redirectMock.mockClear();
   });
 
   afterEach(() => {
@@ -88,14 +75,16 @@ describe("serverFetch", () => {
     expect(options.headers["Content-Type"]).toBeUndefined();
   });
 
-  it("redirects to login when auth is expired and allowUnauthorized is false", async () => {
+  it("throws ApiError instead of redirecting when auth is expired", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       jsonResponse({ message: "当前用户不存在或访问令牌无效" }, { ok: false, status: 403 }),
     );
     vi.stubGlobal("fetch", fetchMock);
 
-    await expect(serverFetch("/api/contents")).rejects.toBe(redirectError);
-    expect(redirectMock).toHaveBeenCalledWith("/login?reason=expired");
+    await expect(serverFetch("/api/contents")).rejects.toMatchObject({
+      message: "当前用户不存在或访问令牌无效",
+      status: 403,
+    });
   });
 
   it("throws ApiError instead of redirecting when allowUnauthorized is enabled", async () => {
@@ -110,6 +99,5 @@ describe("serverFetch", () => {
       message: "当前用户不存在或访问令牌无效",
       status: 401,
     });
-    expect(redirectMock).not.toHaveBeenCalled();
   });
 });

@@ -1,7 +1,6 @@
 // Server-side fetch helper: reads the httpOnly access token from cookies and
 // calls the backend gateway directly (mirrors next.config.mjs rewrites).
 
-import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { getAccessToken } from "./session";
 import { ApiError } from "@workspace/commons/errors";
@@ -114,9 +113,8 @@ export async function serverFetch<T>(
         const traceId = (data as { traceId?: string } | null)?.traceId;
         const baseMessage = message || `请求失败 (${response.status})`;
         const detail = traceId ? `${baseMessage} [traceId: ${traceId}]` : baseMessage;
-        if (!allowUnauthorized && isAuthExpired(response.status, message)) {
-          redirect("/login?reason=expired");
-        }
+        // 认证过期时直接抛出 ApiError，由客户端组件通过 isAuthError() 识别并 router.push 到登录页；
+        // 不在此处使用 redirect，避免被上层 try/catch 吞掉导致导航失效。
         throw new ApiError(detail, response.status);
       }
 
@@ -126,9 +124,6 @@ export async function serverFetch<T>(
           const traceId = body.traceId;
           const baseMessage = body.message || "请求失败";
           const detail = traceId ? `${baseMessage} [traceId: ${traceId}]` : baseMessage;
-          if (!allowUnauthorized && isAuthExpired(response.status, body.message)) {
-            redirect("/login?reason=expired");
-          }
           throw new ApiError(detail);
         }
         if ("data" in body) return body.data as T;
