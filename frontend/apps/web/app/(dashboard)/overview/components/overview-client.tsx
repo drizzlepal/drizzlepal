@@ -10,15 +10,15 @@ import type {
 } from "@workspace/domains-audit/infrastructure";
 import type { OperationLog, RuntimeLog } from "@workspace/domains-audit/domain";
 
-import {
-  DashboardHeader,
-  type Period,
-  type AutoRefreshInterval,
-} from "./dashboard-header";
+import { ConsoleTopBar } from "./console-top-bar";
 import { KpiStrip, buildKpis } from "./kpi-strip";
-import { GeoDistribution } from "./geo-distribution";
-import { RightColumn } from "./right-column";
-import { BottomRow } from "./bottom-row";
+import { GeoChart } from "./geo-chart";
+import { LoginHealth } from "./login-health";
+import { RuntimeHealth } from "./runtime-health";
+import { StreamTerminal } from "./stream-terminal";
+import { HourlyRow } from "./hourly-row";
+import { ThroughputRow } from "./throughput-row";
+import { TopModulesRow } from "./top-modules-row";
 
 type StreamOrigin = "OP" | "RUN";
 
@@ -68,11 +68,14 @@ export function OverviewClient({
   const router = useRouter();
   const pathname = usePathname();
 
-  const [period, setPeriod] = React.useState<Period>(initialPeriod as Period);
+  const [period, setPeriod] = React.useState<"1d" | "7d" | "30d">(
+    initialPeriod as "1d" | "7d" | "30d",
+  );
   const [provinceFilter, setProvinceFilter] = React.useState("all");
   const [refreshing, setRefreshing] = React.useState(false);
-  const [autoRefreshInterval, setAutoRefreshInterval] =
-    React.useState<AutoRefreshInterval>("5s");
+  const [autoRefreshInterval, setAutoRefreshInterval] = React.useState<
+    "off" | "5s" | "10s" | "30s"
+  >("5s");
   const [isFullscreen, setIsFullscreen] = React.useState(false);
 
   React.useEffect(() => {
@@ -128,14 +131,14 @@ export function OverviewClient({
     }
   };
 
-  const updatePeriod = (next: Period) => {
+  const updatePeriod = (next: "1d" | "7d" | "30d") => {
     setPeriod(next);
     startTransition(() => {
       router.replace(`${pathname}?period=${next}`, { scroll: false });
     });
   };
 
-  const onIntervalChange = (next: AutoRefreshInterval) => {
+  const onIntervalChange = (next: "off" | "5s" | "10s" | "30s") => {
     setAutoRefreshInterval(next);
   };
 
@@ -258,7 +261,15 @@ export function OverviewClient({
   }, [operations]);
   const maxModuleCount = topModules[0]?.count ?? 0;
 
-  const kpis = buildKpis(initialStats);
+  const kpis = buildKpis(initialStats, regionTotals);
+
+  const levelStats = React.useMemo(() => {
+    const map = new Map<string, number>();
+    runtimeLogs.forEach((r) => {
+      map.set(r.level, (map.get(r.level) ?? 0) + 1);
+    });
+    return map;
+  }, [runtimeLogs]);
 
   return (
     <div
@@ -267,7 +278,7 @@ export function OverviewClient({
       style={{ gridTemplateRows: "auto auto 1fr auto" }}
     >
       {/* 控制台顶栏 */}
-      <DashboardHeader
+      <ConsoleTopBar
         period={period}
         onPeriodChange={updatePeriod}
         refreshing={refreshing}
@@ -279,19 +290,16 @@ export function OverviewClient({
       />
 
       {/* KPI 遥测带 */}
-      <KpiStrip kpis={kpis} regionTotals={regionTotals} />
+      <KpiStrip kpis={kpis} />
 
       {/* 主内容区域 */}
       <div
         className="grid h-full max-h-full min-h-0 gap-3"
-        style={{ gridTemplateRows: "1fr auto" }}
+        style={{ gridTemplateRows: "1fr" }}
       >
-        <div
-          className="grid min-h-0 grid-cols-1 gap-3 xl:grid-cols-12"
-          style={{ gridTemplateRows: "1fr" }}
-        >
-          {/* 左 8：地域分布 */}
-          <GeoDistribution
+        <div className="grid min-h-0 grid-cols-1 gap-3 xl:grid-cols-12">
+          {/* 左侧：地域分布 */}
+          <GeoChart
             topProvinces={topProvinces}
             regionTotals={regionTotals}
             maxProvinceCount={maxProvinceCount}
@@ -300,37 +308,45 @@ export function OverviewClient({
             setProvinceFilter={setProvinceFilter}
           />
 
-          {/* 右 4：登录健康 + 运行健康 + 实时事件流 */}
-          <RightColumn
-            auditSuccessRate={auditSuccessRate}
-            regionTotals={{
-              provinces: regionTotals.provinces,
-              cities: regionTotals.cities,
-            }}
-            avgCostMs={avgCostMs}
-            errorCount={regionTotals.errorCount}
-            runtimeTotal={runtimeLogs.length}
-            levelStats={React.useMemo(() => {
-              const map = new Map<string, number>();
-              runtimeLogs.forEach((r) => {
-                map.set(r.level, (map.get(r.level) ?? 0) + 1);
-              });
-              return map;
-            }, [runtimeLogs])}
-            runtimeLogs={runtimeLogs}
-            stream={stream}
-          />
+          {/* 右侧：登录健康 + 运行健康 + 实时事件流 */}
+          <div
+            className="grid min-h-0 gap-3 xl:col-span-4"
+            style={{ gridTemplateRows: "auto auto 1fr" }}
+          >
+            <LoginHealth
+              percentage={auditSuccessRate}
+              provinces={regionTotals.provinces}
+              cities={regionTotals.cities}
+              avgCostMs={avgCostMs}
+              errorCount={regionTotals.errorCount}
+            />
+            <RuntimeHealth
+              runtimeTotal={runtimeLogs.length}
+              levelStats={levelStats}
+              runtimeLogs={runtimeLogs}
+            />
+            <StreamTerminal stream={stream} />
+          </div>
         </div>
 
         {/* 底遥测行 */}
-        <BottomRow
-          hourly={hourly}
-          maxHourly={maxHourly}
-          operations={operations}
-          rps={rps}
-          topModules={topModules}
-          maxModuleCount={maxModuleCount}
-        />
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
+          <HourlyRow
+            counts={hourly.counts}
+            anchorHour={hourly.anchorHour}
+            max={maxHourly}
+          />
+          <ThroughputRow
+            operations={operations}
+            rps={rps}
+            counts={hourly.counts}
+            anchorHour={hourly.anchorHour}
+          />
+          <TopModulesRow
+            topModules={topModules}
+            maxModuleCount={maxModuleCount}
+          />
+        </div>
       </div>
     </div>
   );
