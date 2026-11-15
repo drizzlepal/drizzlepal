@@ -31,7 +31,8 @@
             <column name="user_id"/>
         </createIndex>
         <createIndex tableName="comment_likes" indexName="idx_comment_likes_comment_user">
-            <column name="comment_id, user_id"/>
+            <column name="comment_id"/>
+            <column name="user_id"/>
         </createIndex>
         <sql dbms="postgresql">
             COMMENT ON COLUMN comment_likes.comment_id IS '评论 ID';

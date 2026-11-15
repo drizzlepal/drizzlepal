@@ -31,7 +31,8 @@
             <column name="user_id"/>
         </createIndex>
         <createIndex tableName="notification_prefs" indexName="idx_notification_prefs_user_type">
-            <column name="user_id, pref_type"/>
+            <column name="user_id"/>
+            <column name="pref_type"/>
         </createIndex>
         <sql dbms="postgresql">
             COMMENT ON COLUMN notification_prefs.user_id IS '用户 ID';
