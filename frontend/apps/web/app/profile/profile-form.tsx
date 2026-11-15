@@ -39,6 +39,7 @@ export function ProfileForm({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!profile) return;
     setSaving(true);
     try {
       const updated = await updateProfile({
@@ -115,7 +116,7 @@ export function ProfileForm({
             />
           </div>
           <div>
-            <Button type="submit" disabled={saving || !profile}>
+            <Button type="submit" disabled={saving}>
               {saving ? (
                 <>
                   <Loader2 className="size-4 animate-spin" />
