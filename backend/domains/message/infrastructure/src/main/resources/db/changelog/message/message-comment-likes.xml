@@ -23,6 +23,10 @@
             <column name="deleted" type="boolean" defaultValueBoolean="false">
                 <constraints nullable="false"/>
             </column>
+            <column name="created_by" type="varchar(64)"/>
+            <column name="updated_by" type="varchar(64)"/>
+            <column name="deleted_by" type="varchar(64)"/>
+            <column name="deleted_at" type="timestamp"/>
         </createTable>
         <createIndex schemaName="message" tableName="comment_likes" indexName="idx_comment_likes_comment_id">
             <column name="comment_id"/>

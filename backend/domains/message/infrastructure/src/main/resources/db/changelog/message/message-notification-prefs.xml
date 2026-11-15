@@ -20,12 +20,19 @@
             <column name="enabled" type="boolean" defaultValueBoolean="true">
                 <constraints nullable="false"/>
             </column>
+            <column name="deleted" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
             <column name="created_at" type="timestamp">
                 <constraints nullable="false"/>
             </column>
             <column name="updated_at" type="timestamp">
                 <constraints nullable="false"/>
             </column>
+            <column name="created_by" type="varchar(64)"/>
+            <column name="updated_by" type="varchar(64)"/>
+            <column name="deleted_by" type="varchar(64)"/>
+            <column name="deleted_at" type="timestamp"/>
         </createTable>
         <createIndex schemaName="message" tableName="notification_prefs" indexName="idx_notification_prefs_user_id">
             <column name="user_id"/>
