@@ -343,14 +343,14 @@ export function OverviewClient({
 
         {/* 底遥测行 */}
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
-          <div className="lg:col-span-6">
+          <div className="grid lg:col-span-6">
             <HourlyRow
               counts={hourly.counts}
               anchorHour={hourly.anchorHour}
               max={maxHourly}
             />
           </div>
-          <div className="lg:col-span-2">
+          <div className="grid lg:col-span-2">
             <ThroughputRow
               operations={operations}
               rps={rps}
@@ -358,7 +358,7 @@ export function OverviewClient({
               anchorHour={hourly.anchorHour}
             />
           </div>
-          <div className="lg:col-span-4">
+          <div className="grid lg:col-span-4">
             <TopModulesRow
               topModules={topModules}
               maxModuleCount={maxModuleCount}
