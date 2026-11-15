@@ -464,7 +464,7 @@ export function OverviewClient({
             </div>
 
             {/* 城市/省明细表 */}
-            <div className="tel-inset overflow-x-auto rounded-sm">
+            <div className="tel-inset overflow-x-auto overflow-y-auto rounded-sm min-h-0 flex-1">
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-tel-border">
