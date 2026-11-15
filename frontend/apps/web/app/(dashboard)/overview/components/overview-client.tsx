@@ -286,7 +286,10 @@ export function OverviewClient({
         className="grid h-full max-h-full min-h-0 gap-3"
         style={{ gridTemplateRows: "1fr auto" }}
       >
-        <div className="grid min-h-0 grid-cols-1 gap-3 xl:grid-cols-12">
+        <div
+          className="grid min-h-0 grid-cols-1 gap-3 xl:grid-cols-12"
+          style={{ gridTemplateRows: "1fr" }}
+        >
           {/* 左 8：地域分布 */}
           <GeoDistribution
             topProvinces={topProvinces}
