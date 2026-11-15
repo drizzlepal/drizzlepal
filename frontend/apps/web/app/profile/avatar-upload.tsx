@@ -8,6 +8,7 @@ import { getErrorMessage } from "@workspace/commons/errors";
 import { toast } from "@workspace/ui/lib/sonner";
 import { uploadAvatar, type ProfileDTO } from "@/lib/profile-api";
 import { handleAuthError } from "./profile-page-client";
+import { PixelAvatar } from "@/components/pixel-avatar";
 
 /** 头像尺寸上限（与后端一致）。 */
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
@@ -27,7 +28,6 @@ export function AvatarUpload({
   const [previewUrl, setPreviewUrl] = React.useState<string | null>(null);
 
   const avatarUrl = previewUrl ?? profile?.avatarUrl ?? null;
-  const initial = (profile?.nickname || profile?.username || "?").slice(0, 1).toUpperCase();
 
   const handleFile = async (file: File) => {
     if (!ACCEPTED_TYPES.includes(file.type)) {
@@ -77,9 +77,11 @@ export function AvatarUpload({
           // eslint-disable-next-line @next/next/no-img-element -- 头像 URL 来自本站对象存储
           <img src={avatarUrl} alt="头像" className="size-full object-cover" />
         ) : (
-          <span className="flex size-full items-center justify-center text-2xl font-medium text-muted-foreground">
-            {initial}
-          </span>
+          <PixelAvatar
+            seed={profile?.nickname || profile?.username || "default"}
+            size={20}
+            className="size-full"
+          />
         )}
       </button>
       <input
