@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 
 import "@workspace/ui/globals.css";
 import {
@@ -85,14 +85,23 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const fontSans = Geist({
-  subsets: ["latin"],
+// 字体自托管（SIL OFL 1.1，Geist 官方 latin 子集 woff2）：
+// 构建环境通常无外网，next/font/google 会在 build 阶段请求 fonts.googleapis.com 失败，
+// 因此改用 next/font/local + 仓库内字体文件；CJK 由 --dp-font-family 的 PingFang/雅黑 兜底。
+const fontSans = localFont({
+  src: "./fonts/geist-latin.woff2",
   variable: "--font-sans",
+  weight: "100 900",
+  display: "swap",
+  fallback: ["system-ui", "PingFang SC", "Microsoft YaHei", "sans-serif"],
 });
 
-const fontMono = Geist_Mono({
-  subsets: ["latin"],
+const fontMono = localFont({
+  src: "./fonts/geist-mono-latin.woff2",
   variable: "--font-mono",
+  weight: "100 900",
+  display: "swap",
+  fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
 });
 
 export default async function RootLayout({
