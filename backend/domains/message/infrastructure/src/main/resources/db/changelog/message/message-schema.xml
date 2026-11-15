@@ -73,7 +73,7 @@
             <column name="like_count" type="integer" defaultValueNumeric="0">
                 <constraints nullable="false"/>
             </column>
-            <column name="status" type="varchar(16) defaultValue='NORMAL'">
+            <column name="status" type="varchar(16)" defaultValue="NORMAL">
                 <constraints nullable="false"/>
             </column>
             <column name="deleted" type="boolean" defaultValueBoolean="false">
