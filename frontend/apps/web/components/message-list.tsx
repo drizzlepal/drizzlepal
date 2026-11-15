@@ -1,10 +1,21 @@
 "use client";
 
+import { Mail } from "lucide-react";
 import { useRouter, usePathname } from "next/navigation";
 import * as React from "react";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { Pagination } from "@workspace/ui/components/pagination";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@workspace/ui/components/table";
+import { TableRowAction } from "@workspace/ui/components/table-row-action";
+import { DataTableState } from "@workspace/business-ui/components/data-table-state";
 import { toast } from "@workspace/ui/lib/sonner";
 import { cn } from "@workspace/ui/lib/utils";
 import { isAuthError } from "@workspace/commons/errors";
@@ -129,7 +140,8 @@ export function MessageList({
   };
 
   return (
-    <div className="message-list flex flex-col gap-4">
+    <div className="message-list flex h-full min-h-0 flex-col gap-4">
+      {/* 顶部：标题 + 标全部已读 */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold text-foreground">站内消息</h2>
@@ -149,6 +161,7 @@ export function MessageList({
         </div>
       </div>
 
+      {/* 标签页筛选 */}
       <div className="flex gap-1 border-b border-border pb-1">
         {(["all", "unread", "read"] as const).map((value) => {
           const label =
@@ -182,75 +195,10 @@ export function MessageList({
         })}
       </div>
 
-      <div className="flex flex-col gap-2">
-        {filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-8 text-center text-muted-foreground">
-            {tab === "unread" ? (
-              <>
-                <span className="text-xs">暂无未读消息</span>
-              </>
-            ) : tab === "read" ? (
-              <>
-                <span className="text-xs">暂无已读消息</span>
-              </>
-            ) : (
-              <>
-                <span className="text-xs">暂无消息</span>
-              </>
-            )}
-          </div>
-        ) : (
-          filtered.map((message) => (
-            <div
-              key={message.id}
-              className={cn(
-                "flex items-center justify-between gap-3 p-3 rounded-lg border border-border/50 hover:bg-accent/50 transition-colors",
-                !message.readStatus && "bg-accent/30",
-              )}
-            >
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="text-xs font-medium text-foreground truncate">
-                    {message.type}
-                  </span>
-                  {!message.readStatus && (
-                    <Badge variant="outline" className="h-5 w-5 px-1.5 text-[0.6875rem]">
-                      未读
-                    </Badge>
-                  )}
-                  <span className="ml-auto text-xs text-muted-foreground">
-                    {formatTime(message.createdAt)}
-                  </span>
-                </div>
-                <p className="text-sm text-foreground line-clamp-2 break-words">
-                  {message.content}
-                </p>
-                {message.relatedId && (
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    关联 ID：{message.relatedId}
-                  </p>
-                )}
-              </div>
-              {!message.readStatus ? (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={pendingRead.has(message.id)}
-                  onClick={() => handleMarkRead(message.id)}
-                  className="h-[2.25rem] shrink-0 text-[0.75rem]"
-                >
-                  {pendingRead.has(message.id) ? "中..." : "标已读"}
-                </Button>
-              ) : (
-                <span className="text-xs text-muted-foreground">已读</span>
-              )}
-            </div>
-          ))
-        )}
-      </div>
-
+      {/* 分页在顶部（参考用户管理模块） */}
       {total > 0 && (
         <Pagination
+          className="shrink-0"
           total={total}
           page={page}
           pageSize={size}
@@ -260,6 +208,82 @@ export function MessageList({
           showPageSize
         />
       )}
+
+      {/* 表格区域 */}
+      <div className="min-h-0 flex-1">
+        <Table
+          containerClassName="h-full"
+          className={filtered.length === 0 ? "h-full" : undefined}
+        >
+          <TableHeader>
+            <TableRow>
+              <TableHead>类型</TableHead>
+              <TableHead>内容</TableHead>
+              <TableHead>时间</TableHead>
+              <TableHead className="w-24">状态</TableHead>
+              <TableHead className="text-center" fixedRight>
+                操作
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <DataTableState
+              loading={false}
+              isEmpty={filtered.length === 0}
+              colSpan={5}
+              emptyTitle={
+                tab === "unread"
+                  ? "暂无未读消息"
+                  : tab === "read"
+                    ? "暂无已读消息"
+                    : "暂无消息"
+              }
+              emptyDescription="当前没有可展示的消息。"
+              emptyIcon={<Mail className="text-muted-foreground" />}
+            >
+              {filtered.map((message) => (
+                <TableRow key={message.id}>
+                  <TableCell className="font-medium text-[0.8125rem]">
+                    {message.type}
+                  </TableCell>
+                  <TableCell className="max-w-48 truncate" title={message.content}>
+                    {message.content}
+                  </TableCell>
+                  <TableCell className="text-[0.8125rem] text-muted-foreground">
+                    {formatTime(message.createdAt)}
+                  </TableCell>
+                  <TableCell className="text-center">
+                    {!message.readStatus ? (
+                      <Badge variant="outline" className="h-5 w-5 px-1.5 text-[0.6875rem]">
+                        未读
+                      </Badge>
+                    ) : (
+                      <span className="text-xs text-muted-foreground">已读</span>
+                    )}
+                  </TableCell>
+                  <TableCell fixedRight>
+                    <div className="flex items-center justify-center gap-1">
+                      {!message.readStatus ? (
+                        <TableRowAction
+                          icon={<Mail className="size-4" />}
+                          label="标已读"
+                          disabled={pendingRead.has(message.id)}
+                          onClick={() => handleMarkRead(message.id)}
+                          className={cn(
+                            pendingRead.has(message.id)
+                              ? "opacity-50 cursor-not-allowed"
+                              : undefined,
+                          )}
+                        />
+                      ) : null}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </DataTableState>
+          </TableBody>
+        </Table>
+      </div>
     </div>
   );
 }

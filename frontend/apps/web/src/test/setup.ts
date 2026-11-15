@@ -28,3 +28,11 @@ const mockStorage = {
 Object.defineProperty(window, 'sessionStorage', {
   value: mockStorage,
 })
+
+// Mock ResizeObserver (jsdom 环境缺少此 API，Table 组件使用它)
+class ResizeObserver {
+  observe = vi.fn()
+  unobserve = vi.fn()
+  disconnect = vi.fn()
+}
+vi.stubGlobal('ResizeObserver', ResizeObserver)
