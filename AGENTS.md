@@ -196,4 +196,13 @@ Python 3.14+, `uv`. Commands: `uv sync --dev`; unit tests `uv run pytest -v -m "
 - Liquibase changelogs live per-domain under `domains/<domain>/infrastructure/db/changelog/<domain>/`; deploy compose does `down -v` to avoid Liquibase checksum failures.
 - Infra ports are centralized in `infrastructure/docker/developments/.env` and validated by `infrastructure/docker/scripts/check-ports.sh`; per-service configs/init scripts go in `docker/developments/<service>/` subdirectories.
 - 推送子树：`scripts/subtree-push.sh [all|backend|infrastructure|frontend] [-f]` —— 推单仓库 origin/main 及各子树（frontend→gitea-frontend:main 等）到本地 Gitea。`all` 推全部；`-f` 强制推送。每次 `git commit` 后记得同步推送相关子树。
+- **子树推送策略（每次 commit 后必须执行）**：
+  1. 先检查哪些子树有文件变更：`git diff --name-only HEAD~1 HEAD`（或 `git diff --name-only <上一提交> <当前提交>`）
+  2. 根据变更文件所在的目录前缀判断哪些子树有变更：
+     - `backend/` 开头 → 推送 `backend` 子树（`scripts/subtree-push.sh backend`）
+     - `frontend/` 开头 → 推送 `frontend` 子树（`scripts/subtree-push.sh frontend`）
+     - `infrastructure/` 开头 → 推送 `infrastructure` 子树（`scripts/subtree-push.sh infrastructure`）
+  3. 只推送有变更的子树，没有变更的子树无需推送，避免无效推送。
+  4. 如果多个子树都有变更，分别推送每个有变更的子树。
+  5. 单仓库 `origin/main` 每次 commit 后也必须推送（`git push origin main:main`）。
 - 上下文压缩与分支约束：上下文超过百分之五十时自动压缩上下文；**禁止切换到子树相关的分支**（如 gitea-frontend/main 等子树上游分支），仅在本地 main 操作，再通过 `subtree-push.sh` 推送。
