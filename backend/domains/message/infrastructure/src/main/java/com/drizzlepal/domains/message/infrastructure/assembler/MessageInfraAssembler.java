@@ -1,13 +1,16 @@
 package com.drizzlepal.domains.message.infrastructure.assembler;
 
+import org.springframework.stereotype.Component;
+
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
 import com.drizzlepal.domains.message.domain.model.aggregate.MessageDomainAggregate;
 import com.drizzlepal.domains.message.infrastructure.persistence.dataobject.MessageInfraDataObj;
 
 /** 消息 DO 与领域模型之间的装配器。 */
+@Component
 public final class MessageInfraAssembler implements InfrastructureAssembler {
 
-    private MessageInfraAssembler() {}
+    public MessageInfraAssembler() {}
 
     /**
      * 将消息领域模型转换为数据对象。

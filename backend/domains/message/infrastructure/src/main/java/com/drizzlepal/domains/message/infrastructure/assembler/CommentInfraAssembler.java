@@ -1,13 +1,16 @@
 package com.drizzlepal.domains.message.infrastructure.assembler;
 
+import org.springframework.stereotype.Component;
+
 import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
 import com.drizzlepal.domains.message.domain.model.aggregate.CommentDomainAggregate;
 import com.drizzlepal.domains.message.infrastructure.persistence.dataobject.CommentInfraDataObj;
 
 /** 评论 DO 与领域模型之间的装配器。 */
+@Component
 public final class CommentInfraAssembler implements InfrastructureAssembler {
 
-    private CommentInfraAssembler() {}
+    public CommentInfraAssembler() {}
 
     /**
      * 将评论领域模型转换为数据对象。
