@@ -313,7 +313,7 @@ export function OverviewClient({
   return (
     <div
       ref={fullscreenRef}
-      className="tel-scope flex h-full min-h-full overflow-auto flex-col gap-4 p-4 text-tel-text"
+      className="tel-scope flex h-full min-h-full flex-col gap-4 p-4 text-tel-text"
     >
       {/* ===== 控制台顶栏 ===== */}
       <div className="tel-panel flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5">
@@ -407,8 +407,8 @@ export function OverviewClient({
         ))}
       </div>
 
-      {/* ===== 主内容区域（flex-1 填充剩余高度，内部超出自行滚动，避免整体滚动条） ===== */}
-      <div className="flex-1 min-h-0 overflow-y-auto">
+      {/* ===== 主内容区域（flex-1 填充剩余高度，不滚动，内容自然撑开） ===== */}
+      <div className="flex-1 min-h-0">
         {/* ===== 主遥测网格 ===== */}
         <div className="grid grid-cols-1 gap-3 xl:grid-cols-12">
           {/* 左 8：地域分布（雷达 + Top 横条 + 明细表） */}
@@ -630,7 +630,7 @@ export function OverviewClient({
                   STREAMING
                 </span>
               </header>
-              <div className="tel-inset flex-1 overflow-y-auto rounded-sm p-2">
+              <div className="tel-inset flex-1 rounded-sm p-2">
                 {stream.length === 0 ? (
                   <p className="tel-mono py-6 text-center text-xs text-tel-faint">
                     暂无事件

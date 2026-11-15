@@ -22,7 +22,7 @@ export default async function MessagesPage({
   const result = await fetchMessages({ page, size });
 
   return (
-    <div className="p-6">
+    <div className="h-full">
       <MessageList
         initialMessages={result.records}
         initialTotal={result.total}
