@@ -5,6 +5,7 @@
 # 用法:
 #   bash scripts/start-bootstrap.sh          # 前台启动，按 Ctrl-C 停止
 #   bash scripts/start-bootstrap.sh -d       # 后台启动，输出到 nohup.out
+#   bash scripts/start-bootstrap.sh -k       # 停止后台运行的 Bootstrap 服务
 #   bash scripts/start-bootstrap.sh --check  # 仅检查依赖和端口，不启动
 # ======================================================================
 set -euo pipefail
@@ -26,6 +27,8 @@ if [ "${1:-}" = "-d" ] || [ "${1:-}" = "--daemon" ]; then
   MODE="daemon"
 elif [ "${1:-}" = "--check" ]; then
   MODE="check"
+elif [ "${1:-}" = "-k" ] || [ "${1:-}" = "--kill" ]; then
+  MODE="kill"
 fi
 
 log() { echo "[$(date '+%H:%M:%S')] $*"; }
@@ -118,6 +121,55 @@ start_bootstrap() {
     -Dspring-boot.run.jvmArguments="-Dspring.profiles.active=monolith"
 }
 
+# ---- 停止 Bootstrap ----
+stop_bootstrap() {
+  local killed=0
+
+  # 优先用保存的 PID 停止
+  if [ -f "$ROOT_DIR/bootstrap.pid" ]; then
+    local pid
+    pid="$(cat "$ROOT_DIR/bootstrap.pid" 2>/dev/null)"
+    if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+      log "停止进程 PID=$pid ..."
+      kill "$pid" 2>/dev/null || true
+      # 等待最多 10s 让进程退出
+      local i=0
+      while [ "$i" -lt 10 ] && kill -0 "$pid" 2>/dev/null; do
+        sleep 1
+        i=$((i + 1))
+      done
+      if kill -0 "$pid" 2>/dev/null; then
+        log "进程未退出，强制杀死 PID=$pid ..."
+        kill -9 "$pid" 2>/dev/null || true
+      fi
+      killed=1
+    fi
+    rm -f "$ROOT_DIR/bootstrap.pid"
+  fi
+
+  # 兜底：按端口查找并杀死 Bootstrap 进程
+  if command -v ss >/dev/null 2>&1; then
+    local port_pids
+    port_pids="$(ss -tlnp 2>/dev/null | grep ":${BOOTSTRAP_PORT} " | grep -oP 'pid=\K[0-9]+' || true)"
+    for pid in $port_pids; do
+      if kill -0 "$pid" 2>/dev/null; then
+        log "通过端口 ${BOOTSTRAP_PORT} 发现并停止进程 PID=$pid ..."
+        kill "$pid" 2>/dev/null || true
+        sleep 1
+        kill -0 "$pid" 2>/dev/null && kill -9 "$pid" 2>/dev/null || true
+        killed=1
+      fi
+    done
+  fi
+
+  if [ "$killed" -eq 1 ]; then
+    log "✅ Bootstrap 服务已停止"
+  else
+    log "未发现运行中的 Bootstrap 服务 (端口 ${BOOTSTRAP_PORT})"
+  fi
+  rm -f "$ROOT_DIR/nohup-bootstrap.out"
+}
+
 # ---- 健康检查 ----
 health_check() {
   local url="http://127.0.0.1:${BOOTSTRAP_PORT}/v3/api-docs/swagger-config"
@@ -145,6 +197,11 @@ export GATEWAY_SERVER_PORT="${BOOTSTRAP_PORT}"
 
 check_java
 check_mvnd
+
+if [ "$MODE" = "kill" ]; then
+  stop_bootstrap
+  exit 0
+fi
 
 if [ "$MODE" = "check" ]; then
   check_port

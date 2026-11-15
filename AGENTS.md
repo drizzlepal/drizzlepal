@@ -45,6 +45,7 @@ Common commands:
   脚本自动加载 `backend/.env`，强制使用 `SPRING_PROFILES_ACTIVE=monolith`，编译 bootstrap 及上游依赖，
   启动 `com.drizzlepal.bootstrap.DrizzlepalApplication`，并对 `/v3/api-docs/swagger-config` 做健康检查。
   后台模式下 PID 保存到 `bootstrap.pid`，日志写入 `nohup-bootstrap.out`。
+- **停止服务**：`bash scripts/start-bootstrap.sh -k` —— 读取 `bootstrap.pid` 停止进程，若无 PID 文件则按端口 9005 查找并杀死相应进程。
 - 只有构建通过后，才能继续后续的测试、部署或前端接口对接工作。
 
 Checkstyle rules: 120 columns (imports/comments exempt), 4-space indent, methods ≤80 lines, Chinese Javadoc, import-control bans hutool outside `commons/utils`, `org.junit` only in `commons/test`.
