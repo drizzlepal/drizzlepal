@@ -45,7 +45,9 @@ import com.drizzlepal.domains.common.domain.port.DomainLogger;
                         classes = com.drizzlepal.domains.auth.infrastructure.config.AuthMybatisPlusInfraConfig.class),
                 @Filter(type = FilterType.ASSIGNABLE_TYPE,
                         classes = com.drizzlepal.domains.auth.infrastructure.config.AuthAppInfraConfig.class),
-                @Filter(type = FilterType.ASSIGNABLE_TYPE, classes = AdminAppInfraConfig.class) })
+                @Filter(type = FilterType.ASSIGNABLE_TYPE, classes = AdminAppInfraConfig.class),
+                @Filter(type = FilterType.ASSIGNABLE_TYPE,
+                        classes = com.drizzlepal.domains.auth.infrastructure.controller.ProfileInfraController.class) })
 @EnableAutoConfiguration(exclude = { org.apache.dubbo.spring.boot.autoconfigure.DubboAutoConfiguration.class,
         org.apache.dubbo.spring.boot.autoconfigure.DubboListenerAutoConfiguration.class,
         org.apache.dubbo.spring.boot.autoconfigure.DubboRelaxedBinding2AutoConfiguration.class,

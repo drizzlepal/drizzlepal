@@ -22,6 +22,15 @@ public class UserInfraDataObj extends BaseAuditDO {
     /** 手机号。 */
     private String mobile;
 
+    /** 昵称（可空，缺省渲染回退 username）。 */
+    private String nickname;
+
+    /** 头像 URL（可空，MinIO 对象访问地址）。 */
+    private String avatarUrl;
+
+    /** 个人简介（可空）。 */
+    private String bio;
+
     /** 用户状态。 */
     private String status;
 
@@ -113,6 +122,36 @@ public class UserInfraDataObj extends BaseAuditDO {
     /** 设置锁定截止时间。 */
     public void setLockoutUntil(LocalDateTime lockoutUntil) {
         this.lockoutUntil = lockoutUntil;
+    }
+
+    /** 获取昵称。 */
+    public String getNickname() {
+        return nickname;
+    }
+
+    /** 设置昵称。 */
+    public void setNickname(String nickname) {
+        this.nickname = nickname;
+    }
+
+    /** 获取头像 URL。 */
+    public String getAvatarUrl() {
+        return avatarUrl;
+    }
+
+    /** 设置头像 URL。 */
+    public void setAvatarUrl(String avatarUrl) {
+        this.avatarUrl = avatarUrl;
+    }
+
+    /** 获取个人简介。 */
+    public String getBio() {
+        return bio;
+    }
+
+    /** 设置个人简介。 */
+    public void setBio(String bio) {
+        this.bio = bio;
     }
 
 }

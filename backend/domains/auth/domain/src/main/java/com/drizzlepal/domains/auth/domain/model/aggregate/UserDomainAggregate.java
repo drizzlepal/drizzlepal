@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.util.Set;
 
 import com.drizzlepal.domains.auth.domain.exception.InvalidPasswordExceptionDomainException;
+import com.drizzlepal.domains.auth.domain.exception.InvalidProfileExceptionDomainException;
 import com.drizzlepal.domains.auth.domain.model.enums.UserStatusDomainEnum;
 import com.drizzlepal.domains.auth.domain.model.valueobject.PasswordDomainValueObj;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleIdDomainValueObj;
@@ -122,6 +123,103 @@ public class UserDomainAggregate extends AbstractAuditableAggregate {
         this.status = status;
         this.failedLoginCount = failedLoginCount;
         this.lockoutUntil = lockoutUntil;
+    }
+
+    /** 昵称（可空，缺省渲染回退 username）。 */
+    private String nickname;
+
+    /** 头像 URL（可空，MinIO 对象访问地址）。 */
+    private String avatarUrl;
+
+    /** 个人简介（可空）。 */
+    private String bio;
+
+    /** 资料字段最大长度约束：昵称/头像 URL/简介，与 users 表列宽一致。 */
+    private static final int NICKNAME_MAX_LENGTH = 64;
+
+    /** 头像 URL 最大长度。 */
+    private static final int AVATAR_URL_MAX_LENGTH = 512;
+
+    /** 个人简介最大长度。 */
+    private static final int BIO_MAX_LENGTH = 500;
+
+    /**
+     * 更新个人资料：昵称/邮箱/手机号/简介，字段级校验后整体覆盖。
+     *
+     * @param nickname 昵称（可空；空白串视为清空）
+     * @param email    邮箱（可空）
+     * @param mobile   手机号（可空）
+     * @param bio      个人简介（可空）
+     */
+    public void updateProfile(String nickname, String email, String mobile, String bio) {
+        this.nickname = normalizeAndValidate("昵称", nickname, NICKNAME_MAX_LENGTH);
+        this.email = normalizeAndValidate("邮箱", email, 128);
+        this.mobile = normalizeAndValidate("手机号", mobile, 32);
+        this.bio = normalizeAndValidate("个人简介", bio, BIO_MAX_LENGTH);
+    }
+
+    /**
+     * 更新头像 URL（由头像上传端口生成，校验列宽）。
+     *
+     * @param avatarUrl 头像访问 URL
+     */
+    public void changeAvatar(String avatarUrl) {
+        if (avatarUrl != null && avatarUrl.length() > AVATAR_URL_MAX_LENGTH) {
+            throw new InvalidProfileExceptionDomainException("头像地址过长（最多 " + AVATAR_URL_MAX_LENGTH + " 字符）");
+        }
+        this.avatarUrl = avatarUrl;
+    }
+
+    /**
+     * 去除首尾空白并校验最大长度。
+     *
+     * @param fieldLabel 字段中文名（用于异常消息）
+     * @param value      原始值（可空）
+     * @param maxLength  最大长度
+     * @return 规整后的值（空串归一为 null）
+     */
+    private static String normalizeAndValidate(String fieldLabel, String value, int maxLength) {
+        if (value == null) {
+            return null;
+        }
+        String normalized = value.strip();
+        if (normalized.isEmpty()) {
+            return null;
+        }
+        if (normalized.length() > maxLength) {
+            throw new InvalidProfileExceptionDomainException(fieldLabel + "过长（最多 " + maxLength + " 字符）");
+        }
+        return normalized;
+    }
+
+    /** 获取昵称。 */
+    public String getNickname() {
+        return nickname;
+    }
+
+    /** 设置昵称（仅供仓储装配使用，业务变更走 {@link #updateProfile}）。 */
+    public void setNickname(String nickname) {
+        this.nickname = nickname;
+    }
+
+    /** 获取头像 URL。 */
+    public String getAvatarUrl() {
+        return avatarUrl;
+    }
+
+    /** 设置头像 URL（仅供仓储装配使用，业务变更走 {@link #changeAvatar}）。 */
+    public void setAvatarUrl(String avatarUrl) {
+        this.avatarUrl = avatarUrl;
+    }
+
+    /** 获取个人简介。 */
+    public String getBio() {
+        return bio;
+    }
+
+    /** 设置个人简介（仅供仓储装配使用，业务变更走 {@link #updateProfile}）。 */
+    public void setBio(String bio) {
+        this.bio = bio;
     }
 
     /** 获取用户 ID。 */

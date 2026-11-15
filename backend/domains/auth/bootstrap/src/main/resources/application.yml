@@ -67,6 +67,20 @@ dubbo:
 drizzlepal:
   security:
     token-secret: ${AUTH_ACCESS_TOKEN_SECRET:${NACOS_AUTH_TOKEN:change-me-auth-access-token-secret}}
+  auth:
+    token:
+      accessTokenTtl: 15m
+      refreshTokenTtl: 30d
+      sessionTtl: 30d
+    tokenStore:
+      provider: REDIS
+    avatar:
+      storage:
+        endpoint: ${MINIO_ENDPOINT:http://127.0.0.1:19000}
+        public-endpoint: ${MINIO_PUBLIC_ENDPOINT:${MINIO_ENDPOINT:http://127.0.0.1:19000}}
+        access-key: ${MINIO_ACCESS_KEY:minioadmin}
+        secret-key: ${MINIO_SECRET_KEY:minioadmin}
+        bucket: ${MINIO_AVATAR_BUCKET:drizzlepal-avatars}
   backup:
     storage:
       endpoint: ${MINIO_ENDPOINT:http://127.0.0.1:19000}
@@ -83,10 +97,3 @@ drizzlepal:
       # 数据权限解析结果（tag/schedule 每次实体校验跨服务调用，短 TTL 收敛）
       auth-resource-access:
         expireAfterWrite: 2m
-  auth:
-    token:
-      accessTokenTtl: 15m
-      refreshTokenTtl: 30d
-      sessionTtl: 30d
-    tokenStore:
-      provider: REDIS

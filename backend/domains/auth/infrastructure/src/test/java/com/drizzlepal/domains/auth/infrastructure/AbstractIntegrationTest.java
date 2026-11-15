@@ -67,6 +67,12 @@ public abstract class AbstractIntegrationTest {
         registry.add("liquibase.enabled", () -> "true");
         registry.add("spring.liquibase.change-log", () -> "classpath:/db/changelog/auth/db.changelog-master.xml");
         registry.add("drizzlepal.auth.tokenStore.provider", () -> "DB");
+        // 头像存储占位配置：真实 MinIO 端口仅构造客户端（无网络调用），头像走测试假实现（@Primary）
+        registry.add("drizzlepal.auth.avatar.storage.endpoint", () -> "http://127.0.0.1:19000");
+        registry.add("drizzlepal.auth.avatar.storage.public-endpoint", () -> "http://127.0.0.1:19000");
+        registry.add("drizzlepal.auth.avatar.storage.access-key", () -> "minioadmin");
+        registry.add("drizzlepal.auth.avatar.storage.secret-key", () -> "minioadmin");
+        registry.add("drizzlepal.auth.avatar.storage.bucket", () -> "drizzlepal-avatars-test");
         // 注册/配置中心一律使用容器化 Nacos（不依赖宿主机任何外部基础设施）
         registry.add("dubbo.registry.address", () -> "nacos://127.0.0.1:28848");
         registry.add("spring.cloud.nacos.discovery.server-addr", () -> "127.0.0.1:28848");

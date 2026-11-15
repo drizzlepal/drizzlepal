@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
+
+    <!-- auth-0008：个人中心——users 补齐资料列（昵称/头像/简介，均可空，缺省回退 username 渲染） -->
+    <changeSet id="auth-0008-user-profile-columns" author="codex">
+        <addColumn tableName="users">
+            <column name="nickname" type="varchar(64)"/>
+            <column name="avatar_url" type="varchar(512)"/>
+            <column name="bio" type="varchar(500)"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

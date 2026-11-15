@@ -102,6 +102,9 @@ public class UserAppServiceImpl implements UserAppService {
                 command.getEmail(), command.getMobile(), roleIds, existed.getStatus(), existed.getFailedLoginCount(),
                 existed.getLockoutUntil());
         user.setBuiltIn(builtIn);
+        user.setNickname(existed.getNickname());
+        user.setAvatarUrl(existed.getAvatarUrl());
+        user.setBio(existed.getBio());
         userRepository.save(user);
         permissionCachePort.evictUser(id.getValue());
         domainLogger.trace(start, "更新用户", Map.of("userId", id.getValue(), "status", user.getStatus().name()));

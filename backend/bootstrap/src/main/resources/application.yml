@@ -62,6 +62,13 @@ drizzlepal:
       sessionTtl: 30d
     tokenStore:
       provider: REDIS
+    avatar:
+      storage:
+        endpoint: ${MINIO_ENDPOINT:http://127.0.0.1:19000}
+        public-endpoint: ${MINIO_PUBLIC_ENDPOINT:${MINIO_ENDPOINT:http://127.0.0.1:19000}}
+        access-key: ${MINIO_ACCESS_KEY:minioadmin}
+        secret-key: ${MINIO_SECRET_KEY:minioadmin}
+        bucket: ${MINIO_AVATAR_BUCKET:drizzlepal-avatars}
   content:
     storage:
       endpoint: ${MINIO_ENDPOINT:http://127.0.0.1:19000}

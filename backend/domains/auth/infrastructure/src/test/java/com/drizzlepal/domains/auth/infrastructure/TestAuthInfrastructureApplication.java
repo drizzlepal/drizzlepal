@@ -14,9 +14,20 @@ import org.springframework.context.annotation.FilterType;
 @ComponentScan(basePackages = "com.drizzlepal.domains.auth.infrastructure", excludeFilters = {
         @Filter(type = FilterType.ASSIGNABLE_TYPE,
                 classes = com.drizzlepal.domains.auth.infrastructure.controller.TestWebMvcApplication.class),
+        @Filter(type = FilterType.ASSIGNABLE_TYPE,
+                classes = com.drizzlepal.domains.auth.infrastructure.port.MinioAvatarStorageInfraPort.class),
         @Filter(type = FilterType.REGEX,
                 pattern = "com\\.drizzlepal\\.domains\\.auth\\.infrastructure\\.config\\.SpringDocLogPrintTest.*") })
 @EnableAutoConfiguration
 public class TestAuthInfrastructureApplication {
+
+    /**
+     * 头像存储假实现：测试上下文不依赖 MinIO 容器，仅记录调用并返回确定 URL。
+     */
+    @org.springframework.context.annotation.Bean
+    @org.springframework.context.annotation.Primary
+    public com.drizzlepal.domains.auth.domain.port.AvatarStorageDomainPort avatarStorageDomainPort() {
+        return (userId, fileName, contentType, content, size) -> "http://avatar.test/" + userId + "/avatar.png";
+    }
 
 }

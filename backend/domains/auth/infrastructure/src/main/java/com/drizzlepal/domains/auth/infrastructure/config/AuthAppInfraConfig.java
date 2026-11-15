@@ -13,6 +13,9 @@ import com.drizzlepal.domains.auth.application.port.RefreshTokenGeneratorAppPort
 import com.drizzlepal.domains.auth.application.port.RefreshTokenHasherAppPort;
 import com.drizzlepal.domains.auth.application.service.AuthAppService;
 import com.drizzlepal.domains.auth.application.service.AuthAppServiceImpl;
+import com.drizzlepal.domains.auth.application.service.ProfileAppService;
+import com.drizzlepal.domains.auth.application.service.ProfileAppServiceImpl;
+import com.drizzlepal.domains.auth.domain.port.AvatarStorageDomainPort;
 import com.drizzlepal.domains.auth.application.service.AuthDomainAppService;
 import com.drizzlepal.domains.auth.application.service.AuthorizationAppService;
 import com.drizzlepal.domains.auth.application.service.AuthorizationAppServiceImpl;
@@ -76,6 +79,24 @@ public class AuthAppInfraConfig implements InfrastructureConfig {
         return new AuthAppServiceImpl(userRepository, sessionRepository, refreshTokenRepository, authQueryRepository,
                 passwordEncoder, identifierGenerator, refreshTokenGenerator, refreshTokenHasher, tokenCodec,
                 authTokenPolicy, authDomainService, settingValueService, domainLogger);
+    }
+
+    /**
+     * 个人中心应用服务：当前登录用户自助资料/安全/会话管理。
+     *
+     * @param userRepository    用户仓储
+     * @param sessionRepository 会话仓储（tokenStore=REDIS 时为 Redis 实现，DB 时为 DB 实现）
+     * @param passwordEncoder   密码编码器
+     * @param avatarStorage     头像存储端口
+     * @param domainLogger      领域日志
+     * @return 个人中心应用服务
+     */
+    @Bean
+    public ProfileAppService profileAppService(UserRepositoryDomainRepository userRepository,
+            SessionRepositoryDomainRepository sessionRepository, PasswordEncoderDomainPort passwordEncoder,
+            AvatarStorageDomainPort avatarStorage, DomainLogger domainLogger) {
+        return new ProfileAppServiceImpl(userRepository, sessionRepository, passwordEncoder, avatarStorage,
+                domainLogger);
     }
 
     /**

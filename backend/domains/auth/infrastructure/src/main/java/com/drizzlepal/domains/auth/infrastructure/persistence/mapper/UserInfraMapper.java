@@ -12,7 +12,8 @@ public interface UserInfraMapper extends InfrastructureMapper<UserInfraDataObj> 
 
     /** 按用户名或ID查询。 */
     @Select("""
-            select id, username, password_hash as passwordHash, email, mobile, status,
+            select id, username, password_hash as passwordHash, email, mobile, nickname, avatar_url as avatarUrl,
+                   bio, status,
                    failed_login_count as failedLoginCount, lockout_until as lockoutUntil,
                    built_in as builtIn,
                    deleted, created_by as createdBy, updated_by as updatedBy, deleted_by as deletedBy,

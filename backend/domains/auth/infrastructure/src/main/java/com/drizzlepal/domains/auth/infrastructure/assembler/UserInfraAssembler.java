@@ -31,6 +31,9 @@ public final class UserInfraAssembler implements InfrastructureAssembler {
         userDO.setPasswordHash(user.getPassword().getValue());
         userDO.setEmail(user.getEmail());
         userDO.setMobile(user.getMobile());
+        userDO.setNickname(user.getNickname());
+        userDO.setAvatarUrl(user.getAvatarUrl());
+        userDO.setBio(user.getBio());
         userDO.setStatus(user.getStatus().name());
         userDO.setFailedLoginCount(user.getFailedLoginCount());
         userDO.setLockoutUntil(user.getLockoutUntil());
@@ -53,6 +56,9 @@ public final class UserInfraAssembler implements InfrastructureAssembler {
                 userDO.getUsername(), new PasswordDomainValueObj(userDO.getPasswordHash()), userDO.getEmail(),
                 userDO.getMobile(), roles, UserStatusDomainEnum.valueOf(userDO.getStatus()),
                 userDO.getFailedLoginCount() == null ? 0 : userDO.getFailedLoginCount(), userDO.getLockoutUntil());
+        user.setNickname(userDO.getNickname());
+        user.setAvatarUrl(userDO.getAvatarUrl());
+        user.setBio(userDO.getBio());
         user.setCreatedAt(userDO.getCreatedAt());
         user.setUpdatedAt(userDO.getUpdatedAt());
         user.setCreatedBy(userDO.getCreatedBy());
