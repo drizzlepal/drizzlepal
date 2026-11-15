@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth-context";
 import {
   createComment,
@@ -12,6 +13,7 @@ import {
   type CommentPageQuery,
 } from "@/lib/message-api";
 import { CommentThread } from "@workspace/ui/components/comment-thread";
+import { isAuthError } from "@workspace/commons/errors";
 import { toast } from "@workspace/ui/lib/sonner";
 
 export interface CommentListProps {
@@ -37,6 +39,7 @@ export function CommentList({
   targetId,
 }: CommentListProps) {
   const { user } = useAuth();
+  const router = useRouter();
   const currentUserId = user?.userId ?? "";
 
   const [comments, setComments] = React.useState<CommentDTO[]>([]);
@@ -54,7 +57,12 @@ export function CommentList({
         setComments(result.records);
         setTotal(result.total);
         setPage(result.page);
-      } catch {
+      } catch (err) {
+        if (isAuthError(err)) {
+          toast("登录已过期，请重新登录");
+          router.push("/login?reason=expired");
+          return;
+        }
         toast("加载评论失败，请稍后再试");
       } finally {
         setLoading(false);
@@ -71,13 +79,22 @@ export function CommentList({
   // 成功/失败提示统一交给 CommentThread（拿到非空返回值才提示“发表成功”，抛错时提示“发表失败，请稍后再试”），
   // 与原先文案一致，此处不再重复 toast，避免双弹。
   const handleCreate = React.useCallback(
-    async (cmd: CommentCreateCmd): Promise<CommentDTO> => {
-      const created = await createComment(cmd);
-      // 刷新第 1 页，拿到后端填充的 id/authorId/authorName/createdAt 等字段
-      await loadComments({ targetType, targetId, page: 1, size });
-      return created;
+    async (cmd: CommentCreateCmd): Promise<CommentDTO | undefined> => {
+      try {
+        const created = await createComment(cmd);
+        // 刷新第 1 页，拿到后端填充的 id/authorId/authorName/createdAt 等字段
+        await loadComments({ targetType, targetId, page: 1, size });
+        return created;
+      } catch (err) {
+        if (isAuthError(err)) {
+          toast("登录已过期，请重新登录");
+          router.push("/login?reason=expired");
+        } else {
+          toast("发表失败，请稍后再试");
+        }
+      }
     },
-    [targetType, targetId, size, loadComments],
+    [targetType, targetId, size, loadComments, router],
   );
 
   const handleDelete = React.useCallback(
@@ -86,11 +103,16 @@ export function CommentList({
         await deleteComment(commentId);
         toast("删除成功");
         await loadComments({ targetType, targetId, page: 1, size });
-      } catch {
-        toast("删除失败，请稍后再试");
+      } catch (err) {
+        if (isAuthError(err)) {
+          toast("登录已过期，请重新登录");
+          router.push("/login?reason=expired");
+        } else {
+          toast("删除失败，请稍后再试");
+        }
       }
     },
-    [targetType, targetId, size, loadComments],
+    [targetType, targetId, size, loadComments, router],
   );
 
   const handleLikeToggle = React.useCallback(
@@ -115,14 +137,19 @@ export function CommentList({
           else next.delete(commentId);
           return next;
         });
-      } catch {
+      } catch (err) {
         setLikedIds((prev) => {
           const next = new Set(prev);
           if (wasLiked) next.add(commentId);
           else next.delete(commentId);
           return next;
         });
-        toast("点赞失败，请稍后再试");
+        if (isAuthError(err)) {
+          toast("登录已过期，请重新登录");
+          router.push("/login?reason=expired");
+        } else {
+          toast("点赞失败，请稍后再试");
+        }
       }
     },
     [likedIds],

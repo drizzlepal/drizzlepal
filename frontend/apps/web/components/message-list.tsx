@@ -7,6 +7,7 @@ import { Button } from "@workspace/ui/components/button";
 import { Pagination } from "@workspace/ui/components/pagination";
 import { toast } from "@workspace/ui/lib/sonner";
 import { cn } from "@workspace/ui/lib/utils";
+import { isAuthError } from "@workspace/commons/errors";
 import {
   markAllMessagesRead,
   markMessageRead,
@@ -77,8 +78,13 @@ export function MessageList({
         ),
       );
       toast("已标记为已读");
-    } catch {
-      toast("标记失败，请稍后再试");
+    } catch (err) {
+      if (isAuthError(err)) {
+        toast("登录已过期，请重新登录");
+        router.push("/login?reason=expired");
+      } else {
+        toast("标记失败，请稍后再试");
+      }
     } finally {
       setPendingRead((prev) => {
         const next = new Set(prev);
@@ -94,8 +100,13 @@ export function MessageList({
       await markAllMessagesRead();
       setMessages((rows) => rows.map((m) => ({ ...m, readStatus: true })));
       toast(`全部已读`);
-    } catch {
-      toast("标记失败，请稍后再试");
+    } catch (err) {
+      if (isAuthError(err)) {
+        toast("登录已过期，请重新登录");
+        router.push("/login?reason=expired");
+      } else {
+        toast("标记失败，请稍后再试");
+      }
     } finally {
       setMarkingAll(false);
     }

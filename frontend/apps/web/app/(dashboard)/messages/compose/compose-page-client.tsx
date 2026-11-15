@@ -1,15 +1,18 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
 import { Textarea } from "@workspace/ui/components/textarea";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@workspace/ui/components/card";
 import { toast } from "@workspace/ui/lib/sonner";
+import { isAuthError } from "@workspace/commons/errors";
 import { sendMessage } from "@/lib/message-api";
 import Link from "next/link";
 
 export function MessageComposeClient() {
+  const router = useRouter();
   const [receiverId, setReceiverId] = React.useState("");
   const [content, setContent] = React.useState("");
   const [type, setType] = React.useState("NOTICE");
@@ -33,8 +36,13 @@ export function MessageComposeClient() {
       toast("站内信已发送");
       setReceiverId("");
       setContent("");
-    } catch {
-      toast("发送失败，请稍后再试");
+    } catch (err) {
+      if (isAuthError(err)) {
+        toast("登录已过期，请重新登录");
+        router.push("/login?reason=expired");
+      } else {
+        toast("发送失败，请稍后再试");
+      }
     } finally {
       setSubmitting(false);
     }

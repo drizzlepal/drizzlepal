@@ -1,10 +1,12 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@workspace/ui/components/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@workspace/ui/components/card";
 import { Checkbox } from "@workspace/ui/components/checkbox";
 import { toast } from "@workspace/ui/lib/sonner";
+import { isAuthError } from "@workspace/commons/errors";
 import {
   fetchNotificationPrefs,
   updateNotificationPrefs,
@@ -43,6 +45,7 @@ function PrefRow({
 }
 
 export function NotificationsPageClient() {
+  const router = useRouter();
   const [prefs, setPrefs] = React.useState<NotificationPrefs>({
     system: true,
     notice: true,
@@ -59,7 +62,11 @@ export function NotificationsPageClient() {
       .then((p) => {
         if (mounted) setPrefs(p);
       })
-      .catch(() => {
+      .catch((err) => {
+        if (isAuthError(err)) {
+          toast("登录已过期，请重新登录");
+          router.push("/login?reason=expired");
+        }
         // 首次未获取到偏好时保持默认值（全部开启）
         if (mounted) setLoaded(true);
       })
@@ -69,15 +76,20 @@ export function NotificationsPageClient() {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [router]);
 
   const handleSave = async () => {
     setSaving(true);
     try {
       await updateNotificationPrefs(prefs);
       toast("通知偏好已保存");
-    } catch {
-      toast("保存失败，请稍后再试");
+    } catch (err) {
+      if (isAuthError(err)) {
+        toast("登录已过期，请重新登录");
+        router.push("/login?reason=expired");
+      } else {
+        toast("保存失败，请稍后再试");
+      }
     } finally {
       setSaving(false);
     }

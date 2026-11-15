@@ -57,7 +57,7 @@ export interface CommentThreadProps {
   onLoadComments?: (query: CommentPageQuery) => void | Promise<void>;
   onPageChange?: (page: number) => void;
   /** 发表顶层评论或回调，解析值为后端返回的完整 CommentDTO。 */
-  onCreateComment?: (cmd: CommentCreateInput) => void | Promise<CommentDTO>;
+  onCreateComment?: (cmd: CommentCreateInput) => void | Promise<CommentDTO | undefined>;
   onDeleteComment?: (commentId: string) => void | Promise<void>;
   onLikeToggle?: (commentId: string) => void | Promise<void>;
   /** 新增评论成功后通知父级（可选），由父级把新评论插入列表并刷新。 */
