@@ -313,7 +313,8 @@ export function OverviewClient({
   return (
     <div
       ref={fullscreenRef}
-      className="tel-scope flex h-full min-h-full flex-col gap-4 p-4 text-tel-text"
+      className="tel-scope grid h-full min-h-full gap-4 p-4 text-tel-text"
+      style={{ gridTemplateRows: "auto auto 1fr auto" }}
     >
       {/* ===== 控制台顶栏 ===== */}
       <div className="tel-panel flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5">
@@ -407,8 +408,8 @@ export function OverviewClient({
         ))}
       </div>
 
-      {/* ===== 主内容区域（flex-1 填充剩余高度，不滚动，内容自然撑开） ===== */}
-      <div className="flex-1 min-h-0">
+      {/* ===== 主内容区域（grid 填充剩余高度，不滚动，内容自然撑开） ===== */}
+      <div className="grid h-full gap-3" style={{ gridTemplateRows: "1fr auto" }}>
         {/* ===== 主遥测网格 ===== */}
         <div className="grid grid-cols-1 gap-3 xl:grid-cols-12">
           {/* 左 8：地域分布（雷达 + Top 横条 + 明细表） */}
@@ -540,7 +541,7 @@ export function OverviewClient({
           </section>
 
           {/* 右 4：登录健康 + 运行健康 + 实时事件流 */}
-          <div className="flex flex-col gap-3 xl:col-span-4">
+          <div className="grid gap-3 xl:col-span-4" style={{ gridTemplateRows: "auto auto 1fr" }}>
             {/* 登录健康环形 */}
             <section className="tel-panel flex items-center gap-5 p-4">
               <HealthRing percentage={auditSuccessRate} />
@@ -564,7 +565,7 @@ export function OverviewClient({
             </section>
 
             {/* 运行健康等级分布 */}
-            <section className="tel-panel flex min-h-[16rem] flex-col p-4">
+            <section className="tel-panel grid min-h-[16rem] gap-3 p-4" style={{ gridTemplateRows: "auto 1fr auto" }}>
               <header className="flex items-center justify-between gap-3 mb-2">
                 <h3 className="tel-mono text-xs font-semibold uppercase tracking-[0.08em] text-tel-text">
                   运行健康
@@ -573,7 +574,7 @@ export function OverviewClient({
                   {runtimeTotal}
                 </span>
               </header>
-              <div className="flex-1 space-y-2 overflow-hidden">
+              <div className="space-y-2 overflow-hidden">
                 {runtimeTotal === 0 ? (
                   <p className="tel-mono py-6 text-center text-xs text-tel-faint">
                     暂无系统日志
@@ -619,7 +620,7 @@ export function OverviewClient({
             </section>
 
             {/* 实时事件流终端 */}
-            <section className="tel-panel flex min-h-0 flex-1 flex-col p-4">
+            <section className="tel-panel grid min-h-0 gap-3 p-4" style={{ gridTemplateRows: "auto 1fr auto" }}>
               <header className="flex items-center justify-between gap-3 pb-3">
                 <h2 className="tel-mono flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.08em] text-tel-text">
                   <Radio className="size-3.5 text-tel-cyan" aria-hidden />
@@ -630,7 +631,7 @@ export function OverviewClient({
                   STREAMING
                 </span>
               </header>
-              <div className="tel-inset flex-1 rounded-sm p-2">
+              <div className="tel-inset rounded-sm p-2">
                 {stream.length === 0 ? (
                   <p className="tel-mono py-6 text-center text-xs text-tel-faint">
                     暂无事件
