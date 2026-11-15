@@ -274,8 +274,15 @@ export function OverviewClient({
   return (
     <div
       ref={fullscreenRef}
-      className="tel-scope grid h-full max-h-full min-h-0 gap-4 p-4 text-tel-text overflow-hidden"
-      style={{ gridTemplateRows: "auto auto 1fr auto" }}
+      className="tel-scope grid min-h-0 gap-4 overflow-hidden p-4 text-tel-text"
+      style={{
+        gridTemplateRows: "auto auto 1fr auto",
+        // 布局链上层只有 min-height（无确定高度），h-full 会退化为 auto 导致整体滚动。
+        // 这里直接用视口高度减去 top/bottom 布局高度与 SidebarNav 的 p-4（2rem）得到确定高度。
+        height: isFullscreen
+          ? "100dvh"
+          : "calc(100dvh - var(--dp-layout-top-h, 0px) - var(--dp-layout-bottom-h, 0px) - 2rem)",
+      }}
     >
       {/* 控制台顶栏 */}
       <ConsoleTopBar
@@ -294,7 +301,7 @@ export function OverviewClient({
 
       {/* 主内容区域 */}
       <div
-        className="grid h-full max-h-full min-h-0 gap-3"
+        className="grid min-h-0 gap-3"
         style={{ gridTemplateRows: "1fr auto" }}
       >
         <div
