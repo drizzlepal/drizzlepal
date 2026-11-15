@@ -313,7 +313,7 @@ export function OverviewClient({
   return (
     <div
       ref={fullscreenRef}
-      className="tel-scope grid h-full min-h-full gap-4 p-4 text-tel-text"
+      className="tel-scope grid h-full min-h-full gap-4 p-4 text-tel-text overflow-hidden"
       style={{ gridTemplateRows: "auto auto 1fr auto" }}
     >
       {/* ===== 控制台顶栏 ===== */}
@@ -643,7 +643,7 @@ export function OverviewClient({
                   STREAMING
                 </span>
               </header>
-              <div className="tel-inset rounded-sm p-2">
+              <div className="tel-inset overflow-y-auto rounded-sm p-2">
                 {stream.length === 0 ? (
                   <p className="tel-mono py-6 text-center text-xs text-tel-faint">
                     暂无事件
