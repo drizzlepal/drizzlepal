@@ -295,18 +295,23 @@ export function OverviewClient({
       {/* 主内容区域 */}
       <div
         className="grid h-full max-h-full min-h-0 gap-3"
-        style={{ gridTemplateRows: "1fr" }}
+        style={{ gridTemplateRows: "1fr auto" }}
       >
-        <div className="grid min-h-0 grid-cols-1 gap-3 xl:grid-cols-12">
-          {/* 左侧：地域分布 */}
-          <GeoChart
-            topProvinces={topProvinces}
-            regionTotals={regionTotals}
-            maxProvinceCount={maxProvinceCount}
-            filteredRegions={filteredRegions}
-            provinceFilter={provinceFilter}
-            setProvinceFilter={setProvinceFilter}
-          />
+        <div
+          className="grid min-h-0 grid-cols-1 gap-3 xl:grid-cols-12"
+          style={{ gridTemplateRows: "1fr" }}
+        >
+          {/* 左侧：地域分布（占 8 列） */}
+          <div className="grid min-h-0 xl:col-span-8">
+            <GeoChart
+              topProvinces={topProvinces}
+              regionTotals={regionTotals}
+              maxProvinceCount={maxProvinceCount}
+              filteredRegions={filteredRegions}
+              provinceFilter={provinceFilter}
+              setProvinceFilter={setProvinceFilter}
+            />
+          </div>
 
           {/* 右侧：登录健康 + 运行健康 + 实时事件流 */}
           <div
@@ -331,21 +336,27 @@ export function OverviewClient({
 
         {/* 底遥测行 */}
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
-          <HourlyRow
-            counts={hourly.counts}
-            anchorHour={hourly.anchorHour}
-            max={maxHourly}
-          />
-          <ThroughputRow
-            operations={operations}
-            rps={rps}
-            counts={hourly.counts}
-            anchorHour={hourly.anchorHour}
-          />
-          <TopModulesRow
-            topModules={topModules}
-            maxModuleCount={maxModuleCount}
-          />
+          <div className="lg:col-span-6">
+            <HourlyRow
+              counts={hourly.counts}
+              anchorHour={hourly.anchorHour}
+              max={maxHourly}
+            />
+          </div>
+          <div className="lg:col-span-2">
+            <ThroughputRow
+              operations={operations}
+              rps={rps}
+              counts={hourly.counts}
+              anchorHour={hourly.anchorHour}
+            />
+          </div>
+          <div className="lg:col-span-4">
+            <TopModulesRow
+              topModules={topModules}
+              maxModuleCount={maxModuleCount}
+            />
+          </div>
         </div>
       </div>
     </div>

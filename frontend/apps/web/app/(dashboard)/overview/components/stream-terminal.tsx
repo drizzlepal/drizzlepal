@@ -20,7 +20,10 @@ interface StreamTerminalProps {
 /** 实时事件流终端。 */
 export function StreamTerminal({ stream }: StreamTerminalProps) {
   return (
-    <div className="tel-panel grid gap-3 p-4" style={{ gridTemplateRows: "auto 1fr auto" }}>
+    <div
+      className="tel-panel grid h-full min-h-0 gap-3 overflow-hidden p-4"
+      style={{ gridTemplateRows: "auto 1fr auto" }}
+    >
       <header className="flex items-center justify-between gap-3 pb-3">
         <h2 className="tel-mono flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.08em] text-tel-text">
           <Radio className="size-3.5 text-tel-cyan" aria-hidden />

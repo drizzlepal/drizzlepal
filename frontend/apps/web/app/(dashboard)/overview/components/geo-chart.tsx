@@ -33,7 +33,10 @@ export function GeoChart({
   setProvinceFilter,
 }: GeoChartProps) {
   return (
-    <div className="tel-panel grid gap-4 p-4" style={{ gridTemplateRows: "auto auto 1fr auto" }}>
+    <div
+      className="tel-panel grid h-full min-h-0 gap-4 overflow-hidden p-4"
+      style={{ gridTemplateRows: "auto auto 1fr auto" }}
+    >
       <header className="flex items-center justify-between gap-3">
         <h2 className="tel-mono flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.08em] text-tel-text">
           <Signal className="size-3.5 text-tel-cyan" aria-hidden />
