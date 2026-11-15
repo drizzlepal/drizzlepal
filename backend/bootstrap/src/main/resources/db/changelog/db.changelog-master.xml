@@ -21,5 +21,7 @@
     <include file="db/changelog/audit/db.changelog-master.xml" relativeToChangelogFile="false"/>
     <!-- 风控域：表结构无跨域依赖，可放在 audit 之后。 -->
     <include file="db/changelog/risk/db.changelog-master.xml" relativeToChangelogFile="false"/>
+    <!-- message 域：站内信与评论表，无跨域依赖。 -->
+    <include file="db/changelog/message/db.changelog-master.xml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>
