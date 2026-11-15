@@ -26,8 +26,15 @@ export function AvatarUpload({
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = React.useState(false);
   const [previewUrl, setPreviewUrl] = React.useState<string | null>(null);
+  const [avatarLoadFailed, setAvatarLoadFailed] = React.useState(false);
+
+  // 头像 URL 变化时重置加载失败标记（新预览/上传成功/回滚都会触发）
+  React.useEffect(() => {
+    setAvatarLoadFailed(false);
+  }, [previewUrl, profile?.avatarUrl]);
 
   const avatarUrl = previewUrl ?? profile?.avatarUrl ?? null;
+  const displayAvatarUrl = avatarUrl && !avatarLoadFailed ? avatarUrl : null;
 
   const handleFile = async (file: File) => {
     if (!ACCEPTED_TYPES.includes(file.type)) {
@@ -39,6 +46,7 @@ export function AvatarUpload({
       return;
     }
     setUploading(true);
+    setAvatarLoadFailed(false);
     // 本地预览（object URL），上传成功后由服务端 URL 替换
     const preview = URL.createObjectURL(file);
     setPreviewUrl(preview);
@@ -73,9 +81,14 @@ export function AvatarUpload({
       >
         {uploading ? (
           <Loader2 className="size-6 animate-spin text-muted-foreground" />
-        ) : avatarUrl ? (
+        ) : displayAvatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- 头像 URL 来自本站对象存储
-          <img src={avatarUrl} alt="头像" className="size-full object-cover" />
+          <img
+            src={displayAvatarUrl}
+            alt="头像"
+            className="size-full object-cover"
+            onError={() => setAvatarLoadFailed(true)}
+          />
         ) : (
           <PixelAvatar
             seed={profile?.nickname || profile?.username || "default"}
