@@ -22,6 +22,9 @@ public interface MessageRepositoryDomainRepository extends DomainRepository {
     /** 统计接收方消息总数。 */
     long countByReceiverId(String receiverId, Boolean readStatus, String relatedId);
 
+    /** 统计接收方未读消息总数。 */
+    long countUnreadByReceiverId(String receiverId);
+
     /** 按 ID 和接收方标记消息已读。 */
     int markReadById(String messageId, String receiverId);
 

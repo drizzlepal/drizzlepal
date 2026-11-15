@@ -15,6 +15,7 @@ import com.drizzlepal.domains.message.domain.exception.InvalidNestedReplyExcepti
 import com.drizzlepal.domains.message.domain.exception.MessageNotFoundExceptionDomainException;
 import com.drizzlepal.domains.message.domain.model.aggregate.CommentDomainAggregate;
 import com.drizzlepal.domains.message.domain.model.aggregate.MessageDomainAggregate;
+import com.drizzlepal.domains.message.domain.repository.CommentLikeDomainRepository;
 import com.drizzlepal.domains.message.domain.repository.CommentRepositoryDomainRepository;
 import com.drizzlepal.domains.message.domain.repository.MessageRepositoryDomainRepository;
 import com.drizzlepal.domains.message.application.assembler.CommentAppAssembler;
@@ -26,6 +27,8 @@ import com.drizzlepal.domains.message.application.dto.MessageAppDto;
 import com.drizzlepal.domains.message.application.dto.MessagePageAppDto;
 import com.drizzlepal.domains.message.application.dto.MessageReadAllAppDto;
 import com.drizzlepal.domains.message.application.dto.ReadAllAppDto;
+import com.drizzlepal.domains.message.application.dto.SendMessageAppDto;
+import com.drizzlepal.domains.message.application.dto.CommentLikeAppDto;
 
 /** 消息与评论应用服务实现。 */
 public class MessageAppServiceImpl implements MessageAppService {
@@ -41,15 +44,23 @@ public class MessageAppServiceImpl implements MessageAppService {
     private final CommentRepositoryDomainRepository commentRepository;
 
     /**
+     * 评论点赞记录仓储
+     */
+    private final CommentLikeDomainRepository commentLikeRepository;
+
+    /**
      * 构造消息与评论应用服务实现。
      *
-     * @param messageRepository 站内消息仓储
-     * @param commentRepository 评论仓储
+     * @param messageRepository    站内消息仓储
+     * @param commentRepository    评论仓储
+     * @param commentLikeRepository 评论点赞记录仓储
      */
     public MessageAppServiceImpl(MessageRepositoryDomainRepository messageRepository,
-            CommentRepositoryDomainRepository commentRepository) {
+            CommentRepositoryDomainRepository commentRepository,
+            CommentLikeDomainRepository commentLikeRepository) {
         this.messageRepository = messageRepository;
         this.commentRepository = commentRepository;
+        this.commentLikeRepository = commentLikeRepository;
     }
 
     @Override
@@ -60,6 +71,11 @@ public class MessageAppServiceImpl implements MessageAppService {
         long total = messageRepository.countByReceiverId(userId, query.getReadStatus(), query.getRelatedId());
         List<MessageAppDto> dtos = messages.stream().map(MessageAppAssembler::toDto).toList();
         return new PageResult<>(dtos, total, query.getPage(), query.getSize());
+    }
+
+    @Override
+    public Integer countUnread(String userId) {
+        return (int) messageRepository.countUnreadByReceiverId(userId);
     }
 
     @Override
@@ -94,6 +110,20 @@ public class MessageAppServiceImpl implements MessageAppService {
             processedCount = messageRepository.markAllReadByReceiverId(userId);
         }
         return new ReadAllAppDto(true, processedCount);
+    }
+
+    @Override
+    public MessageAppDto sendMessage(SendMessageAppDto cmd, String senderId) {
+        MessageDomainAggregate message = new MessageDomainAggregate(
+                java.util.UUID.randomUUID().toString(),
+                cmd.getReceiverId(),
+                senderId,
+                cmd.getContent(),
+                cmd.getType()
+        );
+        message.setRelatedId(cmd.getRelatedId());
+        message = messageRepository.save(message);
+        return MessageAppAssembler.toDto(message);
     }
 
     @Override
@@ -149,6 +179,27 @@ public class MessageAppServiceImpl implements MessageAppService {
             throw new AccessDeniedException("无权删除该评论");
         }
         commentRepository.deleteById(commentId);
+    }
+
+    @Override
+    public CommentLikeAppDto toggleCommentLike(String commentId, String userId) {
+        CommentDomainAggregate comment = commentRepository.findById(commentId)
+                .orElseThrow(() -> new CommentNotFoundExceptionDomainException(commentId));
+        boolean alreadyLiked = commentLikeRepository.existsByCommentIdAndUserId(commentId, userId);
+        if (alreadyLiked) {
+            // 取消点赞
+            comment.unlike();
+            commentLikeRepository.deleteByCommentIdAndUserId(commentId, userId);
+        } else {
+            // 点赞
+            comment.like();
+            commentLikeRepository.save(commentId, userId);
+        }
+        // 更新评论的点赞数
+        commentRepository.save(comment);
+        long likeCount = commentLikeRepository.countByCommentId(commentId);
+        boolean liked = !alreadyLiked;
+        return new CommentLikeAppDto((int) likeCount, liked);
     }
 
     @Override

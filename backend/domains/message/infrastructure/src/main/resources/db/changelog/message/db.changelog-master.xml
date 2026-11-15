@@ -5,5 +5,7 @@
     http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
 
     <include file="db/changelog/message/message-schema.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/message/message-comment-likes.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/message/message-notification-prefs.xml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>

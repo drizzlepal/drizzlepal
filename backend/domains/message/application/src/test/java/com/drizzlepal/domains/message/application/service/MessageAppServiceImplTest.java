@@ -6,15 +6,20 @@ import java.util.Optional;
 
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
+import com.drizzlepal.domains.message.application.dto.CommentAppDto;
 import com.drizzlepal.domains.message.application.dto.CommentCreateAppDto;
+import com.drizzlepal.domains.message.application.dto.CommentLikeAppDto;
 import com.drizzlepal.domains.message.application.dto.CommentPageAppDto;
+import com.drizzlepal.domains.message.application.dto.MessageAppDto;
 import com.drizzlepal.domains.message.application.dto.MessagePageAppDto;
 import com.drizzlepal.domains.message.application.dto.MessageReadAllAppDto;
+import com.drizzlepal.domains.message.application.dto.SendMessageAppDto;
 import com.drizzlepal.domains.message.domain.exception.CommentNotFoundExceptionDomainException;
 import com.drizzlepal.domains.message.domain.exception.InvalidNestedReplyExceptionDomainException;
 import com.drizzlepal.domains.message.domain.exception.MessageNotFoundExceptionDomainException;
 import com.drizzlepal.domains.message.domain.model.aggregate.CommentDomainAggregate;
 import com.drizzlepal.domains.message.domain.model.aggregate.MessageDomainAggregate;
+import com.drizzlepal.domains.message.domain.repository.CommentLikeDomainRepository;
 import com.drizzlepal.domains.message.domain.repository.CommentRepositoryDomainRepository;
 import com.drizzlepal.domains.message.domain.repository.MessageRepositoryDomainRepository;
 
@@ -51,6 +56,11 @@ class MessageAppServiceImplTest implements DomainService {
 
         @Override
         public long countByReceiverId(String receiverId, Boolean readStatus, String relatedId) {
+            return 0;
+        }
+
+        @Override
+        public long countUnreadByReceiverId(String receiverId) {
             return 0;
         }
 
@@ -125,11 +135,39 @@ class MessageAppServiceImplTest implements DomainService {
         }
     }
 
+    private static class FakeCommentLikeRepository implements CommentLikeDomainRepository {
+        private boolean liked = false;
+
+        @Override
+        public boolean existsByCommentIdAndUserId(String commentId, String userId) {
+            return liked;
+        }
+
+        @Override
+        public void save(String commentId, String userId) {
+            liked = true;
+        }
+
+        @Override
+        public void deleteByCommentIdAndUserId(String commentId, String userId) {
+            liked = false;
+        }
+
+        @Override
+        public long countByCommentId(String commentId) {
+            return liked ? 1L : 0L;
+        }
+
+        void setLiked(boolean liked) {
+            this.liked = liked;
+        }
+    }
+
     @Test
     void shouldListAndMarkRead() {
         FakeMessageRepository repo = new FakeMessageRepository();
         FakeCommentRepository crepo = new FakeCommentRepository();
-        MessageAppServiceImpl service = new MessageAppServiceImpl(repo, crepo);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(repo, crepo, new FakeCommentLikeRepository());
         repo.setFound(Optional.of(new MessageDomainAggregate("m-1", "u1", "r1", "content", "SYSTEM")));
         TestIo.input("userId", "u1");
         TestIo.output("total", service.listMessages(new MessagePageAppDto(1, 10, false, null), "u1").getTotal());
@@ -144,7 +182,7 @@ class MessageAppServiceImplTest implements DomainService {
     void shouldThrowWhenMessageNotFoundOrNotReceiver() {
         FakeMessageRepository repo = new FakeMessageRepository();
         FakeCommentRepository crepo = new FakeCommentRepository();
-        MessageAppServiceImpl service = new MessageAppServiceImpl(repo, crepo);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(repo, crepo, new FakeCommentLikeRepository());
         repo.setFound(Optional.empty());
         TestIo.input("messageId", "m-1");
         TestIo.output("exception", MessageNotFoundExceptionDomainException.class.getSimpleName());
@@ -163,7 +201,7 @@ class MessageAppServiceImplTest implements DomainService {
     void shouldMarkAllRead() {
         FakeMessageRepository repo = new FakeMessageRepository();
         FakeCommentRepository crepo = new FakeCommentRepository();
-        MessageAppServiceImpl service = new MessageAppServiceImpl(repo, crepo);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(repo, crepo, new FakeCommentLikeRepository());
         MessageDomainAggregate m1 = new MessageDomainAggregate("m-1", "u1", "r1", "content", "type");
         m1.setReadStatus(false);
         MessageDomainAggregate m2 = new MessageDomainAggregate("m-2", "u1", "r1", "content", "type");
@@ -182,7 +220,7 @@ class MessageAppServiceImplTest implements DomainService {
     void shouldCreateAndDeleteComment() {
         FakeCommentRepository crepo = new FakeCommentRepository();
         FakeMessageRepository mrepo = new FakeMessageRepository();
-        MessageAppServiceImpl service = new MessageAppServiceImpl(mrepo, crepo);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(mrepo, crepo, new FakeCommentLikeRepository());
         CommentCreateAppDto cmd = new CommentCreateAppDto("targetType", "targetId", null, "content");
         TestIo.input("authorId", "author-1");
         TestIo.output("author", service.createComment(cmd, "author-1").getAuthorId());
@@ -199,7 +237,7 @@ class MessageAppServiceImplTest implements DomainService {
     void shouldThrowWhenCommentNotFoundOrNested() {
         FakeCommentRepository crepo = new FakeCommentRepository();
         FakeMessageRepository mrepo = new FakeMessageRepository();
-        MessageAppServiceImpl service = new MessageAppServiceImpl(mrepo, crepo);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(mrepo, crepo, new FakeCommentLikeRepository());
         crepo.setFound(Optional.empty());
         TestIo.input("commentId", "c-1");
         TestIo.output("exception", CommentNotFoundExceptionDomainException.class.getSimpleName());
@@ -217,12 +255,64 @@ class MessageAppServiceImplTest implements DomainService {
     void shouldListCommentsAndFindByIds() {
         FakeCommentRepository crepo = new FakeCommentRepository();
         FakeMessageRepository mrepo = new FakeMessageRepository();
-        MessageAppServiceImpl service = new MessageAppServiceImpl(mrepo, crepo);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(mrepo, crepo, new FakeCommentLikeRepository());
         TestIo.input("targetType", "tt");
         TestIo.output("total", service.listComments(new CommentPageAppDto("tt", "tid", 1, 10)).getTotal());
         assertEquals(0, service.listComments(new CommentPageAppDto("tt", "tid", 1, 10)).getTotal());
         assertEquals(0, service.findCommentsByIds(null).size());
         assertEquals(0, service.findCommentsByIds(List.of()).size());
+    }
+
+    @Test
+    void shouldCountUnread() {
+        FakeMessageRepository repo = new FakeMessageRepository();
+        FakeCommentRepository crepo = new FakeCommentRepository();
+        MessageAppServiceImpl service = new MessageAppServiceImpl(repo, crepo, new FakeCommentLikeRepository());
+        TestIo.input("userId", "u1");
+        TestIo.output("count", service.countUnread("u1"));
+        assertEquals(0, service.countUnread("u1"));
+    }
+
+    @Test
+    void shouldSendMessage() {
+        FakeMessageRepository repo = new FakeMessageRepository();
+        FakeCommentRepository crepo = new FakeCommentRepository();
+        MessageAppServiceImpl service = new MessageAppServiceImpl(repo, crepo, new FakeCommentLikeRepository());
+        SendMessageAppDto cmd = new SendMessageAppDto("u2", "hello world", "SYSTEM", null);
+        TestIo.input("senderId", "u1");
+        TestIo.output("id", service.sendMessage(cmd, "u1").getId());
+        assertNotNull(service.sendMessage(cmd, "u1").getId());
+    }
+
+    @Test
+    void shouldToggleCommentLike() {
+        FakeMessageRepository mrepo = new FakeMessageRepository();
+        FakeCommentRepository crepo = new FakeCommentRepository();
+        FakeCommentLikeRepository crepoLike = new FakeCommentLikeRepository();
+        MessageAppServiceImpl service = new MessageAppServiceImpl(mrepo, crepo, crepoLike);
+        crepo.setFound(Optional.of(new CommentDomainAggregate("c-1", "POST", "target-1", "user-1", null, "content")));
+
+        // 第一次点赞
+        CommentLikeAppDto result1 = service.toggleCommentLike("c-1", "user-2");
+        assertEquals(1, result1.getLikeCount());
+        assertEquals(true, result1.getLiked());
+
+        // 第二次取消点赞
+        CommentLikeAppDto result2 = service.toggleCommentLike("c-1", "user-2");
+        assertEquals(0, result2.getLikeCount());
+        assertEquals(false, result2.getLiked());
+    }
+
+    @Test
+    void shouldToggleCommentLikeNotFound() {
+        FakeMessageRepository mrepo = new FakeMessageRepository();
+        FakeCommentRepository crepo = new FakeCommentRepository();
+        FakeCommentLikeRepository crepoLike = new FakeCommentLikeRepository();
+        MessageAppServiceImpl service = new MessageAppServiceImpl(mrepo, crepo, crepoLike);
+        crepo.setFound(Optional.empty());
+
+        assertThrows(CommentNotFoundExceptionDomainException.class,
+                () -> service.toggleCommentLike("c-999", "user-1"));
     }
 
 }

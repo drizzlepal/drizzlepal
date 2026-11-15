@@ -70,6 +70,66 @@ export interface MarkAllReadResult {
 
 // ============ Server actions ============
 
+/** 查询我的未读消息总数（GET /api/message/messages/unread-count）。需后端配套接口。 */
+export async function fetchUnreadCount(): Promise<{ count: number }> {
+  return serverFetch<{ count: number }>(`/api/message/messages/unread-count`);
+}
+
+/** 发送站内信（POST /api/message/messages）。需后端配套接口。 */
+export interface SendMessageCmd {
+  receiverId: string;
+  content: string;
+  type?: string | null;
+  relatedId?: string | null;
+}
+export async function sendMessage(cmd: SendMessageCmd): Promise<MessageDTO> {
+  return serverFetch<MessageDTO>(`/api/message/messages`, {
+    method: "POST",
+    body: JSON.stringify(cmd),
+  });
+}
+
+/** 评论点赞/取消点赞（POST /api/message/comments/:commentId/like）。需后端配套接口。 */
+export async function toggleCommentLike(commentId: string): Promise<{
+  likeCount: number;
+  liked: boolean;
+}> {
+  return serverFetch<{ likeCount: number; liked: boolean }>(
+    `/api/message/comments/${commentId}/like`,
+    { method: "POST" },
+  );
+}
+
+/** 通知偏好类型 */
+export interface NotificationPref {
+  type: string;
+  label: string;
+  enabled: boolean;
+}
+
+export interface NotificationPrefs {
+  system: boolean;
+  notice: boolean;
+  mention: boolean;
+  like: boolean;
+  commentReply: boolean;
+}
+
+/** 查询用户通知偏好（GET /api/message/settings/prefs）。需后端配套接口。 */
+export async function fetchNotificationPrefs(): Promise<NotificationPrefs> {
+  return serverFetch<NotificationPrefs>(`/api/message/settings/prefs`);
+}
+
+/** 更新用户通知偏好（PUT /api/message/settings/prefs）。需后端配套接口。 */
+export async function updateNotificationPrefs(
+  prefs: NotificationPrefs,
+): Promise<NotificationPrefs> {
+  return serverFetch<NotificationPrefs>(`/api/message/settings/prefs`, {
+    method: "PUT",
+    body: JSON.stringify(prefs),
+  });
+}
+
 /** 分页查询我的站内消息（GET /api/message/messages）。分页页码从 1 开始。 */
 export async function fetchMessages(query: MessagePageQuery) {
   return serverFetch<{

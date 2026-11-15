@@ -26,6 +26,7 @@ import com.drizzlepal.domains.message.domain.exception.InvalidNestedReplyExcepti
 import com.drizzlepal.domains.message.domain.exception.MessageNotFoundExceptionDomainException;
 import com.drizzlepal.domains.message.domain.model.aggregate.CommentDomainAggregate;
 import com.drizzlepal.domains.message.domain.model.aggregate.MessageDomainAggregate;
+import com.drizzlepal.domains.message.domain.repository.CommentLikeDomainRepository;
 import com.drizzlepal.domains.message.domain.repository.CommentRepositoryDomainRepository;
 import com.drizzlepal.domains.message.domain.repository.MessageRepositoryDomainRepository;
 import com.drizzlepal.domains.common.domain.service.DomainService;
@@ -64,6 +65,11 @@ class MessageAppServiceGapDomainServiceTest implements DomainService {
         @Override
         public long countByReceiverId(String receiverId, Boolean readStatus, String relatedId) {
             return found.isPresent() ? 1L : 0L;
+        }
+
+        @Override
+        public long countUnreadByReceiverId(String receiverId) {
+            return 0L;
         }
 
         @Override
@@ -141,12 +147,40 @@ class MessageAppServiceGapDomainServiceTest implements DomainService {
         }
     }
 
+    private static class FakeCommentLikeRepository implements CommentLikeDomainRepository {
+        private boolean liked = false;
+
+        @Override
+        public boolean existsByCommentIdAndUserId(String commentId, String userId) {
+            return liked;
+        }
+
+        @Override
+        public void save(String commentId, String userId) {
+            liked = true;
+        }
+
+        @Override
+        public void deleteByCommentIdAndUserId(String commentId, String userId) {
+            liked = false;
+        }
+
+        @Override
+        public long countByCommentId(String commentId) {
+            return liked ? 1L : 0L;
+        }
+
+        void setLiked(boolean liked) {
+            this.liked = liked;
+        }
+    }
+
     @Test
     void testCreateCommentParentNotFound() {
         FakeMessageRepository mrepo = new FakeMessageRepository();
         FakeCommentRepository crepo = new FakeCommentRepository();
         crepo.setFound(Optional.empty());
-        MessageAppServiceImpl service = new MessageAppServiceImpl(mrepo, crepo);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(mrepo, crepo, new FakeCommentLikeRepository());
 
         CommentCreateAppDto cmd = new CommentCreateAppDto("POST", "target-1", "missing-parent", "reply");
         TestIo.input("parentId", "missing-parent");
@@ -160,7 +194,7 @@ class MessageAppServiceGapDomainServiceTest implements DomainService {
         FakeMessageRepository mrepo = new FakeMessageRepository();
         FakeCommentRepository crepo = new FakeCommentRepository();
         crepo.setFound(Optional.empty());
-        MessageAppServiceImpl service = new MessageAppServiceImpl(mrepo, crepo);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(mrepo, crepo, new FakeCommentLikeRepository());
 
         TestIo.input("commentId", "c-999");
         TestIo.output("exception", CommentNotFoundExceptionDomainException.class.getSimpleName());
@@ -175,7 +209,7 @@ class MessageAppServiceGapDomainServiceTest implements DomainService {
         CommentDomainAggregate comment = new CommentDomainAggregate("c-1", "POST", "target-1", "user-1", null,
                 "content");
         crepo.setFound(Optional.of(comment));
-        MessageAppServiceImpl service = new MessageAppServiceImpl(mrepo, crepo);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(mrepo, crepo, new FakeCommentLikeRepository());
 
         TestIo.input("commentIds", List.of("c-1"));
         List<CommentAppDto> result = service.findCommentsByIds(List.of("c-1"));
@@ -189,7 +223,7 @@ class MessageAppServiceGapDomainServiceTest implements DomainService {
         FakeMessageRepository mrepo = new FakeMessageRepository();
         FakeCommentRepository crepo = new FakeCommentRepository();
         mrepo.setFound(Optional.empty());
-        MessageAppServiceImpl service = new MessageAppServiceImpl(mrepo, crepo);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(mrepo, crepo, new FakeCommentLikeRepository());
 
         MessageReadAllAppDto cmd = new MessageReadAllAppDto(List.of("m-missing"));
         TestIo.input("messageIds", List.of("m-missing"));
@@ -204,7 +238,7 @@ class MessageAppServiceGapDomainServiceTest implements DomainService {
         FakeCommentRepository crepo = new FakeCommentRepository();
         MessageDomainAggregate owned = new MessageDomainAggregate("m-1", "t1", "r1", "owner-1", "content");
         mrepo.setFound(Optional.of(owned));
-        MessageAppServiceImpl service = new MessageAppServiceImpl(mrepo, crepo);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(mrepo, crepo, new FakeCommentLikeRepository());
 
         MessageReadAllAppDto cmd = new MessageReadAllAppDto(List.of("m-1"));
         TestIo.input("userId", "u2");
@@ -220,7 +254,7 @@ class MessageAppServiceGapDomainServiceTest implements DomainService {
         MessageDomainAggregate message = new MessageDomainAggregate("msg-1", "user-1", "user-2", "hello", "SYSTEM");
         message.setReadStatus(true);
         mrepo.setFound(Optional.of(message));
-        MessageAppServiceImpl service = new MessageAppServiceImpl(mrepo, crepo);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(mrepo, crepo, new FakeCommentLikeRepository());
 
         TestIo.input("readStatus", (Object) null);
         PageResult<MessageAppDto> result =
@@ -237,7 +271,7 @@ class MessageAppServiceGapDomainServiceTest implements DomainService {
         MessageDomainAggregate message = new MessageDomainAggregate("msg-1", "user-1", "user-2", "hello", "SYSTEM");
         mrepo.setFound(Optional.of(message));
         mrepo.setMarkReadResult(0);
-        MessageAppServiceImpl service = new MessageAppServiceImpl(mrepo, crepo);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(mrepo, crepo, new FakeCommentLikeRepository());
 
         TestIo.input("messageId", "msg-1");
         TestIo.output("exception", MessageNotFoundExceptionDomainException.class.getSimpleName());
@@ -250,7 +284,7 @@ class MessageAppServiceGapDomainServiceTest implements DomainService {
         FakeCommentRepository crepo = new FakeCommentRepository();
         CommentDomainAggregate saved = new CommentDomainAggregate("c-1", "POST", "target-1", "user-1", null, "content");
         crepo.setFound(Optional.of(saved));
-        MessageAppServiceImpl service = new MessageAppServiceImpl(mrepo, crepo);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(mrepo, crepo, new FakeCommentLikeRepository());
 
         CommentCreateAppDto cmd = new CommentCreateAppDto("POST", "target-1", null, "great post");
         TestIo.input("authorId", "user-1");
@@ -269,7 +303,7 @@ class MessageAppServiceGapDomainServiceTest implements DomainService {
         FakeCommentRepository crepo = new FakeCommentRepository();
         CommentDomainAggregate saved = new CommentDomainAggregate("c-1", "POST", "target-1", "user-1", "", "content");
         crepo.setFound(Optional.of(saved));
-        MessageAppServiceImpl service = new MessageAppServiceImpl(mrepo, crepo);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(mrepo, crepo, new FakeCommentLikeRepository());
 
         // parentId 为空字符串（blank），!parentId.isBlank() 为 false，跳过父级校验
         CommentCreateAppDto cmd = new CommentCreateAppDto("POST", "target-1", "", "content");
@@ -287,7 +321,7 @@ class MessageAppServiceGapDomainServiceTest implements DomainService {
         // 父评论是顶层（parentId 为 null），isTopLevel() 为 true，!parent.isTopLevel() 为 false
         CommentDomainAggregate parent = new CommentDomainAggregate("parent-1", "POST", "target-1", "user-1", null, "top");
         crepo.setFound(Optional.of(parent));
-        MessageAppServiceImpl service = new MessageAppServiceImpl(mrepo, crepo);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(mrepo, crepo, new FakeCommentLikeRepository());
 
         CommentCreateAppDto cmd = new CommentCreateAppDto("POST", "target-1", "parent-1", "reply");
         TestIo.input("parentId", "parent-1");
@@ -303,7 +337,7 @@ class MessageAppServiceGapDomainServiceTest implements DomainService {
         FakeCommentRepository crepo = new FakeCommentRepository();
         // messageIds 为空列表（非 null），!cmd.getMessageIds().isEmpty() 为 false，走 else 分支
         mrepo.setMarkAllReadResult(3);
-        MessageAppServiceImpl service = new MessageAppServiceImpl(mrepo, crepo);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(mrepo, crepo, new FakeCommentLikeRepository());
 
         MessageReadAllAppDto cmd = new MessageReadAllAppDto(List.of());
         TestIo.input("messageIds", List.of());
@@ -319,7 +353,7 @@ class MessageAppServiceGapDomainServiceTest implements DomainService {
         FakeCommentRepository crepo = new FakeCommentRepository();
         CommentDomainAggregate comment = new CommentDomainAggregate("c-1", "POST", "target-1", "user-1", null, "content");
         crepo.setFound(Optional.of(comment));
-        MessageAppServiceImpl service = new MessageAppServiceImpl(mrepo, crepo);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(mrepo, crepo, new FakeCommentLikeRepository());
 
         TestIo.input("commentIds", List.of("c-1"));
         List<CommentAppDto> result = service.findCommentsByIds(List.of("c-1"));

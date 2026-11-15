@@ -6,6 +6,7 @@ import {
   createComment,
   deleteComment,
   fetchComments,
+  toggleCommentLike,
   type CommentDTO,
   type CommentCreateCmd,
   type CommentPageQuery,
@@ -43,6 +44,7 @@ export function CommentList({
   const [page, setPage] = React.useState(1);
   const size = 20;
   const [loading, setLoading] = React.useState(false);
+  const [likedIds, setLikedIds] = React.useState<Set<string>>(new Set());
 
   const loadComments = React.useCallback(
     async (query: CommentPageQuery) => {
@@ -91,6 +93,41 @@ export function CommentList({
     [targetType, targetId, size, loadComments],
   );
 
+  const handleLikeToggle = React.useCallback(
+    async (commentId: string) => {
+      const wasLiked = likedIds.has(commentId);
+      setLikedIds((prev) => {
+        const next = new Set(prev);
+        if (wasLiked) next.delete(commentId);
+        else next.add(commentId);
+        return next;
+      });
+      try {
+        const { likeCount, liked } = await toggleCommentLike(commentId);
+        setComments((rows) =>
+          rows.map((c) =>
+            c.id === commentId ? { ...c, likeCount } : c,
+          ),
+        );
+        setLikedIds((prev) => {
+          const next = new Set(prev);
+          if (liked) next.add(commentId);
+          else next.delete(commentId);
+          return next;
+        });
+      } catch {
+        setLikedIds((prev) => {
+          const next = new Set(prev);
+          if (wasLiked) next.add(commentId);
+          else next.delete(commentId);
+          return next;
+        });
+        toast("点赞失败，请稍后再试");
+      }
+    },
+    [likedIds],
+  );
+
   const handlePageChange = (nextPage: number) => {
     loadComments({ targetType, targetId, page: nextPage, size });
   };
@@ -109,6 +146,7 @@ export function CommentList({
       onPageChange={handlePageChange}
       onCreateComment={handleCreate}
       onDeleteComment={handleDelete}
+      onLikeToggle={handleLikeToggle}
     />
   );
 }

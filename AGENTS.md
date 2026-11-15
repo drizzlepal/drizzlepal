@@ -37,6 +37,12 @@ Common commands:
   `mvnd -s settings/settings.xml -f domains/tag/pom.xml -Pchecks clean install`
 - Format (Spotless): `mvnd -s settings/settings.xml -f pom.xml -Pformat`
 
+后端修改完成后，必须执行构建脚本验证：
+- `bash scripts/rebuild-backend.sh` —— 清理、编译、打包并安装后端所有模块到本地 Maven 仓库。
+  脚本会自动使用 Java 17（mise 管理的 liberica-17）和 mvnd 进行构建，无需手动设置 JAVA_HOME。
+- 该脚本位于 `scripts/rebuild-backend.sh`，执行失败时需根据报错修复后再次执行，直至通过。
+- 只有构建通过后，才能继续后续的测试、部署或前端接口对接工作。
+
 Checkstyle rules: 120 columns (imports/comments exempt), 4-space indent, methods ≤80 lines, Chinese Javadoc, import-control bans hutool outside `commons/utils`, `org.junit` only in `commons/test`.
 
 Test conventions:
@@ -45,6 +51,35 @@ Test conventions:
 - `@ConditionalOnMissingBean` must not go directly on a `@Component` scanned by `@ComponentScan` — use `@Configuration + @Bean` (or AutoConfiguration + imports).
 - Cross-domain Dubbo: consumer domain defines the port interface + `XxxPortImpl` (`@Resource ApiService`); provider exposes `XxxApiServiceImpl` (`@Component @DubboService`).
 - Audit operator: `TokenContextProvider.getUserId()`, persisted in repository hooks — never bypass via mapper.xml.
+
+ArchUnit 架构规则（`commons/archunit`，`backend-ci` 会自动运行，本地修改 domain 层前务必确认）：
+
+- domain 层不得依赖 api/application/infrastructure/bootstrap 层，且不得使用 IBatis/MyBatis/Hibernate/JPA 等技术框架包（`org.apache.ibatis..`、`com.baomidou..`、`org.hibernate..`、`jakarta.persistence..`、`javax.persistence..`）。
+- domain 层各包结构必须实现对应的基础接口，且类名必须以特定后缀结尾：
+
+  | 包结构 | 必须实现接口 | 类名后缀 |
+  |--------|-------------|----------|
+  | `.domain.model.aggregate` | `DomainAggregate` | `DomainAggregate` |
+  | `.domain.model.entity` | `DomainEntity` | `DomainEntity` |
+  | `.domain.model.valueobject` | `DomainValueObject` | `DomainValueObj` |
+  | `.domain.model.enums` | `DomainEnum` | `DomainEnum` |
+  | `.domain.exception` | `DomainException` | `DomainException` |
+  | `.domain.port` | `DomainPort` | `DomainPort` |
+  | `.domain.repository` | `DomainRepository` | `DomainRepository` |
+  | `.domain.service` | `DomainService` | `DomainService` |
+
+  例如：`com.drizzlepal.domains.message.domain.repository.CommentRepositoryDomainRepository` 必须实现 `DomainRepository`，类名以 `DomainRepository` 结尾；`com.drizzlepal.domains.message.domain.model.NotificationPrefDomainObj` 属于 `domain.model` 包（不在 repository 子包下），不应继承 `DomainRepository`，否则 ArchUnit 会报 `ports_and_repositories_implemented_in_infrastructure` 违规。
+
+- **类命名不要有冗余**：类名中不要重复包路径中已表达的语义。例如，位于 `.domain.repository` 包下的接口不应再命名为 `XxxRepositoryDomainRepository`（`Repository` 已在包路径和后缀中体现），应简化为 `XxxDomainRepository`；位于 `.domain.model` 包下的值对象不应命名为 `XxxDomainValueObjDomainObj`，应简化为 `XxxDomainValueObj`。
+
+- 基础设施层：实现 `domain.port` / `application.port` / `domain.repository` 接口的类必须位于 `infrastructure` 层，不可放在 domain 层。
+
+- **严禁修改 Checkstyle / PMD / SpotBugs / JaCoCo / ArchUnit 相关配置**：
+  - `backend/settings/checkstyle.xml`、`backend/settings/import-control.xml`
+  - `backend/pom.xml` 中的 PMD/SpotBugs/JaCoCo 配置
+  - `backend/commons/archunit/` 下的架构规则
+  - 任何 Jenkinsfile 中的检查阶段配置
+  - 如需调整检查标准，必须通过 Jenkins 变更流程，禁止私自修改。
 
 Env / config:
 - `backend/.env` is hand-maintained: service ports, Nacos/Redis/PG/JDBC, Dubbo ports. Domain JDBC URLs must use `currentSchema=<domain>` — no database-level fallback URL.

@@ -19,6 +19,7 @@ import com.drizzlepal.domains.common.application.exception.AccessDeniedException
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.message.application.dto.CommentAppDto;
+import com.drizzlepal.domains.message.application.dto.CommentLikeAppDto;
 import com.drizzlepal.domains.message.application.dto.CommentPageAppDto;
 import com.drizzlepal.domains.message.application.dto.MessageAppDto;
 import com.drizzlepal.domains.message.application.dto.MessagePageAppDto;
@@ -26,6 +27,7 @@ import com.drizzlepal.domains.message.application.dto.MessageReadAllAppDto;
 import com.drizzlepal.domains.message.application.dto.ReadAllAppDto;
 import com.drizzlepal.domains.message.application.service.MessageAppService;
 import com.drizzlepal.domains.message.infrastructure.controller.request.CommentCreateInfraRequest;
+import com.drizzlepal.domains.message.infrastructure.controller.request.SendMessageInfraRequest;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -80,6 +82,20 @@ public class MessageInfraController implements InfrastructureController {
     }
 
     /**
+     * 查询我的未读消息总数。
+     *
+     * @return 未读消息总数
+     */
+    @Operation(summary = "查询我的未读消息总数")
+    @TraceLog
+    @GetMapping("/messages/unread-count")
+    public ResponseEntity<Integer> countUnread() {
+        String userId = currentUserId();
+        Integer count = messageService.countUnread(userId);
+        return ResponseEntity.ok(count);
+    }
+
+    /**
      * 标单条消息已读。
      *
      * @param messageId 消息 ID
@@ -111,6 +127,25 @@ public class MessageInfraController implements InfrastructureController {
 
         ReadAllAppDto result = messageService.markAllRead(new MessageReadAllAppDto(messageIds), userId);
         return ResponseEntity.ok(result);
+    }
+
+    /**
+     * 发送站内信。
+     *
+     * @param request 发送站内信请求
+     * @return 新创建的消息 DTO
+     */
+    @Operation(summary = "发送站内信")
+    @TraceLog
+    @PostMapping("/messages")
+    public ResponseEntity<MessageAppDto> sendMessage(@RequestBody SendMessageInfraRequest request) {
+        if (request == null) {
+            throw new AccessDeniedException("请求体不能为空");
+        }
+        request.validate();
+        String senderId = currentUserId();
+        MessageAppDto dto = messageService.sendMessage(request.toCommand(), senderId);
+        return ResponseEntity.status(201).body(dto);
     }
 
     /**
@@ -179,6 +214,24 @@ public class MessageInfraController implements InfrastructureController {
         String userId = currentUserId();
         messageService.deleteComment(commentId, userId);
         return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * 评论点赞/取消点赞（切换）。
+     *
+     * @param commentId 评论 ID
+     * @return 点赞结果（点赞总数、当前用户是否已点赞）
+     */
+    @Operation(summary = "评论点赞/取消点赞")
+    @TraceLog
+    @PostMapping("/comments/{commentId}/like")
+    public ResponseEntity<CommentLikeAppDto> toggleCommentLike(@PathVariable String commentId) {
+        if (commentId == null || commentId.isBlank()) {
+            throw new AccessDeniedException("评论 ID 不能为空");
+        }
+        String userId = currentUserId();
+        CommentLikeAppDto result = messageService.toggleCommentLike(commentId, userId);
+        return ResponseEntity.ok(result);
     }
 
     private String currentUserId() {

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { MarkdownPreview } from "@workspace/ui/components/markdown-preview";
 import { fetchContentById } from "@/lib/content-api";
 import { ArticleToc } from "@/components/article-toc";
+import { CommentList } from "@/components/comment-list";
 import {
   CONTENT_STATUS_LABELS,
   CONTENT_TYPE_LABELS,
@@ -189,6 +190,12 @@ export default async function ContentDetailPage({
 
           {/* 左侧悬浮大纲导航（fixed 定位不占流内空间） */}
           <ArticleToc />
+
+          {/* 文章评论区 */}
+          <section className="border-t border-border/70 pt-12 mt-12">
+            <h2 className="text-lg font-semibold text-foreground mb-4">文章评论</h2>
+            <CommentList targetType="ARTICLE" targetId={content.id} />
+          </section>
         </article>
       </div>
     </div>

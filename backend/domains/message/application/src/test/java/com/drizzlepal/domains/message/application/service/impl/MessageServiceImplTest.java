@@ -30,6 +30,7 @@ import com.drizzlepal.domains.message.domain.exception.InvalidNestedReplyExcepti
 import com.drizzlepal.domains.message.domain.exception.MessageNotFoundExceptionDomainException;
 import com.drizzlepal.domains.message.domain.model.aggregate.CommentDomainAggregate;
 import com.drizzlepal.domains.message.domain.model.aggregate.MessageDomainAggregate;
+import com.drizzlepal.domains.message.domain.repository.CommentLikeDomainRepository;
 import com.drizzlepal.domains.message.domain.repository.CommentRepositoryDomainRepository;
 import com.drizzlepal.domains.message.domain.repository.MessageRepositoryDomainRepository;
 
@@ -41,6 +42,7 @@ class MessageServiceImplTest {
     void testListMessages() {
         MessageRepositoryDomainRepository messageRepository = mock(MessageRepositoryDomainRepository.class);
         CommentRepositoryDomainRepository commentRepository = mock(CommentRepositoryDomainRepository.class);
+        CommentLikeDomainRepository commentLikeRepository = mock(CommentLikeDomainRepository.class);
 
         MessageDomainAggregate message = new MessageDomainAggregate("msg-1", "user-1", "user-2", "hello", "SYSTEM");
         message.setReadStatus(false);
@@ -48,7 +50,7 @@ class MessageServiceImplTest {
                 .thenReturn(List.of(message));
         when(messageRepository.countByReceiverId(eq("user-1"), eq(false), eq(null))).thenReturn(1L);
 
-        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository, commentLikeRepository);
 
         PageResult<MessageAppDto> result = service.listMessages(new MessagePageAppDto(1, 20, false, null), "user-1");
 
@@ -62,13 +64,14 @@ class MessageServiceImplTest {
     void testMarkReadSuccess() {
         MessageRepositoryDomainRepository messageRepository = mock(MessageRepositoryDomainRepository.class);
         CommentRepositoryDomainRepository commentRepository = mock(CommentRepositoryDomainRepository.class);
+        CommentLikeDomainRepository commentLikeRepository = mock(CommentLikeDomainRepository.class);
 
         MessageDomainAggregate message = new MessageDomainAggregate("msg-1", "user-1", "user-2", "hello", "SYSTEM");
         message.setReadStatus(false);
         when(messageRepository.findById("msg-1")).thenReturn(Optional.of(message));
         when(messageRepository.markReadById("msg-1", "user-1")).thenReturn(1);
 
-        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository, commentLikeRepository);
 
         MessageAppDto dto = service.markRead("msg-1", "user-1");
         assertEquals(true, dto.getReadStatus());
@@ -78,10 +81,11 @@ class MessageServiceImplTest {
     void testMarkReadNotFound() {
         MessageRepositoryDomainRepository messageRepository = mock(MessageRepositoryDomainRepository.class);
         CommentRepositoryDomainRepository commentRepository = mock(CommentRepositoryDomainRepository.class);
+        CommentLikeDomainRepository commentLikeRepository = mock(CommentLikeDomainRepository.class);
 
         when(messageRepository.findById("msg-999")).thenReturn(Optional.empty());
 
-        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository, commentLikeRepository);
 
         assertThrows(MessageNotFoundExceptionDomainException.class, () -> service.markRead("msg-999", "user-1"));
     }
@@ -90,11 +94,12 @@ class MessageServiceImplTest {
     void testMarkReadAccessDenied() {
         MessageRepositoryDomainRepository messageRepository = mock(MessageRepositoryDomainRepository.class);
         CommentRepositoryDomainRepository commentRepository = mock(CommentRepositoryDomainRepository.class);
+        CommentLikeDomainRepository commentLikeRepository = mock(CommentLikeDomainRepository.class);
 
         MessageDomainAggregate message = new MessageDomainAggregate("msg-1", "user-1", "user-2", "hello", "SYSTEM");
         when(messageRepository.findById("msg-1")).thenReturn(Optional.of(message));
 
-        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository, commentLikeRepository);
 
         assertThrows(AccessDeniedException.class, () -> service.markRead("msg-1", "user-2"));
     }
@@ -103,10 +108,11 @@ class MessageServiceImplTest {
     void testMarkAllRead() {
         MessageRepositoryDomainRepository messageRepository = mock(MessageRepositoryDomainRepository.class);
         CommentRepositoryDomainRepository commentRepository = mock(CommentRepositoryDomainRepository.class);
+        CommentLikeDomainRepository commentLikeRepository = mock(CommentLikeDomainRepository.class);
 
         when(messageRepository.markAllReadByReceiverId("user-1")).thenReturn(5);
 
-        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository, commentLikeRepository);
 
         ReadAllAppDto result = service.markAllRead(new MessageReadAllAppDto(null), "user-1");
         assertEquals(true, result.isSuccess());
@@ -117,13 +123,14 @@ class MessageServiceImplTest {
     void testCreateCommentTopLevel() {
         MessageRepositoryDomainRepository messageRepository = mock(MessageRepositoryDomainRepository.class);
         CommentRepositoryDomainRepository commentRepository = mock(CommentRepositoryDomainRepository.class);
+        CommentLikeDomainRepository commentLikeRepository = mock(CommentLikeDomainRepository.class);
 
         CommentCreateAppDto cmd = new CommentCreateAppDto("POST", "target-1", null, "great post");
         CommentDomainAggregate comment = new CommentDomainAggregate("cmt-1", "POST", "target-1", "user-1", null,
                 "great post");
         when(commentRepository.save(any(CommentDomainAggregate.class))).thenReturn(comment);
 
-        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository, commentLikeRepository);
 
         CommentAppDto dto = service.createComment(cmd, "user-1");
         assertEquals("great post", dto.getContent());
@@ -135,13 +142,14 @@ class MessageServiceImplTest {
     void testCreateCommentInvalidNested() {
         MessageRepositoryDomainRepository messageRepository = mock(MessageRepositoryDomainRepository.class);
         CommentRepositoryDomainRepository commentRepository = mock(CommentRepositoryDomainRepository.class);
+        CommentLikeDomainRepository commentLikeRepository = mock(CommentLikeDomainRepository.class);
 
         CommentDomainAggregate parent = new CommentDomainAggregate("parent-1", "POST", "target-1", "user-1", "top-1",
                 "already nested");
         CommentCreateAppDto cmd = new CommentCreateAppDto("POST", "target-1", "parent-1", "deep reply");
         when(commentRepository.findById("parent-1")).thenReturn(Optional.of(parent));
 
-        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository, commentLikeRepository);
 
         assertThrows(InvalidNestedReplyExceptionDomainException.class, () -> service.createComment(cmd, "user-2"));
     }
@@ -150,11 +158,12 @@ class MessageServiceImplTest {
     void testCreateCommentParentNotFound() {
         MessageRepositoryDomainRepository messageRepository = mock(MessageRepositoryDomainRepository.class);
         CommentRepositoryDomainRepository commentRepository = mock(CommentRepositoryDomainRepository.class);
+        CommentLikeDomainRepository commentLikeRepository = mock(CommentLikeDomainRepository.class);
 
         CommentCreateAppDto cmd = new CommentCreateAppDto("POST", "target-1", "missing-parent", "reply");
         when(commentRepository.findById("missing-parent")).thenReturn(Optional.empty());
 
-        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository, commentLikeRepository);
 
         assertThrows(CommentNotFoundExceptionDomainException.class, () -> service.createComment(cmd, "user-2"));
     }
@@ -163,12 +172,13 @@ class MessageServiceImplTest {
     void testDeleteCommentSuccess() {
         MessageRepositoryDomainRepository messageRepository = mock(MessageRepositoryDomainRepository.class);
         CommentRepositoryDomainRepository commentRepository = mock(CommentRepositoryDomainRepository.class);
+        CommentLikeDomainRepository commentLikeRepository = mock(CommentLikeDomainRepository.class);
 
         CommentDomainAggregate comment = new CommentDomainAggregate("cmt-1", "POST", "target-1", "user-1", null,
                 "content");
         when(commentRepository.findById("cmt-1")).thenReturn(Optional.of(comment));
 
-        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository, commentLikeRepository);
 
         service.deleteComment("cmt-1", "user-1");
     }
@@ -177,12 +187,13 @@ class MessageServiceImplTest {
     void testDeleteCommentAccessDenied() {
         MessageRepositoryDomainRepository messageRepository = mock(MessageRepositoryDomainRepository.class);
         CommentRepositoryDomainRepository commentRepository = mock(CommentRepositoryDomainRepository.class);
+        CommentLikeDomainRepository commentLikeRepository = mock(CommentLikeDomainRepository.class);
 
         CommentDomainAggregate comment = new CommentDomainAggregate("cmt-1", "POST", "target-1", "user-1", null,
                 "content");
         when(commentRepository.findById("cmt-1")).thenReturn(Optional.of(comment));
 
-        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository, commentLikeRepository);
 
         assertThrows(AccessDeniedException.class, () -> service.deleteComment("cmt-1", "user-2"));
     }
@@ -191,10 +202,11 @@ class MessageServiceImplTest {
     void testDeleteCommentNotFound() {
         MessageRepositoryDomainRepository messageRepository = mock(MessageRepositoryDomainRepository.class);
         CommentRepositoryDomainRepository commentRepository = mock(CommentRepositoryDomainRepository.class);
+        CommentLikeDomainRepository commentLikeRepository = mock(CommentLikeDomainRepository.class);
 
         when(commentRepository.findById("cmt-999")).thenReturn(Optional.empty());
 
-        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository, commentLikeRepository);
 
         assertThrows(CommentNotFoundExceptionDomainException.class, () -> service.deleteComment("cmt-999", "user-1"));
     }
@@ -203,6 +215,7 @@ class MessageServiceImplTest {
     void testListCommentsWithChildren() {
         MessageRepositoryDomainRepository messageRepository = mock(MessageRepositoryDomainRepository.class);
         CommentRepositoryDomainRepository commentRepository = mock(CommentRepositoryDomainRepository.class);
+        CommentLikeDomainRepository commentLikeRepository = mock(CommentLikeDomainRepository.class);
 
         CommentDomainAggregate top = new CommentDomainAggregate("top-1", "POST", "target-1", "user-1", null,
                 "top comment");
@@ -213,7 +226,7 @@ class MessageServiceImplTest {
         when(commentRepository.countTopLevelByTarget(eq("POST"), eq("target-1"))).thenReturn(1L);
         when(commentRepository.findChildrenByParentId(eq("top-1"))).thenReturn(List.of(child));
 
-        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository, commentLikeRepository);
 
         PageResult<CommentAppDto> result = service.listComments(new CommentPageAppDto("POST", "target-1", 1, 20));
         assertEquals(1, result.getRecords().size());
@@ -226,6 +239,7 @@ class MessageServiceImplTest {
         // total 应为顶层评论数，不包含子回复
         MessageRepositoryDomainRepository messageRepository = mock(MessageRepositoryDomainRepository.class);
         CommentRepositoryDomainRepository commentRepository = mock(CommentRepositoryDomainRepository.class);
+        CommentLikeDomainRepository commentLikeRepository = mock(CommentLikeDomainRepository.class);
 
         CommentDomainAggregate top = new CommentDomainAggregate("top-1", "POST", "target-1", "user-1", null,
                 "top comment");
@@ -235,7 +249,7 @@ class MessageServiceImplTest {
         when(commentRepository.countTopLevelByTarget(eq("POST"), eq("target-1"))).thenReturn(1L);
         when(commentRepository.findChildrenByParentId(eq("top-1"))).thenReturn(List.of());
 
-        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository, commentLikeRepository);
 
         PageResult<CommentAppDto> result = service.listComments(new CommentPageAppDto("POST", "target-1", 1, 20));
         assertEquals(1, result.getRecords().size());
@@ -246,8 +260,9 @@ class MessageServiceImplTest {
     void testFindCommentsByIdsEmpty() {
         MessageRepositoryDomainRepository messageRepository = mock(MessageRepositoryDomainRepository.class);
         CommentRepositoryDomainRepository commentRepository = mock(CommentRepositoryDomainRepository.class);
+        CommentLikeDomainRepository commentLikeRepository = mock(CommentLikeDomainRepository.class);
 
-        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository, commentLikeRepository);
 
         assertEquals(0, service.findCommentsByIds(List.of()).size());
         assertEquals(0, service.findCommentsByIds(null).size());
@@ -258,8 +273,9 @@ class MessageServiceImplTest {
         // 验证构造时不依赖 TokenContextProvider（由仓储层注入）
         MessageRepositoryDomainRepository messageRepository = mock(MessageRepositoryDomainRepository.class);
         CommentRepositoryDomainRepository commentRepository = mock(CommentRepositoryDomainRepository.class);
+        CommentLikeDomainRepository commentLikeRepository = mock(CommentLikeDomainRepository.class);
 
-        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository);
+        MessageAppServiceImpl service = new MessageAppServiceImpl(messageRepository, commentRepository, commentLikeRepository);
         assertNotNull(service);
     }
 

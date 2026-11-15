@@ -91,6 +91,15 @@ public class MessageInfraRepository extends BaseMybatisPlusRepository<MessageInf
     }
 
     @Override
+    public long countUnreadByReceiverId(String receiverId) {
+        LambdaQueryWrapper<MessageInfraDataObj> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(MessageInfraDataObj::getReceiverId, receiverId);
+        wrapper.eq(MessageInfraDataObj::getReadStatus, Boolean.FALSE);
+        wrapper.eq(MessageInfraDataObj::getDeleted, Boolean.FALSE);
+        return mapper.selectCount(wrapper);
+    }
+
+    @Override
     public int markReadById(String messageId, String receiverId) {
         MessageInfraDataObj existed = mapper.selectById(messageId);
         boolean notOwner = existed != null && !receiverId.equals(existed.getReceiverId());

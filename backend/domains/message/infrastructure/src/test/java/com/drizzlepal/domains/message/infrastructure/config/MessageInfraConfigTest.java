@@ -11,6 +11,7 @@ import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.message.application.service.MessageAppService;
 import com.drizzlepal.domains.message.domain.model.aggregate.CommentDomainAggregate;
 import com.drizzlepal.domains.message.domain.model.aggregate.MessageDomainAggregate;
+import com.drizzlepal.domains.message.domain.repository.CommentLikeDomainRepository;
 import com.drizzlepal.domains.message.domain.repository.CommentRepositoryDomainRepository;
 import com.drizzlepal.domains.message.domain.repository.MessageRepositoryDomainRepository;
 import com.drizzlepal.domains.message.infrastructure.api.MessageInfraApi;
@@ -28,9 +29,10 @@ class MessageInfraConfigTest {
     void messageService_shouldCreateApplicationService() {
         MessageRepositoryDomainRepository messageRepository = mock(MessageRepositoryDomainRepository.class);
         CommentRepositoryDomainRepository commentRepository = mock(CommentRepositoryDomainRepository.class);
+        CommentLikeDomainRepository commentLikeRepository = mock(CommentLikeDomainRepository.class);
 
         TestIo.input("config", "MessageAppInfraConfig");
-        MessageAppService service = new MessageAppInfraConfig().messageService(messageRepository, commentRepository);
+        MessageAppService service = new MessageAppInfraConfig().messageService(messageRepository, commentRepository, commentLikeRepository);
 
         TestIo.output("servicePresent", service != null);
         assertNotNull(service);
