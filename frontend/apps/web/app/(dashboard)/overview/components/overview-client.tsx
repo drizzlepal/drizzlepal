@@ -586,7 +586,7 @@ export function OverviewClient({
                   {runtimeTotal}
                 </span>
               </header>
-              <div className="space-y-2 overflow-hidden">
+              <div className="space-y-2 overflow-hidden min-h-0">
                 {runtimeTotal === 0 ? (
                   <p className="tel-mono py-6 text-center text-xs text-tel-faint">
                     暂无系统日志
