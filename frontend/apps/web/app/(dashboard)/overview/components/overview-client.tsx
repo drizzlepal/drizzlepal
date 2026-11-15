@@ -10,7 +10,11 @@ import type {
 } from "@workspace/domains-audit/infrastructure";
 import type { OperationLog, RuntimeLog } from "@workspace/domains-audit/domain";
 
-import { DashboardHeader, type Period, type AutoRefreshInterval } from "./dashboard-header";
+import {
+  DashboardHeader,
+  type Period,
+  type AutoRefreshInterval,
+} from "./dashboard-header";
 import { KpiStrip, buildKpis } from "./kpi-strip";
 import { GeoDistribution } from "./geo-distribution";
 import { RightColumn } from "./right-column";
@@ -67,9 +71,8 @@ export function OverviewClient({
   const [period, setPeriod] = React.useState<Period>(initialPeriod as Period);
   const [provinceFilter, setProvinceFilter] = React.useState("all");
   const [refreshing, setRefreshing] = React.useState(false);
-  const [autoRefreshInterval, setAutoRefreshInterval] = React.useState<
-    AutoRefreshInterval
-  >("5s");
+  const [autoRefreshInterval, setAutoRefreshInterval] =
+    React.useState<AutoRefreshInterval>("5s");
   const [isFullscreen, setIsFullscreen] = React.useState(false);
 
   React.useEffect(() => {
@@ -260,7 +263,7 @@ export function OverviewClient({
   return (
     <div
       ref={fullscreenRef}
-      className="tel-scope grid h-full min-h-0 gap-4 p-4 text-tel-text overflow-hidden"
+      className="tel-scope grid h-full max-h-full min-h-0 gap-4 p-4 text-tel-text overflow-hidden"
       style={{ gridTemplateRows: "auto auto 1fr auto" }}
     >
       {/* 控制台顶栏 */}
@@ -280,7 +283,7 @@ export function OverviewClient({
 
       {/* 主内容区域 */}
       <div
-        className="grid h-full min-h-0 gap-3"
+        className="grid h-full max-h-full min-h-0 gap-3"
         style={{ gridTemplateRows: "1fr auto" }}
       >
         <div className="grid min-h-0 grid-cols-1 gap-3 xl:grid-cols-12">
