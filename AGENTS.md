@@ -121,6 +121,11 @@ pnpm --filter med-go dev:weapp
 
 CI stage order (enforced by Jenkins `frontend-ci-<app>`): **install → lint → typecheck → test → build**. E2E is non-blocking and skipped if backend unreachable.
 
+- **启动前端 Web 服务**：`bash scripts/start-frontend-web.sh`（前台）或 `bash scripts/start-frontend-web.sh -d`（后台，端口 10003）。
+  脚本自动检查 pnpm/node/node_modules/端口占用，启动 `pnpm --filter web dev:test`（Next.js dev server）。
+  后台模式下 PID 保存到 `frontend-web.pid`，日志写入 `nohup-frontend-web.out`。
+- **停止前端服务**：`bash scripts/start-frontend-web.sh -k` / `--kill` —— 读取 `frontend-web.pid` 停止进程，兜底按端口 10003 和进程名 `next dev` 查找并杀死。
+
 Apps: `apps/web` (Next.js management), `apps/ui-docs` (MDX docs site), `apps/med-go` (Taro + React mini-program).
 Shared packages: `packages/ui` (Radix + Tailwind v4), `packages/taro-ui`, `packages/business-ui`, `packages/commons`, `packages/domains/*`, `packages/eslint-config`, `packages/typescript-config`.
 
