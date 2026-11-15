@@ -313,7 +313,7 @@ export function OverviewClient({
   return (
     <div
       ref={fullscreenRef}
-      className="tel-scope grid h-full min-h-full gap-4 p-4 text-tel-text overflow-hidden"
+      className="tel-scope grid h-full min-h-0 gap-4 p-4 text-tel-text overflow-hidden"
       style={{ gridTemplateRows: "auto auto 1fr auto" }}
     >
       {/* ===== 控制台顶栏 ===== */}
@@ -410,14 +410,14 @@ export function OverviewClient({
 
       {/* ===== 主内容区域（grid 填充剩余高度，不滚动，内容自然撑开） ===== */}
       <div
-        className="grid h-full gap-3"
+        className="grid h-full min-h-0 gap-3"
         style={{ gridTemplateRows: "1fr auto" }}
       >
         {/* ===== 主遥测网格 ===== */}
-        <div className="grid grid-cols-1 gap-3 xl:grid-cols-12">
+        <div className="grid min-h-0 grid-cols-1 gap-3 xl:grid-cols-12">
           {/* 左 8：地域分布（雷达 + Top 横条 + 明细表） */}
           <section
-            className="tel-panel grid gap-4 p-4 xl:col-span-8"
+            className="tel-panel grid min-h-0 gap-4 p-4 xl:col-span-8"
             style={{ gridTemplateRows: "auto auto 1fr auto" }}
           >
             <header className="flex items-center justify-between gap-3">
@@ -548,7 +548,7 @@ export function OverviewClient({
 
           {/* 右 4：登录健康 + 运行健康 + 实时事件流 */}
           <div
-            className="grid gap-3 xl:col-span-4"
+            className="grid min-h-0 gap-3 xl:col-span-4"
             style={{ gridTemplateRows: "auto auto 1fr" }}
           >
             {/* 登录健康环形 */}
@@ -646,7 +646,7 @@ export function OverviewClient({
                   STREAMING
                 </span>
               </header>
-              <div className="tel-inset overflow-y-auto rounded-sm p-2">
+              <div className="tel-inset min-h-0 overflow-y-auto rounded-sm p-2">
                 {stream.length === 0 ? (
                   <p className="tel-mono py-6 text-center text-xs text-tel-faint">
                     暂无事件
