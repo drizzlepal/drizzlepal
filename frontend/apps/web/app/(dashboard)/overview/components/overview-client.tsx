@@ -416,7 +416,10 @@ export function OverviewClient({
         {/* ===== 主遥测网格 ===== */}
         <div className="grid grid-cols-1 gap-3 xl:grid-cols-12">
           {/* 左 8：地域分布（雷达 + Top 横条 + 明细表） */}
-          <section className="tel-panel flex flex-col gap-4 p-4 xl:col-span-8">
+          <section
+            className="tel-panel grid gap-4 p-4 xl:col-span-8"
+            style={{ gridTemplateRows: "auto auto 1fr auto" }}
+          >
             <header className="flex items-center justify-between gap-3">
               <h2 className="tel-mono flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.08em] text-tel-text">
                 <Signal className="size-3.5 text-tel-cyan" aria-hidden />
@@ -464,7 +467,7 @@ export function OverviewClient({
             </div>
 
             {/* 城市/省明细表 */}
-            <div className="tel-inset overflow-x-auto overflow-y-auto rounded-sm min-h-0 flex-1">
+            <div className="tel-inset overflow-x-auto overflow-y-auto rounded-sm min-h-0">
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-tel-border">
