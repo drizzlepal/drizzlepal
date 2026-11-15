@@ -7,7 +7,7 @@
     <!-- message 域 schema：站内消息 / 评论（支持嵌套回复），schema 为 message。 -->
 
     <changeSet id="message-0001-schema" author="codex">
-        <createTable tableName="messages">
+        <createTable schemaName="message" tableName="messages">
             <column name="id" type="varchar(64)">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
@@ -41,19 +41,19 @@
             <column name="deleted_by" type="varchar(64)"/>
             <column name="deleted_at" type="timestamp"/>
         </createTable>
-        <createIndex tableName="messages" indexName="idx_messages_receiver_id">
+        <createIndex schemaName="message" tableName="messages" indexName="idx_messages_receiver_id">
             <column name="receiver_id"/>
         </createIndex>
-        <createIndex tableName="messages" indexName="idx_messages_receiver_id_read_status">
+        <createIndex schemaName="message" tableName="messages" indexName="idx_messages_receiver_id_read_status">
             <column name="receiver_id"/>
             <column name="read_status"/>
         </createIndex>
         <sql dbms="postgresql">
-            COMMENT ON COLUMN messages.read_status IS '是否已读，true=已读，false=未读';
-            COMMENT ON COLUMN messages.related_id IS '关联业务主键 ID，如评论 ID、动态 ID';
+            COMMENT ON COLUMN message.messages.read_status IS '是否已读，true=已读，false=未读';
+            COMMENT ON COLUMN message.messages.related_id IS '关联业务主键 ID，如评论 ID、动态 ID';
         </sql>
 
-        <createTable tableName="comments">
+        <createTable schemaName="message" tableName="comments">
             <column name="id" type="varchar(64)">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
@@ -90,20 +90,20 @@
             <column name="deleted_by" type="varchar(64)"/>
             <column name="deleted_at" type="timestamp"/>
         </createTable>
-        <createIndex tableName="comments" indexName="idx_comments_target_type_target_id">
+        <createIndex schemaName="message" tableName="comments" indexName="idx_comments_target_type_target_id">
             <column name="target_type"/>
             <column name="target_id"/>
         </createIndex>
-        <createIndex tableName="comments" indexName="idx_comments_parent_id">
+        <createIndex schemaName="message" tableName="comments" indexName="idx_comments_parent_id">
             <column name="parent_id"/>
         </createIndex>
-        <createIndex tableName="comments" indexName="idx_comments_author_id">
+        <createIndex schemaName="message" tableName="comments" indexName="idx_comments_author_id">
             <column name="author_id"/>
         </createIndex>
         <sql dbms="postgresql">
-            COMMENT ON COLUMN comments.parent_id IS '父评论 ID，顶层评论为 NULL';
-            COMMENT ON COLUMN comments.like_count IS '点赞数';
-            COMMENT ON COLUMN comments.status IS '评论状态，如 NORMAL / HIDDEN / DELETED';
+            COMMENT ON COLUMN message.comments.parent_id IS '父评论 ID，顶层评论为 NULL';
+            COMMENT ON COLUMN message.comments.like_count IS '点赞数';
+            COMMENT ON COLUMN message.comments.status IS '评论状态，如 NORMAL / HIDDEN / DELETED';
 
         </sql>
 

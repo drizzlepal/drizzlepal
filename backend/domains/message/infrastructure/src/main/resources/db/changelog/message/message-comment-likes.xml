@@ -7,7 +7,7 @@
     <!-- 评论点赞记录表：message.comment_likes，记录哪个用户点赞了哪条评论，支持点赞/取消点赞。 -->
 
     <changeSet id="message-0002-comment-likes" author="codex">
-        <createTable tableName="comment_likes">
+        <createTable schemaName="message" tableName="comment_likes">
             <column name="id" type="varchar(64)">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
@@ -24,20 +24,20 @@
                 <constraints nullable="false"/>
             </column>
         </createTable>
-        <createIndex tableName="comment_likes" indexName="idx_comment_likes_comment_id">
+        <createIndex schemaName="message" tableName="comment_likes" indexName="idx_comment_likes_comment_id">
             <column name="comment_id"/>
         </createIndex>
-        <createIndex tableName="comment_likes" indexName="idx_comment_likes_user_id">
+        <createIndex schemaName="message" tableName="comment_likes" indexName="idx_comment_likes_user_id">
             <column name="user_id"/>
         </createIndex>
-        <createIndex tableName="comment_likes" indexName="idx_comment_likes_comment_user">
+        <createIndex schemaName="message" tableName="comment_likes" indexName="idx_comment_likes_comment_user">
             <column name="comment_id"/>
             <column name="user_id"/>
         </createIndex>
         <sql dbms="postgresql">
-            COMMENT ON COLUMN comment_likes.comment_id IS '评论 ID';
-            COMMENT ON COLUMN comment_likes.user_id IS '点赞用户 ID';
-            COMMENT ON COLUMN comment_likes.created_at IS '点赞时间';
+            COMMENT ON COLUMN message.comment_likes.comment_id IS '评论 ID';
+            COMMENT ON COLUMN message.comment_likes.user_id IS '点赞用户 ID';
+            COMMENT ON COLUMN message.comment_likes.created_at IS '点赞时间';
         </sql>
 
     </changeSet>

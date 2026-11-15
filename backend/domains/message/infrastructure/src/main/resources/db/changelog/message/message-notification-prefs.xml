@@ -7,7 +7,7 @@
     <!-- 用户通知偏好表：message.notification_prefs，记录用户对各类通知的开关设置。 -->
 
     <changeSet id="message-0003-notification-prefs" author="codex">
-        <createTable tableName="notification_prefs">
+        <createTable schemaName="message" tableName="notification_prefs">
             <column name="id" type="varchar(64)">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
@@ -27,17 +27,17 @@
                 <constraints nullable="false"/>
             </column>
         </createTable>
-        <createIndex tableName="notification_prefs" indexName="idx_notification_prefs_user_id">
+        <createIndex schemaName="message" tableName="notification_prefs" indexName="idx_notification_prefs_user_id">
             <column name="user_id"/>
         </createIndex>
-        <createIndex tableName="notification_prefs" indexName="idx_notification_prefs_user_type">
+        <createIndex schemaName="message" tableName="notification_prefs" indexName="idx_notification_prefs_user_type">
             <column name="user_id"/>
             <column name="pref_type"/>
         </createIndex>
         <sql dbms="postgresql">
-            COMMENT ON COLUMN notification_prefs.user_id IS '用户 ID';
-            COMMENT ON COLUMN notification_prefs.pref_type IS '偏好类型（system/notice/mention/like/comment_reply）';
-            COMMENT ON COLUMN notification_prefs.enabled IS '是否启用，true=开启，false=关闭';
+            COMMENT ON COLUMN message.notification_prefs.user_id IS '用户 ID';
+            COMMENT ON COLUMN message.notification_prefs.pref_type IS '偏好类型（system/notice/mention/like/comment_reply）';
+            COMMENT ON COLUMN message.notification_prefs.enabled IS '是否启用，true=开启，false=关闭';
         </sql>
 
     </changeSet>
