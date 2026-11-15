@@ -8,14 +8,14 @@ interface TopModulesRowProps {
 /** 高频操作模块 TOP5。 */
 export function TopModulesRow({ topModules, maxModuleCount }: TopModulesRowProps) {
   return (
-    <div className="tel-panel flex flex-col gap-3 p-4">
+    <div className="tel-panel flex flex-col gap-2 p-4">
       <header className="flex items-center justify-between gap-3">
         <h2 className="tel-mono flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.08em] text-tel-text">
           高频操作模块
         </h2>
         <span className="tel-label">TOP_MODULES</span>
       </header>
-      <div className="space-y-3">
+      <div className="flex flex-col gap-1.5">
         {topModules.length === 0 ? (
           <p className="tel-mono py-6 text-center text-xs text-tel-faint">暂无操作模块数据</p>
         ) : (

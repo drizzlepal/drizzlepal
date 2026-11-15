@@ -14,10 +14,12 @@ export function ThroughputCard({
   tone,
 }: ThroughputCardProps) {
   return (
-    <div className="tel-panel p-3">
-      <span className="tel-label">{label}</span>
-      <div className={`tel-metric text-2xl leading-none ${tone}`}>{value}</div>
-      <span className="tel-label text-[0.6rem]">{unit}</span>
+    <div className="tel-panel flex items-baseline justify-between gap-2 px-2.5 py-1.5">
+      <span className="tel-label shrink-0">{label}</span>
+      <span className={`tel-metric text-lg leading-none ${tone}`}>
+        {value}
+        <span className="tel-label ml-1 text-[0.55rem]">{unit}</span>
+      </span>
     </div>
   );
 }
