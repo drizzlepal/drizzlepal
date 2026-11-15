@@ -1,6 +1,5 @@
 package com.drizzlepal.domains.message.infrastructure.controller;
 
-import java.util.List;
 import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
@@ -15,7 +14,6 @@ import com.drizzlepal.commons.logging.annotation.TraceLog;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
-import com.drizzlepal.domains.message.application.dto.NotificationPrefAppDto;
 import com.drizzlepal.domains.message.application.service.NotificationPrefAppService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -48,33 +46,33 @@ public class NotificationPrefInfraController implements InfrastructureController
     /**
      * 查询我的通知偏好。
      *
-     * @return 偏好列表
+     * @return 偏好映射（类型 -> 是否启用）
      */
     @Operation(summary = "查询我的通知偏好")
     @TraceLog
     @GetMapping("/prefs")
-    public ResponseEntity<List<NotificationPrefAppDto>> getPrefs() {
+    public ResponseEntity<Map<String, Boolean>> getPrefs() {
         String userId = currentUserId();
         Map<String, Boolean> prefs = prefService.getPrefs(userId);
-        return ResponseEntity.ok(prefService.toDtoList(userId, prefs));
+        return ResponseEntity.ok(prefs);
     }
 
     /**
      * 更新我的通知偏好。
      *
      * @param prefs 偏好映射（类型 -> 是否启用）
-     * @return 更新后的偏好列表
+     * @return 更新后的偏好映射
      */
     @Operation(summary = "更新我的通知偏好")
     @TraceLog
     @PutMapping("/prefs")
-    public ResponseEntity<List<NotificationPrefAppDto>> setPrefs(@RequestBody Map<String, Boolean> prefs) {
+    public ResponseEntity<Map<String, Boolean>> setPrefs(@RequestBody Map<String, Boolean> prefs) {
         if (prefs == null || prefs.isEmpty()) {
             throw new AccessDeniedException("偏好设置不能为空");
         }
         String userId = currentUserId();
         prefService.setPrefs(userId, prefs);
-        return ResponseEntity.ok(prefService.toDtoList(userId, prefService.getPrefs(userId)));
+        return ResponseEntity.ok(prefService.getPrefs(userId));
     }
 
     private String currentUserId() {
