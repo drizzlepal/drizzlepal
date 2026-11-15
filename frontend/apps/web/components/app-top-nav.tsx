@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ChevronDown, LogIn, LogOut, Palette, Settings2 } from "lucide-react";
+import { ChevronDown, LogIn, LogOut, Palette, Settings2, UserRound } from "lucide-react";
 import { NavBar, type NavBarItem } from "@workspace/ui/components/navbar";
 import { Button } from "@workspace/ui/components/button";
 import {
@@ -131,6 +131,10 @@ export function AppTopNav() {
                   </DropdownMenuItem>
                 ) : (
                   <>
+                    <DropdownMenuItem onSelect={() => router.push("/profile")}>
+                      <UserRound className="size-4" />
+                      个人中心
+                    </DropdownMenuItem>
                     <DropdownMenuItem
                       onSelect={() => setAppearanceDrawerOpen(true)}
                     >
