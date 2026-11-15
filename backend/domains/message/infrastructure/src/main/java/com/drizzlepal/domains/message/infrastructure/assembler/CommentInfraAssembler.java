@@ -10,6 +10,9 @@ import com.drizzlepal.domains.message.infrastructure.persistence.dataobject.Comm
 @Component
 public final class CommentInfraAssembler implements InfrastructureAssembler {
 
+    /**
+     * 构造评论 DO 装配器。
+     */
     public CommentInfraAssembler() {}
 
     /**

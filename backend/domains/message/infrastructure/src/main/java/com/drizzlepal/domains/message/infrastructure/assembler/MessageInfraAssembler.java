@@ -10,6 +10,9 @@ import com.drizzlepal.domains.message.infrastructure.persistence.dataobject.Mess
 @Component
 public final class MessageInfraAssembler implements InfrastructureAssembler {
 
+    /**
+     * 构造消息 DO 装配器。
+     */
     public MessageInfraAssembler() {}
 
     /**

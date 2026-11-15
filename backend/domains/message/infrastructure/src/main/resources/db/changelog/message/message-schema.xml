@@ -45,7 +45,8 @@
             <column name="receiver_id"/>
         </createIndex>
         <createIndex tableName="messages" indexName="idx_messages_receiver_id_read_status">
-            <column name="receiver_id, read_status"/>
+            <column name="receiver_id"/>
+            <column name="read_status"/>
         </createIndex>
         <sql dbms="postgresql">
             COMMENT ON COLUMN messages.read_status IS '是否已读，true=已读，false=未读';
@@ -90,7 +91,8 @@
             <column name="deleted_at" type="timestamp"/>
         </createTable>
         <createIndex tableName="comments" indexName="idx_comments_target_type_target_id">
-            <column name="target_type, target_id"/>
+            <column name="target_type"/>
+            <column name="target_id"/>
         </createIndex>
         <createIndex tableName="comments" indexName="idx_comments_parent_id">
             <column name="parent_id"/>
