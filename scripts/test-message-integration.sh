@@ -22,7 +22,7 @@ FRONTEND_BASE="http://127.0.0.1:10003"
 
 # 测试账号（需与后端预置数据一致，可通过环境变量覆盖）
 TEST_USER="${TEST_USER:-admin}"
-TEST_PASS="${TEST_PASS:-admin123}"
+TEST_PASS="${TEST_PASS:-Admin@123456}"
 
 PASS_COUNT=0
 FAIL_COUNT=0
