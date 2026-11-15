@@ -19,6 +19,8 @@ import { ProfileForm } from "./profile-form";
 import { PasswordForm } from "./password-form";
 import { SessionList } from "./session-list";
 import { AppearanceSettingsDrawer } from "@/components/appearance-settings-drawer";
+import { MessageListDrawer } from "@/components/message-list-drawer";
+import { NotificationPrefsDrawer } from "@/components/notification-prefs-drawer";
 
 type ProfileTab = "profile" | "security";
 
@@ -54,6 +56,8 @@ export function ProfilePageClient() {
   const [tab, setTab] = React.useState<ProfileTab>("profile");
   const [loadFailed, setLoadFailed] = React.useState(false);
   const [appearanceDrawerOpen, setAppearanceDrawerOpen] = React.useState(false);
+  const [messageDrawerOpen, setMessageDrawerOpen] = React.useState(false);
+  const [notificationDrawerOpen, setNotificationDrawerOpen] = React.useState(false);
 
   React.useEffect(() => {
     let mounted = true;
@@ -136,13 +140,13 @@ export function ProfilePageClient() {
         <section className="mt-10 border-t border-border/60 pt-6">
           <div className="grid gap-3 sm:grid-cols-3">
             <QuickLink
-              href="/messages"
+              onClick={() => setMessageDrawerOpen(true)}
               icon={MessageSquare}
               title="我的消息"
               desc="站内信与通知"
             />
             <QuickLink
-              href="/settings/notifications"
+              onClick={() => setNotificationDrawerOpen(true)}
               icon={Bell}
               title="通知偏好"
               desc="按类型开关推送"
@@ -160,6 +164,18 @@ export function ProfilePageClient() {
         <AppearanceSettingsDrawer
           open={appearanceDrawerOpen}
           onOpenChange={setAppearanceDrawerOpen}
+        />
+
+        {/* 我的消息抽屉 */}
+        <MessageListDrawer
+          open={messageDrawerOpen}
+          onOpenChange={setMessageDrawerOpen}
+        />
+
+        {/* 通知偏好抽屉 */}
+        <NotificationPrefsDrawer
+          open={notificationDrawerOpen}
+          onOpenChange={setNotificationDrawerOpen}
         />
       </div>
     </div>
