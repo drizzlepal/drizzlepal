@@ -223,6 +223,27 @@
                 </exclusion>
             </exclusions>
         </dependency>
+        <!-- message 域 -->
+        <dependency>
+            <groupId>com.drizzlepal.domains.message</groupId>
+            <artifactId>drizzlepal-domains-message-infrastructure</artifactId>
+            <version>${revision}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.apache.dubbo</groupId>
+                    <artifactId>dubbo-spring-boot-starter</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.apache.dubbo</groupId>
+                    <artifactId>dubbo-nacos-spring-boot-starter</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.drizzlepal.domains.message</groupId>
+            <artifactId>drizzlepal-domains-message-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
         <!-- 风控域 -->
         <dependency>
             <groupId>com.drizzlepal.domains.risk</groupId>

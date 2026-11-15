@@ -134,14 +134,6 @@ spring:
               uri: lb://drizzlepal-domains-medgo-registration
               predicates:
                 - Path=/docs/medgo-registration/**
-            - id: message
-              uri: lb://drizzlepal-domains-message
-              predicates:
-                - Path=/api/message/**
-            - id: message-docs
-              uri: lb://drizzlepal-domains-message
-              predicates:
-                - Path=/docs/message/**
   data:
     redis:
       password: ${REDIS_PASSWORD:}
