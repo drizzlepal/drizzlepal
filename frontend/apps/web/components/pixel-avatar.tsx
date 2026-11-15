@@ -5,7 +5,7 @@ import * as React from "react";
 interface PixelAvatarProps {
   /** 用作随机种子的字符串（如用户名或用户 ID），相同种子生成相同头像。 */
   seed: string;
-  /** 显示尺寸（CSS width/height，单位 px）。 */
+  /** SVG 渲染分辨率（单位 px），只影响图像清晰度，不影响显示尺寸。显示尺寸由 className/CSS 控制。 */
   size?: number;
   className?: string;
 }
@@ -79,10 +79,13 @@ function generatePixelAvatarSvg(seed: string, pixelSize = 128): string {
 /** 像素风默认头像：基于 seed 确定性生成，相同用户始终显示同一张图。 */
 export function PixelAvatar({
   seed,
-  size = 40,
+  size = 128,
   className,
 }: PixelAvatarProps) {
-  const dataUrl = React.useMemo(() => generatePixelAvatarSvg(seed), [seed]);
+  const dataUrl = React.useMemo(() => generatePixelAvatarSvg(seed, size), [
+    seed,
+    size,
+  ]);
 
   return (
     <img
@@ -90,8 +93,6 @@ export function PixelAvatar({
       alt="默认头像"
       className={className}
       style={{
-        width: size,
-        height: size,
         borderRadius: "50%",
         objectFit: "cover",
         background: "transparent",

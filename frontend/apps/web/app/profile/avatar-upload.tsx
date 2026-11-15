@@ -92,7 +92,6 @@ export function AvatarUpload({
         ) : (
           <PixelAvatar
             seed={profile?.nickname || profile?.username || "default"}
-            size={20}
             className="size-full"
           />
         )}
