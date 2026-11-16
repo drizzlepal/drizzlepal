@@ -6,16 +6,17 @@
 import type { ApiRequest } from "@workspace/commons/transport";
 
 import type { SessionUser } from "../application";
-import type { AuthToken, LoginParams } from "../domain";
+import type { AuthToken, LoginParams, EncryptedPasswordPayload } from "../domain";
 
 export function createBackendSessionApi(request: ApiRequest) {
   return {
-    login: (params: LoginParams) =>
+    login: (params: LoginParams & { encryptedPassword?: EncryptedPasswordPayload }) =>
       request<AuthToken>("/api/auth/login", {
         method: "POST",
         body: JSON.stringify({
           identifier: params.identifier,
           password: params.password,
+          encryptedPassword: params.encryptedPassword,
           deviceType: params.deviceType || "WEB",
           deviceId: params.deviceId || undefined,
         }),

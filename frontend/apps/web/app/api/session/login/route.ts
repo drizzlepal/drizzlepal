@@ -17,12 +17,19 @@ export async function POST(request: NextRequest) {
   const body = (await request.json().catch(() => null)) as {
     identifier?: string;
     password?: string;
+    encryptedPassword?: {
+      encryptedKey: string;
+      iv: string;
+      ciphertext: string;
+      tag: string;
+    };
     deviceType?: string;
     deviceId?: string;
     deviceFingerprint?: string;
   } | null;
   const identifier = body?.identifier ?? "";
   const password = body?.password ?? "";
+  const encryptedPassword = body?.encryptedPassword;
   // 优先使用前端传来的浏览器指纹作为设备标识，回退到 deviceId，最后才随机生成
   const deviceFingerprint = body?.deviceFingerprint ?? body?.deviceId ?? crypto.randomUUID();
 
@@ -30,6 +37,7 @@ export async function POST(request: NextRequest) {
     const token = await backendSessionApi.login({
       identifier,
       password,
+      encryptedPassword,
       deviceType: body?.deviceType,
       deviceId: deviceFingerprint,
     });

@@ -42,6 +42,10 @@ const nextConfig = {
   async rewrites() {
     return [
       {
+        source: "/api/crypto/:path*",
+        destination: `${GATEWAY_BASE_URL}/api/crypto/:path*`,
+      },
+      {
         source: "/api/resources/:path*",
         destination: `${GATEWAY_BASE_URL}/auth/resources/:path*`,
       },

@@ -4,6 +4,7 @@ import * as React from "react";
 import type { AuthUser } from "@workspace/domains-auth/domain";
 import { fetchSessionAuthInfo } from "@/lib/session-auth-info";
 import { getDeviceFingerprint } from "@/lib/fingerprint";
+import { encryptPassword } from "@workspace/commons/crypto";
 
 interface AuthContextValue {
   user: AuthUser | null;
@@ -73,10 +74,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const login = React.useCallback(async (identifier: string, password: string) => {
     const deviceFingerprint = await getDeviceFingerprint();
 
+    // 加密密码
+    const encryptedPassword = await encryptPassword(password);
+
     const res = await fetch("/api/session/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ identifier, password, deviceFingerprint }),
+      body: JSON.stringify({ identifier, encryptedPassword, deviceFingerprint }),
     });
 
     if (!res.ok) {

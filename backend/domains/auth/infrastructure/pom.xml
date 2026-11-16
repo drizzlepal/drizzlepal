@@ -85,6 +85,12 @@
             <version>${revision}</version>
             <scope>test</scope>
         </dependency>
+        <!-- 公共安全组件（混合加密：RSA-OAEP + AES-GCM） -->
+        <dependency>
+            <groupId>com.drizzlepal.commons</groupId>
+            <artifactId>drizzlepal-commons-security</artifactId>
+            <version>${revision}</version>
+        </dependency>
     </dependencies>
 
 </project>

@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.drizzlepal.commons.security.AccessToken;
 import com.drizzlepal.commons.security.TokenCodec;
+import com.drizzlepal.commons.security.crypto.HybridCryptoService;
 import com.drizzlepal.domains.auth.application.service.AuthAppService;
 import com.drizzlepal.domains.auth.application.dto.LoginAppDto;
 import com.drizzlepal.domains.auth.application.dto.LogoutAllAppDto;
@@ -44,10 +45,15 @@ public class AuthInfraController implements InfrastructureController {
     /** JWT 令牌编解码器。 */
     private final TokenCodec tokenCodec;
 
+    /** 加密服务（用于解密前端加密的密码）。 */
+    private final HybridCryptoService cryptoService;
+
     /** 构造AuthInfraController。 */
-    public AuthInfraController(AuthAppService authApplicationService, TokenCodec tokenCodec) {
+    public AuthInfraController(AuthAppService authApplicationService, TokenCodec tokenCodec,
+            HybridCryptoService cryptoService) {
         this.authApplicationService = authApplicationService;
         this.tokenCodec = tokenCodec;
+        this.cryptoService = cryptoService;
     }
 
     /**
@@ -62,8 +68,9 @@ public class AuthInfraController implements InfrastructureController {
     @PostMapping("/login")
     public ResponseEntity<AuthTokenInfraResult> login(@Valid @RequestBody LoginInfraRequest request,
             HttpServletRequest servletRequest) {
+        String plainPassword = request.getPlainPassword(cryptoService);
         AuthTokenAppDto result = authApplicationService.login(new LoginAppDto(request.getIdentifier(),
-                request.getPassword(), request.getDeviceType(), request.getDeviceId(),
+                plainPassword, request.getDeviceType(), request.getDeviceId(),
                 LogContext.getRemoteClientIp().orElseGet(() -> "-"), LogContext.getUserAgent().orElseGet(() -> "-")));
         return ResponseEntity.ok(toResponse(result));
     }

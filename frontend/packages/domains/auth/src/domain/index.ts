@@ -48,6 +48,17 @@ export interface AuthToken {
   refreshTokenExpiresAt?: string;
 }
 
+/**
+ * 加密密码载荷：RSA-OAEP-SHA256 加密的 CEK + AES-GCM 加密的密码
+ * 与后端 EncryptedPasswordRequest 对应
+ */
+export interface EncryptedPasswordPayload {
+  encryptedKey: string; // RSA-OAEP 加密的 CEK (Base64)
+  iv: string; // AES-GCM IV, 12 bytes (Base64)
+  ciphertext: string; // 密文 (Base64)
+  tag: string; // GCM 认证标签 (Base64)
+}
+
 export interface LoginParams {
   identifier: string;
   password: string;
