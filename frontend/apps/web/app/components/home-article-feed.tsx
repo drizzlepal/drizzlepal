@@ -36,8 +36,6 @@ function FeedCard({ post, featured = false }: { post: ArticleCard; featured?: bo
   return (
     <Link
       href={`/article/${post.slug}`}
-      target="_blank"
-      rel="noopener noreferrer"
       data-feed-item
       className={cn(
         "group -mx-3 flex flex-col gap-2.5 rounded-2xl border px-3 py-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-sm",
