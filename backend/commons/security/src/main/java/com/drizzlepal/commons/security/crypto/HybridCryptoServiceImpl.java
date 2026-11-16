@@ -1,7 +1,5 @@
 package com.drizzlepal.commons.security.crypto;
 
-import org.springframework.stereotype.Service;
-
 import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
 import javax.crypto.spec.GCMParameterSpec;
@@ -18,7 +16,6 @@ import java.nio.charset.StandardCharsets;
  * 前端 Web Crypto API 配置为 SHA-1 以匹配 JDK 默认行为。
  * </p>
  */
-@Service
 public class HybridCryptoServiceImpl implements HybridCryptoService {
 
     /**

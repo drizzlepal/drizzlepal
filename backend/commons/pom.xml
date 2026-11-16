@@ -26,6 +26,7 @@
         <module>agent</module>
         <module>archunit</module>
         <module>springtest</module>
+        <module>geoip</module>
     </modules>
     <name>Drizzlepal Commons</name>
     <description>drizzlepal 公共包</description>

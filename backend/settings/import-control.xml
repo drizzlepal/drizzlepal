@@ -41,6 +41,13 @@
         <allow pkg="cn.hutool" />
     </subpackage>
 
+    <!-- commons/geoip 隔离第三方离线 IP 库：国内 ip2region + 国外 MaxMind GeoLite2 -->
+    <subpackage name="commons.geoip">
+        <allow pkg="org.lionsoul" />
+        <allow pkg="com.maxmind" />
+        <allow pkg="org.slf4j" />
+    </subpackage>
+
     <subpackage name="commons.web">
         <allow pkg="org.slf4j" />
     </subpackage>

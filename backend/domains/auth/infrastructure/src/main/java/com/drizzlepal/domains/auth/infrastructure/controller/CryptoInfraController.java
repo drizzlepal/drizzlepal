@@ -1,7 +1,8 @@
 package com.drizzlepal.domains.auth.infrastructure.controller;
 
-import com.drizzlepal.commons.security.crypto.HybridCryptoService;
+import com.drizzlepal.commons.logging.annotation.TraceLog;
 import com.drizzlepal.commons.security.crypto.EncryptedPayload;
+import com.drizzlepal.commons.security.crypto.HybridCryptoService;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -43,6 +44,7 @@ public class CryptoInfraController implements InfrastructureController {
      * @return 公钥响应
      */
     @Operation(summary = "获取 RSA 公钥 (SPKI 格式, Base64)")
+    @TraceLog
     @GetMapping("/public-key")
     public ResponseEntity<com.drizzlepal.commons.security.crypto.PublicKeyResponse> getPublicKey() {
         String publicKey = cryptoService.getPublicKeyBase64();
@@ -56,6 +58,7 @@ public class CryptoInfraController implements InfrastructureController {
      * @return 明文密码
      */
     @Operation(summary = "解密前端加密载荷 (内部使用，调试用)")
+    @TraceLog
     @PostMapping("/decrypt")
     public ResponseEntity<String> decrypt(@Valid @RequestBody EncryptedPayload request) {
         String plaintext = cryptoService.decryptPassword(
@@ -69,6 +72,7 @@ public class CryptoInfraController implements InfrastructureController {
      * @return 健康状态
      */
     @Operation(summary = "健康检查")
+    @TraceLog
     @GetMapping("/health")
     public ResponseEntity<java.util.Map<String, String>> health() {
         return ResponseEntity.ok(java.util.Map.of("status", "UP", "service", "crypto"));

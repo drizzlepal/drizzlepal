@@ -442,6 +442,17 @@
                 <artifactId>context-propagation</artifactId>
                 <version>1.2.1</version>
             </dependency>
+            <!-- IP 归属地离线解析：国内（ip2region.xdb）+ 国外（MaxMind GeoLite2）双源 -->
+            <dependency>
+                <groupId>org.lionsoul</groupId>
+                <artifactId>ip2region</artifactId>
+                <version>3.3.8</version>
+            </dependency>
+            <dependency>
+                <groupId>com.maxmind.geoip2</groupId>
+                <artifactId>geoip2</artifactId>
+                <version>4.2.0</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 

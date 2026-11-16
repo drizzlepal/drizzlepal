@@ -75,6 +75,11 @@ echo "[rebuild-backend] 使用 JAVA_HOME=${JAVA_HOME}"
 echo "[rebuild-backend] 使用 MVND=${MVND}"
 echo "[rebuild-backend] 开始 clean compile package install ..."
 
-"${MVND}" -e -s "${SETTINGS}" -f "${POM}" clean compile package install
+# -T 1：串行构建模块。
+# 各 domain 的 *IntegrationTest 均使用 Testcontainers 启动独立 PG/Redis 容器，
+# mvnd 默认按 CPU 核数并行构建模块，会同时拉起十几个 Postgres 容器，
+# 导致 "Timed out waiting for database system is ready to accept connections" 类
+# 误报失败（单模块串行执行则全部通过）。
+"${MVND}" -e -s "${SETTINGS}" -f "${POM}" -T 1 clean compile package install
 
 echo "[rebuild-backend] 构建完成 ✓"

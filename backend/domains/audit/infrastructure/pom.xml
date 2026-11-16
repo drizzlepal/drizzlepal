@@ -37,6 +37,12 @@
             <artifactId>drizzlepal-commons-gateway</artifactId>
             <version>${revision}</version>
         </dependency>
+        <!-- IP 归属地离线解析：国内 ip2region + 国外 MaxMind GeoLite2 -->
+        <dependency>
+            <groupId>com.drizzlepal.commons</groupId>
+            <artifactId>drizzlepal-commons-geoip</artifactId>
+            <version>${revision}</version>
+        </dependency>
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>testcontainers</artifactId>

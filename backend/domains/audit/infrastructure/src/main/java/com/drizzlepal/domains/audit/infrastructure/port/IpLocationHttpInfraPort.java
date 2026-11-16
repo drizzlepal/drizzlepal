@@ -10,6 +10,7 @@ import java.time.Duration;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 /**
@@ -22,6 +23,7 @@ import org.springframework.stereotype.Component;
  * </p>
  */
 @Component
+@ConditionalOnProperty(name = "drizzlepal.audit.ip-location.mode", havingValue = "http")
 public class IpLocationHttpInfraPort implements IpLocationInfraPort {
 
     /**

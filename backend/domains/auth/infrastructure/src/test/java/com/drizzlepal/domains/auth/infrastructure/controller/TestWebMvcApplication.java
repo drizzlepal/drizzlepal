@@ -8,6 +8,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.ComponentScan.Filter;
 import org.springframework.context.annotation.FilterType;
+import org.springframework.context.annotation.Import;
 
 import com.baomidou.mybatisplus.autoconfigure.MybatisPlusAutoConfiguration;
 import com.drizzlepal.commons.security.CurrentAccessTokenProvider;
@@ -38,6 +39,7 @@ import com.drizzlepal.domains.common.domain.port.DomainLogger;
  * @WebMvcTest Web 层测试的配置，使用 mock @Bean 替代 AdminService 和 repository 接口。
  */
 @SpringBootConfiguration
+@Import(com.drizzlepal.commons.security.crypto.HybridCryptoServiceImpl.class)
 @ComponentScan(basePackages = { "com.drizzlepal.domains.auth.infrastructure.controller",
         "com.drizzlepal.domains.auth.infrastructure.security", "com.drizzlepal.domains.auth.infrastructure.config" },
         excludeFilters = {

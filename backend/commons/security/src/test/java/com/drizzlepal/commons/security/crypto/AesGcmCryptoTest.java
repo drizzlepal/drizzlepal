@@ -149,4 +149,25 @@ class AesGcmCryptoTest {
         String decrypted = aesGcmCrypto.decrypt(key, iv, ciphertextWithTag, null);
         assertEquals(plaintext, decrypted);
     }
+
+    @Test
+    void testEncryptDecryptWithEmptyAad() {
+        SecretKey key = aesGcmCrypto.generateKey();
+        byte[] iv = aesGcmCrypto.generateIv();
+        String plaintext = "空 AAD 测试";
+        byte[] emptyAad = new byte[0];
+
+        String ciphertextWithTag = aesGcmCrypto.encrypt(key, iv, plaintext, emptyAad);
+        String decrypted = aesGcmCrypto.decrypt(key, iv, ciphertextWithTag, emptyAad);
+        assertEquals(plaintext, decrypted);
+    }
+
+    @Test
+    void testSplitTooShortCiphertextFails() {
+        String tooShort = java.util.Base64.getEncoder().encodeToString(new byte[8]);
+        AesGcmCrypto.CryptoException ex = assertThrows(
+                AesGcmCrypto.CryptoException.class,
+                () -> aesGcmCrypto.splitCiphertextAndTag(tooShort));
+        assertEquals("密文长度不足，无法分离 tag", ex.getMessage());
+    }
 }

@@ -10,6 +10,8 @@ import com.drizzlepal.commons.security.CurrentAccessTokenProvider;
 import com.drizzlepal.commons.security.JwtTokenCodec;
 import com.drizzlepal.commons.security.TokenCodec;
 import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.commons.security.crypto.HybridCryptoService;
+import com.drizzlepal.commons.security.crypto.HybridCryptoServiceImpl;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 @AutoConfiguration
@@ -41,6 +43,20 @@ public class SecurityAutoConfiguration {
     public TokenContextProvider tokenContextProvider(CurrentAccessTokenProvider currentAccessTokenProvider,
             TokenCodec tokenCodec) {
         return new TokenContextProvider(currentAccessTokenProvider, tokenCodec);
+    }
+
+    /**
+     * 应用层混合加密服务（RSA-OAEP + AES-GCM）：登录等敏感字段传输加密。
+     *
+     * <p>
+     * 通过自动配置装配，保证 WebMvc 切片测试与完整上下文都能拿到同一类型 Bean。
+     *
+     * @return 混合加密服务
+     */
+    @Bean
+    @ConditionalOnMissingBean(HybridCryptoService.class)
+    public HybridCryptoService hybridCryptoService() {
+        return new HybridCryptoServiceImpl();
     }
 
 }
