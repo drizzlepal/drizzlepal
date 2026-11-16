@@ -6,11 +6,13 @@ import { BlogMarkdown } from "./blog-markdown";
 import { BlogShell } from "@/components/blog-shell";
 import { BLOG_AUTHOR, formatBlogDate, getAllBlogPosts, getBlogPostBySlug } from "@/lib/blog-data";
 
+// Cache Components：本页读取运行时/未缓存数据，显式声明允许阻塞。
+// 页面状态保持（类似 keep-alive）由 React <Activity> 提供，不依赖静态外壳。
+export const instant = false;
+
 interface BlogPostPageProps {
   params: Promise<{ slug: string }>;
 }
-
-export const dynamicParams = false;
 
 export function generateStaticParams() {
   // Static sample posts live in lib/blog-data.ts.

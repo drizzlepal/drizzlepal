@@ -2,6 +2,10 @@ import { fetchAllResources, fetchPermissions } from "@/lib/admin-api";
 import { parsePositiveInt } from "@workspace/commons/utils/parse";
 import { PermissionsClient } from "./components/permissions-client";
 
+// Cache Components：本页读取运行时/未缓存数据，显式声明允许阻塞。
+// 页面状态保持（类似 keep-alive）由 React <Activity> 提供，不依赖静态外壳。
+export const instant = false;
+
 interface PermissionsSearchParams {
   page?: string;
   size?: string;

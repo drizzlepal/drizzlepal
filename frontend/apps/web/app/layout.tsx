@@ -17,16 +17,17 @@ import { AppearanceProvider } from "@/components/appearance-provider";
 import { AppTopNav } from "@/components/app-top-nav";
 import { SiteFooter } from "@/components/site-footer";
 import {
+  BRANDING_DEFAULTS,
   buildAppearanceCssVars,
   normalizeZoom,
   resolveAppearanceServerMode,
   resolveAppearanceThemePreference,
+  resolveBranding,
   rootFontSizeForZoom,
   THEME_COOKIE,
   THEME_MODE_COOKIE,
   ZOOM_DEFAULT,
 } from "@/lib/appearance";
-import { resolveBranding } from "@/lib/appearance";
 import { resolveBrandingIcons } from "@/lib/server/branding-assets";
 import { getAccessToken } from "@/lib/server/session";
 import {
@@ -36,12 +37,15 @@ import {
 } from "@/lib/server/appearance-session";
 
 /**
- * 解析本次渲染使用的品牌配置：
+ * 解析本次渲染的品牌图标（写入 <head> 的 favicon 链接）：
  * 1. 有登录态时以后端 ui.appearance 有效值为准（权威源，含 att: 附件引用）；
- * 2. 无登录态回落外观 cookie（匿名 SSR 只能拿到 cookie 里的站内路径图标）；
+ * 2. 无登录态回落外观 cookie；
  * 3. att:<attachmentId> 引用凭 token 换 MinIO 预签名直链（1 小时有效，每次渲染重签）。
+ *
+ * 注意：不再用 generateMetadata 做这件事——Cache Components 下 generateMetadata 读 cookie
+ * 会让所有路由被判为「元数据阻塞」。改为在布局里渲染 <link>，由 React 19 自动提升到 <head>。
  */
-async function resolveBrandingForMetadata() {
+async function resolveBrandingForHead() {
   const token = await getAccessToken();
   const fromCookie = await getAppearanceSettingFromCookie();
   const source = token
@@ -54,36 +58,29 @@ async function resolveBrandingForMetadata() {
   return { ...branding, icons: { ...branding.icons, ...resolved } };
 }
 
-// 网页标题与各尺寸图标可在「外观设置 → 品牌与标题」中配置（ui.appearance.branding），
-// SSR 动态生成；未配置的字段回落内置默认。
-export async function generateMetadata(): Promise<Metadata> {
-  const branding = await resolveBrandingForMetadata();
-  return {
-    title: branding.title,
-    icons: {
-      icon: [
-        { url: branding.icons.svg, type: "image/svg+xml" },
-        { url: branding.icons.icon32, sizes: "32x32", type: "image/png" },
-        { url: branding.icons.icon16, sizes: "16x16", type: "image/png" },
-      ],
-      shortcut: branding.icons.ico,
-      apple: branding.icons.iconApple,
+// 根布局读取主题/外观 cookie（SSR 首帧主题一致性），必然阻塞渲染；
+// Cache Components 下用 instant = false 允许该段阻塞，避免整站静态外壳校验失败。
+export const instant = false;
+
+// 站点元信息：静态导出。Cache Components 下 generateMetadata 读 cookie 会让每条路由
+// 都被判定「元数据阻塞」，因此这里只给默认值；品牌标题/图标由 AppearanceProvider
+// 在客户端按 ui.appearance.branding 覆盖（上传/修改后即时生效）。
+export const metadata: Metadata = {
+  title: BRANDING_DEFAULTS.title,
+  // 图标不放在 metadata：品牌图标需按用户/外观解析（含 att: 预签名），
+  // 由布局内渲染的 <link> 提供（React 19 自动提升到 <head>）。
+  manifest: "/site.webmanifest",
+  description: BRANDING_DEFAULTS.description,
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
     },
-    manifest: "/site.webmanifest",
-    description: branding.description || "DrizzlePal — 内容分享与工具分享平台，提供内容发布、实用工具导航与站点运营大屏能力。",
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        "max-video-preview": -1,
-        "max-image-preview": "large",
-        "max-snippet": -1,
-      },
-    },
-  };
-}
+  },
+};
 
 // 字体自托管（SIL OFL 1.1，Geist 官方 latin 子集 woff2）：
 // 构建环境通常无外网，next/font/google 会在 build 阶段请求 fonts.googleapis.com 失败，
@@ -110,6 +107,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const appearance = await getAppearanceSettingFromCookie();
+  const branding = await resolveBrandingForHead();
   // 主题 cookie 是 localStorage 的 SSR 镜像（theme-init 脚本首帧前写入）：
   // 顶部导航的主题切换只写 localStorage，外观 cookie 里的 defaultTheme 会滞后，
   // 因此主题偏好/明暗以主题 cookie 为先，避免 SSR 渲染出与客户端不一致的主题。
@@ -145,6 +143,13 @@ export default async function RootLayout({
           它在水合前注入 --darkreader-inline-* 变量与 data-darkreader-inline-* 属性，
           会在 body/svg 等元素上造成 hydration mismatch 报错。 */}
       <meta name="darkreader-lock" />
+      {/* 品牌 favicon：React 19 会把 <link> 提升到 <head>；
+          值按当前用户/外观解析（att: 引用已换成预签名直链）。 */}
+      <link rel="icon" type="image/svg+xml" href={branding.icons.svg} />
+      <link rel="icon" type="image/png" sizes="32x32" href={branding.icons.icon32} />
+      <link rel="icon" type="image/png" sizes="16x16" href={branding.icons.icon16} />
+      <link rel="shortcut icon" href={branding.icons.ico} />
+      <link rel="apple-touch-icon" href={branding.icons.iconApple} />
       <body
         className={`${fontSans.variable} ${fontMono.variable} font-sans antialiased`}
         style={{

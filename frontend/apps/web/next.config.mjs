@@ -26,6 +26,10 @@ const nextConfig = {
   // ContainerModule twice into the same container and crashes with
   // "Ambiguous match found for serviceIdentifier: FlowRendererRegistry".
   reactStrictMode: false,
+  // Cache Components：开启后 Next.js 用 React <Activity> 在客户端导航时隐藏而非卸载
+  // 上一页，实现类似 keep-alive 的整页状态保持（表单草稿、滚动位置、展开面板等）。
+  // 同时把 PPR（静态外壳 + 动态流式）作为默认渲染方式。
+  cacheComponents: true,
   turbopack: {
     root: workspaceRoot,
   },
