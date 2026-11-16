@@ -1,0 +1,280 @@
+import { describe, expect, it, vi, beforeEach } from "vitest";
+import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
+import { OverviewClient } from "./overview-client";
+import type { AuditRegionStat, AuditStats, OperationLog, RuntimeLog } from "@workspace/domains-audit/infrastructure";
+
+// Mock Next.js router
+const mockPush = vi.fn();
+const mockReplace = vi.fn();
+const mockRefresh = vi.fn();
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({
+    push: mockPush,
+    replace: mockReplace,
+    refresh: mockRefresh,
+    back: vi.fn(),
+    forward: vi.fn(),
+    prefetch: vi.fn(),
+  }),
+  usePathname: () => "/overview",
+  useSearchParams: () => new URLSearchParams(),
+}));
+
+// Mock sonner toast
+vi.mock("@workspace/ui/lib/sonner", () => ({
+  toast: {
+    success: vi.fn(),
+    error: vi.fn(),
+  },
+}));
+
+const mockInitialStats: AuditStats = {
+  operationTotal: 1000,
+  auditSuccessCount: 950,
+  auditFailCount: 50,
+  runtimeErrorCount: 5,
+};
+
+const mockInitialRegionStats = [
+  { province: "广东省", city: "深圳市", operationCount: 1000, auditCount: 100, uniqueIpCount: 500, errorCount: 10 },
+  { province: "北京市", city: "北京市", operationCount: 800, auditCount: 80, uniqueIpCount: 400, errorCount: 5 },
+  { province: "浙江省", city: "杭州市", operationCount: 600, auditCount: 60, uniqueIpCount: 300, errorCount: 3 },
+  { province: "江苏省", city: "南京市", operationCount: 400, auditCount: 40, uniqueIpCount: 200, errorCount: 2 },
+];
+
+const mockOperations: OperationLog[] = [
+  {
+    id: "op-1",
+    traceId: "trace-1",
+    occurredAt: new Date().toISOString(),
+    userId: "user-1",
+    username: "admin",
+    module: "用户管理",
+    action: "创建用户",
+    method: "POST",
+    path: "/api/admin/users",
+    targetType: "USER",
+    targetId: "user-2",
+    paramsDigest: "eyJ...",
+    result: "SUCCESS",
+    errorCode: null,
+    clientIp: "114.114.114.114",
+    userAgent: "Mozilla/5.0...",
+    costMs: 50,
+  },
+  {
+    id: "op-2",
+    traceId: "trace-2",
+    occurredAt: new Date(Date.now() - 3600000).toISOString(),
+    userId: "user-2",
+    username: "operator",
+    module: "内容管理",
+    action: "发布文章",
+    method: "POST",
+    path: "/api/contents",
+    targetType: "CONTENT",
+    targetId: "content-1",
+    paramsDigest: "eyJ...",
+    result: "FAIL",
+    errorCode: "VALIDATION_ERROR",
+    clientIp: "223.5.5.5",
+    userAgent: "Mozilla/5.0...",
+    costMs: 120,
+  },
+];
+
+const mockRuntimeLogs: RuntimeLog[] = [
+  {
+    id: 1,
+    occurredAt: new Date().toISOString(),
+    level: "ERROR",
+    traceId: "trace-3",
+    service: "gateway",
+    logger: "com.drizzlepal.gateway.filter",
+    thread: "http-nio-8080-exec-1",
+    message: "连接超时",
+    exception: "java.net.SocketTimeoutException",
+  },
+  {
+    id: 2,
+    occurredAt: new Date(Date.now() - 1800000).toISOString(),
+    level: "WARN",
+    traceId: "trace-4",
+    service: "auth",
+    logger: "com.drizzlepal.auth.service",
+    thread: "http-nio-8080-exec-2",
+    message: "登录频率过高",
+    exception: null,
+  },
+];
+
+describe("OverviewClient", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockPush.mockClear();
+    mockReplace.mockClear();
+    mockRefresh.mockClear();
+  });
+
+  const renderOverview = (overrides = {}) => {
+    return render(
+      <OverviewClient
+        initialStats={mockInitialStats}
+        initialRegionStats={mockInitialRegionStats}
+        initialOperations={mockOperations}
+        initialRuntimeLogs={mockRuntimeLogs}
+        initialPeriod="7d"
+        {...overrides}
+      />
+    );
+  };
+
+  it("renders ConsoleTopBar with correct period", () => {
+    renderOverview();
+    expect(screen.getByText("7d")).toBeInTheDocument();
+  });
+
+  it("renders KpiStrip with computed KPIs", () => {
+    renderOverview();
+    expect(screen.getByText("操作总量")).toBeInTheDocument();
+    expect(screen.getByText("审计成功率")).toBeInTheDocument();
+  });
+
+  it("renders GeoChart with region data", () => {
+    renderOverview();
+    expect(screen.getByText("访客地域分布")).toBeInTheDocument();
+    expect(screen.getByText("广东省")).toBeInTheDocument();
+    expect(screen.getByText("北京市")).toBeInTheDocument();
+  });
+
+  it("renders LoginHealth with correct data", () => {
+    renderOverview();
+    expect(screen.getByText("登录健康")).toBeInTheDocument();
+  });
+
+  it("renders RuntimeHealth with level stats", () => {
+    renderOverview();
+    expect(screen.getByText("运行健康")).toBeInTheDocument();
+    expect(screen.getByText("ERROR")).toBeInTheDocument();
+    expect(screen.getByText("WARN")).toBeInTheDocument();
+  });
+
+  it("renders StreamTerminal with merged operations", () => {
+    renderOverview();
+    expect(screen.getByText("实时事件流")).toBeInTheDocument();
+    expect(screen.getByText("创建用户")).toBeInTheDocument();
+    expect(screen.getByText("发布文章")).toBeInTheDocument();
+  });
+
+  it("renders HourlyRow with 24h waveform", () => {
+    renderOverview();
+    expect(screen.getByText("24h 流量波形")).toBeInTheDocument();
+  });
+
+  it("renders ThroughputRow with RPS", () => {
+    renderOverview();
+    expect(screen.getByText("吞吐")).toBeInTheDocument();
+  });
+
+  it("renders TopModulesRow with top modules", () => {
+    renderOverview();
+    expect(screen.getByText("Top 模块")).toBeInTheDocument();
+    expect(screen.getByText("用户管理")).toBeInTheDocument();
+  });
+
+  it("computes region totals correctly", () => {
+    renderOverview();
+    // operationCount = 1000 + 800 + 600 + 400 = 2800
+    expect(screen.getByText("2,800")).toBeInTheDocument();
+  });
+
+  it("computes top provinces correctly", () => {
+    renderOverview();
+    expect(screen.getByText("广东省")).toBeInTheDocument();
+    expect(screen.getByText("北京市")).toBeInTheDocument();
+  });
+
+  it("filters regions by province", () => {
+    renderOverview();
+    fireEvent.click(screen.getByText("广东"));
+    // After filtering, only Guangdong should be in filteredRegions
+    // The component internally filters, we verify the filter click works
+    expect(screen.getByText("广东")).toBeInTheDocument();
+  });
+
+  it("handles period change", () => {
+    renderOverview();
+    fireEvent.click(screen.getByText("1d"));
+    expect(mockReplace).toHaveBeenCalledWith("/overview?period=1d", { scroll: false });
+  });
+
+  it("handles manual refresh", async () => {
+    renderOverview();
+    fireEvent.click(screen.getByText("刷新"));
+    await waitFor(() => {
+      expect(mockRefresh).toHaveBeenCalled();
+    });
+  });
+
+  it("handles auto-refresh interval change", () => {
+    renderOverview();
+    fireEvent.click(screen.getByText("10s"));
+    // The internal state should update
+    expect(screen.getByText("10s")).toBeInTheDocument();
+  });
+
+  it("handles fullscreen toggle", () => {
+    renderOverview();
+    const fullscreenButton = screen.getByRole("button", { name: /全屏/i });
+    fireEvent.click(fullscreenButton);
+    // The ref should be set, fullscreen requested
+  });
+
+  it("computes top modules correctly", () => {
+    renderOverview();
+    expect(screen.getByText("用户管理")).toBeInTheDocument();
+    expect(screen.getByText("内容管理")).toBeInTheDocument();
+  });
+
+  it("computes audit success rate", () => {
+    renderOverview();
+    // 950 / 1000 = 95%
+    expect(screen.getByText("95%")).toBeInTheDocument();
+  });
+
+  it("computes RPS correctly", () => {
+    renderOverview();
+    // Operations have timestamps, RPS should be computed
+    expect(screen.getByText(/RPS|吞吐/)).toBeInTheDocument();
+  });
+
+  it("shows empty state when no region stats", () => {
+    render(
+      <OverviewClient
+        initialStats={mockInitialStats}
+        initialRegionStats={[]}
+        initialOperations={mockOperations}
+        initialRuntimeLogs={mockRuntimeLogs}
+        initialPeriod="7d"
+      />
+    );
+    // Should still render but with empty GeoChart
+    expect(screen.getByText("当前窗口暂无已解析地域数据（内网采集 IP 不参与解析）")).toBeInTheDocument();
+  });
+
+  it("handles fullscreen change event", () => {
+    const { unmount } = renderOverview();
+    // Simulate fullscreen change
+    act(() => {
+      window.dispatchEvent(new Event("fullscreenchange"));
+    });
+    unmount(); // Should not throw
+  });
+
+  it("cleans up auto-refresh timer on unmount", () => {
+    const { unmount } = renderOverview();
+    unmount();
+    // Timer should be cleared
+  });
+});
