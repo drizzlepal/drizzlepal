@@ -322,6 +322,7 @@ public class AsyncLogAppender extends AppenderBase<ILoggingEvent> {
         for (Marker marker : event.getMarkerList()) {
             Set<String> routed = matchRoute(marker);
             if (routed != null) {
+                routed.add(strategy);
                 return routed;
             }
         }

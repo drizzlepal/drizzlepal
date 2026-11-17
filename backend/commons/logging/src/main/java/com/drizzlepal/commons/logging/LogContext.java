@@ -273,13 +273,37 @@ public class LogContext {
         MDC.put(INTERFACE_PARAMS, JSON.toJSONString(params));
     }
 
+    /** 接口参数最大长度 */
+    private static final int MAX_LENGTH = 100;
+
     /**
      * 获取接口参数。
      *
      * @return 接口参数
      */
     public static Optional<Map<String, Object>> getInterfaceParams() {
-        return Optional.ofNullable(MDC.get(INTERFACE_PARAMS)).map(s -> JSON.parseObject(s, Map.class));
+        return Optional.ofNullable(MDC.get(INTERFACE_PARAMS)).map(s -> JSON.parseObject(s, Map.class))
+                .map(LogContext::truncate);
+    }
+
+    /**
+     * 截断json value
+     * 
+     * @param params json串
+     * @return 处理后的 map
+     */
+    private static Map<String, Object> truncate(Map<String, Object> params) {
+        params.replaceAll((key, value) -> {
+            if (value instanceof String str && str.length() > MAX_LENGTH) {
+                return str.substring(0, MAX_LENGTH) + "...";
+            }
+            // 如果value也是一个map
+            if (value instanceof Map) {
+                return truncate((Map<String, Object>) value);
+            }
+            return value;
+        });
+        return params;
     }
 
     /** RPC URI 上下文键 */
