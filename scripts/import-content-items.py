@@ -16,6 +16,10 @@
   python3 scripts/import-content-items.py --only 05       # 只导 slug 含 "05" 的
   python3 scripts/import-content-items.py --no-publish    # 只建草稿不发布
   python3 scripts/import-content-items.py --force         # 同名内容已存在时仍然再建一份
+  python3 scripts/import-content-items.py --tags-only     # 只处理标签：创建缺失 + 补颜色/描述
+
+标签默认行为：库里没有的标签自动创建（带颜色与描述），已有标签缺颜色/描述时补齐；
+`--no-create-tags` / `--no-fix-tag-meta` 可分别关掉。
 
 环境变量：
   GATEWAY_BASE_URL  网关地址，默认 http://127.0.0.1:9005
@@ -163,29 +167,138 @@ def login(client: Client) -> dict[str, Any]:
     return result
 
 
-def fetch_tag_map(client: Client) -> dict[str, str]:
-    """按名称取标签 ID；没有 admin 权限时告警并返回空表（导入不因此失败）。"""
-    tags: dict[str, str] = {}
-    page = 1
+TAG_PALETTE = [
+    "#0ea5e9",
+    "#8b5cf6",
+    "#f97316",
+    "#22c55e",
+    "#ec4899",
+    "#eab308",
+    "#06b6d4",
+    "#ef4444",
+    "#3b82f6",
+    "#a855f7",
+]
+
+
+def tag_color(name: str) -> str:
+    """按名称稳定取一个调色板颜色，保证同一标签每次跑都是同一个色。"""
+    return TAG_PALETTE[sum(ord(ch) for ch in name) % len(TAG_PALETTE)]
+
+
+def tag_slug(name: str) -> str:
+    slug = "".join(ch if ch.isalnum() else "-" for ch in name.lower()).strip("-")
+    return slug or "tag"
+
+
+def default_tag_description(name: str) -> str:
+    return f"用于归档与筛选「{name}」相关内容"
+
+
+def pick_content_category(client: Client) -> str | None:
+    """取一个「内容相关」的标签类别，找不到就退到第一个类别。"""
     try:
-        while True:
-            data = unwrap(client.request("GET", f"/api/admin/tags?page={page}&size=200"))
-            records = (data or {}).get("records") or []
-            for item in records:
-                name = (item.get("name") or "").strip()
-                if name and item.get("id"):
-                    tags.setdefault(name, item["id"])
-            total = int((data or {}).get("total") or 0)
-            if not records or len(tags) >= total or page >= 50:
-                break
-            page += 1
-    except HttpError as exc:
-        if exc.status in (401, 403):
-            print(f"⚠ 读取标签失败（HTTP {exc.status}），本次导入不带标签")
-            return {}
-        raise
-    print(f"标签库：{len(tags)} 个")
+        data = unwrap(client.request("GET", "/api/admin/tag-categories?page=1&size=100"))
+    except HttpError:
+        return None
+    records = (data or {}).get("records") or []
+    for item in records:
+        if "内容" in (item.get("name") or ""):
+            return item.get("id")
+    return records[0].get("id") if records else None
+
+
+def list_tags(client: Client) -> dict[str, dict[str, Any]]:
+    """拉全量标签：名称 -> {id, color, description}。"""
+    tags: dict[str, dict[str, Any]] = {}
+    page = 1
+    while True:
+        data = unwrap(client.request("GET", f"/api/admin/tags?page={page}&size=200"))
+        records = (data or {}).get("records") or []
+        for item in records:
+            name = (item.get("name") or "").strip()
+            if name and item.get("id"):
+                tags.setdefault(
+                    name,
+                    {
+                        "id": item["id"],
+                        "slug": item.get("slug") or "",
+                        "color": item.get("color") or "",
+                        "description": item.get("description") or "",
+                        "categoryIds": item.get("categoryIds") or [],
+                    },
+                )
+        total = int((data or {}).get("total") or 0)
+        if not records or len(tags) >= total or page >= 50:
+            break
+        page += 1
     return tags
+
+
+def ensure_tags(
+    client: Client,
+    wanted: list[str],
+    create_missing: bool,
+    backfill_meta: bool,
+) -> dict[str, str]:
+    """解析/创建标签，返回 名称 -> id。
+
+    - create_missing：库里有没的标签就建，带颜色与描述（否则前端只剩文字，没有色点）
+    - backfill_meta：已有标签缺颜色/描述时补齐（PUT 只改元信息，不动关联）
+    """
+    tags = list_tags(client)
+    print(f"标签库：{len(tags)} 个")
+
+    category_id = None
+    if create_missing or backfill_meta:
+        category_id = pick_content_category(client)
+
+    created = 0
+    filled = 0
+    for name in wanted:
+        meta = tags.get(name)
+        if meta is None:
+            if not create_missing:
+                continue
+            payload: dict[str, Any] = {
+                "name": name,
+                "slug": tag_slug(name),
+                "color": tag_color(name),
+                "description": default_tag_description(name),
+            }
+            if category_id:
+                payload["categoryIds"] = [category_id]
+            created_tag = unwrap(client.request("POST", "/api/admin/tags", payload))
+            tag_id = (created_tag or {}).get("id")
+            if tag_id:
+                tags[name] = {"id": tag_id, "color": payload["color"], "description": payload["description"]}
+                created += 1
+            continue
+
+        if backfill_meta and (not meta["color"] or not meta["description"]):
+            # 更新接口对 slug / categoryIds 是必填的（缺了会 500/400），
+            # 这里按「保留原值，缺失才补」处理，避免把已有 slug 冲掉。
+            payload: dict[str, Any] = {
+                "name": name,
+                "slug": meta["slug"] or tag_slug(name),
+                "color": meta["color"] or tag_color(name),
+                "description": meta["description"] or default_tag_description(name),
+            }
+            if meta["categoryIds"]:
+                payload["categoryIds"] = meta["categoryIds"]
+            elif category_id:
+                payload["categoryIds"] = [category_id]
+            unwrap(client.request("PUT", f"/api/admin/tags/{meta['id']}", payload))
+            meta["color"] = payload["color"]
+            meta["description"] = payload["description"]
+            filled += 1
+
+    if created:
+        print(f"新建标签：{created} 个（已带颜色与描述）")
+    if filled:
+        print(f"补齐标签元信息：{filled} 个")
+
+    return {name: meta["id"] for name, meta in tags.items()}
 
 
 def parse_item(path: Path) -> dict[str, Any]:
@@ -449,6 +562,21 @@ def main() -> int:
         action="store_true",
         help="同名内容已存在时就地更新（正文/摘要/标签/缺失图片），不存在则新建；与 --force 互斥",
     )
+    parser.add_argument(
+        "--no-create-tags",
+        action="store_true",
+        help="标签库里没有的标签不自动创建（默认会创建，并带上颜色与描述）",
+    )
+    parser.add_argument(
+        "--no-fix-tag-meta",
+        action="store_true",
+        help="不给已有标签补颜色/描述（默认会补齐缺失项）",
+    )
+    parser.add_argument(
+        "--tags-only",
+        action="store_true",
+        help="只处理标签（创建缺失 + 补颜色/描述），不导入内容",
+    )
     parser.add_argument("--yes", action="store_true", help="不再逐条确认")
     parser.add_argument("--dry-run", action="store_true", help="只解析文件并打印计划，不发任何请求")
     args = parser.parse_args()
@@ -486,7 +614,19 @@ def main() -> int:
 
     client = Client(args.base_url)
     login(client)
-    tag_map = fetch_tag_map(client)
+
+    wanted_tags = sorted({name for item in items for name in item["tags"]})
+    tag_map = ensure_tags(
+        client,
+        wanted_tags,
+        create_missing=not args.no_create_tags,
+        backfill_meta=not args.no_fix_tag_meta,
+    )
+    if args.tags_only:
+        missing = [name for name in wanted_tags if name not in tag_map]
+        tail = f"，仍缺 {'、'.join(missing)}" if missing else "，无缺失"
+        print(f"\n标签处理完成：共需 {len(wanted_tags)} 个{tail}")
+        return 0
 
     results = []
     failures = []
