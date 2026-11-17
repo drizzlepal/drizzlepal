@@ -17,6 +17,7 @@
   python3 scripts/import-content-items.py --no-publish    # 只建草稿不发布
   python3 scripts/import-content-items.py --force         # 同名内容已存在时仍然再建一份
   python3 scripts/import-content-items.py --tags-only     # 只处理标签：创建缺失 + 补颜色/描述
+  python3 scripts/import-content-items.py --recalc-usage  # 导入后让后端重算标签使用次数
 
 标签默认行为：库里没有的标签自动创建（带颜色与描述），已有标签缺颜色/描述时补齐；
 `--no-create-tags` / `--no-fix-tag-meta` 可分别关掉。
@@ -573,6 +574,12 @@ def main() -> int:
         help="不给已有标签补颜色/描述（默认会补齐缺失项）",
     )
     parser.add_argument(
+        "--recalc-usage",
+        action="store_true",
+        help="导入完成后调用 POST /api/admin/tags/recalc-usage 重算标签使用次数"
+        "（后端未升级时该接口 404，会提示改用 scripts/recalc-tag-usage.sh）",
+    )
+    parser.add_argument(
         "--tags-only",
         action="store_true",
         help="只处理标签（创建缺失 + 补颜色/描述），不导入内容",
@@ -673,11 +680,23 @@ def main() -> int:
     print(
         f"\n完成：成功 {ok} 篇（新建 {created}，更新 {updated}），跳过 {skipped} 篇，取消 {cancelled} 篇"
     )
-    print(
-        "提示：tag.usage_count 是冗余列，运行期接口不维护它；"
-        "要让标签使用次数与关联表一致，执行 "
-        "`bash scripts/recalc-tag-usage.sh`（可加 --dry-run 先看差异）。"
-    )
+    if args.recalc_usage:
+        try:
+            result = unwrap(client.request("POST", "/api/admin/tags/recalc-usage"))
+            print(f"标签使用次数重算：修正 {int((result or {}).get('corrected') or 0)} 个")
+        except HttpError as exc:
+            if exc.status in (404, 405):
+                print(
+                    "⚠ 后端还没有 /api/admin/tags/recalc-usage（未升级），"
+                    "改用 `bash scripts/recalc-tag-usage.sh` 校正"
+                )
+            else:
+                print(f"⚠ 标签使用次数重算失败：HTTP {exc.status} {exc.detail}")
+    else:
+        print(
+            "提示：tag.usage_count 是冗余列，运行期接口不维护它；"
+            "加 --recalc-usage 让后端重算，或执行 `bash scripts/recalc-tag-usage.sh`。"
+        )
     return 0
 
 

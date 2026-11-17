@@ -100,6 +100,11 @@ public class CachingTagAppService implements TagAppService {
         return delegate.merge(command, operatorId);
     }
 
+    @Override
+    public int recalcUsageCounts(String operatorId) {
+        return delegate.recalcUsageCounts(operatorId);
+    }
+
     private String itemKey(String operatorId, String tagId) {
         return operatorId + ":" + tagId;
     }

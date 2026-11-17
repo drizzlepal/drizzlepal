@@ -252,6 +252,28 @@ public class TagAppServiceImpl implements TagAppService {
         return toResult(target);
     }
 
+    @Override
+    public int recalcUsageCounts(String operatorId) {
+        long start = System.currentTimeMillis();
+        if (operatorId != null) {
+            tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_UPDATE);
+        }
+        List<TagDomainAggregate> tags = tagRepository.findAll();
+        int corrected = 0;
+        for (TagDomainAggregate tag : tags) {
+            long references = tagReferencePort.count(tag.getId().getValue());
+            int actual = (int) Math.min(references, Integer.MAX_VALUE);
+            if (tag.getUsageCount() != actual) {
+                tagRepository.updateUsageCount(tag.getId(), actual);
+                corrected++;
+            }
+        }
+        tagCachePort.evictAll();
+        domainLogger.trace(start, "重算标签使用次数",
+                Map.of("total", tags.size(), "corrected", corrected, "operatorId", String.valueOf(operatorId)));
+        return corrected;
+    }
+
     private void ensureNameUniqueAfterMerge(TagDomainAggregate target, TagDomainAggregate source) {
         // 合并时源标签的名称/别名会消失，仅需检查目标名称不会与既有其他标签冲突
         if (tagRepository.existsByNameAndIdNot(target.getName(), target.getId())) {

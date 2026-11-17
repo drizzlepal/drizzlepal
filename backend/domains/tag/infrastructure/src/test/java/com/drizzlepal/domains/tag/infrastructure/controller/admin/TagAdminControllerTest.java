@@ -79,4 +79,15 @@ class TagAdminControllerTest {
                 .andExpect(jsonPath("$.records[0].id").value("t1"));
     }
 
+    @Test
+    void recalcUsage_shouldReturnCorrectedCount() throws Exception {
+        when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
+        when(tagAdminService.recalcUsageCounts("user-1")).thenReturn(7);
+
+        TestIo.input("operatorId", "user-1");
+        TestIo.output("corrected", 7);
+        mockMvc.perform(post("/api/admin/tags/recalc-usage")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.corrected").value(7));
+    }
+
 }

@@ -2,6 +2,7 @@ package com.drizzlepal.domains.tag.infrastructure.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 import com.drizzlepal.domains.tag.application.port.TagAuthorizationAppPort;
 import com.drizzlepal.domains.tag.application.port.TagCacheAppPort;
@@ -20,6 +21,7 @@ import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 @Configuration
+@EnableScheduling
 public class TagAppInfraConfig implements InfrastructureConfig {
 
     @Bean

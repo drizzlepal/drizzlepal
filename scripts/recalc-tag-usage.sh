@@ -7,7 +7,11 @@
 # （content-seed.xml 的 content-0045、tool-seed.xml 的 tool-tags seed）。
 # 于是通过接口新建内容/绑定标签后，计数会一直是 0（或停在旧值）。
 #
-# 这个脚本把同一段统计逻辑做成可反复执行的运维动作，不用重启后端、不用发版。
+# 现在后端也有两条正道（tag 域）：
+#   - 定时任务：每日 03:40 按引用域重算（drizzlepal.tag.usage-recalc-cron 可改）
+#   - 手动接口：POST /api/admin/tags/recalc-usage
+# 走的是 TagReferenceAppPort（各引用域 Dubbo 门面），微服务拆分下同样成立。
+# 这个脚本是「后端没重启/没发版、只想立刻校正库里的数」时的等价 SQL 动作。
 #
 # 统计来源（表存在才算，缺表自动跳过）：
 #   content_tag / tool_tag / schedule_tag / organization_tag / setting_tag

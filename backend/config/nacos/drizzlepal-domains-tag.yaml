@@ -10,3 +10,8 @@ drizzlepal:
         expireAfterWrite: 60s
       tag-category-tree:
         expireAfterWrite: 60s
+  # 标签使用次数重算：usage_count 是冗余列，各引用域（auth/content/schedule/tool）
+  # 绑定标签时并不回写，靠这个定时任务按引用数重算；
+  # 也可用 POST /api/admin/tags/recalc-usage 手动触发
+  tag:
+    usage-recalc-cron: "0 40 3 * * *"

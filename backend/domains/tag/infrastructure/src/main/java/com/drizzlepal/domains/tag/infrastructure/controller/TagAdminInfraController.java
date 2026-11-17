@@ -24,6 +24,7 @@ import com.drizzlepal.domains.tag.infrastructure.controller.request.TagMergeInfr
 import com.drizzlepal.domains.tag.infrastructure.controller.request.TagUpdateInfraRequest;
 import com.drizzlepal.domains.tag.infrastructure.controller.response.TagPageInfraResult;
 import com.drizzlepal.domains.tag.infrastructure.controller.response.TagInfraResult;
+import com.drizzlepal.domains.tag.infrastructure.controller.response.TagUsageRecalcInfraResult;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
@@ -150,6 +151,18 @@ public class TagAdminInfraController implements InfrastructureController {
     public ResponseEntity<TagInfraResult> merge(@Valid @RequestBody TagMergeInfraRequest request) {
         return ResponseEntity.ok(toResponse(tagAdminService
                 .merge(new MergeTagAppDto(request.getSourceId(), request.getTargetId()), currentUserId())));
+    }
+
+    /**
+     * 按各引用域的实际引用数重算全部标签的使用次数。
+     *
+     * @return 被修正的标签数量
+     */
+    @Operation(summary = "重算标签使用次数")
+    @TraceLog
+    @PostMapping("/recalc-usage")
+    public ResponseEntity<TagUsageRecalcInfraResult> recalcUsage() {
+        return ResponseEntity.ok(new TagUsageRecalcInfraResult(tagAdminService.recalcUsageCounts(currentUserId())));
     }
 
     private String currentUserId() {

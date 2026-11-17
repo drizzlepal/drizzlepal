@@ -45,4 +45,18 @@ public interface TagAppService extends ApplicationService {
      */
     TagAppDto merge(MergeTagAppDto command, String operatorId);
 
+    /**
+     * 按各引用域的实际引用数重算全部标签的使用次数。
+     *
+     * <p>
+     * {@code tag.usage_count} 是冗余列，写入路径分散在内容/工具/日程/权限四个域，
+     * 只在迁移脚本里校正过一次，因此需要按引用域重新聚合。
+     * </p>
+     *
+     * @param operatorId
+     *        操作人；为 {@code null} 表示系统调度触发，不做权限校验
+     * @return 实际被修正的标签数量
+     */
+    int recalcUsageCounts(String operatorId);
+
 }

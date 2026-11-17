@@ -212,4 +212,54 @@ class TagAppServiceImplDomainServiceTest {
         verify(cache).evictAll();
     }
 
+    @Test
+    void shouldRecalcUsageCountsFromReferencePorts() {
+        TagRepositoryDomainRepository tagRepo = mock(TagRepositoryDomainRepository.class);
+        TagCategoryRepositoryDomainRepository catRepo = mock(TagCategoryRepositoryDomainRepository.class);
+        TagCachePortDomainPort cache = mock(TagCachePortDomainPort.class);
+        DomainLogger logger = mock(DomainLogger.class);
+        TagAuthorizationAppPort authz = mock(TagAuthorizationAppPort.class);
+        TagReferenceAppPort ref = mock(TagReferenceAppPort.class);
+        TagAppServiceImpl service = new TagAppServiceImpl(tagRepo, catRepo, cache, logger, authz, ref);
+        TagDomainAggregate stale = new TagDomainAggregate(new TagIdDomainValueObj("tag-1"), "过少", "tag-1",
+                "#FF0000", "描述", Set.of(new TagCategoryIdDomainValueObj("cat-1")));
+        TagDomainAggregate accurate = new TagDomainAggregate(new TagIdDomainValueObj("tag-2"), "正好", "tag-2",
+                "#00FF00", "描述", Set.of(new TagCategoryIdDomainValueObj("cat-1")));
+        accurate.setUsageCount(3);
+        TagDomainAggregate orphan = new TagDomainAggregate(new TagIdDomainValueObj("tag-3"), "残留", "tag-3",
+                "#0000FF", "描述", Set.of(new TagCategoryIdDomainValueObj("cat-1")));
+        orphan.setUsageCount(9);
+        when(tagRepo.findAll()).thenReturn(List.of(stale, accurate, orphan));
+        when(ref.count("tag-1")).thenReturn(5L);
+        when(ref.count("tag-2")).thenReturn(3L);
+        when(ref.count("tag-3")).thenReturn(0L);
+        TestIo.input("tags", List.of("tag-1", "tag-2", "tag-3"));
+        int corrected = service.recalcUsageCounts(null);
+        TestIo.output("corrected", corrected);
+        assertEquals(2, corrected);
+        verify(tagRepo).updateUsageCount(new TagIdDomainValueObj("tag-1"), 5);
+        verify(tagRepo, never()).updateUsageCount(new TagIdDomainValueObj("tag-2"), 3);
+        verify(tagRepo).updateUsageCount(new TagIdDomainValueObj("tag-3"), 0);
+        verify(cache).evictAll();
+        verify(authz, never()).ensureResourceGranted(any(), any());
+    }
+
+    @Test
+    void shouldCheckResourceGrantWhenOperatorPresent() {
+        TagRepositoryDomainRepository tagRepo = mock(TagRepositoryDomainRepository.class);
+        TagCategoryRepositoryDomainRepository catRepo = mock(TagCategoryRepositoryDomainRepository.class);
+        TagCachePortDomainPort cache = mock(TagCachePortDomainPort.class);
+        DomainLogger logger = mock(DomainLogger.class);
+        TagAuthorizationAppPort authz = mock(TagAuthorizationAppPort.class);
+        TagReferenceAppPort ref = mock(TagReferenceAppPort.class);
+        TagAppServiceImpl service = new TagAppServiceImpl(tagRepo, catRepo, cache, logger, authz, ref);
+        when(tagRepo.findAll()).thenReturn(List.of());
+        TestIo.input("operatorId", "admin");
+        int corrected = service.recalcUsageCounts("admin");
+        TestIo.output("corrected", corrected);
+        assertEquals(0, corrected);
+        verify(authz).ensureResourceGranted("admin", "api.admin.tags.update");
+        verify(cache).evictAll();
+    }
+
 }
