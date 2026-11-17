@@ -20,6 +20,7 @@ import {
 import { getErrorMessage } from "@workspace/commons/errors";
 import type { Content, ContentRevision } from "@workspace/domains-content/domain";
 import { formatDateTime, parseDateTime } from "@workspace/commons/utils/date";
+import { Permission } from "@/components/permission";
 
 interface ContentRevisionsDialogProps {
   content: Content | null;
@@ -128,17 +129,19 @@ export function ContentRevisionsDialog({
                     修订人：{rev.updatedBy}
                   </p>
                 </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={revertingId !== null}
-                  onClick={() => {
-                    handleRevert(rev).catch(() => undefined);
-                  }}
-                >
-                  <RotateCcw className="size-3.5" />
-                  {revertingId === rev.revNo ? "回滚中…" : "回滚到此版本"}
-                </Button>
+                <Permission resource="api.contents.update">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={revertingId !== null}
+                    onClick={() => {
+                      handleRevert(rev).catch(() => undefined);
+                    }}
+                  >
+                    <RotateCcw className="size-3.5" />
+                    {revertingId === rev.revNo ? "回滚中…" : "回滚到此版本"}
+                  </Button>
+                </Permission>
               </div>
             ))
           )}

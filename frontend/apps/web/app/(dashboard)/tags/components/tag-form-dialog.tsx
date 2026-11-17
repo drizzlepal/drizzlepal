@@ -1,6 +1,7 @@
 "use client";
 
 import { Input } from "@workspace/ui/components/input";
+import { Button } from "@workspace/ui/components/button";
 import {
   Dialog,
   DialogContent,
@@ -15,6 +16,7 @@ import { Textarea } from "@workspace/ui/components/textarea";
 import { DialogFooterActions } from "@workspace/business-ui/components/dialog-footer-actions";
 import type { Tag as TagModel } from "@workspace/domains-tag/domain";
 import type { TagFormState } from "@workspace/domains-tag/application";
+import { useHasResource } from "@/components/permission";
 
 interface TagFormDialogProps {
   open: boolean;
@@ -43,6 +45,11 @@ export function TagFormDialog({
     key: K,
     value: TagFormState[K],
   ) => onFormChange({ ...form, [key]: value });
+
+  // 新建走 api.admin.tags.create，编辑走 api.admin.tags.update；未授权时只保留取消按钮
+  const canWrite = useHasResource(
+    editing ? "api.admin.tags.update" : "api.admin.tags.create",
+  );
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -120,12 +127,18 @@ export function TagFormDialog({
           </div>
         </div>
         <DialogFooter>
-          <DialogFooterActions
-            onCancel={() => onOpenChange(false)}
-            onSave={onSave}
-            saving={saving}
-            canSubmit={canSubmit}
-          />
+          {canWrite ? (
+            <DialogFooterActions
+              onCancel={() => onOpenChange(false)}
+              onSave={onSave}
+              saving={saving}
+              canSubmit={canSubmit}
+            />
+          ) : (
+            <Button variant="outline" onClick={() => onOpenChange(false)}>
+              取消
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

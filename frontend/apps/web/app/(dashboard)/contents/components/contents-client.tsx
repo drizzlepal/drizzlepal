@@ -44,6 +44,7 @@ import {
   tagFilterKey,
   toggleFilterKeys,
 } from "@/components/tag-filter-sidebar";
+import { Permission, useHasResource } from "@/components/permission";
 import { ContentsTable, type ContentTransition } from "./contents-table";
 import { ContentFormDialog } from "./content-form-dialog";
 import { ContentDetailDialog } from "./content-detail-dialog";
@@ -127,6 +128,9 @@ export function ContentsClient({
   const [revisions, setRevisions] = React.useState<Content | null>(null);
 
   const { confirm, ConfirmDialog } = useConfirm();
+
+  /** 新建内容按钮门禁：后端按 api.contents.create 校验。 */
+  const canCreate = useHasResource("api.contents.create");
 
   React.useEffect(() => {
     setKeywordInput(keyword);
@@ -358,25 +362,30 @@ export function ContentsClient({
           }}
           onCreate={openCreate}
           createLabel="新建内容"
+          createAccess={canCreate}
           extra={
             <>
-              <Button
-                variant="outline"
-                disabled={reindexing}
-                onClick={handleReindex}
-                title="把库里全部内容重新写入全文检索索引"
-              >
-                <RefreshCw className={reindexing ? "animate-spin" : undefined} />
-                重建索引
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => setAttachmentsOpen(true)}
-                title="附件管理：查看全部附件、归档附件及恢复/彻底删除操作"
-              >
-                <Archive className="size-4 mr-1" />
-                附件管理
-              </Button>
+              <Permission resource="api.admin.content.reindex">
+                <Button
+                  variant="outline"
+                  disabled={reindexing}
+                  onClick={handleReindex}
+                  title="把库里全部内容重新写入全文检索索引"
+                >
+                  <RefreshCw className={reindexing ? "animate-spin" : undefined} />
+                  重建索引
+                </Button>
+              </Permission>
+              <Permission resource="api.contents.attachment.manage">
+                <Button
+                  variant="outline"
+                  onClick={() => setAttachmentsOpen(true)}
+                  title="附件管理：查看全部附件、归档附件及恢复/彻底删除操作"
+                >
+                  <Archive className="size-4 mr-1" />
+                  附件管理
+                </Button>
+              </Permission>
               <Select
               value={type ?? "all"}
               onValueChange={(value) =>
@@ -481,22 +490,24 @@ export function ContentsClient({
 
       <ConfirmDialog />
 
-      <Dialog open={attachmentsOpen} onOpenChange={setAttachmentsOpen}>
-        <DialogContent className="flex h-[85vh] w-[85vw] flex-col sm:max-w-none overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>附件管理</DialogTitle>
-            <DialogDescription>
-              查看全部附件及其关联内容，对已归档附件执行恢复或立即彻底删除。归档附件将在 30 天后被后台自动彻底删除。
-            </DialogDescription>
-          </DialogHeader>
-          <ContentAttachmentsClient />
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setAttachmentsOpen(false)}>
-              关闭
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <Permission resource="api.contents.attachment.manage">
+        <Dialog open={attachmentsOpen} onOpenChange={setAttachmentsOpen}>
+          <DialogContent className="flex h-[85vh] w-[85vw] flex-col sm:max-w-none overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>附件管理</DialogTitle>
+              <DialogDescription>
+                查看全部附件及其关联内容，对已归档附件执行恢复或立即彻底删除。归档附件将在 30 天后被后台自动彻底删除。
+              </DialogDescription>
+            </DialogHeader>
+            <ContentAttachmentsClient />
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setAttachmentsOpen(false)}>
+                关闭
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </Permission>
     </div>
   );
 }

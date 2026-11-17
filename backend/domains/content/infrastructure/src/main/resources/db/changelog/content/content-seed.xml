@@ -1887,4 +1887,39 @@ session 状态在服务端、天然可撤销，代价是共享存储；JWT 自�
             END $$;
         ]]></sql>
     </changeSet>
+
+    <!-- 内容域动作级资源码：写操作按钮与接口鉴权共用同一份码。
+         前端「新建/编辑/删除/发布/归档/附件管理」按这些码显示，后端
+         ContentAppServiceImpl 用同一份码校验（api.contents.*）。
+         tag 表存在时把新资源挂到超级管理员权限上，保证管理端照常可用；
+         全新库按 tag 域 seed 顺序不会缺表，to_regclass 守卫只防单域回放。 -->
+    <changeSet id="content-0046-content-action-resources" author="songyu">
+        <validCheckSum>ANY</validCheckSum>
+        <sql dbms="postgresql" splitStatements="false"><![CDATA[
+            DO $$
+            BEGIN
+                IF to_regclass('public.resources') IS NULL THEN
+                    RETURN;
+                END IF;
+                INSERT INTO public.resources (id, type, name, built_in, deleted, created_by, created_at, updated_at)
+                VALUES
+                    ('api.contents.create', 'API', '新建内容', false, false, 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                    ('api.contents.update', 'API', '编辑内容', false, false, 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                    ('api.contents.delete', 'API', '删除内容', false, false, 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                    ('api.contents.publish', 'API', '发布内容', false, false, 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                    ('api.contents.archive', 'API', '归档内容', false, false, 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                    ('api.contents.attachment.manage', 'API', '内容附件管理', false, false, 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                ON CONFLICT (id) DO NOTHING;
+
+                IF to_regclass('public.permission_resources') IS NOT NULL THEN
+                    INSERT INTO public.permission_resources (permission_id, resource_id, created_at)
+                    SELECT 'super.admin.permission', r.id, CURRENT_TIMESTAMP
+                    FROM public.resources r
+                    WHERE r.id IN ('api.contents.create', 'api.contents.update', 'api.contents.delete',
+                                   'api.contents.publish', 'api.contents.archive', 'api.contents.attachment.manage')
+                    ON CONFLICT DO NOTHING;
+                END IF;
+            END $$;
+        ]]></sql>
+    </changeSet>
 </databaseChangeLog>

@@ -13,6 +13,7 @@ import { TableRowAction } from "@workspace/ui/components/table-row-action";
 import { DataTableState } from "@workspace/business-ui/components/data-table-state";
 import type { Content } from "@workspace/domains-content/domain";
 import { ContentBodyFormatBadge as BodyFormatBadge, ContentStatusBadge as StatusBadge, ContentTypeBadge as TypeBadge, ContentVisibilityBadge as VisibilityBadge } from "@workspace/business-ui/components/content-badges";
+import { Permission } from "@/components/permission";
 import { HighlightText } from "./content-highlight";
 import { formatDateTime, parseDateTime } from "@workspace/commons/utils/date";
 
@@ -43,39 +44,47 @@ export function ContentsTable({
     if (!onTransition) return null;
     if (content.status === "DRAFT") {
       return (
-        <TableRowAction
-          icon={<Send />}
-          label="发布"
-          tooltip="发布"
-          onClick={() => onTransition(content, "publish")}
-        />
+        <Permission resource="api.contents.publish">
+          <TableRowAction
+            icon={<Send />}
+            label="发布"
+            tooltip="发布"
+            onClick={() => onTransition(content, "publish")}
+          />
+        </Permission>
       );
     }
     if (content.status === "PUBLISHED") {
       return (
         <>
-          <TableRowAction
-            icon={<Undo2 />}
-            label="取消发布"
-            tooltip="取消发布"
-            onClick={() => onTransition(content, "unpublish")}
-          />
-          <TableRowAction
-            icon={<Archive />}
-            label="归档"
-            tooltip="归档"
-            onClick={() => onTransition(content, "archive")}
-          />
+          <Permission resource="api.contents.publish">
+            <TableRowAction
+              icon={<Undo2 />}
+              label="取消发布"
+              tooltip="取消发布"
+              onClick={() => onTransition(content, "unpublish")}
+            />
+          </Permission>
+          <Permission resource="api.contents.archive">
+            <TableRowAction
+              icon={<Archive />}
+              label="归档"
+              tooltip="归档"
+              onClick={() => onTransition(content, "archive")}
+            />
+          </Permission>
         </>
       );
     }
     return (
-      <TableRowAction
-        icon={<ArchiveRestore />}
-        label="恢复"
-        tooltip="恢复"
-        onClick={() => onTransition(content, "unarchive")}
-      />
+      <Permission resource="api.contents.archive">
+        <TableRowAction
+          icon={<ArchiveRestore />}
+          label="恢复"
+          tooltip="恢复"
+          onClick={() => onTransition(content, "unarchive")}
+        />
+      </Permission>
     );
   };
   return (
@@ -166,19 +175,23 @@ export function ContentsTable({
                     onClick={() => onView(content)}
                   />
                   {renderTransitionActions(content)}
-                  <TableRowAction
-                    icon={<Pencil />}
-                    label="编辑"
-                    tooltip="编辑"
-                    onClick={() => onEdit(content)}
-                  />
-                  <TableRowAction
-                    icon={<Trash2 />}
-                    label="删除"
-                    tooltip="删除"
-                    className="text-destructive hover:text-destructive"
-                    onClick={() => onDelete(content)}
-                  />
+                  <Permission resource="api.contents.update">
+                    <TableRowAction
+                      icon={<Pencil />}
+                      label="编辑"
+                      tooltip="编辑"
+                      onClick={() => onEdit(content)}
+                    />
+                  </Permission>
+                  <Permission resource="api.contents.delete">
+                    <TableRowAction
+                      icon={<Trash2 />}
+                      label="删除"
+                      tooltip="删除"
+                      className="text-destructive hover:text-destructive"
+                      onClick={() => onDelete(content)}
+                    />
+                  </Permission>
                 </div>
               </TableCell>
             </TableRow>

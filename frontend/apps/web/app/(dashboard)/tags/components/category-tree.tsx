@@ -54,7 +54,7 @@ export function CategoryTree({
             <h1 className="text-base font-semibold tracking-[-0.02em]">标签分类</h1>
             <p className="mt-1 text-sm text-muted-foreground">侧边树维护分类层级</p>
           </div>
-          <Permission resource="button.admin.tag-categories.create">
+          <Permission resource="api.admin.tag-categories.create">
             <Button size="sm" onClick={() => onCreate(selectedKey)}>
               <Plus />
               新建
@@ -108,7 +108,7 @@ export function CategoryTree({
                     ) : null}
                     {!isRoot ? (
                       <div className="flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
-                        <Permission resource="button.admin.tag-categories.update">
+                        <Permission resource="api.admin.tag-categories.update">
                           <button
                             type="button"
                             className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
@@ -121,7 +121,7 @@ export function CategoryTree({
                           </button>
                         </Permission>
                         {!item?.builtIn ? (
-                          <Permission resource="button.admin.tag-categories.delete">
+                          <Permission resource="api.admin.tag-categories.delete">
                             <button
                               type="button"
                               className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-destructive"

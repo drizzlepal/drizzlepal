@@ -89,7 +89,8 @@ export function TagsClient({
 
   const { confirm, ConfirmDialog } = useConfirm();
 
-  const canCreateTags = useHasResource("button.admin.tags.create");
+  // 新建标签需 api.admin.tags.create 资源码，未授权时不渲染工具条上的新建按钮
+  const canCreateTags = useHasResource("api.admin.tags.create");
 
   React.useEffect(() => {
     setKeywordInput(keyword);

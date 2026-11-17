@@ -19,6 +19,24 @@ public interface ContentAuthorizationAppPort extends ApplicationPort {
      */
     String RESOURCE_INDEX_REBUILD = "api.admin.content.reindex";
 
+    /** 新建内容。 */
+    String RESOURCE_CREATE = "api.contents.create";
+
+    /** 编辑内容 / 版本回滚。 */
+    String RESOURCE_UPDATE = "api.contents.update";
+
+    /** 删除内容。 */
+    String RESOURCE_DELETE = "api.contents.delete";
+
+    /** 发布 / 取消发布。 */
+    String RESOURCE_PUBLISH = "api.contents.publish";
+
+    /** 归档 / 取消归档。 */
+    String RESOURCE_ARCHIVE = "api.contents.archive";
+
+    /** 内容附件管理（上传、删除、归档、恢复、彻底删除）。 */
+    String RESOURCE_ATTACHMENT = "api.contents.attachment.manage";
+
     /**
      * 校验用户是否拥有指定资源权限，无权限抛
      * {@link com.drizzlepal.domains.common.application.exception.AccessDeniedException}。

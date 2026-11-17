@@ -124,6 +124,7 @@ public class ContentAppServiceImpl implements ContentAppService {
     @Override
     public ContentAppDto create(CreateContentAppDto command, String ownerId) {
         long start = System.currentTimeMillis();
+        authorizationPort.ensureResourceGranted(ownerId, ContentAuthorizationAppPort.RESOURCE_CREATE);
         validateBodyCapability(command.getType(), command.getBodyFormat(), command.getBody());
         List<TagInfoDomainValueObj> tags = resolveRequiredTags(command.getTagIds());
         ContentDomainAggregate content = new ContentDomainAggregate(
@@ -141,6 +142,7 @@ public class ContentAppServiceImpl implements ContentAppService {
     @Override
     public ContentAppDto update(UpdateContentAppDto command, String ownerId) {
         long start = System.currentTimeMillis();
+        authorizationPort.ensureResourceGranted(ownerId, ContentAuthorizationAppPort.RESOURCE_UPDATE);
         validateBodyCapability(command.getType(), command.getBodyFormat(), command.getBody());
         List<TagInfoDomainValueObj> tags = resolveRequiredTags(command.getTagIds());
         ContentDomainAggregate content = requireOwnedContent(command.getId(), ownerId);
@@ -288,6 +290,7 @@ public class ContentAppServiceImpl implements ContentAppService {
     @Override
     public void delete(String id, String ownerId) {
         long start = System.currentTimeMillis();
+        authorizationPort.ensureResourceGranted(ownerId, ContentAuthorizationAppPort.RESOURCE_DELETE);
         ContentDomainAggregate content = requireOwnedContent(id, ownerId);
         contentRepository.deleteById(content.getId());
         removeIndex(id);
@@ -305,6 +308,7 @@ public class ContentAppServiceImpl implements ContentAppService {
     public AttachmentAppDto addAttachment(String contentId, String ownerId, String fileName, String contentType,
             long size, InputStream inputStream) {
         long start = System.currentTimeMillis();
+        authorizationPort.ensureResourceGranted(ownerId, ContentAuthorizationAppPort.RESOURCE_ATTACHMENT);
         ContentDomainAggregate content = requireOwnedContent(contentId, ownerId);
         String objectKey = objectKey(contentId, fileName);
         byte[] fileBytes;
@@ -371,11 +375,13 @@ public class ContentAppServiceImpl implements ContentAppService {
 
     @Override
     public void deleteAttachment(String contentId, String attachmentId, String ownerId) {
+        authorizationPort.ensureResourceGranted(ownerId, ContentAuthorizationAppPort.RESOURCE_ATTACHMENT);
         archiveAttachment(contentId, attachmentId, ownerId);
     }
 
     @Override
     public void archiveAttachment(String contentId, String attachmentId, String ownerId) {
+        authorizationPort.ensureResourceGranted(ownerId, ContentAuthorizationAppPort.RESOURCE_ATTACHMENT);
         long start = System.currentTimeMillis();
         requireOwnedContent(contentId, ownerId);
         ContentAttachmentDomainValueObj attachment = requireAttachment(contentId, attachmentId);
@@ -390,6 +396,7 @@ public class ContentAppServiceImpl implements ContentAppService {
 
     @Override
     public void restoreAttachment(String contentId, String attachmentId, String ownerId) {
+        authorizationPort.ensureResourceGranted(ownerId, ContentAuthorizationAppPort.RESOURCE_ATTACHMENT);
         long start = System.currentTimeMillis();
         requireOwnedContent(contentId, ownerId);
         ContentAttachmentDomainValueObj attachment = requireAttachment(contentId, attachmentId);
@@ -402,6 +409,7 @@ public class ContentAppServiceImpl implements ContentAppService {
 
     @Override
     public void purgeAttachment(String contentId, String attachmentId, String ownerId) {
+        authorizationPort.ensureResourceGranted(ownerId, ContentAuthorizationAppPort.RESOURCE_ATTACHMENT);
         long start = System.currentTimeMillis();
         requireOwnedContent(contentId, ownerId);
         ContentAttachmentDomainValueObj attachment = requireAttachment(contentId, attachmentId);
@@ -482,6 +490,7 @@ public class ContentAppServiceImpl implements ContentAppService {
     @Override
     public ContentAppDto revert(String contentId, int revNo, String ownerId) {
         long start = System.currentTimeMillis();
+        authorizationPort.ensureResourceGranted(ownerId, ContentAuthorizationAppPort.RESOURCE_UPDATE);
         ContentDomainAggregate content = requireOwnedContent(contentId, ownerId);
         ContentRevisionDomainValueObj revision = requireRevision(contentId, revNo);
         snapshotCurrent(content, "回滚到版本 " + revNo, ownerId);
@@ -496,21 +505,25 @@ public class ContentAppServiceImpl implements ContentAppService {
 
     @Override
     public ContentAppDto publish(String id, String ownerId) {
+        authorizationPort.ensureResourceGranted(ownerId, ContentAuthorizationAppPort.RESOURCE_PUBLISH);
         return applyTransition(id, ownerId, ContentDomainAggregate::publish, "发布");
     }
 
     @Override
     public ContentAppDto unpublish(String id, String ownerId) {
+        authorizationPort.ensureResourceGranted(ownerId, ContentAuthorizationAppPort.RESOURCE_PUBLISH);
         return applyTransition(id, ownerId, ContentDomainAggregate::unpublish, "取消发布");
     }
 
     @Override
     public ContentAppDto archive(String id, String ownerId) {
+        authorizationPort.ensureResourceGranted(ownerId, ContentAuthorizationAppPort.RESOURCE_ARCHIVE);
         return applyTransition(id, ownerId, ContentDomainAggregate::archive, "归档");
     }
 
     @Override
     public ContentAppDto unarchive(String id, String ownerId) {
+        authorizationPort.ensureResourceGranted(ownerId, ContentAuthorizationAppPort.RESOURCE_ARCHIVE);
         return applyTransition(id, ownerId, ContentDomainAggregate::unarchive, "取消归档");
     }
 

@@ -40,6 +40,13 @@ import {
   updateTool,
   uploadToolIconAction,
 } from "@/lib/tool-api";
+import { Permission, useHasResource } from "@/components/permission";
+
+/** 新建工具动作级资源码（后端 ToolAdminAppServiceImpl.RESOURCE_CREATE）。 */
+const RESOURCE_TOOL_CREATE = "api.admin.tools.create";
+
+/** 编辑工具动作级资源码（后端 ToolAdminAppServiceImpl.RESOURCE_UPDATE）。 */
+const RESOURCE_TOOL_UPDATE = "api.admin.tools.update";
 
 interface ToolAdminDialogProps {
   open: boolean;
@@ -70,6 +77,11 @@ export function ToolAdminDialog({
   const [listKeyword, setListKeyword] = React.useState("");
   const [uploadingIcon, setUploadingIcon] = React.useState(false);
 
+  // 图标上传是保存流程的一部分：新建时受 create 约束，编辑时受 update 约束，故取或关系。
+  const canCreateTool = useHasResource(RESOURCE_TOOL_CREATE);
+  const canUpdateTool = useHasResource(RESOURCE_TOOL_UPDATE);
+  const canUploadIcon = canCreateTool || canUpdateTool;
+
   React.useEffect(() => {
     if (!open) return;
     setListLoading(true);
@@ -98,6 +110,12 @@ export function ToolAdminDialog({
     }
     if (!editingId && !form.code.trim()) {
       toast.error("请填写工具编码");
+      return;
+    }
+
+    // 前端二次防护：按钮已按资源码隐藏，这里再拦一次，避免被程序化触发。
+    if (!(editingId ? canUpdateTool : canCreateTool)) {
+      toast.error("没有工具管理权限");
       return;
     }
 
@@ -266,16 +284,18 @@ export function ToolAdminDialog({
           <div className="space-y-2">
             <Label>图标</Label>
             <div className="flex items-center gap-3">
-              <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border px-3 text-dp-md">
-                <Upload className="h-4 w-4" />
-                {uploadingIcon ? "上传中…" : "选择图片"}
-                <input
-                  className="hidden"
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp,image/svg+xml,image/x-icon,image/vnd.microsoft.icon"
-                  onChange={(event) => void handleIconUpload(event.target.files?.[0])}
-                />
-              </label>
+              {canUploadIcon ? (
+                <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border px-3 text-dp-md">
+                  <Upload className="h-4 w-4" />
+                  {uploadingIcon ? "上传中…" : "选择图片"}
+                  <input
+                    className="hidden"
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/svg+xml,image/x-icon,image/vnd.microsoft.icon"
+                    onChange={(event) => void handleIconUpload(event.target.files?.[0])}
+                  />
+                </label>
+              ) : null}
               <span className="truncate text-muted-foreground text-dp-sm">
                 {form.icon || "未设置（使用默认图标）"}
               </span>
@@ -306,12 +326,17 @@ export function ToolAdminDialog({
           </div>
 
           <div className="flex items-center justify-end gap-2">
-            <Button variant="outline" onClick={onCreateNew} disabled={saving}>
-              新建
-            </Button>
-            <Button onClick={() => void handleSave()} disabled={saving}>
-              {saving ? "保存中…" : "保存"}
-            </Button>
+            <Permission resource={RESOURCE_TOOL_CREATE}>
+              <Button variant="outline" onClick={onCreateNew} disabled={saving}>
+                新建
+              </Button>
+            </Permission>
+            {/* 保存按钮按当前模式对应资源码：编辑已有工具需 update，新建需 create */}
+            <Permission resource={editingId ? RESOURCE_TOOL_UPDATE : RESOURCE_TOOL_CREATE}>
+              <Button onClick={() => void handleSave()} disabled={saving}>
+                {saving ? "保存中…" : "保存"}
+              </Button>
+            </Permission>
           </div>
         </div>
       </DialogContent>

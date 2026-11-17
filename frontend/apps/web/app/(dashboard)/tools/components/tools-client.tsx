@@ -2,7 +2,7 @@
 
 // 工具箱页：左侧栏为分类快捷筛选 + 工具标签云，右侧常驻搜索栏 + 卡片网格无限滚动。
 // 窄屏（<md）时侧栏隐藏，筛选控件以内联形式出现在搜索栏下方。左上有管理入口
-// （按 button.admin.tools.update 权限显隐），点击卡片从底部开抽屉。
+// （按 api.admin.tools.create / api.admin.tools.update 动作级资源码显隐），点击卡片从底部开抽屉。
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
@@ -28,7 +28,7 @@ import {
   type ToolFormState,
 } from "@workspace/domains-tool/application";
 import { fetchToolPage, fetchToolTagTree, type ToolWithIcon } from "@/lib/tool-api";
-import { Permission } from "@/components/permission";
+import { useHasResource } from "@/components/permission";
 import { EmptyState } from "@workspace/ui/components/empty-state";
 import { ToolCard } from "./tool-card";
 import { ToolPanel } from "./tool-panel";
@@ -130,6 +130,12 @@ function TagCloud({ tags, activeTagIds, onToggleTag, onClearTags }: Omit<FilterC
 
 export function ToolsClient({ initialTools, initialTotal }: ToolsClientProps) {
   const router = useRouter();
+
+  // 管理入口权限：新建走 api.admin.tools.create，编辑走 api.admin.tools.update，
+  // 弹窗同时承载两者，因此任一具备即显示入口（Permission 只支持单码，这里用或关系）。
+  const canCreateTool = useHasResource("api.admin.tools.create");
+  const canUpdateTool = useHasResource("api.admin.tools.update");
+  const canManageTools = canCreateTool || canUpdateTool;
 
   const [keyword, setKeyword] = React.useState("");
   const [debouncedKeyword, setDebouncedKeyword] = React.useState("");
@@ -381,12 +387,12 @@ export function ToolsClient({ initialTools, initialTotal }: ToolsClientProps) {
                 </Button>
               ) : null}
             </div>
-            <Permission resource="button.admin.tools.update">
+            {canManageTools ? (
               <Button variant="outline" onClick={openAdminCreate} className="shrink-0">
                 <Settings2 className="h-4 w-4" />
                 管理工具
               </Button>
-            </Permission>
+            ) : null}
           </div>
 
           {/* 窄屏内联筛选（替代侧栏） */}
@@ -436,17 +442,20 @@ export function ToolsClient({ initialTools, initialTotal }: ToolsClientProps) {
 
       <ToolPanel tool={activeTool} onClose={() => setActiveTool(null)} />
 
-      <ToolAdminDialog
-        open={adminOpen}
-        onOpenChange={setAdminOpen}
-        editingId={adminEditingId}
-        form={adminForm}
-        onFormChange={setAdminForm}
-        tagOptions={tagOptions}
-        onEditTool={openAdminEdit}
-        onCreateNew={openAdminCreate}
-        onSaved={refresh}
-      />
+      {/* 管理弹窗：无新建/编辑权限时不挂载，避免触发管理端接口 */}
+      {canManageTools ? (
+        <ToolAdminDialog
+          open={adminOpen}
+          onOpenChange={setAdminOpen}
+          editingId={adminEditingId}
+          form={adminForm}
+          onFormChange={setAdminForm}
+          tagOptions={tagOptions}
+          onEditTool={openAdminEdit}
+          onCreateNew={openAdminCreate}
+          onSaved={refresh}
+        />
+      ) : null}
     </div>
   );
 }

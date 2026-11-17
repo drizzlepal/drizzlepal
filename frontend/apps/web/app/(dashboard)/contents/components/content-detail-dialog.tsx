@@ -32,6 +32,7 @@ import {
 import type { Content, ContentAttachment } from "@workspace/domains-content/domain";
 import { ContentBodyFormatBadge as BodyFormatBadge, ContentStatusBadge as StatusBadge, ContentTypeBadge as TypeBadge, ContentVisibilityBadge as VisibilityBadge } from "@workspace/business-ui/components/content-badges";
 import { formatDateTime, parseDateTime } from "@workspace/commons/utils/date";
+import { Permission } from "@/components/permission";
 
 interface ContentDetailDialogProps {
   content: Content | null;
@@ -256,28 +257,30 @@ export function ContentDetailDialog({
                 <p className="text-xs font-medium text-muted-foreground">
                   附件（{attachments.length}）
                 </p>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={uploading}
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  {uploading ? (
-                    <Loader2 className="size-4 animate-spin" />
-                  ) : (
-                    <Upload className="size-4" />
-                  )}
-                  {uploading ? "上传中…" : "上传附件"}
-                </Button>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  className="hidden"
-                  onChange={(event) => {
-                    handleFileChange(event).catch(() => undefined);
-                  }}
-                />
+                <Permission resource="api.contents.attachment.manage">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={uploading}
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    {uploading ? (
+                      <Loader2 className="size-4 animate-spin" />
+                    ) : (
+                      <Upload className="size-4" />
+                    )}
+                    {uploading ? "上传中…" : "上传附件"}
+                  </Button>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    className="hidden"
+                    onChange={(event) => {
+                      handleFileChange(event).catch(() => undefined);
+                    }}
+                  />
+                </Permission>
               </div>
               <div className="space-y-2">
                 {attachments.map((attachment) => (
@@ -289,23 +292,25 @@ export function ContentDetailDialog({
                       sizeBytes={attachment.sizeBytes}
                       className="min-w-0 flex-1"
                     />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="h-(--control-h-sm) w-(--control-h-sm) shrink-0 p-0 text-muted-foreground hover:text-destructive"
-                      title="删除附件"
-                      disabled={deletingId === attachment.id}
-                      onClick={() => {
-                        handleDelete(attachment).catch(() => undefined);
-                      }}
-                    >
-                      {deletingId === attachment.id ? (
-                        <Loader2 className="size-4 animate-spin" />
-                      ) : (
-                        <Trash2 className="size-4" />
-                      )}
-                    </Button>
+                    <Permission resource="api.contents.attachment.manage">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="h-(--control-h-sm) w-(--control-h-sm) shrink-0 p-0 text-muted-foreground hover:text-destructive"
+                        title="删除附件"
+                        disabled={deletingId === attachment.id}
+                        onClick={() => {
+                          handleDelete(attachment).catch(() => undefined);
+                        }}
+                      >
+                        {deletingId === attachment.id ? (
+                          <Loader2 className="size-4 animate-spin" />
+                        ) : (
+                          <Trash2 className="size-4" />
+                        )}
+                      </Button>
+                    </Permission>
                   </div>
                 ))}
                 {loadingAttachments ? (
@@ -321,82 +326,92 @@ export function ContentDetailDialog({
         <DialogFooter className="justify-between gap-2 sm:justify-between">
           <div className="flex flex-wrap items-center gap-2">
             {content?.status === "DRAFT" ? (
-              <Button
-                variant="outline"
-                disabled={transitioning !== null}
-                onClick={() => {
-                  handleTransition("publish").catch(() => undefined);
-                }}
-              >
-                {transitioning === "publish" ? (
-                  <Loader2 className="size-4 animate-spin" />
-                ) : (
-                  <Send className="size-4" />
-                )}
-                发布
-              </Button>
+              <Permission resource="api.contents.publish">
+                <Button
+                  variant="outline"
+                  disabled={transitioning !== null}
+                  onClick={() => {
+                    handleTransition("publish").catch(() => undefined);
+                  }}
+                >
+                  {transitioning === "publish" ? (
+                    <Loader2 className="size-4 animate-spin" />
+                  ) : (
+                    <Send className="size-4" />
+                  )}
+                  发布
+                </Button>
+              </Permission>
             ) : null}
             {content?.status === "PUBLISHED" ? (
               <>
-                <Button
-                  variant="outline"
-                  disabled={transitioning !== null}
-                  onClick={() => {
-                    handleTransition("unpublish").catch(() => undefined);
-                  }}
-                >
-                  {transitioning === "unpublish" ? (
-                    <Loader2 className="size-4 animate-spin" />
-                  ) : (
-                    <Undo2 className="size-4" />
-                  )}
-                  取消发布
-                </Button>
-                <Button
-                  variant="outline"
-                  disabled={transitioning !== null}
-                  onClick={() => {
-                    handleTransition("archive").catch(() => undefined);
-                  }}
-                >
-                  {transitioning === "archive" ? (
-                    <Loader2 className="size-4 animate-spin" />
-                  ) : (
-                    <Archive className="size-4" />
-                  )}
-                  归档
-                </Button>
+                <Permission resource="api.contents.publish">
+                  <Button
+                    variant="outline"
+                    disabled={transitioning !== null}
+                    onClick={() => {
+                      handleTransition("unpublish").catch(() => undefined);
+                    }}
+                  >
+                    {transitioning === "unpublish" ? (
+                      <Loader2 className="size-4 animate-spin" />
+                    ) : (
+                      <Undo2 className="size-4" />
+                    )}
+                    取消发布
+                  </Button>
+                </Permission>
+                <Permission resource="api.contents.archive">
+                  <Button
+                    variant="outline"
+                    disabled={transitioning !== null}
+                    onClick={() => {
+                      handleTransition("archive").catch(() => undefined);
+                    }}
+                  >
+                    {transitioning === "archive" ? (
+                      <Loader2 className="size-4 animate-spin" />
+                    ) : (
+                      <Archive className="size-4" />
+                    )}
+                    归档
+                  </Button>
+                </Permission>
               </>
             ) : null}
             {content?.status === "ARCHIVED" ? (
+              <Permission resource="api.contents.archive">
+                <Button
+                  variant="outline"
+                  disabled={transitioning !== null}
+                  onClick={() => {
+                    handleTransition("unarchive").catch(() => undefined);
+                  }}
+                >
+                  {transitioning === "unarchive" ? (
+                    <Loader2 className="size-4 animate-spin" />
+                  ) : (
+                    <ArchiveRestore className="size-4" />
+                  )}
+                  恢复
+                </Button>
+              </Permission>
+            ) : null}
+            <Permission resource="api.contents.publish">
               <Button
                 variant="outline"
-                disabled={transitioning !== null}
-                onClick={() => {
-                  handleTransition("unarchive").catch(() => undefined);
-                }}
+                disabled={!canShare}
+                onClick={() => content && onShare(content)}
+                title={
+                  canShare
+                    ? undefined
+                    : "内容需发布且公开后才能生成分享链接"
+                }
               >
-                {transitioning === "unarchive" ? (
-                  <Loader2 className="size-4 animate-spin" />
-                ) : (
-                  <ArchiveRestore className="size-4" />
-                )}
-                恢复
+                <Link2 className="size-4" />
+                分享
               </Button>
-            ) : null}
-            <Button
-              variant="outline"
-              disabled={!canShare}
-              onClick={() => content && onShare(content)}
-              title={
-                canShare
-                  ? undefined
-                  : "内容需发布且公开后才能生成分享链接"
-              }
-            >
-              <Link2 className="size-4" />
-              分享
-            </Button>
+            </Permission>
             <Button
               variant="outline"
               onClick={() => content && onShowRevisions(content)}

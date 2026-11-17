@@ -38,6 +38,7 @@ import type {
   AttachmentQuery,
 } from "@workspace/domains-content/application";
 import { formatDateTime } from "@workspace/commons/utils/date";
+import { Permission } from "@/components/permission";
 import {
   Dialog,
   DialogContent,
@@ -283,24 +284,26 @@ export function ContentAttachmentsClient(_props: ContentAttachmentsClientProps) 
           </TabsList>
         </Tabs>
         {activeTab === "archived" && (
-          <Button
-            size="sm"
-            onClick={handlePurgeArchived}
-            disabled={purging}
-            className="ml-auto"
-          >
-            {purging ? (
-              <>
-                <RefreshCw className="size-4 mr-2 animate-spin" />
-                清理中…
-              </>
-            ) : (
-              <>
-                <RefreshCw className="size-4 mr-2" />
-                立即执行归档清理
-              </>
-            )}
-          </Button>
+          <Permission resource="api.contents.attachment.manage">
+            <Button
+              size="sm"
+              onClick={handlePurgeArchived}
+              disabled={purging}
+              className="ml-auto"
+            >
+              {purging ? (
+                <>
+                  <RefreshCw className="size-4 mr-2 animate-spin" />
+                  清理中…
+                </>
+              ) : (
+                <>
+                  <RefreshCw className="size-4 mr-2" />
+                  立即执行归档清理
+                </>
+              )}
+            </Button>
+          </Permission>
         )}
       </div>
 
@@ -380,28 +383,34 @@ export function ContentAttachmentsClient(_props: ContentAttachmentsClientProps) 
                   <TableCell>
                     <div className="flex gap-1">
                       {!isArchived && (
-                        <TableRowAction
-                          icon={<Archive />}
-                          label="归档"
-                          tooltip="归档附件（30 天后彻底删除）"
-                          onClick={() => handleArchive(attachment)}
-                        />
+                        <Permission resource="api.contents.attachment.manage">
+                          <TableRowAction
+                            icon={<Archive />}
+                            label="归档"
+                            tooltip="归档附件（30 天后彻底删除）"
+                            onClick={() => handleArchive(attachment)}
+                          />
+                        </Permission>
                       )}
                       {isArchived && (
-                        <TableRowAction
-                          icon={<ArchiveRestore />}
-                          label="恢复"
-                          tooltip="恢复归档附件"
-                          onClick={() => handleRestore(attachment)}
-                        />
+                        <Permission resource="api.contents.attachment.manage">
+                          <TableRowAction
+                            icon={<ArchiveRestore />}
+                            label="恢复"
+                            tooltip="恢复归档附件"
+                            onClick={() => handleRestore(attachment)}
+                          />
+                        </Permission>
                       )}
-                      <TableRowAction
-                        icon={<Trash2 />}
-                        label={isArchived ? "彻底删除" : "归档删除"}
-                        tooltip={isArchived ? "立即彻底删除附件" : "归档附件（30 天后彻底删除）"}
-                        onClick={() => (isArchived ? handlePurge(attachment) : handleArchive(attachment))}
-                        className="text-destructive"
-                      />
+                      <Permission resource="api.contents.attachment.manage">
+                        <TableRowAction
+                          icon={<Trash2 />}
+                          label={isArchived ? "彻底删除" : "归档删除"}
+                          tooltip={isArchived ? "立即彻底删除附件" : "归档附件（30 天后彻底删除）"}
+                          onClick={() => (isArchived ? handlePurge(attachment) : handleArchive(attachment))}
+                          className="text-destructive"
+                        />
+                      </Permission>
                     </div>
                   </TableCell>
                 </TableRow>

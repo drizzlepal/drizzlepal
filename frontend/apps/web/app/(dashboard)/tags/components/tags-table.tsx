@@ -97,7 +97,7 @@ export function TagsTable({
               </TableCell>
               <TableCell fixedRight>
                 <div className="flex items-center justify-center gap-1">
-                  <Permission resource="button.admin.tags.update">
+                  <Permission resource="api.admin.tags.update">
                     <TableRowAction
                       icon={<Pencil />}
                       label="编辑"
@@ -106,7 +106,7 @@ export function TagsTable({
                     />
                   </Permission>
                   {!tag.builtIn && (
-                    <Permission resource="button.admin.tags.update">
+                    <Permission resource="api.admin.tags.update">
                       <TableRowAction
                         icon={<Merge />}
                         label="合并"
@@ -116,7 +116,7 @@ export function TagsTable({
                     </Permission>
                   )}
                   {!tag.builtIn && (
-                    <Permission resource="button.admin.tags.delete">
+                    <Permission resource="api.admin.tags.delete">
                       <TableRowAction
                         icon={<Trash2 />}
                         label="删除"

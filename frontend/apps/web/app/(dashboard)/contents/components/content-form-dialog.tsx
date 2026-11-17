@@ -39,6 +39,7 @@ import type { Content } from "@workspace/domains-content/domain";
 import type { ContentFormState } from "@workspace/domains-content/application";
 import { toast } from "@workspace/ui/lib/sonner";
 import { uploadContentAttachment, deleteContentAttachment } from "@/lib/content-api";
+import { Permission, useHasResource } from "@/components/permission";
 
 interface ContentFormDialogProps {
   open: boolean;
@@ -90,6 +91,10 @@ export function ContentFormDialog({
 }: ContentFormDialogProps) {
   const [step, setStep] = React.useState<Step>("type");
   const [imageUploadOpen, setImageUploadOpen] = React.useState(false);
+  /** 保存按钮门禁：新建走 api.contents.create，编辑走 api.contents.update（后端同码校验）。 */
+  const saveResource = editing ? "api.contents.update" : "api.contents.create";
+  /** 正文插图走附件上传，需 api.contents.attachment.manage；无权限时不挂载上传入口。 */
+  const canManageAttachments = useHasResource("api.contents.attachment.manage");
   /** 把图片上传到当前内容的 MinIO 附件，返回站内相对路径（渲染时由后端 302 到预签名直链，永不过期）。 */
   const handleImageUpload = React.useCallback(
     async (file: File): Promise<string> => {
@@ -325,7 +330,9 @@ export function ContentFormDialog({
                       onChange={(body) => update("body", body)}
                       className="h-full min-h-80"
                       placeholder={"# 标题\n\n正文内容…"}
-                      onImageUpload={handleImageUpload}
+                      onImageUpload={
+                        canManageAttachments ? handleImageUpload : undefined
+                      }
                     />
                   ) : form.bodyFormat === "HTML" ? (
                     <RichTextEditor
@@ -370,9 +377,11 @@ export function ContentFormDialog({
               {allowsBody ? (
                 <Button onClick={() => setStep("body")}>下一步</Button>
               ) : (
-                <Button onClick={onSave} disabled={saving || !canSubmit}>
-                  {saving ? "保存中…" : "保存"}
-                </Button>
+                <Permission resource={saveResource}>
+                  <Button onClick={onSave} disabled={saving || !canSubmit}>
+                    {saving ? "保存中…" : "保存"}
+                  </Button>
+                </Permission>
               )}
             </>
           ) : (
@@ -384,9 +393,11 @@ export function ContentFormDialog({
               >
                 上一步
               </Button>
-              <Button onClick={onSave} disabled={saving || !canSubmit}>
-                {saving ? "保存中…" : "保存"}
-              </Button>
+              <Permission resource={saveResource}>
+                <Button onClick={onSave} disabled={saving || !canSubmit}>
+                  {saving ? "保存中…" : "保存"}
+                </Button>
+              </Permission>
             </>
           )}
         </DialogFooter>

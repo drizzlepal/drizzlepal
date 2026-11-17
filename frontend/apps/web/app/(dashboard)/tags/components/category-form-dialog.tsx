@@ -1,6 +1,7 @@
 "use client";
 
 import { Input } from "@workspace/ui/components/input";
+import { Button } from "@workspace/ui/components/button";
 import {
   Dialog,
   DialogContent,
@@ -21,6 +22,7 @@ import { DialogFooterActions } from "@workspace/business-ui/components/dialog-fo
 import type { TagCategory } from "@workspace/domains-tag/domain";
 import { ROOT_VALUE } from "./tree-utils";
 import type { CategoryFormState } from "@workspace/domains-tag/application";
+import { useHasResource } from "@/components/permission";
 
 interface CategoryFormDialogProps {
   open: boolean;
@@ -52,6 +54,14 @@ export function CategoryFormDialog({
     key: K,
     value: CategoryFormState[K],
   ) => onFormChange({ ...form, [key]: value });
+
+  // 新建走 api.admin.tag-categories.create，编辑走 api.admin.tag-categories.update；
+  // 未授权时只保留取消按钮
+  const canWrite = useHasResource(
+    editing
+      ? "api.admin.tag-categories.update"
+      : "api.admin.tag-categories.create",
+  );
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -124,12 +134,18 @@ export function CategoryFormDialog({
           </div>
         </div>
         <DialogFooter>
-          <DialogFooterActions
-            onCancel={() => onOpenChange(false)}
-            onSave={onSave}
-            saving={saving}
-            canSubmit={canSubmit}
-          />
+          {canWrite ? (
+            <DialogFooterActions
+              onCancel={() => onOpenChange(false)}
+              onSave={onSave}
+              saving={saving}
+              canSubmit={canSubmit}
+            />
+          ) : (
+            <Button variant="outline" onClick={() => onOpenChange(false)}>
+              取消
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

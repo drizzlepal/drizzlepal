@@ -16,7 +16,9 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select";
 import { DialogFooterActions } from "@workspace/business-ui/components/dialog-footer-actions";
+import { Button } from "@workspace/ui/components/button";
 import type { Tag as TagModel } from "@workspace/domains-tag/domain";
+import { useHasResource } from "@/components/permission";
 
 interface TagMergeDialogProps {
   open: boolean;
@@ -41,6 +43,10 @@ export function TagMergeDialog({
   canSubmit,
   onSave,
 }: TagMergeDialogProps) {
+  // 合并最终调用标签更新接口，因此沿用 api.admin.tags.update 资源码；
+  // 未授权时只保留取消按钮
+  const canWrite = useHasResource("api.admin.tags.update");
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
@@ -68,12 +74,18 @@ export function TagMergeDialog({
           </Select>
         </div>
         <DialogFooter>
-          <DialogFooterActions
-            onCancel={() => onOpenChange(false)}
-            onSave={onSave}
-            saving={saving}
-            canSubmit={canSubmit}
-          />
+          {canWrite ? (
+            <DialogFooterActions
+              onCancel={() => onOpenChange(false)}
+              onSave={onSave}
+              saving={saving}
+              canSubmit={canSubmit}
+            />
+          ) : (
+            <Button variant="outline" onClick={() => onOpenChange(false)}>
+              取消
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>
