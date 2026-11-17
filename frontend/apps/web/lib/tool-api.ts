@@ -8,6 +8,7 @@
 import { createToolApi } from "@workspace/domains-tool/infrastructure";
 import type { Tool, ToolCategory } from "@workspace/domains-tool/domain";
 import type { ToolQuery } from "@workspace/domains-tool/application";
+import { ApiError } from "@workspace/commons/errors";
 import { serverFetch } from "./server/fetch";
 import { resolveToolIconRef, uploadToolIcon } from "./server/tool-assets";
 
@@ -57,7 +58,17 @@ export async function fetchToolPage(query?: {
         tagIds: query.tagIds,
       }
     : undefined;
-  const result = await api.fetchToolPage(options);
+  let result;
+  try {
+    result = await api.fetchToolPage(options);
+  } catch (error) {
+    // 工具列表需要 api.tools.page（工具箱内还要求标签下拉的 api.admin.tags.all）。
+    // 授权不足时降级为空列表，由页面展示空态，而不是让整页 500。
+    if (error instanceof ApiError && error.status === 403) {
+      return { records: [], total: 0 };
+    }
+    throw error;
+  }
   const records = await Promise.all(
     result.records.map(async (tool) => ({
       ...tool,

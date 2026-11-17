@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronDown, LogIn, LogOut, Palette, Settings2, UserRound } from "lucide-react";
-import { NavBar, type NavBarItem } from "@workspace/ui/components/navbar";
+import { NavBar } from "@workspace/ui/components/navbar";
 import { Button } from "@workspace/ui/components/button";
 import {
   DropdownMenu,
@@ -15,23 +15,12 @@ import {
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu";
 import { ThemeToggle } from "@workspace/ui/components/theme-toggle";
-import { hasAuthCenterAccess, useAuth } from "@/components/auth-context";
+import { useAuth } from "@/components/auth-context";
+import { TOP_NAV_ITEMS, filterTopNavItems } from "@/lib/top-nav";
 import { useAppearance } from "@/components/appearance-provider";
 import { resolveBranding } from "@/lib/appearance";
 import { AppearanceSettingsDrawer } from "@/components/appearance-settings-drawer";
 import { SystemSettingsDrawer } from "@/components/system-settings-drawer";
-
-/** 全局顶部导航唯一数据源：所有页面共用这一份列表。 */
-export const TOP_NAV_ITEMS: NavBarItem[] = [
-  { id: "tags", label: "标签", href: "/tags" },
-  { id: "auth", label: "认证中心", href: "/auth" },
-  { id: "schedules", label: "日程管理", href: "/schedules" },
-  { id: "contents", label: "内容管理", href: "/contents" },
-  { id: "resumes", label: "简历", href: "/resumes" },
-  { id: "medgo", label: "挂号管理", href: "/medgo" },
-  { id: "agentic", label: "智能体", href: "/agentic" },
-  { id: "tools", label: "工具箱", href: "/tools" },
-];
 
 function resolveActiveId(pathname: string) {
   const matched = TOP_NAV_ITEMS.find(
@@ -51,8 +40,8 @@ function resolveActiveId(pathname: string) {
 }
 
 /**
- * 全局顶部导航：唯一菜单源，随登录状态响应式刷新
- * （未登录只显示“登录”入口，登录后展示全部导航项）。
+ * 全局顶部导航：唯一菜单源，随登录状态响应式刷新。
+ * 未登录只显示“登录”入口；登录后只展示当前用户拿到 menu.* 资源码的项。
  */
 export function AppTopNav() {
   const router = useRouter();
@@ -60,7 +49,11 @@ export function AppTopNav() {
   const { user, hydrated, logout, logoutAllSessions } = useAuth();
   const { appearance } = useAppearance();
   const branding = resolveBranding(appearance);
-  const showNav = hydrated && Boolean(user) && hasAuthCenterAccess(user);
+  // 菜单可见性由资源码决定：只有拿到对应 menu.* 才渲染该入口，未登录时不渲染任何业务菜单
+  const visibleNavItems = React.useMemo(
+    () => (hydrated && user ? filterTopNavItems(TOP_NAV_ITEMS, user.resourceIds) : []),
+    [hydrated, user],
+  );
   const [appearanceDrawerOpen, setAppearanceDrawerOpen] = React.useState(false);
   const [systemSettingsDrawerOpen, setSystemSettingsDrawerOpen] =
     React.useState(false);
@@ -78,7 +71,7 @@ export function AppTopNav() {
   return (
     <>
       <NavBar
-        items={showNav ? TOP_NAV_ITEMS : []}
+        items={visibleNavItems}
         activeId={resolveActiveId(pathname)}
         onNavigate={(id) => {
           const item = TOP_NAV_ITEMS.find((nav) => nav.id === id);

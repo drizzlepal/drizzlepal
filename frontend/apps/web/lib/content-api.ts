@@ -4,13 +4,32 @@
 
 "use server";
 
+import type { ContentTagTreeNode } from "@workspace/domains-content/domain";
+import { ApiError } from "@workspace/commons/errors";
 import { createContentApi } from "@workspace/domains-content/infrastructure";
 import { serverFetch } from "./server/fetch";
 
 const api = createContentApi(serverFetch);
 
 export const fetchContentPage = api.fetchContentPage;
-export const fetchContentTagTree = api.fetchContentTagTree;
+
+/**
+ * 内容标签树（左侧筛选器）。
+ *
+ * 标签树接口需要 `api.admin.tag-categories.tree` 资源码，普通用户往往只有
+ * 内容读写权限 —— 此时筛选器降级为空列表，页面主体照常渲染；
+ * 否则整页会因一个可选筛选器直接 500（表现为 “This page couldn’t load”）。
+ */
+export async function fetchContentTagTree(): Promise<ContentTagTreeNode[]> {
+  try {
+    return await api.fetchContentTagTree();
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 403) {
+      return [];
+    }
+    throw error;
+  }
+}
 export const reindexContentIndex = api.reindexContentIndex;
 export const fetchContentById = api.fetchContentById;
 export const createContent = api.createContent;
