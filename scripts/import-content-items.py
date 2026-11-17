@@ -673,6 +673,11 @@ def main() -> int:
     print(
         f"\n完成：成功 {ok} 篇（新建 {created}，更新 {updated}），跳过 {skipped} 篇，取消 {cancelled} 篇"
     )
+    print(
+        "提示：tag.usage_count 是冗余列，运行期接口不维护它；"
+        "要让标签使用次数与关联表一致，执行 "
+        "`bash scripts/recalc-tag-usage.sh`（可加 --dry-run 先看差异）。"
+    )
     return 0
 
 
