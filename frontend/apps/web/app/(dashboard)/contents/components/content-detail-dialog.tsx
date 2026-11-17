@@ -397,7 +397,8 @@ export function ContentDetailDialog({
                 </Button>
               </Permission>
             ) : null}
-            <Permission resource="api.contents.publish">
+            {/* 生成分享链接在服务端按 api.contents.update 校验（与编辑同一权限） */}
+            <Permission resource="api.contents.update">
               <Button
                 variant="outline"
                 disabled={!canShare}

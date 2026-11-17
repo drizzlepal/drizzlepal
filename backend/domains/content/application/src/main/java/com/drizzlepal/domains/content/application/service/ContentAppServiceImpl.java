@@ -530,6 +530,9 @@ public class ContentAppServiceImpl implements ContentAppService {
     @Override
     public ShareAppDto createShare(String contentId, String ownerId) {
         long start = System.currentTimeMillis();
+        // 生成分享链接视为一次内容修改：与编辑共用 api.contents.update，
+        // 避免"有编辑权但无分享权"的前端/后端判定不一致。
+        authorizationPort.ensureResourceGranted(ownerId, ContentAuthorizationAppPort.RESOURCE_UPDATE);
         ContentDomainAggregate content = requireOwnedContent(contentId, ownerId);
         if (content.getStatus() != ContentStatusDomainEnum.PUBLISHED
                 || content.getVisibility() != VisibilityDomainEnum.PUBLIC) {
