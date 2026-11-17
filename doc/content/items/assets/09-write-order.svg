@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="676" height="428" viewBox="0 0 676 428" role="img" aria-label="写路径的两种顺序：窗口宽度不一样">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/></marker>
+</defs>
+<rect width="676" height="428" fill="#ffffff"/>
+<text x="28" y="46" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="18" font-weight="600" fill="#0f172a">写路径的两种顺序：窗口宽度不一样</text>
+<text x="28" y="68" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12.5" fill="#64748b">差别不在「哪个更快」，在于窗口里读到的是旧值还是新值，以及旧值能停留多久</text>
+<rect x="22" y="96" width="632" height="112" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="32" y="113" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" letter-spacing="0.08em" fill="#64748b" text-transform="uppercase">先删缓存，再更新库</text>
+<rect x="22" y="226" width="632" height="112" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="32" y="243" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" letter-spacing="0.08em" fill="#64748b" text-transform="uppercase">先更新库，再删缓存</text>
+<path d="M 236.0 157.0 L 258.0 157.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 418.0 157.0 L 440.0 157.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 236.0 287.0 L 258.0 287.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 408.0 287.0 L 430.0 287.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="86.0" y="122.0" width="150.0" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="161.0" y="146.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">删缓存</text>
+<text x="161.0" y="164.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">此刻缓存是空的</text>
+<rect x="258.0" y="122.0" width="160.0" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="338.0" y="146.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">并发读未命中</text>
+<text x="338.0" y="164.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">回源读到更新前的旧值</text>
+<rect x="440.0" y="122.0" width="150.0" height="70.0" rx="9" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/>
+<text x="515.0" y="146.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#b45309">旧值回填</text>
+<text x="515.0" y="164.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">一直留到 TTL 到期</text>
+<rect x="86.0" y="252.0" width="150.0" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="161.0" y="276.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">更新库</text>
+<text x="161.0" y="294.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">新值已落盘</text>
+<rect x="258.0" y="252.0" width="150.0" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="333.0" y="276.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">删缓存</text>
+<text x="333.0" y="294.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">读到的是新值</text>
+<rect x="430.0" y="252.0" width="160.0" height="70.0" rx="9" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.3"/>
+<text x="510.0" y="276.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f766e">回填新值</text>
+<text x="510.0" y="294.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">窗口更窄，但没有消失</text>
+<text x="28" y="364" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">· 延迟双删是补救：它赌第二次删除的延迟大于一次读的耗时，这个赌注没有下界</text>
+<text x="28" y="384" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">· 更新缓存而不是删除，会把并发覆盖引进写路径；除非能按序写入，否则不划算</text>
+</svg>

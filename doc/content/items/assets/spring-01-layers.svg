@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="884" height="532" viewBox="0 0 884 532" role="img" aria-label="两层分工：Spring 提供能力，Boot 提供装配与运行方式">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/></marker>
+</defs>
+<rect width="884" height="532" fill="#ffffff"/>
+<text x="28" y="46" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="18" font-weight="600" fill="#0f172a">两层分工：Spring 提供能力，Boot 提供装配与运行方式</text>
+<text x="28" y="68" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12.5" fill="#64748b">Boot 的能力全部建立在 Spring 之上：它没有另起一套容器</text>
+<rect x="22" y="96" width="840.4" height="112" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="32" y="113" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" letter-spacing="0.08em" fill="#64748b" text-transform="uppercase">Spring Boot（装修方案）</text>
+<rect x="22" y="226" width="840.4" height="112" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="32" y="243" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" letter-spacing="0.08em" fill="#64748b" text-transform="uppercase">Spring Framework（地基）</text>
+<rect x="22" y="356" width="840.4" height="112" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="32" y="373" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" letter-spacing="0.08em" fill="#64748b" text-transform="uppercase">替换不了的判断</text>
+<path d="M 207.8 157.0 L 229.8 157.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 326.3 192.0 L 114.0 252.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 541.6 192.0 L 114.0 252.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 758.4 192.0 L 296.0 252.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 114.0 322.0 L 442.2 382.0" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<rect x="28.0" y="122.0" width="179.8" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="117.9" y="146.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">Starter</text>
+<text x="117.9" y="164.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">依赖聚合 + 自动配置入口</text>
+<rect x="229.8" y="122.0" width="193.0" height="70.0" rx="9" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.3"/>
+<text x="326.3" y="146.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f766e">自动配置</text>
+<text x="326.3" y="164.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">条件注解决定注册哪些 Bean</text>
+<rect x="444.8" y="122.0" width="193.6" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="541.6" y="146.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">内嵌服务器</text>
+<text x="541.6" y="164.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">Tomcat 变成库，java -jar</text>
+<rect x="660.4" y="122.0" width="196.0" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="758.4" y="146.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">Actuator / 配置</text>
+<text x="758.4" y="164.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">健康检查、指标、多来源配置</text>
+<rect x="34.0" y="252.0" width="160.0" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="114.0" y="276.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">IoC / DI 容器</text>
+<text x="114.0" y="294.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">对象的创建与依赖装配</text>
+<rect x="216.0" y="252.0" width="160.0" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="296.0" y="276.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">AOP 代理</text>
+<text x="296.0" y="294.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">事务、日志、鉴权横切</text>
+<rect x="398.0" y="252.0" width="211.6" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="503.8" y="276.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">事务抽象</text>
+<text x="503.8" y="294.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">PlatformTransactionManager</text>
+<rect x="631.6" y="252.0" width="218.8" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="741.0" y="276.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">MVC / WebFlux</text>
+<text x="741.0" y="294.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">DispatcherServlet 与响应式栈</text>
+<rect x="28.0" y="382.0" width="828.4" height="70.0" rx="9" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/>
+<text x="442.2" y="406.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#b45309">出问题最终都要回到下层</text>
+<text x="442.2" y="424.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">循环依赖、代理失效、Bean 顺序都在 Spring 里</text>
+<text x="28" y="494" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">· 「用了 Boot 就不用懂 Spring」只在不遇到问题时成立</text>
+</svg>

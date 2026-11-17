@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="732" height="688" viewBox="0 0 732 688" role="img" aria-label="transfer：多线程领区间，逐桶交权">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/></marker>
+</defs>
+<rect width="732" height="688" fill="#ffffff"/>
+<text x="28" y="46" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="18" font-weight="600" fill="#0f172a">transfer：多线程领区间，逐桶交权</text>
+<text x="28" y="68" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12.5" fill="#64748b">容量翻倍让新下标只有 i 和 i+n 两种，才可能把迁移拆成互不相交的区间</text>
+<rect x="22" y="96" width="688.3999999999999" height="112" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="32" y="113" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" letter-spacing="0.08em" fill="#64748b" text-transform="uppercase">触发</text>
+<rect x="22" y="226" width="688.3999999999999" height="112" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="32" y="243" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" letter-spacing="0.08em" fill="#64748b" text-transform="uppercase">分工</text>
+<rect x="22" y="356" width="688.3999999999999" height="112" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="32" y="373" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" letter-spacing="0.08em" fill="#64748b" text-transform="uppercase">逐桶迁移</text>
+<rect x="22" y="486" width="688.3999999999999" height="112" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="32" y="503" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" letter-spacing="0.08em" fill="#64748b" text-transform="uppercase">收尾</text>
+<path d="M 366.2 192.0 L 224.2 252.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 344.7 287.0 L 366.7 287.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 497.7 322.0 L 137.1 382.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 497.7 322.0 L 376.4 382.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 497.7 322.0 L 605.5 382.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 376.4 452.0 L 226.3 512.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="309.4" y="482.0" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">迁完一段再领</text>
+<path d="M 364.5 547.0 L 386.5 547.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="28.0" y="122.0" width="676.4" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="366.2" y="146.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">addCount 发现超过阈值</text>
+<text x="366.2" y="164.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">CAS sizeCtl 为 (rs &lt;&lt; 16) + 2</text>
+<rect x="103.7" y="252.0" width="241.0" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="224.2" y="276.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">stride = (n&gt;&gt;&gt;3)/NCPU</text>
+<text x="224.2" y="294.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">不小于 MIN_TRANSFER_STRIDE = 16</text>
+<rect x="366.7" y="252.0" width="262.0" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="497.7" y="276.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">CAS transferIndex 领区间</text>
+<text x="497.7" y="294.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">领到 [nextIndex-stride, nextIndex)</text>
+<rect x="28.0" y="382.0" width="218.2" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="137.1" y="406.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">空桶 → 直接放 fwd</text>
+<text x="137.1" y="424.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">casTabAt(tab, i, null, fwd)</text>
+<rect x="268.2" y="382.0" width="216.4" height="70.0" rx="9" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.3"/>
+<text x="376.4" y="406.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f766e">链表 → (ph &amp; n) 分高低位</text>
+<text x="376.4" y="424.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">lastRun 复用尾部，不逐个 new</text>
+<rect x="506.6" y="382.0" width="197.8" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="605.5" y="406.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">TreeBin → 拆 lo / hi</text>
+<text x="605.5" y="424.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">lc / hc &lt;= 6 时退化成链表</text>
+<rect x="88.1" y="512.0" width="276.4" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="226.3" y="536.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">最后一个线程收尾</text>
+<text x="226.3" y="554.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">(sc-2) == rs&lt;&lt;16 时 finishing = true</text>
+<rect x="386.5" y="512.0" width="257.8" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="515.4" y="536.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">table = nextTab</text>
+<text x="515.4" y="554.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">sizeCtl = (n&lt;&lt;1) - (n&gt;&gt;&gt;1) = 1.5n</text>
+<text x="28" y="624" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">· 空桶只放一个 ForwardingNode；读到 fwd 的线程直接去 nextTable 找，不等扩容结束</text>
+<text x="28" y="644" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">· RESIZE_STAMP_BITS = 16，高 16 位是代际标记，低 16 位是参与线程数（上限 MAX_RESIZERS）</text>
+</svg>

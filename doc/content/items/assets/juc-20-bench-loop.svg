@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="688" viewBox="0 0 900 688" role="img" aria-label="一轮压测的闭环：口径 → 指标 → 单变量 → 回归">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/></marker>
+</defs>
+<rect width="900" height="688" fill="#ffffff"/>
+<text x="28" y="46" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="18" font-weight="600" fill="#0f172a">一轮压测的闭环：口径 → 指标 → 单变量 → 回归</text>
+<text x="28" y="68" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12.5" fill="#64748b">闭环压测报出来的吞吐，是压测端那一刻能压出来的量，不是服务的上限</text>
+<rect x="22" y="96" width="856.8000000000001" height="112" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="32" y="113" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" letter-spacing="0.08em" fill="#64748b" text-transform="uppercase">口径</text>
+<rect x="22" y="226" width="856.8000000000001" height="112" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="32" y="243" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" letter-spacing="0.08em" fill="#64748b" text-transform="uppercase">指标</text>
+<rect x="22" y="356" width="856.8000000000001" height="112" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="32" y="373" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" letter-spacing="0.08em" fill="#64748b" text-transform="uppercase">单变量</text>
+<rect x="22" y="486" width="856.8000000000001" height="112" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="32" y="503" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" letter-spacing="0.08em" fill="#64748b" text-transform="uppercase">回归</text>
+<path d="M 335.4 192.0 L 117.9 252.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 547.4 192.0 L 311.4 252.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 547.4 192.0 L 507.0 252.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 117.9 322.0 L 355.5 382.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 746.9 322.0 L 355.5 382.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 355.5 452.0 L 352.2 512.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 577.4 452.0 L 352.2 512.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 444.2 547.0 L 466.2 547.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="249.4" y="122.0" width="172.0" height="70.0" rx="9" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/>
+<text x="335.4" y="146.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#b45309">闭环：固定并发</text>
+<text x="335.4" y="164.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">服务变慢，压力自动变小</text>
+<rect x="443.4" y="122.0" width="208.0" height="70.0" rx="9" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.3"/>
+<text x="547.4" y="146.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f766e">开环：固定到达率</text>
+<text x="547.4" y="164.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">慢请求会堆积、超时、被记下来</text>
+<rect x="28.0" y="252.0" width="179.8" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="117.9" y="276.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">吞吐</text>
+<text x="117.9" y="294.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">成功请求 / 秒，不含失败</text>
+<rect x="229.8" y="252.0" width="163.2" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="311.4" y="276.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">P50 / P99 / P999</text>
+<text x="311.4" y="294.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">加直方图，不报均值</text>
+<rect x="415.0" y="252.0" width="184.0" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="507.0" y="276.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">错误率分类</text>
+<text x="507.0" y="294.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">超时、拒绝、业务错误分开</text>
+<rect x="621.0" y="252.0" width="251.8" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="746.9" y="276.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">饱和度</text>
+<text x="746.9" y="294.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">队列长度、活跃线程、GC 暂停、锁等待</text>
+<rect x="239.5" y="382.0" width="232.0" height="70.0" rx="9" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.3"/>
+<text x="355.5" y="406.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f766e">每轮只改一个</text>
+<text x="355.5" y="424.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">两个一起改，事后说不清是谁的功劳</text>
+<rect x="493.5" y="382.0" width="167.8" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="577.4" y="406.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">丢弃预热段</text>
+<text x="577.4" y="424.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">JIT、连接、池都要时间</text>
+<rect x="260.2" y="512.0" width="184.0" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="352.2" y="536.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">同口径对比</text>
+<text x="352.2" y="554.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">同机器、同参数、同数据量</text>
+<rect x="466.2" y="512.0" width="174.4" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="553.4" y="536.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">守住长尾</text>
+<text x="553.4" y="554.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">P99 退化比均值更值得拦</text>
+<text x="28" y="624" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">· coordinated omission：闭环里被推迟的请求根本没发出去，长尾被系统性低估</text>
+<text x="28" y="644" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">· JMH 量的是单点代码的成本，压测量的是系统容量，两者不能互相替代</text>
+</svg>

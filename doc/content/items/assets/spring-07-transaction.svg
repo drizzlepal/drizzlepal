@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="844" viewBox="0 0 960 844" role="img" aria-label="事务同步管理器：PlatformTransactionManager → TransactionSynchronizationManager → 资源持有器">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/></marker>
+</defs>
+<rect width="960" height="844" fill="#ffffff"/>
+<text x="28" y="46" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="18" font-weight="600" fill="#0f172a">事务同步管理器：PlatformTransactionManager → TransactionSynchronizationManager → 资源持有器</text>
+<text x="28" y="68" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12.5" fill="#64748b">同一线程同一 DataSource 仅绑定一个 ConnectionHolder；JPA 绑定 EntityManager 到 EMF 键</text>
+<rect x="22" y="96" width="916" height="112" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="32" y="113" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" letter-spacing="0.08em" fill="#64748b" text-transform="uppercase">事务发起方</text>
+<rect x="22" y="226" width="916" height="112" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="32" y="243" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" letter-spacing="0.08em" fill="#64748b" text-transform="uppercase">PlatformTransactionManager 实现</text>
+<rect x="22" y="356" width="916" height="112" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="32" y="373" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" letter-spacing="0.08em" fill="#64748b" text-transform="uppercase">TransactionSynchronizationManager (ThreadLocal)</text>
+<rect x="22" y="486" width="916" height="112" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="32" y="503" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" letter-spacing="0.08em" fill="#64748b" text-transform="uppercase">资源持有器</text>
+<rect x="22" y="616" width="916" height="112" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="32" y="633" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" letter-spacing="0.08em" fill="#64748b" text-transform="uppercase">底层资源</text>
+<path d="M 469.0 157.0 L 491.0 157.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 641.0 192.0 L 240.9 252.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 641.0 192.0 L 491.5 252.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 641.0 192.0 L 730.6 252.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 240.9 322.0 L 480.0 382.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 491.5 322.0 L 480.0 382.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 730.6 322.0 L 480.0 382.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 480.0 452.0 L 319.0 512.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 480.0 452.0 L 641.0 512.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 319.0 582.0 L 333.8 642.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 641.0 582.0 L 594.4 642.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="169.0" y="122.0" width="300.0" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="319.0" y="146.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">TransactionTemplate / @Transactional</text>
+<text x="319.0" y="164.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">声明式/编程式事务边界</text>
+<rect x="491.0" y="122.0" width="300.0" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="641.0" y="146.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">TransactionDefinition</text>
+<text x="641.0" y="164.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">Propagation / Isolation / Timeout / ReadOnly</text>
+<rect x="113.1" y="252.0" width="255.6" height="70.0" rx="9" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.3"/>
+<text x="240.9" y="276.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f766e">DataSourceTransactionManager</text>
+<text x="240.9" y="294.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">JDBC 单数据源</text>
+<rect x="390.6" y="252.0" width="201.7" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="491.5" y="276.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">JpaTransactionManager</text>
+<text x="491.5" y="294.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">JPA / Hibernate</text>
+<rect x="614.3" y="252.0" width="232.6" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="730.6" y="276.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">ChainedTransactionManager</text>
+<text x="730.6" y="294.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">多数据源同步提交（Best Effort）</text>
+<rect x="28.0" y="382.0" width="904.0" height="70.0" rx="9" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/>
+<text x="480.0" y="406.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#b45309">ThreadLocal&lt;Map&lt;Object,Object&gt;&gt;</text>
+<text x="480.0" y="424.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">键：DataSource / EntityManagerFactory
+值：ConnectionHolder / SessionHolder</text>
+<rect x="169.0" y="512.0" width="300.0" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="319.0" y="536.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">ConnectionHolder</text>
+<text x="319.0" y="554.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">Connection + synchronizedWithTransaction
+bindResource(dataSource, holder)</text>
+<rect x="491.0" y="512.0" width="300.0" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="641.0" y="536.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">SessionHolder</text>
+<text x="641.0" y="554.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">EntityManager / Session
+bindResource(emf, holder)</text>
+<rect x="230.4" y="642.0" width="206.8" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="333.8" y="666.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">DataSource (HikariCP)</text>
+<text x="333.8" y="684.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">getConnection() → 物理连接</text>
+<rect x="459.2" y="642.0" width="270.4" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="594.4" y="666.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">EntityManagerFactory</text>
+<text x="594.4" y="684.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">createEntityManager() → 持久化上下文</text>
+<text x="28" y="754" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">· DataSourceTransactionManager.getTransactionalConnection() 先查 syncMgr，有则复用</text>
+<text x="28" y="774" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">· @Transactional(readOnly=true) 设置 connection.setReadOnly(true) + Hibernate FlushMode.MANUAL</text>
+<text x="28" y="794" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">· REQUIRES_NEW 挂起外层：unbindResource → 新事务 bindResource → 提交/回滚 → 恢复外层 bindResource</text>
+</svg>

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="850" height="818" viewBox="0 0 850 818" role="img" aria-label="一份能力，两套运行时装配">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/></marker>
+</defs>
+<rect width="850" height="818" fill="#ffffff"/>
+<text x="28" y="46" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="18" font-weight="600" fill="#0f172a">一份能力，两套运行时装配</text>
+<text x="28" y="68" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12.5" fill="#64748b">业务代码里没有一行 import；切换运行时只换 starter，不换能力</text>
+<rect x="22" y="96" width="806.8" height="112" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="32" y="113" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" letter-spacing="0.08em" fill="#64748b" text-transform="uppercase">入口</text>
+<rect x="22" y="226" width="806.8" height="112" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="32" y="243" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" letter-spacing="0.08em" fill="#64748b" text-transform="uppercase">自动装配</text>
+<rect x="22" y="356" width="806.8" height="112" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="32" y="373" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" letter-spacing="0.08em" fill="#64748b" text-transform="uppercase">Filter 链</text>
+<rect x="22" y="486" width="806.8" height="112" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="32" y="503" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" letter-spacing="0.08em" fill="#64748b" text-transform="uppercase">共用服务</text>
+<rect x="22" y="616" width="806.8" height="112" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="32" y="633" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" letter-spacing="0.08em" fill="#64748b" text-transform="uppercase">存储</text>
+<path d="M 339.4 192.0 L 271.2 252.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 546.7 192.0 L 560.3 252.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 271.2 322.0 L 114.0 382.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 560.3 322.0 L 114.0 382.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 564.4 452.0 L 330.8 512.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 742.8 452.0 L 548.8 512.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 330.8 582.0 L 425.4 642.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 548.8 582.0 L 425.4 642.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="229.1" y="122.0" width="220.6" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="339.4" y="146.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">MVC 请求</text>
+<text x="339.4" y="164.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">Servlet 容器 · 业务服务与单体</text>
+<rect x="471.7" y="122.0" width="150.0" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="546.7" y="146.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">WebFlux 请求</text>
+<text x="546.7" y="164.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">Netty · 独立网关</text>
+<rect x="147.3" y="252.0" width="247.9" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="271.2" y="276.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">GatewayMvcAutoConfiguration</text>
+<text x="271.2" y="294.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">SERVLET · 注册 filter 包</text>
+<rect x="417.2" y="252.0" width="286.4" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="560.3" y="276.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">GatewayReactiveAutoConfiguration</text>
+<text x="560.3" y="294.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">REACTIVE · 注册 reactive 包</text>
+<rect x="28.0" y="382.0" width="172.0" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="114.0" y="406.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">请求上下文 +1</text>
+<text x="114.0" y="424.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">必须最先，后面都要读它</text>
+<rect x="222.0" y="382.0" width="244.0" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="344.0" y="406.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">接口日志 +10</text>
+<text x="344.0" y="424.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">ACCESS 方法 状态 耗时 IP traceId</text>
+<rect x="488.0" y="382.0" width="152.8" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="564.4" y="406.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">流量统计 +20</text>
+<text x="564.4" y="424.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">finally 里记状态码</text>
+<rect x="662.8" y="382.0" width="160.0" height="70.0" rx="9" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/>
+<text x="742.8" y="406.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#b45309">限流 +30</text>
+<text x="742.8" y="424.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">最后一道，拒绝也留痕</text>
+<rect x="218.4" y="512.0" width="224.8" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="330.8" y="536.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">TrafficStatisticsService</text>
+<text x="330.8" y="554.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">分钟桶 Hash · HINCRBY</text>
+<rect x="465.2" y="512.0" width="167.2" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="548.8" y="536.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">RateLimitService</text>
+<text x="548.8" y="554.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">ZSet 窗口 · 一段 Lua</text>
+<rect x="28.0" y="642.0" width="794.8" height="70.0" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="425.4" y="666.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="14" font-weight="600" fill="#0f172a">Redis</text>
+<text x="425.4" y="684.0" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" fill="#64748b">gateway:stat:&lt;yyyyMMddHHmm&gt; ｜ gateway:rl:&lt;维度&gt;</text>
+<text x="28" y="754" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">· 限流排在最后：被 429 拒掉的请求仍然会进访问日志和分钟桶，否则「为什么突然全是 429」没人答得上来</text>
+<text x="28" y="774" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">· 统计与限流都挂 @ConditionalOnBean(Redis)，没有 Redis 时这两层直接不装配，服务照常启动</text>
+</svg>

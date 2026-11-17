@@ -30,3 +30,9 @@ frontend-web.pid
 bootstrap.pid
 nohup-bootstrap.out
 nohup-frontend-web.out
+
+# Python 生成脚本与缓存
+/scripts/__pycache__/
+/scripts/*.py
+!/scripts/import-content-items.py
+/gen_spring_*.py
