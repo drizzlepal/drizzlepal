@@ -5,10 +5,10 @@ import localFont from "next/font/local";
 import "@workspace/ui/globals.css";
 import {
   PageLayout,
-  PageLayoutBody,
   PageLayoutHeader,
   PageLayoutFooter,
 } from "@workspace/ui/components/page-layout";
+import { AppPageBody } from "@/components/app-page-body";
 import { Providers } from "@workspace/ui/components/providers";
 import { Toaster } from "@workspace/ui/lib/sonner";
 import type { Theme } from "@workspace/ui/components/theme-provider";
@@ -200,7 +200,7 @@ export default async function RootLayout({
                 <PageLayoutHeader className="sticky top-0 z-40">
                   <AppTopNav />
                 </PageLayoutHeader>
-                <PageLayoutBody>{children}</PageLayoutBody>
+                <AppPageBody>{children}</AppPageBody>
                 <PageLayoutFooter>
                   <SiteFooter />
                 </PageLayoutFooter>

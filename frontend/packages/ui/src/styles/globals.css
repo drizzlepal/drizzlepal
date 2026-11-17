@@ -3205,3 +3205,33 @@
     margin-top: 0.25rem;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * 页面中段高度：让 middle 变成「视口内可滚动」的容器
+ *
+ * 背景：根 layout 的 PageLayout 是 `min-h-screen flex flex-col`，middle 用
+ * `flex-1` + 内联 `min-height: calc(100vh - top - bottom)`。当内容比视口高时，
+ * middle 会被内容撑开、整页滚动，于是内部依赖「确定高度」的 flex/滚动容器
+ * （侧边栏树、表格区）拿不到高度，表现为树溢出到页脚之外。
+ *
+ * 这里用 overflow 触发 flex item 的自动最小高度归零（min-height: auto → 0），
+ * middle 便只占「视口剩余高度」并在内部滚动，h-full 链重新成立。
+ *
+ * 只给需要「固定视口中段」的页面用：首页、文章详情、博客详情这类长文阅读页
+ * 保持自然撑开（整页滚动），不加这个 class。
+ * ------------------------------------------------------------------------- */
+@utility dp-page-middle {
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* 启用 dp-page-middle 的页面，把布局根锁成视口高度：
+   flex 只有在容器高度确定时才有「剩余空间」可分配，middle 才能被压到
+   100dvh - header - footer 并在内部滚动，而不是被内容撑到几千像素。 */
+[data-slot="page-layout"]:has(> [data-slot="page-layout-middle"].dp-page-middle) {
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+}

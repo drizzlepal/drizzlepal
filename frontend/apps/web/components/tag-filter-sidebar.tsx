@@ -262,16 +262,16 @@ export function TagFilterSidebar({
         direction="horizontal"
         defaultSize={25}
         minSize={25}
-        className="shrink-0 overflow-hidden rounded-[1.25rem] border border-border/70 bg-card/70 shadow-sm backdrop-blur"
+        className="h-full min-h-0 shrink-0 overflow-hidden rounded-[1.25rem] border border-border/70 bg-card/70 shadow-sm backdrop-blur"
       >
-        <div className="flex h-full flex-col p-4">{body}</div>
+        <div className="flex h-full min-h-0 flex-col overflow-hidden p-4">{body}</div>
       </ResizableContainer>
     );
   }
 
   return (
-    <aside className="flex w-80 shrink-0 flex-col">
-      <div className="flex min-h-0 flex-1 flex-col rounded-(--neu-radius-md) border border-border/70 bg-card/70 p-4 shadow-sm backdrop-blur">
+    <aside className="flex h-full min-h-0 w-80 shrink-0 flex-col">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-(--neu-radius-md) border border-border/70 bg-card/70 p-4 shadow-sm backdrop-blur">
         {body}
       </div>
     </aside>
