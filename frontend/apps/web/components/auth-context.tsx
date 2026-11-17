@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import type { AuthUser } from "@workspace/domains-auth/domain";
+import { ANONYMOUS_USER_ID, type AuthUser } from "@workspace/domains-auth/domain";
 import { fetchSessionAuthInfo } from "@/lib/session-auth-info";
 import { getDeviceFingerprint } from "@/lib/fingerprint";
 import { encryptPassword } from "@workspace/commons/crypto";
@@ -29,6 +29,7 @@ function mapSessionAuthInfoToUser(info: {
     roleIds: info.roleIds,
     permissionIds: info.permissionIds,
     resourceIds: info.resourceIds,
+    anonymous: info.userId === ANONYMOUS_USER_ID,
   };
 }
 

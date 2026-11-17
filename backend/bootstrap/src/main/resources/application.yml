@@ -55,6 +55,9 @@ drizzlepal:
     group-docs-prefix: /drizzlepal/apidoc
   security:
     token-secret: ${AUTH_ACCESS_TOKEN_SECRET:${NACOS_AUTH_TOKEN:change-me-auth-access-token-secret}}
+    # 未携带令牌的请求是否按「匿名访客」主体（users.id = anonymous.user）参与 RBAC：
+    # 开启后给匿名角色授予的资源码对游客立即生效，未授予的照常 403；置 false 恢复「游客无身份」。
+    anonymous-principal-enabled: ${ANONYMOUS_PRINCIPAL_ENABLED:true}
   auth:
     token:
       accessTokenTtl: 15m

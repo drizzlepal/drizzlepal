@@ -2,11 +2,13 @@ package com.drizzlepal.domains.auth.infrastructure.controller;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import java.time.LocalDateTime;
 import java.util.Map;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +20,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import com.drizzlepal.commons.security.AccessToken;
 import com.drizzlepal.commons.security.TokenCodec;
 import com.drizzlepal.domains.auth.application.dto.AuthTokenAppDto;
+import com.drizzlepal.domains.auth.application.dto.AuthenticationInfoAppDto;
 import com.drizzlepal.domains.auth.application.service.AuthAppService;
 import com.drizzlepal.commons.test.TestIo;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -85,6 +88,23 @@ class AuthControllerTest {
                 .andExpect(status().isNoContent());
 
         verify(authApplicationService).logout(any());
+    }
+
+    @Test
+    void info_withoutToken_shouldReturnAnonymousGrants() throws Exception {
+        when(authApplicationService.getAnonymousAuthenticationInfo()).thenReturn(new AuthenticationInfoAppDto(
+                "anonymous.user", "anonymous", "", Set.of("anonymous"), Set.of("anonymous.permission"),
+                Set.of("api.content.public.read", "menu.contents")));
+
+        TestIo.input("authorizationHeader", null);
+        TestIo.output("userId", "anonymous.user");
+        TestIo.output("resourceIds", "[api.content.public.read, menu.contents]");
+        mockMvc.perform(get("/api/auth/info")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.userId").value("anonymous.user"))
+                .andExpect(jsonPath("$.roleIds[0]").value("anonymous"))
+                .andExpect(jsonPath("$.resourceIds.length()").value(2));
+
+        verify(authApplicationService).getAnonymousAuthenticationInfo();
     }
 
     @Test

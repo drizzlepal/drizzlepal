@@ -49,11 +49,14 @@ export function AppTopNav() {
   const { user, hydrated, logout, logoutAllSessions } = useAuth();
   const { appearance } = useAppearance();
   const branding = resolveBranding(appearance);
-  // 菜单可见性由资源码决定：只有拿到对应 menu.* 才渲染该入口，未登录时不渲染任何业务菜单
+  // 菜单可见性由资源码决定：只有拿到对应 menu.* 才渲染该入口。
+  // 未登录时后端的 /auth/info 会返回「匿名访客」主体的资源码，因此游客也能
+  // 看到授予匿名角色的菜单，与后端鉴权保持同一份资源码。
   const visibleNavItems = React.useMemo(
     () => (hydrated && user ? filterTopNavItems(TOP_NAV_ITEMS, user.resourceIds) : []),
     [hydrated, user],
   );
+  const isGuest = !user || user.anonymous === true;
   const [appearanceDrawerOpen, setAppearanceDrawerOpen] = React.useState(false);
   const [systemSettingsDrawerOpen, setSystemSettingsDrawerOpen] =
     React.useState(false);
@@ -109,7 +112,7 @@ export function AppTopNav() {
                 <DropdownMenuLabel className="px-2.5 py-2">
                   <div className="flex flex-col gap-1">
                     <span className="text-sm font-medium">
-                      {user?.username ?? "访客"}
+                      {isGuest ? "访客" : user?.username}
                     </span>
                     <span className="text-xs font-normal text-muted-foreground">
                       系统级操作
@@ -117,11 +120,19 @@ export function AppTopNav() {
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                {!user ? (
-                  <DropdownMenuItem onSelect={() => router.push("/login")}>
-                    <LogIn className="size-4" />
-                    登录
-                  </DropdownMenuItem>
+                {isGuest ? (
+                  <>
+                    <DropdownMenuItem onSelect={() => router.push("/login")}>
+                      <LogIn className="size-4" />
+                      登录
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onSelect={() => setAppearanceDrawerOpen(true)}
+                    >
+                      <Palette className="size-4" />
+                      外观设置
+                    </DropdownMenuItem>
+                  </>
                 ) : (
                   <>
                     <DropdownMenuItem onSelect={() => router.push("/profile")}>

@@ -22,6 +22,55 @@ const BACKEND_BASE =
   process.env.NEXT_PUBLIC_GATEWAY_BASE_URL ||
   "http://127.0.0.1:9005";
 
+/**
+ * 受保护路径 → 所需菜单资源码。未登录访客若被「匿名访客」角色授予了对应
+ * menu.*，就放行到页面（页面内部接口由同一份资源码鉴权）；否则仍回首页。
+ */
+const PATH_MENU_RESOURCES: [RegExp, string][] = [
+  [/^\/contents(\/|$)/, "menu.contents"],
+  [/^\/tags(\/|$)/, "menu.tags"],
+  [/^\/schedules(\/|$)/, "menu.schedules"],
+  [/^\/resumes(\/|$)/, "menu.resumes"],
+  [/^\/auth(\/|$)/, "menu.auth"],
+  [/^\/settings(\/|$)/, "menu.admin.settings"],
+  [/^\/overview(\/|$)/, "menu.admin.overview"],
+];
+
+/** 匿名访客资源码缓存（中间件每个实例一份，60s 足够让权限改动近实时生效）。 */
+let anonymousGrantsCache: { ids: Set<string>; at: number } | null = null;
+const ANONYMOUS_GRANTS_TTL_MS = 60_000;
+
+/** 读取「匿名访客」角色的资源码（后端对无令牌 /api/auth/info 直接返回）。 */
+async function loadAnonymousResources(): Promise<Set<string>> {
+  if (anonymousGrantsCache && Date.now() - anonymousGrantsCache.at < ANONYMOUS_GRANTS_TTL_MS) {
+    return anonymousGrantsCache.ids;
+  }
+  try {
+    const response = await fetch(`${BACKEND_BASE}/api/auth/info`, {
+      cache: "no-store",
+    });
+    if (!response.ok) {
+      return new Set();
+    }
+    const payload = (await response.json()) as { resourceIds?: string[] };
+    const ids = new Set(payload.resourceIds ?? []);
+    anonymousGrantsCache = { ids, at: Date.now() };
+    return ids;
+  } catch {
+    return new Set();
+  }
+}
+
+/** 路径对应的菜单资源码；没有映射（任意受保护路径均可）时返回 null。 */
+function requiredMenuResource(pathname: string): string | null {
+  for (const [pattern, resource] of PATH_MENU_RESOURCES) {
+    if (pattern.test(pathname)) {
+      return resource;
+    }
+  }
+  return null;
+}
+
 function isProtectedPath(pathname: string): boolean {
   // 匿名公开只读路径：内容详情页（/contents/<id> 单段）放行，
   // 内容可见性由 auth 域「匿名访客」RBAC（api.content.public.read）控制。
@@ -109,6 +158,16 @@ export async function proxy(req: NextRequest) {
     response.cookies.set(ACCESS_TOKEN_COOKIE, "", expiredCookieOptions);
     response.cookies.set(REFRESH_TOKEN_COOKIE, "", expiredCookieOptions);
     return setTraceIdAndUA(response);
+  }
+
+  // 未登录：如果「匿名访客」角色被授予了该路径的菜单资源码，就按游客身份放行，
+  // 让「给匿名角色加权限 → 游客可见可用」在同一套 RBAC 下成立；否则回首页。
+  const requiredResource = requiredMenuResource(pathname);
+  if (requiredResource) {
+    const granted = await loadAnonymousResources();
+    if (granted.has(requiredResource)) {
+      return setTraceIdAndUA(NextResponse.next());
+    }
   }
 
   // No refresh token at all — never signed in (or cookies were cleared).

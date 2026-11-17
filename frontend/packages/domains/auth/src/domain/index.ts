@@ -66,12 +66,17 @@ export interface LoginParams {
   deviceId?: string;
 }
 
+/** 匿名访客用户 ID（后端 users.id = anonymous.user，不可登录，仅参与 RBAC）。 */
+export const ANONYMOUS_USER_ID = "anonymous.user";
+
 export interface AuthUser {
   userId: string;
   username: string;
   roleIds?: string[];
   permissionIds?: string[];
   resourceIds?: string[];
+  /** 是否为未登录的匿名访客（权限仍按「匿名访客」角色解析）。 */
+  anonymous?: boolean;
 }
 
 /**

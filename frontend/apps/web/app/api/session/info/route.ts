@@ -12,12 +12,12 @@ import { getAccessToken } from "@/lib/server/session";
  */
 export async function GET() {
   const token = await getAccessToken();
-  if (!token) {
-    return NextResponse.json({ message: "当前未登录" }, { status: 401 });
-  }
   try {
+    // 未登录也要取：后端对无令牌请求返回「匿名访客」的角色/权限/资源码
+    // （users.id = anonymous.user），前端据此渲染游客可见的菜单与按钮，
+    // 与后端鉴权走同一份资源码 —— 给匿名角色加权限即刻生效。
     const data = await serverFetch<SessionAuthInfo>("/auth/info", {
-      token,
+      token: token ?? "",
       allowUnauthorized: true,
     });
     return NextResponse.json({ success: true, data });

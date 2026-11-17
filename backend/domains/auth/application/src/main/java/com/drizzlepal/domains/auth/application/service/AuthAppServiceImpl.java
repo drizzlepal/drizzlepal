@@ -9,6 +9,7 @@ import java.util.Optional;
 import java.util.Set;
 
 import com.drizzlepal.commons.security.AccessToken;
+import com.drizzlepal.commons.security.AnonymousPrincipal;
 import com.drizzlepal.commons.security.TokenCodec;
 import com.drizzlepal.domains.auth.application.model.AuthTokenPolicyAppModel;
 import com.drizzlepal.domains.auth.application.port.RefreshTokenGeneratorAppPort;
@@ -190,6 +191,21 @@ public class AuthAppServiceImpl implements AuthAppService {
         domainLogger.info("获取认证信息 userId={} sessionId={}", user.getId().getValue(), session.getId().getValue());
         return new AuthenticationInfoAppDto(user.getId().getValue(), user.getUsername(), session.getId().getValue(),
                 roleIds, permissionIds, resourceIds);
+    }
+
+    @Override
+    public AuthenticationInfoAppDto getAnonymousAuthenticationInfo() {
+        UserIdDomainValueObj userId = new UserIdDomainValueObj(AnonymousPrincipal.USER_ID);
+        Set<String> roleIds = new LinkedHashSet<>();
+        for (RoleIdDomainValueObj roleId : authQueryRepository.findRoleIdsByUserId(userId)) {
+            roleIds.add(roleId.getValue());
+        }
+        Set<String> permissionIds = mapPermissionIds(userId);
+        Set<String> resourceIds = mapResourceIds(userId);
+        domainLogger.info("获取匿名访客认证信息 roles={} permissions={} resources={}", roleIds.size(),
+                permissionIds.size(), resourceIds.size());
+        return new AuthenticationInfoAppDto(AnonymousPrincipal.USER_ID, AnonymousPrincipal.USERNAME, "", roleIds,
+                permissionIds, resourceIds);
     }
 
     @Override

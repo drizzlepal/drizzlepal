@@ -9,7 +9,9 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import com.drizzlepal.commons.logging.TraceId;
+import com.drizzlepal.commons.security.AnonymousPrincipal;
 import com.drizzlepal.commons.security.AuthorizationHeaderUtils;
+import com.drizzlepal.commons.security.TokenContext;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletRequest;
@@ -27,6 +29,7 @@ class WebFiltersDomainServiceTest {
     void cleanup() {
         RequestContextHolder.resetRequestAttributes();
         MDC.clear();
+        TokenContext.clear();
     }
 
     @Test
@@ -98,6 +101,48 @@ class WebFiltersDomainServiceTest {
         when(attributes.getRequest()).thenReturn(null);
         RequestContextHolder.setRequestAttributes(attributes);
         assertNull(provider.getAuthorizationHeader());
+    }
+
+
+    @Test
+    void anonymousPrincipal_shouldBindOnReadRequestWithoutToken() throws Exception {
+        AnonymousPrincipalFilter filter = new AnonymousPrincipalFilter();
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/contents");
+        String[] captured = new String[1];
+        FilterChain chain = (req, res) -> captured[0] = TokenContext.get() == null ? null
+                : TokenContext.get().getUserId();
+        TestIo.input("method", "GET");
+        TestIo.input("authorization", null);
+        filter.doFilter(request, new MockHttpServletResponse(), chain);
+        TestIo.output("userId", captured[0]);
+        assertEquals(AnonymousPrincipal.USER_ID, captured[0]);
+    }
+
+    @Test
+    void anonymousPrincipal_shouldNotBindOnWriteRequest() throws Exception {
+        AnonymousPrincipalFilter filter = new AnonymousPrincipalFilter();
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/contents");
+        String[] captured = new String[1];
+        FilterChain chain = (req, res) -> captured[0] = TokenContext.get() == null ? null
+                : TokenContext.get().getUserId();
+        TestIo.input("method", "POST");
+        filter.doFilter(request, new MockHttpServletResponse(), chain);
+        TestIo.output("userId", captured[0]);
+        assertNull(captured[0]);
+    }
+
+    @Test
+    void anonymousPrincipal_shouldNotOverrideExistingToken() throws Exception {
+        AnonymousPrincipalFilter filter = new AnonymousPrincipalFilter();
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/contents");
+        request.addHeader("Authorization", "Bearer real-token");
+        String[] captured = new String[1];
+        FilterChain chain = (req, res) -> captured[0] = TokenContext.get() == null ? "null"
+                : TokenContext.get().getUserId();
+        TestIo.input("authorization", "Bearer real-token");
+        filter.doFilter(request, new MockHttpServletResponse(), chain);
+        TestIo.output("userId", captured[0]);
+        assertEquals("null", captured[0]);
     }
 
 }

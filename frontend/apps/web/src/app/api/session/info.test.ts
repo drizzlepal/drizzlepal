@@ -25,14 +25,37 @@ describe("session info route", () => {
     mocks.getAccessTokenMock.mockReset();
   });
 
-  it("returns 401 without an access token", async () => {
+  it("without an access token still asks the backend for the anonymous principal", async () => {
+    // 未登录不再直接 401：后端按 users.id = anonymous.user 解析「匿名访客」角色的资源码，
+    // 前端据此渲染游客可见的菜单，与后端鉴权共用同一份资源码。
     mocks.getAccessTokenMock.mockResolvedValue(null);
+    mocks.serverFetchMock.mockResolvedValue({
+      userId: "anonymous.user",
+      username: "anonymous",
+      sessionId: "",
+      roleIds: ["anonymous"],
+      permissionIds: ["anonymous.permission"],
+      resourceIds: ["api.content.public.read", "menu.contents"],
+    });
 
     const response = await infoGet();
 
-    expect(response.status).toBe(401);
-    await expect(response.json()).resolves.toEqual({ message: "当前未登录" });
-    expect(mocks.serverFetchMock).not.toHaveBeenCalled();
+    expect(mocks.serverFetchMock).toHaveBeenCalledWith("/auth/info", {
+      token: "",
+      allowUnauthorized: true,
+    });
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({
+      success: true,
+      data: {
+        userId: "anonymous.user",
+        username: "anonymous",
+        sessionId: "",
+        roleIds: ["anonymous"],
+        permissionIds: ["anonymous.permission"],
+        resourceIds: ["api.content.public.read", "menu.contents"],
+      },
+    });
   });
 
   it("forwards the access token and returns resource ids", async () => {

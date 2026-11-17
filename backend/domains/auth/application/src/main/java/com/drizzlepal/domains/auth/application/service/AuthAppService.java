@@ -14,6 +14,13 @@ public interface AuthAppService extends ApplicationService {
     /** 查询认证信息。 */
     AuthenticationInfoAppDto getAuthenticationInfo(GetAuthenticationInfoAppDto command);
 
+    /**
+     * 查询匿名访客的认证信息：未携带令牌的请求按「匿名访客」角色解析角色/权限/资源码。
+     *
+     * @return 匿名访客认证信息（sessionId 为空串）
+     */
+    AuthenticationInfoAppDto getAnonymousAuthenticationInfo();
+
     /** 登录。 */
     AuthTokenAppDto login(LoginAppDto command);
 

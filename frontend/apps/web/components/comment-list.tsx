@@ -40,7 +40,7 @@ export function CommentList({
 }: CommentListProps) {
   const { user } = useAuth();
   const router = useRouter();
-  const currentUserId = user?.userId ?? "";
+  const currentUserId = user && !user.anonymous ? user.userId : "";
 
   const [comments, setComments] = React.useState<CommentDTO[]>([]);
   const [total, setTotal] = React.useState(0);

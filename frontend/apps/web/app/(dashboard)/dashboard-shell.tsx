@@ -65,6 +65,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { user, hydrated } = useAuth();
   const canAccessAuth = hasAuthCenterAccess(user);
+  // 匿名访客（未登录）：能进仪表盘靠的是匿名角色授予的菜单资源码，
+  // 但「消息中心」这类个人功能仍需要真实账号。
+  const isGuest = !user || user.anonymous === true;
   // 匿名公开只读路径：内容详情页（/contents/<id> 单段）不设登录门禁，
   // 可见性由 auth 域「匿名访客」RBAC 控制。
   const isContentDetail = /^\/contents\/[^/]+$/.test(pathname);
@@ -74,6 +77,10 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const [pollTimer, setPollTimer] = React.useState<ReturnType<typeof setInterval> | null>(null);
 
   const refreshUnreadCount = React.useCallback(async () => {
+    if (isGuest) {
+      setUnreadCount(0);
+      return;
+    }
     try {
       const { count } = await fetchUnreadCount();
       setUnreadCount(count);
@@ -133,7 +140,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     ...AUTH_NAV_ITEMS.filter((item) =>
       hasResourceAccess(user, AUTH_MENU_RESOURCES[item.key] ?? ""),
     ),
-    ...PERSONAL_NAV_ITEMS,
+    ...(isGuest ? [] : PERSONAL_NAV_ITEMS),
   ];
 
   React.useEffect(() => {

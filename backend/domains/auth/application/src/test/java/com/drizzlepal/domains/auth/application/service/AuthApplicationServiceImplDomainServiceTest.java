@@ -90,6 +90,28 @@ class AuthApplicationServiceImplDomainServiceTest implements DomainService {
     }
 
     @Test
+    void getAnonymousAuthenticationInfo_shouldResolveAnonymousGrants() {
+        UserIdDomainValueObj anonymous = new UserIdDomainValueObj("anonymous.user");
+        when(authQueryRepository.findRoleIdsByUserId(anonymous))
+                .thenReturn(Set.of(new RoleIdDomainValueObj("anonymous"), new RoleIdDomainValueObj("guest")));
+        when(authQueryRepository.findPermissionIdsByUserId(anonymous))
+                .thenReturn(Set.of(new PermissionIdDomainValueObj("anonymous.permission")));
+        when(authQueryRepository.findResourceIdsByUserId(anonymous))
+                .thenReturn(Set.of(new ResourceIdDomainValueObj("api.content.public.read"),
+                        new ResourceIdDomainValueObj("menu.contents")));
+
+        AuthenticationInfoAppDto info = service.getAnonymousAuthenticationInfo();
+
+        TestIo.input("userId", "anonymous.user");
+        TestIo.output("resourceIds", info.getResourceIds());
+        assertEquals("anonymous.user", info.getUserId());
+        assertEquals("", info.getSessionId());
+        assertEquals(Set.of("anonymous", "guest"), info.getRoleIds());
+        assertEquals(Set.of("anonymous.permission"), info.getPermissionIds());
+        assertEquals(Set.of("api.content.public.read", "menu.contents"), info.getResourceIds());
+    }
+
+    @Test
     void loginSuccess() {
         LoginAppDto command = new LoginAppDto("testuser", "password", "mobile", "d1", "127.0.0.1", "Mozilla/5.0");
         UserIdDomainValueObj userId = new UserIdDomainValueObj("u1");

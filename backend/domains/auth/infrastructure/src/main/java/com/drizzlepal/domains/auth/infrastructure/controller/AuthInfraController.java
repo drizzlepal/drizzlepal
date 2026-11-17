@@ -85,11 +85,14 @@ public class AuthInfraController implements InfrastructureController {
     @TraceLog
     @GetMapping("/info")
     public ResponseEntity<AuthInfoInfraResult> info(@Parameter(in = ParameterIn.HEADER, name = "Authorization",
-            description = "Bearer 访问令牌", required = true) HttpServletRequest servletRequest) {
-        String accessToken = extractToken(servletRequest);
+            description = "Bearer 访问令牌", required = false) HttpServletRequest servletRequest) {
+        String accessToken = extractTokenOrNull(servletRequest);
 
-        AuthenticationInfoAppDto result = authApplicationService
-                .getAuthenticationInfo(new GetAuthenticationInfoAppDto(accessToken));
+        // 无令牌 = 匿名访客：按「匿名访客」角色解析资源码，前端据此渲染菜单，
+        // 后端接口也按同一份资源码鉴权 —— 给该角色加权限即时对访客生效。
+        AuthenticationInfoAppDto result = accessToken == null
+                ? authApplicationService.getAnonymousAuthenticationInfo()
+                : authApplicationService.getAuthenticationInfo(new GetAuthenticationInfoAppDto(accessToken));
         return ResponseEntity.ok(new AuthInfoInfraResult(result.getUserId(), result.getUsername(),
                 result.getSessionId(), List.copyOf(result.getRoleIds()), List.copyOf(result.getPermissionIds()),
                 List.copyOf(result.getResourceIds())));
@@ -145,6 +148,20 @@ public class AuthInfraController implements InfrastructureController {
 
         authApplicationService.logoutAll(new LogoutAllAppDto(payload.getUserId()));
         return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * 解析 Authorization 头中的访问令牌；缺失或不合法时返回 {@code null}（匿名访客）。
+     *
+     * @param request Servlet 请求
+     * @return 访问令牌；无令牌返回 null
+     */
+    private static String extractTokenOrNull(HttpServletRequest request) {
+        String header = request.getHeader("Authorization");
+        if (header != null && header.startsWith("Bearer ") && header.length() > 7) {
+            return header.substring(7);
+        }
+        return null;
     }
 
     private static String extractToken(HttpServletRequest request) {

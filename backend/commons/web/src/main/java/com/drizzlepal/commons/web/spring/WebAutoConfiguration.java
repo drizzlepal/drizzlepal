@@ -2,6 +2,7 @@ package com.drizzlepal.commons.web.spring;
 
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.Ordered;
@@ -10,6 +11,7 @@ import org.springframework.core.annotation.Order;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.PropertyAccessor;
 
+import com.drizzlepal.commons.web.AnonymousPrincipalFilter;
 import com.drizzlepal.commons.web.ServletCurrentAccessTokenProvider;
 import com.drizzlepal.commons.web.TraceIdFilter;
 import com.drizzlepal.commons.web.DeviceIdFilter;
@@ -29,6 +31,20 @@ public class WebAutoConfiguration {
     @Order(Ordered.HIGHEST_PRECEDENCE)
     public DeviceIdFilter deviceIdFilter() {
         return new DeviceIdFilter();
+    }
+
+    /**
+     * 匿名访客主体过滤器：未登录的只读请求按「匿名访客」角色参与 RBAC，
+     * 使授予该角色的资源码对游客立即生效；写请求不受影响（仍需登录）。
+     *
+     * @return 匿名访客主体过滤器
+     */
+    @Bean
+    @Order(Ordered.HIGHEST_PRECEDENCE + 1)
+    @ConditionalOnProperty(prefix = "drizzlepal.security", name = "anonymous-principal-enabled",
+            havingValue = "true", matchIfMissing = true)
+    public AnonymousPrincipalFilter anonymousPrincipalFilter() {
+        return new AnonymousPrincipalFilter();
     }
 
     @Bean
