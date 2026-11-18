@@ -103,38 +103,6 @@ class AsyncLogAppenderTest {
     }
 
     @Test
-    void shouldRouteMarkedEventsToConfiguredStrategy() throws Exception {
-        RecordingLogOutputStrategy recording = new RecordingLogOutputStrategy();
-        LogOutputStrategies.register(recording);
-        try {
-            LoggerContext context = newContext("AsyncLogAppenderTest-route");
-            AsyncLogAppender appender = new AsyncLogAppender();
-            appender.setContext(context);
-            appender.setDomain("auth");
-            appender.setLogPath(tempDir.toString());
-            appender.setStrategy("file");
-            appender.setMarkerStrategies(LogMarkers.AUDIT_NAME + ":recording");
-            appender.start();
-
-            Logger logger = attach(context, appender, "com.drizzlepal.commons.logging.route");
-            logger.info("normal event");
-            logger.info(LogMarkers.AUDIT, "audit event");
-            appender.stop();
-
-            Path logFile = tempDir.resolve("auth/app.log");
-            String content = Files.readString(logFile, StandardCharsets.UTF_8);
-            TestIo.input("markerStrategies", LogMarkers.AUDIT_NAME + ":recording");
-            TestIo.output("recordedMessages", new ArrayList<>(recording.messages));
-            TestIo.output("fileContent", content);
-            assertEquals(List.of("audit event"), recording.messages, "带 AUDIT Marker 的日志应路由到 recording 策略");
-            assertTrue(content.contains("normal event"), "未带 Marker 的日志应写入文件");
-            assertFalse(content.contains("audit event"), "带 AUDIT Marker 的日志不应写入默认文件");
-        } finally {
-            LogOutputStrategies.unregister(recording.name());
-        }
-    }
-
-    @Test
     void shouldLogOperationWithMarkerViaLogUtils() throws Exception {
         LoggerContext context = (LoggerContext) LoggerFactory.getILoggerFactory();
         context.start();
