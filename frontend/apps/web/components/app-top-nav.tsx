@@ -19,8 +19,30 @@ import { useAuth } from "@/components/auth-context";
 import { TOP_NAV_ITEMS, filterTopNavItems } from "@/lib/top-nav";
 import { useAppearance } from "@/components/appearance-provider";
 import { resolveBranding } from "@/lib/appearance";
-import { AppearanceSettingsDrawer } from "@/components/appearance-settings-drawer";
-import { SystemSettingsDrawer } from "@/components/system-settings-drawer";
+import dynamic from "next/dynamic";
+import type { ComponentType } from "react";
+
+/**
+ * 两个抽屉只有用户点开时才用得到，但各自的依赖树极重：
+ * 外观设置 → ComponentShowcase → react-live 编译器 + 全套 UI/业务组件；
+ * 系统设置 → 设置 CRUD + 标签树。静态 import 会把这两棵树塞进每一页的首屏 JS，
+ * 文章页这种纯阅读路由白白背上几百 KB。改成按需加载，首次打开时再取。
+ */
+const AppearanceSettingsDrawer = dynamic(
+  () =>
+    import("@/components/appearance-settings-drawer").then(
+      (mod) => mod.AppearanceSettingsDrawer,
+    ),
+  { ssr: false },
+) as ComponentType<{ open: boolean; onOpenChange: (open: boolean) => void }>;
+
+const SystemSettingsDrawer = dynamic(
+  () =>
+    import("@/components/system-settings-drawer").then(
+      (mod) => mod.SystemSettingsDrawer,
+    ),
+  { ssr: false },
+) as ComponentType<{ open: boolean; onOpenChange: (open: boolean) => void }>;
 
 function resolveActiveId(pathname: string) {
   const matched = TOP_NAV_ITEMS.find(
@@ -60,6 +82,12 @@ export function AppTopNav() {
   const [appearanceDrawerOpen, setAppearanceDrawerOpen] = React.useState(false);
   const [systemSettingsDrawerOpen, setSystemSettingsDrawerOpen] =
     React.useState(false);
+  // 首次打开过一次后常驻挂载：vaul 的关闭动画依赖组件仍在树里，
+  // 关掉就卸载会丢掉滑出动画。
+  const [appearanceDrawerMounted, setAppearanceDrawerMounted] =
+    React.useState(false);
+  const [systemSettingsDrawerMounted, setSystemSettingsDrawerMounted] =
+    React.useState(false);
 
   const handleLogout = React.useCallback(async () => {
     await logout();
@@ -82,11 +110,12 @@ export function AppTopNav() {
         }}
         brand={
           <Link href="/" className="flex min-w-0 items-center gap-3">
-            {/* 品牌图标：外观设置可配置（branding.icons.svg），正方形 1:1 自动缩放 */}
+            {/* 品牌图标：外观设置可配置（branding.icons.svg），正方形 1:1 自动缩放。
+                链接里紧邻品牌文字，图标是装饰性的 → 空 alt，避免读屏把站名念两遍。 */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={branding.icons.svg}
-              alt={branding.title}
+              alt=""
               width={20}
               height={20}
               className="size-5 shrink-0 object-contain"
@@ -135,13 +164,19 @@ export function AppTopNav() {
                       个人中心
                     </DropdownMenuItem>
                     <DropdownMenuItem
-                      onSelect={() => setAppearanceDrawerOpen(true)}
+                      onSelect={() => {
+                        setAppearanceDrawerMounted(true);
+                        setAppearanceDrawerOpen(true);
+                      }}
                     >
                       <Palette className="size-4" />
                       外观设置
                     </DropdownMenuItem>
                     <DropdownMenuItem
-                      onSelect={() => setSystemSettingsDrawerOpen(true)}
+                      onSelect={() => {
+                        setSystemSettingsDrawerMounted(true);
+                        setSystemSettingsDrawerOpen(true);
+                      }}
                     >
                       <Settings2 className="size-4" />
                       系统设置
@@ -165,14 +200,18 @@ export function AppTopNav() {
         }
         className="h-16 shrink-0 rounded-none px-5 shadow-none"
       />
-      <AppearanceSettingsDrawer
-        open={appearanceDrawerOpen}
-        onOpenChange={setAppearanceDrawerOpen}
-      />
-      <SystemSettingsDrawer
-        open={systemSettingsDrawerOpen}
-        onOpenChange={setSystemSettingsDrawerOpen}
-      />
+      {appearanceDrawerMounted ? (
+        <AppearanceSettingsDrawer
+          open={appearanceDrawerOpen}
+          onOpenChange={setAppearanceDrawerOpen}
+        />
+      ) : null}
+      {systemSettingsDrawerMounted ? (
+        <SystemSettingsDrawer
+          open={systemSettingsDrawerOpen}
+          onOpenChange={setSystemSettingsDrawerOpen}
+        />
+      ) : null}
     </>
   );
 }

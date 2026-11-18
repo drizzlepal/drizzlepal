@@ -183,7 +183,11 @@
   --card-foreground: oklch(0.245 0.01 264);
   --popover: rgba(255, 255, 255, 0.82);
   --popover-foreground: oklch(0.245 0.01 264);
-  --primary: oklch(0.62 0.19 255);
+  /* 主色同时承担「填充」（白字压在上面）和「文字」（压在白底/10% 淡底上）两种角色，
+     0.62 的亮度两头都不达标：白字对比 3.7、text-primary 压在白底上 3.7、
+     压在 bg-primary/10 的角标上 3.17，都够不到 WCAG AA 的 4.5。
+     压到 0.52 后分别为 5.57 / 5.57 / 4.83，色相不变、仍是同一个蓝。 */
+  --primary: oklch(0.52 0.17 255);
   --primary-foreground: oklch(0.995 0 0);
   --secondary: rgba(255, 255, 255, 0.56);
   --secondary-foreground: oklch(0.31 0.01 264);
@@ -204,7 +208,7 @@
   --radius: 1rem;
   --sidebar: rgba(255, 255, 255, 0.72);
   --sidebar-foreground: oklch(0.245 0.01 264);
-  --sidebar-primary: oklch(0.62 0.19 255);
+  --sidebar-primary: oklch(0.52 0.17 255);
   --sidebar-primary-foreground: oklch(0.995 0 0);
   --sidebar-accent: rgba(255, 255, 255, 0.9);
   --sidebar-accent-foreground: oklch(0.245 0.01 264);

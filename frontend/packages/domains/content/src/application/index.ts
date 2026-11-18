@@ -40,6 +40,11 @@ export interface ContentQuery {
   search?: boolean;
   /** 数据范围：public = 全站公开口径（PUBLISHED+PUBLIC，登录/匿名一致），缺省为个人内容。 */
   scope?: "public";
+  /**
+   * 是否要正文。列表、标签热度聚合这类只要标签/摘要的场景传 false，
+   * 后端就不把正文序列化出去（100 条正文约 1.3MB，直接把首页 TTFB 拖到 1 秒）。
+   */
+  withBody?: boolean;
 }
 
 /** 附件管理页：附件分页查询响应（后端返回 PageResult<AttachmentResponse>）。 */

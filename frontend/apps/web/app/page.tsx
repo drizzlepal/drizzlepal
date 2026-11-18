@@ -1,25 +1,69 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { Search, SearchX, X } from "lucide-react";
 import { BlogShell } from "@/components/blog-shell";
 import { fetchContentPage } from "@/lib/content-api";
 import { isPublished, toArticleCard, toTagPills } from "@/lib/article-card";
-import { HomeArticleFeed } from "@/app/components/home-article-feed";
+import { FeedCard } from "@/app/components/feed-card";
+import { FeedLoadMore } from "@/app/components/feed-load-more";
+import { HomeTagCloud } from "@/app/components/home-tag-cloud";
 
 // Cache Components：本页读取运行时/未缓存数据，显式声明允许阻塞。
 // 页面状态保持（类似 keep-alive）由 React <Activity> 提供，不依赖静态外壳。
 export const instant = false;
 
 const PAGE_SIZE = 10;
+/** 检索命中上限：首页只做「够用」的检索，翻页交给信息流。 */
+const SEARCH_SIZE = 50;
 
-export default async function HomePage() {
-  const [result, tagSource] = await Promise.all([
-    fetchContentPage({ page: 1, size: PAGE_SIZE, scope: "public" }),
-    // 匿名可达的公开口径全量一页：首页侧边栏标签从内容自带 tags 聚合计数。
-    fetchContentPage({ page: 1, size: 100, scope: "public" }).catch(() => null),
-  ]);
-  const pills = toTagPills(tagSource?.records ?? []);
+type ContentPage = Awaited<ReturnType<typeof fetchContentPage>>;
 
-  const initialArticles = result.records
-    .filter(isPublished)
-    .map(toArticleCard);
+function mapArticles(records: ContentPage["records"]) {
+  return records.filter(isPublished).map(toArticleCard);
+}
+
+/** 解析 ?tags=a,b：空值与重复项都过滤掉。 */
+function parseTagIds(raw: string | string[] | undefined): string[] {
+  const value = Array.isArray(raw) ? raw.join(",") : (raw ?? "");
+  return Array.from(
+    new Set(
+      value
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean),
+    ),
+  );
+}
+
+/** 解析 ?q=。 */
+function parseKeyword(raw: string | string[] | undefined): string {
+  return (Array.isArray(raw) ? raw[0] : raw)?.trim() ?? "";
+}
+
+export default async function HomePage({
+  searchParams,
+}: {
+  // Next 16：searchParams 是 Promise
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const keyword = parseKeyword(params.q);
+  const tagIds = parseTagIds(params.tags);
+  const searching = keyword.length > 0;
+
+  // 标签云按全站公开口径聚合：withBody=false 只做投影，不序列化正文（100 条约 108KB）。
+  const tagSourcePromise = fetchContentPage({ page: 1, size: 100, scope: "public", withBody: false }).catch(
+    () => null,
+  );
+
+  const result = await fetchContentPage(
+    searching
+      ? { page: 1, size: SEARCH_SIZE, keyword, search: true, scope: "public", ...(tagIds.length ? { tagIds } : {}) }
+      : { page: 1, size: PAGE_SIZE, scope: "public", ...(tagIds.length ? { tagIds } : {}) },
+  );
+  const articles = mapArticles(result.records);
+  const [featuredPost, ...restPosts] = articles;
+  const hasMore = !searching && result.page * result.size < result.total;
 
   return (
     <BlogShell>
@@ -27,34 +71,159 @@ export default async function HomePage() {
         <div className="mx-auto w-full max-w-7xl px-6 pb-24">
           <section className="flex flex-col gap-3 border-b border-border/70 py-8">
             <div className="flex flex-col gap-1.5 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-500">
-              <span className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
-                内容中心
-              </span>
-              <h1 className="text-3xl font-semibold tracking-[-0.03em] text-foreground sm:text-4xl">
-                精选文章
-              </h1>
+              <span className="text-xs font-medium uppercase tracking-[0.18em] text-primary">内容中心</span>
+              <h1 className="text-3xl font-semibold tracking-[-0.03em] text-foreground sm:text-4xl">精选文章</h1>
             </div>
             <p className="max-w-xl text-base leading-7 text-muted-foreground motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-4 motion-safe:duration-700 motion-safe:delay-150">
               查看系统内容，了解最新动态与实践。
             </p>
           </section>
 
-          {initialArticles.length === 0 ? (
-            <div className="py-12 text-center">
-              <p className="text-muted-foreground">暂无已发布文章。</p>
-            </div>
-          ) : (
-            <HomeArticleFeed
-              initialArticles={initialArticles}
-              initialPage={result.page}
-              size={result.size}
-              total={result.total}
-              pills={pills}
-            />
-          )}
+          <div className="grid grid-cols-1 items-start gap-x-8 gap-y-10 py-12 lg:grid-cols-12">
+            <section
+              className={
+                searching || tagIds.length > 0 ? "order-2 flex flex-col gap-1 lg:order-none lg:col-span-8"
+                  : "order-2 flex flex-col gap-1 lg:order-none lg:col-span-8"
+              }
+            >
+              <HomeSearchBar keyword={keyword} tagIds={tagIds} searching={searching} />
 
+              {searching ? (
+                articles.length === 0 ? (
+                  <div className="flex flex-col items-center gap-2 py-16 text-center text-sm text-muted-foreground">
+                    <SearchX className="size-8 text-muted-foreground/60" />
+                    <p>没有找到与「{keyword}」相关的已发布文章</p>
+                  </div>
+                ) : (
+                  <>
+                    <p className="mb-4 text-sm text-muted-foreground">
+                      「{keyword}」· 共 {result.total} 篇命中
+                    </p>
+                    <div className="flex flex-col gap-1">
+                      {articles.map((post) => (
+                        <FeedCard key={post.slug} post={post} />
+                      ))}
+                    </div>
+                  </>
+                )
+              ) : articles.length === 0 ? (
+                <div className="py-12 text-center">
+                  <p className="text-muted-foreground">
+                    {tagIds.length > 0 ? "该标签下暂无已发布文章。" : "暂无已发布文章。"}
+                  </p>
+                </div>
+              ) : (
+                <div className="flex flex-col gap-1">
+                  {featuredPost && <FeedCard post={featuredPost} featured />}
+                  {restPosts.map((post) => (
+                    <FeedCard key={post.slug} post={post} />
+                  ))}
+                  {hasMore ? (
+                    <FeedLoadMore
+                      initialPage={result.page}
+                      initialCount={articles.length}
+                      size={result.size}
+                      total={result.total}
+                      tagIds={tagIds}
+                    />
+                  ) : (
+                    <div className="py-8 text-center text-sm text-muted-foreground">
+                      已显示全部 {articles.length} 篇文章
+                    </div>
+                  )}
+                </div>
+              )}
+            </section>
+
+            {/* 标签云单独流式：它要等全站公开口径聚合，但绝不能拖住上面的信息流（LCP） */}
+            <aside aria-label="首页侧边栏" className="order-1 lg:order-none lg:col-span-4 lg:sticky lg:top-24 z-20">
+              <Suspense fallback={<TagCloudSkeleton />}>
+                <TagCloudAside tagSourcePromise={tagSourcePromise} tagIds={tagIds} keyword={keyword} />
+              </Suspense>
+            </aside>
+          </div>
         </div>
       </div>
     </BlogShell>
+  );
+}
+
+/** 全文检索条：原生 GET 表单，提交即导航到 /?q=…，不需要客户端状态。 */
+function HomeSearchBar({
+  keyword,
+  tagIds,
+  searching,
+}: {
+  keyword: string;
+  tagIds: string[];
+  searching: boolean;
+}) {
+  return (
+    <form
+      action="/"
+      method="get"
+      className="mb-2 flex items-center gap-2.5 rounded-2xl border border-border/70 bg-muted/40 px-4 py-3 transition-colors focus-within:border-primary/40 focus-within:bg-background"
+    >
+      <Search className="size-4 shrink-0 text-muted-foreground" />
+      <label htmlFor="home-article-search" className="sr-only">
+        全文检索文章
+      </label>
+      <input
+        id="home-article-search"
+        name="q"
+        defaultValue={keyword}
+        placeholder="搜索文章标题、摘要与正文…"
+        className="w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
+      />
+      {tagIds.length > 0 && <input type="hidden" name="tags" value={tagIds.join(",")} />}
+      <button
+        type="submit"
+        className="rounded-full px-2 py-0.5 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
+      >
+        搜索
+      </button>
+      {searching && (
+        <Link
+          href={tagIds.length ? `/?tags=${tagIds.join(",")}` : "/"}
+          aria-label="清空检索输入"
+          className="rounded-full p-0.5 text-muted-foreground transition-colors hover:bg-muted/80 hover:text-foreground"
+        >
+          <X className="size-4" />
+        </Link>
+      )}
+    </form>
+  );
+}
+
+/**
+ * 标签云（流式）：只在这里等「全站公开口径一页」的聚合结果。
+ * 放在 <Suspense> 内单独流出，信息流（LCP 元素所在的卡片）不等它。
+ */
+async function TagCloudAside({
+  tagSourcePromise,
+  tagIds,
+  keyword,
+}: {
+  tagSourcePromise: Promise<ContentPage | null>;
+  tagIds: string[];
+  keyword: string;
+}) {
+  const tagSource = await tagSourcePromise;
+  const pills = toTagPills(tagSource?.records ?? []);
+  if (pills.length === 0) {
+    return null;
+  }
+  return <HomeTagCloud pills={pills} activeTagIds={tagIds} query={keyword} />;
+}
+
+/** 标签云骨架：与最终面板同尺寸，避免流式替换时挤压信息流。 */
+function TagCloudSkeleton() {
+  return (
+    <div className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-muted/50 p-4">
+      <div className="h-5 w-24 rounded bg-muted/60" />
+      {Array.from({ length: 5 }).map((_, index) => (
+        <div key={index} className="h-6 rounded-full bg-muted/40" />
+      ))}
+    </div>
   );
 }

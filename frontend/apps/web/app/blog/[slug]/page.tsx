@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalendarDays, Clock } from "lucide-react";
 import { Badge } from "@workspace/ui/components/badge";
+import { CodeHighlighter } from "@workspace/ui/components/code-highlighter";
 import { BlogMarkdown } from "./blog-markdown";
 import { BlogShell } from "@/components/blog-shell";
 import { BLOG_AUTHOR, formatBlogDate, getAllBlogPosts, getBlogPostBySlug } from "@/lib/blog-data";
@@ -68,6 +69,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             <div className="border-t border-border/70 pt-8">
               <BlogMarkdown value={showPost.body} />
             </div>
+            <CodeHighlighter />
           </article>
 
           <div className="mt-14">

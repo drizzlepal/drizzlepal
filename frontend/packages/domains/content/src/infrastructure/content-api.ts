@@ -33,6 +33,7 @@ export function createContentApi(request: ApiRequest) {
           ...(query?.tagIds?.length ? { tagIds: query.tagIds.join(",") } : {}),
           ...(query?.search ? { search: "true" } : {}),
           ...(query?.scope ? { scope: query.scope } : {}),
+          ...(query?.withBody === false ? { withBody: "false" } : {}),
         })}`,
       ),
 

@@ -98,6 +98,8 @@ const fontMono = localFont({
   variable: "--font-mono",
   weight: "100 900",
   display: "swap",
+  // 代码字体只在代码块里用到，首页/文章列表不需要，因此不进首屏 preload。
+  preload: false,
   fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
 });
 

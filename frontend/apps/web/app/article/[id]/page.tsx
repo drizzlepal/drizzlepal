@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import { CalendarDays, Clock, Flame, User } from "lucide-react";
 import { Badge } from "@workspace/ui/components/badge";
 import Link from "next/link";
-import { MarkdownPreview } from "@workspace/ui/components/markdown-preview";
+import { MarkdownContent } from "@workspace/ui/components/markdown-content";
+import { CodeHighlighter } from "@workspace/ui/components/code-highlighter";
 import { fetchContentById } from "@/lib/content-api";
 import { ArticleToc } from "@/components/article-toc";
 import { CommentList } from "@/components/comment-list";
@@ -69,7 +70,7 @@ export default async function ContentDetailPage({
   const bodyFormat = (content.bodyFormat ?? "MARKDOWN").toUpperCase();
 
   return (
-    <div className="min-h-full bg-background text-foreground w-full">
+    <main className="min-h-full bg-background text-foreground w-full">
       <div className="mx-auto w-full max-w-3xl px-6 py-12">
         <article className="flex flex-col gap-6">
           {/* 吸顶块：返回首页 + 元信息条，整体吸附在顶部导航（h-16）正下方 */}
@@ -139,9 +140,9 @@ export default async function ContentDetailPage({
 
           {content.attachments && content.attachments.length > 0 && (
             <div className="border-t border-border/70 pt-6 pb-4">
-              <h3 className="text-sm font-semibold text-muted-foreground mb-3">
+              <h2 className="text-sm font-semibold text-muted-foreground mb-3">
                 附件
-              </h3>
+              </h2>
               <ul className="space-y-2">
                 {content.attachments.map((attachment) => (
                   <li
@@ -159,6 +160,7 @@ export default async function ContentDetailPage({
                         href={attachment.url}
                         target="_blank"
                         rel="noopener noreferrer"
+                        aria-label={`下载 ${attachment.fileName}`}
                         className="ml-auto text-primary underline underline-offset-4 hover:text-primary/80 transition-colors"
                       >
                         下载
@@ -174,10 +176,13 @@ export default async function ContentDetailPage({
             </div>
           )}
 
+          {/* 代码高亮是纯增强：正文 HTML 已在服务端渲染好，这里水合后按需加载 hljs */}
+          <CodeHighlighter />
+
           <div className="border-t border-border/70 pt-8">
             {content.body ? (
               bodyFormat === "MARKDOWN" ? (
-                <MarkdownPreview value={content.body} theme={serverTheme} />
+                <MarkdownContent value={content.body} theme={serverTheme} />
               ) : (
                 <pre className="whitespace-pre-wrap break-words font-mono text-sm leading-6 text-foreground">
                   {content.body}
@@ -200,6 +205,6 @@ export default async function ContentDetailPage({
           </section>
         </article>
       </div>
-    </div>
+    </main>
   );
 }

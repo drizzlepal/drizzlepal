@@ -57,12 +57,23 @@ export function ThemeToggle({ className, iconClassName, onToggle }: ThemeToggleP
 
   const isDark = resolvedTheme === "dark";
   const isSystem = theme === "system";
+  // 图标按钮必须有可读名称：按钮里只有一张装饰性 SVG，不给 aria-label 的话
+  // 读屏和 axe 的 button-name 审计都只看到「按钮」。文案与 Tooltip 保持一致，
+  // 避免 label-content-name-mismatch。
+  const actionLabel = isSystem ? "跟随系统" : isDark ? "切换到亮色" : "切换到暗色";
 
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button className={cnThemeButton(className)} onClick={cycleTheme} type="button" variant="ghost" size="icon">
-          <span ref={iconRef} className={iconClassName}>
+        <Button
+          className={cnThemeButton(className)}
+          onClick={cycleTheme}
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label={actionLabel}
+        >
+          <span ref={iconRef} className={iconClassName} aria-hidden="true">
             {isSystem ? (
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="16" height="16">
                 <rect x="1.5" y="2.5" width="17" height="12" rx="2"/>
