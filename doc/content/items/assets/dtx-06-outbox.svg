@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="918" height="376" viewBox="0 0 918 376" role="img" aria-label="本地消息表：事务内写业务与 outbox，事务外由投递器发送">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/></marker>
+</defs>
+<rect width="918" height="376" fill="#ffffff"/>
+<text x="28" y="46" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="18" font-weight="600" fill="#0f172a">本地消息表：把跨服务一致性降级成本地 IO</text>
+<text x="28" y="68" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12.5" fill="#64748b">业务行和 PENDING 消息在同一个事务里落库；写成功就等于「系统承诺一定会发」</text>
+
+<rect x="22" y="92" width="310" height="128" rx="12" fill="#f8fafc" stroke="#0f766e" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="40" y="116" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#0f766e">一个本地事务（同一个库、同一条连接）</text>
+<rect x="40" y="128" width="274" height="34" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="177" y="150" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#0f172a">INSERT content (业务数据)</text>
+<rect x="40" y="170" width="274" height="34" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="177" y="192" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#0f172a">INSERT outbox (status='PENDING')</text>
+
+<path d="M 336 156 L 390 156" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+<rect x="398" y="92" width="240" height="128" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="416" y="116" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#0f172a">投递器（独立 worker / 定时任务）</text>
+<text x="416" y="142" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">扫 status='PENDING'</text>
+<text x="416" y="162" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">发 MQ → 成功置 SENT</text>
+<text x="416" y="182" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">失败 retry+1，退避重试</text>
+<text x="416" y="202" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#b45309">超上限 → FAILED + 告警</text>
+
+<path d="M 644 156 L 690 156" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+<rect x="698" y="92" width="198" height="128" rx="12" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.3"/>
+<text x="716" y="116" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#4f46e5">下游消费者</text>
+<text x="716" y="142" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">至少一次投递</text>
+<text x="716" y="162" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">必须自己幂等：</text>
+<text x="716" y="182" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">msg_id 唯一键 /</text>
+<text x="716" y="202" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">业务唯一约束兜底</text>
+
+<rect x="22" y="238" width="288" height="118" rx="12" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.2"/>
+<text x="40" y="262" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#b91c1c">接受「至少一次」</text>
+<text x="40" y="286" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">发出去后、置 SENT 前崩溃</text>
+<text x="40" y="306" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">→ 重启后重发一条</text>
+<text x="40" y="326" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">跨进程异步投递做不到恰好一次，</text>
+<text x="40" y="344" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">去重责任在消费端</text>
+
+<rect x="326" y="238" width="288" height="118" rx="12" fill="#fffbeb" stroke="#b45309" stroke-width="1.2"/>
+<text x="344" y="262" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#b45309">这张表要有人管</text>
+<text x="344" y="286" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">复合索引 (status, created_at)</text>
+<text x="344" y="306" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">SENT 记录定时分批清理/归档</text>
+<text x="344" y="326" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">并行投递会乱序：按业务键哈希</text>
+<text x="344" y="344" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">到固定 worker，或带版本号</text>
+
+<rect x="630" y="238" width="266" height="118" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="648" y="262" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#0f172a">它替代不了什么</text>
+<text x="648" y="286" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">· 需要下游同步结果的（扣额度）</text>
+<text x="648" y="306" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">· 多步带分支要回滚的流程</text>
+<text x="648" y="326" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">· 每秒几万条、扫表顶不住的量级</text>
+<text x="648" y="344" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">（那要分片或直接上 broker 事务消息）</text>
+</svg>

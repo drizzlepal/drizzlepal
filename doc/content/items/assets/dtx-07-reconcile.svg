@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="918" height="384" viewBox="0 0 918 384" role="img" aria-label="对账要同时看三张表，差异要分五类处置">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/></marker>
+</defs>
+<rect width="918" height="384" fill="#ffffff"/>
+<text x="28" y="46" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="18" font-weight="600" fill="#0f172a">对账要看三张表，差异要分五类</text>
+<text x="28" y="68" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12.5" fill="#64748b">协议能保证的只有「它跑过的路径」；对账兜的是协议失败、补偿耗尽、人工误操作</text>
+
+<rect x="22" y="92" width="252" height="72" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="40" y="116" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" font-weight="600" fill="#0f172a">① 本地业务流水</text>
+<text x="40" y="138" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">order / payment 主表</text>
+<text x="40" y="155" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">业务单号可查</text>
+
+<rect x="300" y="92" width="252" height="72" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="318" y="116" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" font-weight="600" fill="#0f172a">② 事务控制表</text>
+<text x="318" y="138" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">xid / branch / status</text>
+<text x="318" y="155" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">能看出「挂在第几步」</text>
+
+<rect x="578" y="92" width="318" height="72" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="596" y="116" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" font-weight="600" fill="#0f172a">③ 对方流水 / 对账单</text>
+<text x="596" y="138" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">支付渠道、外部系统</text>
+<text x="596" y="155" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">按日拉取，可能 T+1 才有</text>
+
+<path d="M 147 170 L 147 196" fill="none" stroke="#475569" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 426 170 L 426 196" fill="none" stroke="#475569" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 737 170 L 737 196" fill="none" stroke="#475569" stroke-width="1.4" marker-end="url(#arrow)"/>
+
+<rect x="120" y="204" width="680" height="34" rx="9" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.3"/>
+<text x="460" y="226" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" font-weight="600" fill="#4f46e5">按「业务单号 + 日期分片」做幂等键，逐条比对（可重复执行，结果一致）</text>
+
+<rect x="22" y="258" width="874" height="108" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="40" y="282" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#0f172a">差异分五类，处置方式不同</text>
+<rect x="40" y="294" width="160" height="58" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.1"/>
+<text x="120" y="314" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#b91c1c">丢单</text>
+<text x="120" y="332" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11" fill="#475569">本地有、对方无</text>
+<text x="120" y="347" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11" fill="#64748b">→ 补发或补偿</text>
+<rect x="210" y="294" width="160" height="58" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.1"/>
+<text x="290" y="314" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#b91c1c">重复</text>
+<text x="290" y="332" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11" fill="#475569">同一单号两条成功</text>
+<text x="290" y="347" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11" fill="#64748b">→ 冲正一笔</text>
+<rect x="380" y="294" width="160" height="58" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.1"/>
+<text x="460" y="314" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#b45309">金额不符</text>
+<text x="460" y="332" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11" fill="#475569">两边都有、数不对</text>
+<text x="460" y="347" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11" fill="#64748b">→ 只能人工</text>
+<rect x="550" y="294" width="160" height="58" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.1"/>
+<text x="630" y="314" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#b45309">状态不符</text>
+<text x="630" y="332" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11" fill="#475569">本地成功、对方失败</text>
+<text x="630" y="347" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11" fill="#64748b">→ 以对方为准回写</text>
+<rect x="720" y="294" width="160" height="58" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.1"/>
+<text x="800" y="314" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#0f766e">悬挂</text>
+<text x="800" y="332" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11" fill="#475569">TRYING 超过 N 小时</text>
+<text x="800" y="347" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11" fill="#64748b">→ 自动 Cancel</text>
+
+<text x="22" y="380" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">「金额不符」永远不要自动修：那是最需要人看的一类，自动改错比不改更糟</text>
+</svg>

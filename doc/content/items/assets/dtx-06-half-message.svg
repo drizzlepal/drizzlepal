@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="918" height="372" viewBox="0 0 918 372" role="img" aria-label="事务消息：半消息、本地事务、提交与回查">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/></marker>
+</defs>
+<rect width="918" height="372" fill="#ffffff"/>
+<text x="28" y="46" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="18" font-weight="600" fill="#0f172a">事务消息：把「未决消息」寄存在 broker 上</text>
+<text x="28" y="68" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12.5" fill="#64748b">半消息对消费者不可见；生产者挂了，broker 会反向回查本地事务的真实结果</text>
+
+<rect x="22" y="94" width="150" height="34" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.2"/>
+<text x="97" y="116" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" font-weight="600" fill="#4f46e5">生产者</text>
+<rect x="384" y="94" width="150" height="34" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="459" y="116" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" font-weight="600" fill="#0f172a">Broker</text>
+<rect x="746" y="94" width="150" height="34" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.2"/>
+<text x="821" y="116" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12" font-weight="600" fill="#0f766e">消费者</text>
+
+<line x1="97" y1="128" x2="97" y2="344" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 4"/>
+<line x1="459" y1="128" x2="459" y2="344" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 4"/>
+<line x1="821" y1="128" x2="821" y2="344" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 4"/>
+
+<path d="M 107 150 L 449 150" fill="none" stroke="#475569" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="113" y="144" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">① 发半消息</text>
+<path d="M 449 174 L 107 174" fill="none" stroke="#475569" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="113" y="168" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">② 落盘，回 ack（此时消费者看不到）</text>
+
+<rect x="28" y="188" width="240" height="34" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.2"/>
+<text x="148" y="210" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#b45309">③ 执行本地事务（写业务表）</text>
+
+<path d="M 107 240 L 449 240" fill="none" stroke="#475569" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="113" y="234" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">④ commit / rollback</text>
+<path d="M 449 264 L 811 264" fill="none" stroke="#0f766e" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="459" y="258" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#0f766e">⑤ commit 后才对消费者可见</text>
+
+<path d="M 449 300 L 107 300" fill="none" stroke="#b45309" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<text x="113" y="294" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#b45309">⑥ 没等到④时反向回查：checkLocalTransaction(业务键)</text>
+<rect x="28" y="312" width="300" height="34" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="178" y="334" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#0f172a">回查逻辑必须能按业务键查到真实状态</text>
+
+<text x="352" y="334" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">读到「已提交」→ broker 放行；</text>
+<text x="560" y="334" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">读不到 → 丢弃半消息</text>
+<text x="352" y="356" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">本质还是「幂等查询」：你只是把消息表换成了业务表里一个可查的状态</text>
+</svg>

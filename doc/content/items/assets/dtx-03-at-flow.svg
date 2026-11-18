@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="918" height="418" viewBox="0 0 918 418" role="img" aria-label="AT 一阶段提交并写 undo_log，二阶段按决议删除或反向执行">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/></marker>
+</defs>
+<rect width="918" height="418" fill="#ffffff"/>
+<text x="28" y="46" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="18" font-weight="600" fill="#0f172a">AT：一阶段直接提交，二阶段才决定删账还是翻账</text>
+<text x="28" y="68" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12.5" fill="#64748b">业务数据、undo_log、分支注册在同一个本地事务里完成 —— 不存在「改了数据却没记 undo」的窗口</text>
+
+<rect x="22" y="92" width="874" height="140" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="40" y="116" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#0f172a">一阶段（本地事务，不等待任何人）</text>
+<rect x="40" y="128" width="150" height="42" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="115" y="146" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#0f172a">取 before image</text>
+<text x="115" y="162" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11" fill="#64748b">SELECT ... FOR UPDATE</text>
+<rect x="206" y="128" width="150" height="42" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="281" y="146" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#0f172a">拿全局锁</text>
+<text x="281" y="162" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11" fill="#64748b">lock_table 登记</text>
+<rect x="372" y="128" width="150" height="42" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="447" y="146" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#0f172a">执行业务 SQL</text>
+<text x="447" y="162" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11" fill="#64748b">推算 after image</text>
+<rect x="538" y="128" width="150" height="42" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="613" y="146" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#0f172a">写 undo_log</text>
+<text x="613" y="162" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11" fill="#64748b">前后镜像 JSON</text>
+<rect x="704" y="128" width="172" height="42" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.3"/>
+<text x="790" y="146" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#0f766e">一起 COMMIT</text>
+<text x="790" y="162" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11" fill="#64748b">数据对外可见了</text>
+<path d="M 192 149 L 202 149" fill="none" stroke="#475569" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 358 149 L 368 149" fill="none" stroke="#475569" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 524 149 L 534 149" fill="none" stroke="#475569" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 690 149 L 700 149" fill="none" stroke="#475569" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="40" y="200" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#b45309">代价：这一阶段提交后，别人读到的就是中间态（默认读未提交）；全局锁只能拦住同样走 Seata 的事务</text>
+<text x="40" y="220" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">收益：业务链路不等任何远程决议，尾延迟不再被最慢的参与者放大</text>
+
+<path d="M 300 232 L 238 286" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 618 232 L 680 286" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+<rect x="22" y="292" width="420" height="106" rx="12" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.4"/>
+<text x="40" y="316" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#0f766e">二阶段 A：全局提交</text>
+<text x="40" y="340" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">· 异步删 undo_log（不占业务时间）</text>
+<text x="40" y="360" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">· 释放全局锁</text>
+<text x="40" y="380" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">· 这一步失败也不影响数据正确性</text>
+
+<rect x="462" y="292" width="434" height="106" rx="12" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.4"/>
+<text x="480" y="316" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#b91c1c">二阶段 B：全局回滚</text>
+<text x="480" y="340" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">· 读 undo_log → 用 before image 造反向 SQL</text>
+<text x="480" y="360" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">· 脏写校验：after image ≠ 当前行 → 拒绝回滚，转人工</text>
+<text x="480" y="380" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">· 失败重试到上限后进补偿队列，不会自愈</text>
+</svg>

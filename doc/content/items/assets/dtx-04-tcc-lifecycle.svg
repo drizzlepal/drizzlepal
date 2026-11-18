@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="918" height="392" viewBox="0 0 918 392" role="img" aria-label="TCC 三个阶段与资源状态变化">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/></marker>
+</defs>
+<rect width="918" height="392" fill="#ffffff"/>
+<text x="28" y="46" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="18" font-weight="600" fill="#0f172a">TCC：三个阶段，每个都是各自服务里的本地事务</text>
+<text x="28" y="68" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12.5" fill="#64748b">Try 预留、Confirm 落账、Cancel 释放；三个接口都必须幂等，Confirm 还不允许失败</text>
+
+<rect x="22" y="94" width="200" height="86" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.4"/>
+<text x="122" y="120" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="13.5" font-weight="600" fill="#b45309">Try</text>
+<text x="122" y="142" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">检查 + 预留，不改最终状态</text>
+<text x="122" y="162" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">balance 不变，frozen +N</text>
+
+<path d="M 228 137 L 300 137" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+<rect x="308" y="94" width="230" height="86" rx="10" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.4"/>
+<text x="423" y="120" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="13.5" font-weight="600" fill="#0f766e">Confirm</text>
+<text x="423" y="142" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">预留变真实扣减，不可再撤销</text>
+<text x="423" y="162" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">balance −N，frozen −N</text>
+
+<path d="M 308 200 L 240 262" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="288" y="232" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11" fill="#64748b">任一步失败</text>
+
+<rect x="22" y="268" width="200" height="86" rx="10" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.4"/>
+<text x="122" y="294" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="13.5" font-weight="600" fill="#b91c1c">Cancel</text>
+<text x="122" y="316" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">释放预留，回到 Try 之前</text>
+<text x="122" y="336" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">frozen −N；Try 没来时什么都不做</text>
+
+<rect x="558" y="94" width="338" height="260" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="576" y="120" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#0f172a">为什么入侵性强：要用业务 SQL 表达「预留」</text>
+<text x="576" y="148" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">库存：把库存行锁成「已占」</text>
+<text x="576" y="170" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">额度：balance / frozen 两列</text>
+<text x="576" y="192" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">优惠券：状态置 LOCKED</text>
+<text x="576" y="214" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">名额：占位行 + 唯一约束</text>
+<text x="576" y="248" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#b45309">Confirm 里不要调外部接口：它可能超时，</text>
+<text x="576" y="268" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#b45309">而 Confirm 失败没有回退路径。</text>
+<text x="576" y="292" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">该在 Try 里完成的对外交互，就放在 Try。</text>
+<text x="576" y="322" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">Confirm 只做「本地状态推进」这类不会失败的事</text>
+<text x="576" y="342" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">（PENDING → SUCCESS、删预留行）。</text>
+</svg>

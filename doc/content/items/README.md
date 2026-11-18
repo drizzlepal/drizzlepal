@@ -93,3 +93,17 @@
 | # | 文章 |
 | --- | --- |
 | 01 | [Spring 与 Spring Boot：地基、装修方案，以及装修方案盖住了什么](spring-01-spring-vs-boot.md) |
+
+## 分布式事务系列
+
+按「先分类，再选方案」的顺序写，文件名统一带 `dtx-` 前缀，配图在 `assets/dtx-*.svg`。文中术语与默认行为按 XA 规范、Seata 2.x、RocketMQ 5.x 的公开文档口径描述；没有标注实测的地方都是机制推演，这一系列没有在具体中间件上做过压测。
+
+| # | 文章 |
+| --- | --- |
+| 01 | [本地事务的天花板：ACID 为什么出不了进程边界](dtx-01-local-tx-ceiling.md) |
+| 02 | [两阶段提交与 XA：prepare 之后那段时间锁住了什么](dtx-02-xa-two-phase.md) |
+| 03 | [Seata AT：先斩后奏，靠 undo 表把账翻回来](dtx-03-seata-at.md) |
+| 04 | [TCC：三道作业，和三种一定会遇到的事故](dtx-04-tcc.md) |
+| 05 | [Saga：长流程的补偿链，和补偿本身失败怎么办](dtx-05-saga.md) |
+| 06 | [可靠消息：一张本地消息表就够了](dtx-06-reliable-message.md) |
+| 07 | [选型与运维：把「不知道」标上价](dtx-07-choose-and-operate.md) |

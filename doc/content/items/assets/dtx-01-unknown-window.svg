@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="918" height="404" viewBox="0 0 918 404" role="img" aria-label="一次跨服务写有三种结果，只有「不知道」需要额外机制">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/></marker>
+</defs>
+<rect width="918" height="404" fill="#ffffff"/>
+<text x="28" y="46" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="18" font-weight="600" fill="#0f172a">一次跨服务写有三种结果，只有「不知道」需要额外机制</text>
+<text x="28" y="68" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12.5" fill="#64748b">单机只有成与不成两种；跨进程多出的第三种，是超时、断连、进程崩溃共同造出来的</text>
+
+<rect x="22" y="96" width="874" height="60" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="459" y="132" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="13" fill="#0f172a">调用方发出请求：B 服务写入一条通知记录</text>
+
+<path d="M 200 158 L 148 208" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 459 158 L 459 208" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 718 158 L 770 208" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+<rect x="28" y="212" width="240" height="96" rx="10" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.3"/>
+<text x="148" y="238" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="13.5" font-weight="600" fill="#0f766e">明确成功</text>
+<text x="148" y="260" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">对端返回 200，响应确实回来了</text>
+<text x="148" y="282" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">处理：结束</text>
+
+<rect x="339" y="212" width="240" height="96" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/>
+<text x="459" y="238" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="13.5" font-weight="600" fill="#b45309">不知道</text>
+<text x="459" y="260" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">超时、连接断开、进程崩溃</text>
+<text x="459" y="282" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">对端可能提交了，也可能没有</text>
+
+<rect x="650" y="212" width="240" height="96" rx="10" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.3"/>
+<text x="770" y="238" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="13.5" font-weight="600" fill="#b91c1c">明确失败</text>
+<text x="770" y="260" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">对端拒绝，或请求压根没到达</text>
+<text x="770" y="282" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">处理：补偿或重试</text>
+
+<path d="M 459 308 L 459 332" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="200" y="336" width="518" height="52" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="459" y="358" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12.5" fill="#0f172a">只能靠两件事：按业务单号查真实状态（幂等查询）、或安全重放（幂等写）</text>
+<text x="459" y="377" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">两个都没有时，任何事务框架都只能猜</text>
+</svg>

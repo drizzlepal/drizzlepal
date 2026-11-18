@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="918" height="360" viewBox="0 0 918 360" role="img" aria-label="语义锁：用业务状态字段模拟隔离">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/></marker>
+</defs>
+<rect width="918" height="360" fill="#ffffff"/>
+<text x="28" y="46" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="18" font-weight="600" fill="#0f172a">语义锁：Saga 没有技术隔离，只能用业务状态假装</text>
+<text x="28" y="68" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12.5" fill="#64748b">前置条件是纪律：所有读路径都必须带 status 过滤，漏一条，隔离就破了</text>
+
+<rect x="22" y="92" width="270" height="106" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/>
+<text x="40" y="116" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#b45309">流程开始</text>
+<text x="40" y="142" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">INSERT orders(status='PENDING')</text>
+<text x="40" y="164" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">这条记录就是语义锁：</text>
+<text x="40" y="182" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">带 status 过滤的查询看不见它</text>
+
+<path d="M 298 145 L 350 145" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+<rect x="358" y="92" width="270" height="106" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="376" y="116" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#0f172a">中间步骤</text>
+<text x="376" y="142" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">扣库存、扣额度……</text>
+<text x="376" y="164" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">每步都直接生效，没有预留</text>
+<text x="376" y="182" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#64748b">外部看到的是「已扣但未确认」</text>
+
+<path d="M 634 130 L 686 118" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 634 160 L 686 174" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+<rect x="694" y="92" width="202" height="46" rx="9" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.3"/>
+<text x="795" y="111" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#0f766e">全部成功</text>
+<text x="795" y="128" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11" fill="#64748b">status = CONFIRMED</text>
+<rect x="694" y="148" width="202" height="46" rx="9" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.3"/>
+<text x="795" y="167" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#b91c1c">某步失败</text>
+<text x="795" y="184" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11" fill="#64748b">反序补偿 → status = CANCELLED</text>
+
+<rect x="22" y="220" width="874" height="120" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="40" y="244" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#0f172a">它换来了什么，又依赖什么</text>
+<text x="40" y="270" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#0f766e">换来：不需要锁资源就能让中间态不可见 —— 读的人只认终态</text>
+<text x="40" y="292" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#b91c1c">依赖：所有查询都带 status 过滤，包括后台列表、导出、对账脚本、数据看板</text>
+<text x="40" y="314" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="11.5" fill="#475569">绕过它的一条 SQL，就能让「PENDING 的订单」出现在用户面前；这一步没法靠框架兜底，只能靠代码评审和测试用例</text>
+</svg>
