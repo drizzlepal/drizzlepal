@@ -7,6 +7,7 @@ import { isPublished, toArticleCard, toTagPills } from "@/lib/article-card";
 import { FeedCard } from "@/app/components/feed-card";
 import { FeedLoadMore } from "@/app/components/feed-load-more";
 import { HomeTagCloud } from "@/app/components/home-tag-cloud";
+import { WeatherWidget } from "@/app/components/weather-widget";
 
 // Cache Components：本页读取运行时/未缓存数据，显式声明允许阻塞。
 // 页面状态保持（类似 keep-alive）由 React <Activity> 提供，不依赖静态外壳。
@@ -78,6 +79,9 @@ export default async function HomePage({
               查看系统内容，了解最新动态与实践。
             </p>
           </section>
+
+          {/* 天气卡片：放在标题下方、内容流上方 */}
+          <WeatherWidget defaultCity="北京" />
 
           <div className="grid grid-cols-1 items-start gap-x-8 gap-y-10 py-12 lg:grid-cols-12">
             <section

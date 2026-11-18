@@ -1,0 +1,165 @@
+{
+    "current_condition": [
+        {
+            "FeelsLikeC": "0",
+            "FeelsLikeF": "33",
+            "cloudcover": "3",
+            "humidity": "38",
+            "lang_xx": [
+                {
+                    "value": "Smoke"
+                }
+            ],
+            "lang_zh": [
+                {
+                    "value": "Smoke"
+                }
+            ],
+            "observation_time": "01: 14 PM",
+            "precipInches": "0.0",
+            "precipMM": "0.0",
+            "pressure": "1027",
+            "pressureInches": "30",
+            "temp_C": "3",
+            "temp_F": "37",
+            "uvIndex": "0",
+            "visibility": "3",
+            "visibilityMiles": "1",
+            "weatherCode": "146",
+            "weatherDesc": [
+                {
+                    "value": "Smoke"
+                }
+            ],
+            "weatherIconUrl": [
+                {
+                    "value": "https: //cdn.worldweatheronline.com/images/wsymbols01_png_64/wsymbol_0006_mist.png"
+                }
+            ],
+            "winddir16Point": "NW",
+            "winddirDegree": "306",
+            "windspeedKmph": "9",
+            "windspeedMiles": "5"
+        }
+    ],
+    "nearest_area": [
+        {
+            "areaName": [
+                {
+                    "value": "Beijing"
+                }
+            ],
+            "country": [
+                {
+                    "value": "China"
+                }
+            ],
+            "latitude": "39.929",
+            "longitude": "116.388",
+            "population": "7480601",
+            "region": [
+                {
+                    "value": "Beijing"
+                }
+            ],
+            "weatherUrl": [
+                {
+                    "value": "https://www.worldweatheronline.com/v2/weather.aspx?q=39.929,116.388"
+                }
+            ]
+        }
+    ],
+    "request": [
+        {
+            "query": "Lat 39.91 and Lon 116.39",
+            "type": "LatLon"
+        }
+    ],
+    "weather": [
+        {
+            "astronomy": [
+                {
+                    "moon_illumination": "55",
+                    "moon_phase": "Waxing Gibbous",
+                    "moonrise": "01:20 PM",
+                    "moonset": "No moonset",
+                    "sunrise": "07:02 AM",
+                    "sunset": "04:56 PM"
+                }
+            ],
+            "avgtempC": "3",
+            "avgtempF": "38",
+            "date": "2026-11-18",
+            "hourly": [
+                {
+                    "DewPointC": "-7",
+                    "DewPointF": "19",
+                    "FeelsLikeC": "1",
+                    "FeelsLikeF": "33",
+                    "HeatIndexC": "5",
+                    "HeatIndexF": "40",
+                    "WindChillC": "1",
+                    "WindChillF": "33",
+                    "WindGustKmph": "38",
+                    "WindGustMiles": "24",
+                    "chanceoffog": "0",
+                    "chanceoffrost": "2",
+                    "chanceofhightemp": "1",
+                    "chanceofovercast": "39",
+                    "chanceofrain": "5",
+                    "chanceofremdry": "95",
+                    "chanceofsnow": "0",
+                    "chanceofsunshine": "0",
+                    "chanceofthunder": "0",
+                    "chanceofwindy": "2",
+                    "cloudcover": "56",
+                    "diffRad": "0.0",
+                    "humidity": "42",
+                    "lang_xx": [
+                        {
+                            "value": "Partly Cloudy "
+                        }
+                    ],
+                    "lang_zh": [
+                        {
+                            "value": "Partly Cloudy "
+                        }
+                    ],
+                    "precipInches": "0.0",
+                    "precipMM": "0.0",
+                    "pressure": "1025",
+                    "pressureInches": "30",
+                    "shortRad": "0.0",
+                    "tempC": "5",
+                    "tempF": "40",
+                    "time": "0",
+                    "uvIndex": "0",
+                    "visibility": "10",
+                    "visibilityMiles": "6",
+                    "weatherCode": "116",
+                    "weatherDesc": [
+                        {
+                            "value": "Partly Cloudy "
+                        }
+                    ],
+                    "weatherIconUrl": [
+                        {
+                            "value": "https://cdn.worldweatheronline.com/images/wsymbols01_png_64/wsymbol_0004_black_low_cloud.png"
+                        }
+                    ],
+                    "winddir16Point": "NW",
+                    "winddirDegree": "311",
+                    "windspeedKmph": "20",
+                    "windspeedMiles": "12"
+                }
+            ],
+            "maxtempC": "6",
+            "maxtempF": "43",
+            "mintempC": "0",
+            "mintempF": "33",
+            "sunHour": "9.0",
+            "totalSnow_cm": "0.0",
+            "uvIndex": "2"
+        }
+    ]
+}

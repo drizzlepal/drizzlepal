@@ -7,5 +7,6 @@
     <include file="db/changelog/tool/tool-schema.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/tool/tool-seed.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/tool/tool-0004-ip-location-seed.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/tool/tool-0005-weather-seed.xml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>

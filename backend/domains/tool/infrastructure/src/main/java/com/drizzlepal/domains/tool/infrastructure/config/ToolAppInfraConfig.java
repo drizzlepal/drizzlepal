@@ -1,6 +1,7 @@
 package com.drizzlepal.domains.tool.infrastructure.config;
 
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
@@ -14,6 +15,7 @@ import com.drizzlepal.domains.tool.application.service.ToolAppServiceImpl;
 import com.drizzlepal.domains.tool.domain.port.TagQueryPortDomainPort;
 import com.drizzlepal.domains.tool.domain.repository.ToolRepositoryDomainRepository;
 
+@ComponentScan(basePackages = "com.drizzlepal.domains.tool.infrastructure.port")
 @Configuration
 public class ToolAppInfraConfig implements InfrastructureConfig {
 

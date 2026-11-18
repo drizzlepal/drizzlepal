@@ -35,7 +35,7 @@ public class IpLocationToolExecutorAppInfraPort implements ToolExecutorAppPort, 
     private static final String CODE = "ip-location";
 
     /** IP 归属地查询 API 基础地址。 */
-    private static final String API_BASE = "http://ip-api.com/json/";
+    private static final String API_BASE = "https://ip-api.com/json/";
 
     /** IPv4 地址正则模式。 */
     private static final Pattern IPV4_PATTERN = Pattern.compile(
@@ -73,6 +73,7 @@ public class IpLocationToolExecutorAppInfraPort implements ToolExecutorAppPort, 
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(url))
                     .GET()
+                    .header("User-Agent", "Mozilla/5.0 (compatible; DrizzlePal IP Bot)")
                     .build();
             HttpResponse<String> response = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != 200) {
