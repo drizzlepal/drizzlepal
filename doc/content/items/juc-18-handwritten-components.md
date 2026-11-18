@@ -2,11 +2,11 @@
 
 > 标签：JUC、AQS、线程池
 
-读源码和自己写一遍是两件事。读 `ThreadPoolExecutor` 时我能说出"ctl 高 3 位是状态、低 29 位是线程数"，写完一个带指标的池子之后才明白，真正会写错的地方是**拒绝策略在构造期拿不到自己的字段**、**`submit` 包了 `execute` 之后异常计数就废了**这种细节。
+读源码和自己写一遍是两件事。读 `ThreadPoolExecutor` 时我能说出"ctl 高 3 位是状态、低 29 位是线程数"，写完一个带指标的池子之后才明白，真正会写错的地方是拒绝策略在构造期拿不到自己的字段、`submit` 包了 `execute` 之后异常计数就废了这种细节。
 
 这一篇是四个组件的实现记录：带命名/指标/上下文搬运的线程池、基于 AQS 的可重入锁与共享锁、简易有界阻塞队列、异步编排小框架。代码在 8u462 上编译通过（`javac -encoding UTF-8`），输出是实跑结果，不是设计文档里的示意值。
 
-写之前先划一条线：这四个东西在生产里都不该自己写——JDK 的 `ThreadPoolExecutor`、`ReentrantLock`、`ArrayBlockingQueue`、`CompletableFuture` 都比我写的稳。手写的价值在于把"哪一行会出错"从知识变成直觉，顺带在需要定制的时候知道该往哪儿下手：加指标、换队列、改拒绝策略、把上下文搬过线程边界。
+写之前先划一条线：这四个东西在生产里都不该自己写，JDK 的 `ThreadPoolExecutor`、`ReentrantLock`、`ArrayBlockingQueue`、`CompletableFuture` 都比我写的稳。手写的价值在于把"哪一行会出错"从知识变成直觉，顺带在需要定制的时候知道该往哪儿下手：加指标、换队列、改拒绝策略、把上下文搬过线程边界。
 
 ![四个组件与它们脚下依赖的东西](assets/juc-18-components.svg)
 
@@ -20,9 +20,9 @@ Executors.newSingleThreadExecutor();  // 同上，一条线程 + 无界队列
 Executors.newCachedThreadPool();      // 队列是 SynchronousQueue，线程数上限 Integer.MAX_VALUE
 ```
 
-前两个的问题是无界队列：任务堆积时 `maximumPoolSize` 用不上、拒绝策略永不触发，最后的表现是内存涨到 OOM 或者延迟涨到超时——两者都比"当场拒绝"难查。第三个的问题是无界线程：来多少任务开多少线程，峰值直接把机器打满。
+前两个的问题是无界队列：任务堆积时 `maximumPoolSize` 用不上、拒绝策略永不触发，最后的表现是内存涨到 OOM 或者延迟涨到超时，两者都比"当场拒绝"难查。第三个的问题是无界线程：来多少任务开多少线程，峰值直接把机器打满。
 
-`newScheduledThreadPool` 和 `newWorkStealingPool` 也有各自的边界（前者队列是 `DelayedWorkQueue`，后者并行度固定），但至少不会在容量上骗你。所以自己 new 一个 `ThreadPoolExecutor` 并显式写清 core/max/queue/拒绝策略，不是"造轮子"，是把决策摆到明面上。下面这个池子就是在这个基础上加三样东西：命名、指标、上下文搬运。
+`newScheduledThreadPool` 和 `newWorkStealingPool` 也有各自的边界（前者队列是 `DelayedWorkQueue`，后者并行度固定），但至少不会在容量上骗你。所以自己 new 一个 `ThreadPoolExecutor` 并显式写清 core/max/queue/拒绝策略，这件事算不上造轮子，只是把决策摆到明面上。下面这个池子就是在这个基础上加三样东西：命名、指标、上下文搬运。
 
 ## 一、线程池：命名、指标、任务包装
 
@@ -84,7 +84,7 @@ public void execute(final Runnable task) {
 
 这段代码里有两个必须知道的副作用。
 
-**第一，`submit` 也会走 `execute`。** `AbstractExecutorService.submit` 内部把任务包成 `FutureTask` 再调 `execute`，所以你包的那一层外面还有一层。结果是：任务抛异常时，`FutureTask.run` 自己捕获并记在 `outcome` 里，不会往外抛，我的 `failed` 计数器**永远为 0**。实测：
+第一件事，`submit` 也会走 `execute`。`AbstractExecutorService.submit` 内部把任务包成 `FutureTask` 再调 `execute`，所以你包的那一层外面还有一层。结果是：任务抛异常时，`FutureTask.run` 自己捕获并记在 `outcome` 里，不会往外抛，我的 `failed` 计数器永远为 0。实测：
 
 ```text
 caller sees: ExecutionException cause=java.lang.IllegalStateException: boom
@@ -93,9 +93,9 @@ caller sees: ExecutionException cause=java.lang.IllegalStateException: boom
 
 任务确实抛了异常，调用方也拿到了 `ExecutionException`，但池子的 `failed=0 completed=1`。要修的话得判断任务是不是 `FutureTask` 并单独 `get()` 一次，或者干脆在包装层不吞异常、由业务侧统一上报。
 
-**第二，拒绝计数不能在构造期初始化。** 拒绝策略是在 `super(...)` 里传进去的，那时候 `this` 还没构造完，访问 `rejected` 字段拿到的是 null。所以只能先传一个占位 handler，构造完再 `setRejectedExecutionHandler` 换成能访问字段的那个。这不是优雅的写法，是 Java 构造顺序逼出来的。
+第二件事，拒绝计数不能在构造期初始化。拒绝策略是在 `super(...)` 里传进去的，那时候 `this` 还没构造完，访问 `rejected` 字段拿到的是 null。所以只能先传一个占位 handler，构造完再 `setRejectedExecutionHandler` 换成能访问字段的那个。这不是优雅的写法，是 Java 构造顺序逼出来的。
 
-还有一件这个池子没做、但上线前必须做的事：关闭。`shutdown()` 之后队列里的任务还会跑完，`shutdownNow()` 会把它们取出来丢掉。Spring 容器关闭时会对 `ExecutorService` 类型的 bean 调推断出来的 `shutdown()`，但它不等在途任务结束——`awaitTermination` 的等待要自己加，否则进程退出时正在写库的那批任务会被硬砍。这个逻辑我在第 17 篇的"两阶段终止"里写过完整版本。
+还有一件这个池子没做、但上线前必须做的事：关闭。`shutdown()` 之后队列里的任务还会跑完，`shutdownNow()` 会把它们取出来丢掉。Spring 容器关闭时会对 `ExecutorService` 类型的 bean 调推断出来的 `shutdown()`，但它不等在途任务结束，`awaitTermination` 的等待要自己加，否则进程退出时正在写库的那批任务会被硬砍。这个逻辑我在第 17 篇的"两阶段终止"里写过完整版本。
 
 ### 实跑
 
@@ -111,13 +111,13 @@ trace 传播成功次数=6
 [order] pool=4 active=4 queue=2 submitted=30 completed=15 failed=0 rejected=10 avgWait=9.02ms avgExec=8.25ms
 ```
 
-6 个任务、2 条核心线程、每个 20ms，`avgWait` 落在 20ms 左右——第 3 个任务开始排队，平均下来差不多一个执行周期。第二段是故意把队列打满（4 个任务卡在 latch 上），再灌 20 个，拒了 10 个，池子扩到 4 条线程、队列还剩 2 个位置。这些数字都是这一轮的实际输出，换台机器会变。
+6 个任务、2 条核心线程、每个 20ms，`avgWait` 落在 20ms 左右，第 3 个任务开始排队，平均下来差不多一个执行周期。第二段是故意把队列打满（4 个任务卡在 latch 上），再灌 20 个，拒了 10 个，池子扩到 4 条线程、队列还剩 2 个位置。这些数字都是这一轮的实际输出，换台机器会变。
 
-`snapshot()` 里的几个值要按"近似"来读：`getActiveCount()` 是遍历 worker 估算的，`getQueue().size()` 在并发下也不是精确快照。做容量决策时看趋势（队列是不是一直在涨）比看瞬时值可靠。真要接监控，`submitted` / `completed` / `rejected` 这三个 `LongAdder` 才是能直接用的——单调递增、无锁、误差可接受。
+`snapshot()` 里的几个值要按"近似"来读：`getActiveCount()` 是遍历 worker 估算的，`getQueue().size()` 在并发下也不是精确快照。做容量决策时看趋势（队列是不是一直在涨）比看瞬时值可靠。真要接监控，`submitted` / `completed` / `rejected` 这三个 `LongAdder` 才是能直接用的，单调递增、无锁、误差可接受。
 
 ## 二、AQS 独占锁：state 只是一个数
 
-AQS 不管"锁"的语义，它只管排队和唤醒。语义全在 `tryAcquire` / `tryRelease` 里，而这两个方法要回答的问题是：**`state` 这个 int 代表什么。**
+AQS 不管"锁"的语义，它只管排队和唤醒。语义全在 `tryAcquire` / `tryRelease` 里，而这两个方法要回答的问题是：`state` 这个 int 代表什么。
 
 可重入锁的答案是"重入次数"。那么"谁持有"就必须另外存：
 
@@ -158,14 +158,14 @@ private static final class Sync extends AbstractQueuedSynchronizer {
 }
 ```
 
-顺序不是随便排的。`tryAcquire` 里如果先写 `owner` 再 CAS，CAS 失败时 `owner` 已经指向了自己，别的线程会误判"锁被自己持有"。`tryRelease` 里如果先 `setState(0)` 再清 `owner`，中间那个窗口里别的线程可能 CAS 成功拿到锁，然后看到 `owner` 还是旧值——它会在 `owner == current` 判断里失败，接着被 `IllegalMonitorStateException` 打中。
+顺序不是随便排的。`tryAcquire` 里如果先写 `owner` 再 CAS，CAS 失败时 `owner` 已经指向了自己，别的线程会误判"锁被自己持有"。`tryRelease` 里如果先 `setState(0)` 再清 `owner`，中间那个窗口里别的线程可能 CAS 成功拿到锁，然后看到 `owner` 还是旧值，它会在 `owner == current` 判断里失败，接着被 `IllegalMonitorStateException` 打中。
 
-为什么 AQS 的等待队列不用 CAS 自旋？因为自旋适合"锁只被持有极短时间"的场景，而 AQS 要支撑的是可能等几百毫秒的锁。它的队列是 CLH 的变体：每个节点自旋检查**前驱**的状态（而不是抢同一个标志位），抢不到就 `park`。这样唤醒时只需要 `unpark` 后继一个节点，不用广播，也不会出现"惊群"。理解这一点之后，`tryAcquire` 里那个 `for(;;)` 的 CAS 循环就不再奇怪了——它只负责抢 state，排队的事交给 AQS。
+为什么 AQS 的等待队列不用 CAS 自旋？因为自旋适合"锁只被持有极短时间"的场景，而 AQS 要支撑的是可能等几百毫秒的锁。它的队列是 CLH 的变体：每个节点自旋检查前驱的状态（而不是抢同一个标志位），抢不到就 `park`。这样唤醒时只需要 `unpark` 后继一个节点，不用广播，也不会出现"惊群"。理解这一点之后，`tryAcquire` 里那个 `for(;;)` 的 CAS 循环就不再奇怪了，它只负责抢 state，排队的事交给 AQS。
 
 另外两个坑是编译期就能撞上的：
 
-- **`getState()` 是 `protected final`。** 外层类读不到，我在 `ShareLock` 里第一次写 `sync.getState()` 直接编译失败，只能在子类里留一个 `int available()` 出口。
-- **AQS 默认非公平。** `acquire` 会先 `tryAcquire` 再入队，插队是允许的。要公平就得在 `tryAcquire` 里先判断 `hasQueuedPredecessors()`，代价是吞吐下降。
+- `getState()` 是 `protected final`。外层类读不到，我在 `ShareLock` 里第一次写 `sync.getState()` 直接编译失败，只能在子类里留一个 `int available()` 出口。
+- AQS 默认非公平。`acquire` 会先 `tryAcquire` 再入队，插队是允许的。要公平就得在 `tryAcquire` 里先判断 `hasQueuedPredecessors()`，代价是吞吐下降。
 
 ![AQS 的一次 acquire：state、队列、唤醒](assets/juc-18-aqs.svg)
 
@@ -179,7 +179,7 @@ private static final class Sync extends AbstractQueuedSynchronizer {
 
 `最大进入数=1` 说明互斥成立；重入计数也对得上。
 
-`Condition` 的接线也只有一行，但语义值得单独说：`newCondition()` 返回的 `ConditionObject` 内部维护一条条件队列，`await()` 会把当前节点从 AQS 的同步队列挪到条件队列并完全释放锁，`signal()` 再把它挪回同步队列等锁。所以 `await` 返回时锁一定是重新持有的——这一点和 `Object.wait` 不同（`wait` 返回后也要重新抢监视器，但语义上没这么明确）。我在 `MutexLock` 里直接暴露了 `sync.newCondition()`，队列组件才有机会用它。这类测试跑一遍不算证明，但能挡住"忘了在 `tryRelease` 里判断 `c == 0`"这种低级错误——那种错误在单线程测试里完全看不出来。
+`Condition` 的接线也只有一行，但语义值得单独说：`newCondition()` 返回的 `ConditionObject` 内部维护一条条件队列，`await()` 会把当前节点从 AQS 的同步队列挪到条件队列并完全释放锁，`signal()` 再把它挪回同步队列等锁。所以 `await` 返回时锁一定是重新持有的，这一点和 `Object.wait` 不同（`wait` 返回后也要重新抢监视器，但语义上没这么明确）。我在 `MutexLock` 里直接暴露了 `sync.newCondition()`，队列组件才有机会用它。这类测试跑一遍不算证明，但能挡住"忘了在 `tryRelease` 里判断 `c == 0`"这种低级错误，那种错误在单线程测试里完全看不出来。
 
 ## 三、AQS 共享锁：state 是剩余许可
 
@@ -223,9 +223,9 @@ protected boolean tryReleaseShared(int releases) {
 12 个任务，峰值并发=3，结束后可用许可=3
 ```
 
-这个结构和 `Semaphore` 几乎一样，差别在功能面：`Semaphore` 有公平模式（`new Semaphore(n, true)`）、有 `drainPermits()`、有 `availablePermits()` 这类诊断方法，我这里都没实现。它的实用场景是"下游并发闸门"——数据库连接、某个慢 RPC 的并发上限。第 16 篇讲虚拟线程时提到的 `DB_GATE` 就是它：线程数可以随便涨，进这道门之前一律排队，把限流点从"线程池大小"挪到一个能写进配置的地方。
+这个结构和 `Semaphore` 几乎一样，差别在功能面：`Semaphore` 有公平模式（`new Semaphore(n, true)`）、有 `drainPermits()`、有 `availablePermits()` 这类诊断方法，我这里都没实现。它的实用场景是"下游并发闸门"：数据库连接、某个慢 RPC 的并发上限。第 16 篇讲虚拟线程时提到的 `DB_GATE` 就是它，线程数可以随便涨，进这道门之前一律排队，把限流点从"线程池大小"挪到一个能写进配置的地方。
 
-`release` 里的溢出检查看起来多余——`int` 加到溢出要 21 亿次许可，实际碰不到。但共享锁被误用成"每处理一个请求 release 两次"时，它会从"许可越用越多"变成"许可变负数、所有线程永久阻塞"，两者都很难查。抛 `Error` 至少能让它在第一次就越界暴露。
+`release` 里的溢出检查看起来多余，`int` 加到溢出要 21 亿次许可，实际碰不到。但共享锁被误用成"每处理一个请求 release 两次"时，它会从"许可越用越多"变成"许可变负数、所有线程永久阻塞"，两者都很难查。抛 `Error` 至少能让它在第一次就越界暴露。
 
 ## 四、阻塞队列：环形数组 + 两个 Condition
 
@@ -273,7 +273,7 @@ public E take() throws InterruptedException {
 
 为什么用 `ReentrantLock` 而不是 `synchronized`？三个理由：`lockInterruptibly()` 能让等待中的线程响应中断（`synchronized` 的等待不可中断）；`tryLock(timeout)` 能给出超时语义；`Condition` 能分开唤醒。JDK 的 `ArrayBlockingQueue` 用的是 `ReentrantLock` + 两个 `Condition`，和这里结构一样。
 
-`items[head] = null` 这一行不是洁癖。环形数组的槽位会被复用，不清引用的话，一个已经被消费的大对象会一直挂在数组里，直到这个槽位被下一次 `put` 覆盖——如果队列长期不满，它就永远不释放。
+`items[head] = null` 这一行不是洁癖。环形数组的槽位会被复用，不清引用的话，一个已经被消费的大对象会一直挂在数组里，直到这个槽位被下一次 `put` 覆盖；如果队列长期不满，它就永远不释放。
 
 带超时的版本（节选，入队部分与上面相同）有个容易写错的返回值：
 
@@ -296,7 +296,7 @@ public boolean offer(E e, long timeout, TimeUnit unit) throws InterruptedExcepti
 }
 ```
 
-`awaitNanos` 返回"剩余预算"，必须赋回 `nanos`。写成 `nanos -= awaitNanos(nanos)` 会让超时时间翻倍——这是我在别的代码里真见过的 bug。
+`awaitNanos` 返回"剩余预算"，必须赋回 `nanos`。写成 `nanos -= awaitNanos(nanos)` 会让超时时间翻倍，这是我在别的代码里真见过的 bug。
 
 实测（容量 2，生产者放 5 个、消费者每 10ms 取一个）：
 
@@ -311,7 +311,7 @@ take m4 size=0
 offer 到满队列超时返回=false
 ```
 
-`put m1` 之后队列满，`put m2` 阻塞到消费者取走 `m0` 才继续——顺序和容量都对得上。最后一行是 `offer(2, 50ms)` 打到已满的队列，50ms 后返回 `false`。
+`put m1` 之后队列满，`put m2` 阻塞到消费者取走 `m0` 才继续，顺序和容量都对得上。最后一行是 `offer(2, 50ms)` 打到已满的队列，50ms 后返回 `false`。
 
 一把锁还是两把锁，是队列设计里的一个分水岭。JDK 的 `ArrayBlockingQueue` 用一把锁（读写互斥，实现简单、行为可预测），`LinkedBlockingQueue` 用两把（`putLock` / `takeLock`），代价是 `count` 要用 `AtomicInteger`、两边的 `signal` 要跨锁调用，正确性更难写。我的这个版本只有一把锁，够用，但吞吐上限就在那里。
 
@@ -336,7 +336,7 @@ public static <T> CompletableFuture<List<T>> all(ExecutorService pool, List<Call
 }
 ```
 
-`allOf` 的坑是它返回 `CompletableFuture<Void>`，拿不到结果列表，必须自己按提交顺序收集。另一个容易混的是异常类型：`join()` 抛 `CompletionException`（未受检），`get()` 抛 `ExecutionException`（受检），同一个失败在两条路径上是两个异常类型，catch 的时候别只写一个。还有一个坑是**失败不会取消兄弟任务**：一个失败，`allOf` 立刻异常完成，其余任务继续在池里跑。要取消得自己 `cancel(true)`。
+`allOf` 的坑是它返回 `CompletableFuture<Void>`，拿不到结果列表，必须自己按提交顺序收集。另一个容易混的是异常类型：`join()` 抛 `CompletionException`（未受检），`get()` 抛 `ExecutionException`（受检），同一个失败在两条路径上是两个异常类型，catch 的时候别只写一个。还有一个坑是失败不会取消兄弟任务：一个失败，`allOf` 立刻异常完成，其余任务继续在池里跑。要取消得自己 `cancel(true)`。
 
 `any` 的难点是"全部失败才算失败"：
 
@@ -381,9 +381,9 @@ public static <T> CompletableFuture<T> withFallback(CompletableFuture<T> future,
 }
 ```
 
-JDK 9 之后有更省事的内置版本：`future.orTimeout(150, MILLISECONDS)`（超时抛 `TimeoutException`）、`future.completeOnTimeout(fallback, 150, MILLISECONDS)`（超时给默认值）。这两个方法内部用的是 `Delayer`，比上面那个每条调用起一条 `fallback-timer` 线程的写法省得多——我保持 JDK 8 兼容才这么写。**如果基线是 9+，直接用内置的。**
+JDK 9 之后有更省事的内置版本：`future.orTimeout(150, MILLISECONDS)`（超时抛 `TimeoutException`）、`future.completeOnTimeout(fallback, 150, MILLISECONDS)`（超时给默认值）。这两个方法内部用的是 `Delayer`，比上面那个每条调用起一条 `fallback-timer` 线程的写法省得多，我保持 JDK 8 兼容才这么写。如果基线是 9+，直接用内置的。
 
-`applyToEither` 谁先完成用谁，超时的那条路返回兜底值。注意它**不取消原任务**——原任务会继续跑完，结果被丢弃。这是"降级不取消"的语义，适合读场景；如果是写场景，超时后原任务还在写，会制造更难查的问题。
+`applyToEither` 谁先完成用谁，超时的那条路返回兜底值。注意它不取消原任务，原任务会继续跑完，结果被丢弃。这是"降级不取消"的语义，适合读场景；如果是写场景，超时后原任务还在写，会制造更难查的问题。
 
 实测：
 
@@ -394,7 +394,7 @@ any=fast
 [io] pool=0 active=0 queue=0 submitted=5 completed=5 failed=0 rejected=0 avgWait=0.42ms avgExec=306.30ms
 ```
 
-`all` 的两个任务分别 120ms 和 80ms，并行后 125ms，说明真的并行了（串行会是 200ms 以上）。最后一行 `avgExec=306.30ms` 值得看一眼：5 个任务里有一个是 800ms 的、已经被兜底放弃的那个，它还在池里跑完了，把平均执行时间拉高。**兜底不等于省资源**，只是调用方不等了。
+`all` 的两个任务分别 120ms 和 80ms，并行后 125ms，说明真的并行了（串行会是 200ms 以上）。最后一行 `avgExec=306.30ms` 值得看一眼：5 个任务里有一个是 800ms 的、已经被兜底放弃的那个，它还在池里跑完了，把平均执行时间拉高。兜底不等于省资源，只是调用方不等了。
 
 顺带一个容易忽略的点：`CompletableFuture.supplyAsync` 不传 executor 时用 `ForkJoinPool.commonPool()`，并行度是 CPU-1，全 JVM 共享。往里扔阻塞任务（JDBC、HTTP）会把 commonPool 占满，连 `parallelStream` 一起拖死。上面每个方法都强制传 `pool`，就是为了不给自己留这个坑。
 
@@ -402,15 +402,15 @@ any=fast
 
 四个组件都能跑，但离"能放进框架"还有距离，我清楚差在哪：
 
-- **公平模式没实现。** `MutexLock` 只有非公平版本，加公平要处理 `hasQueuedPredecessors` 和 `tryAcquire` 的插队判断。
-- **没有 `Condition` 的超时与中断语义测试。** `newCondition()` 直接返回了 `ConditionObject`，`await` 被中断时是否正确重入锁，我没有专门验证。
-- **指标没有导出。** `snapshot()` 返回一个字符串，真要接监控得换成 Micrometer 的 `Gauge`/`Timer`，并且注意 `LongAdder.sum()` 在并发下不是精确快照。
-- **`any` 的失败判定不是原子的。** 前面说的 `AtomicInteger` 版本我还没改，多任务同时失败时可能重复 `completeExceptionally`（`CompletableFuture` 会忽略第二次，所以不出错，但逻辑上是脏的）。
-- **没有虚拟线程执行器。** JDK 21 上 `Executors.newVirtualThreadPerTaskExecutor()` 一行就够了，不需要自己写；但这个池子的指标口径（`pool`/`queue`）在虚拟线程下没有意义，得另设计。
+- 公平模式没实现。`MutexLock` 只有非公平版本，加公平要处理 `hasQueuedPredecessors` 和 `tryAcquire` 的插队判断。
+- 没有 `Condition` 的超时与中断语义测试。`newCondition()` 直接返回了 `ConditionObject`，`await` 被中断时是否正确重入锁，我没有专门验证。
+- 指标没有导出。`snapshot()` 返回一个字符串，真要接监控得换成 Micrometer 的 `Gauge`/`Timer`，并且注意 `LongAdder.sum()` 在并发下不是精确快照。
+- `any` 的失败判定不是原子的。前面说的 `AtomicInteger` 版本我还没改，多任务同时失败时可能重复 `completeExceptionally`（`CompletableFuture` 会忽略第二次，所以不出错，但逻辑上是脏的）。
+- 没有虚拟线程执行器。JDK 21 上 `Executors.newVirtualThreadPerTaskExecutor()` 一行就够了，不需要自己写；但这个池子的指标口径（`pool`/`queue`）在虚拟线程下没有意义，得另设计。
 
-还有一条经验：这四个组件里，真正值得自己写的只有第一个（线程池的指标与上下文包装）和第四个（编排的语法糖）。锁和队列直接抄 JDK 的，除非你有明确的、能说清的理由——比如需要在 `tryAcquire` 里做优先级判断，或者需要按 key 分段的锁（`ConcurrentHashMap` 的段锁思路）。为了"减少依赖"自己写锁，是最不划算的一种自研。
+还有一条经验：这四个组件里，真正值得自己写的只有第一个（线程池的指标与上下文包装）和第四个（编排的语法糖）。锁和队列直接抄 JDK 的，除非你有明确的、能说清的理由，比如需要在 `tryAcquire` 里做优先级判断，或者需要按 key 分段的锁（`ConcurrentHashMap` 的段锁思路）。为了"减少依赖"自己写锁，是最不划算的一种自研。
 
-写完这一遍最大的收获不是这四个类，而是对"哪一行会出错"有了直觉：`state` 和 `owner` 的写序、`awaitNanos` 的返回值、`submit` 与 `execute` 的包含关系、`allOf` 不取消兄弟任务。这些点在读源码时都是一句话，写的时候每一条都能让程序在压测里挂掉。
+写完这一遍，收获不在四个类本身，而在对"哪一行会出错"有了直觉：`state` 和 `owner` 的写序、`awaitNanos` 的返回值、`submit` 与 `execute` 的包含关系、`allOf` 不取消兄弟任务。这些点在读源码时都是一句话，写的时候每一条都能让程序在压测里挂掉。
 
 ---
 

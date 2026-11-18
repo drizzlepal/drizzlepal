@@ -2,13 +2,13 @@
 
 > 标签：Spring、Spring Security、过滤器链、AuthenticationManager、OAuth2、JWT
 
-Spring Security 的核心是一条过滤器链。请求进来，按顺序经过十几个过滤器，每个过滤器只做一件事：建立安全上下文、认证、授权、CSRF、CORS、会话、Remember Me、OAuth2 令牌解析。这篇把链路从 `SecurityFilterChain` 配置、`AuthenticationManager` 与 `ProviderManager`、`UserDetailsService` 与 `PasswordEncoder`、认证流程、授权决策、方法安全 `@PreAuthorize/@Secured`、CSRF 与 CORS、OAuth2 Resource Server / Client、JWT 解析与刷新、会话管理、Remember Me 逐层拆开，配源码类名与可跑的代码。
+Spring Security 的核心是一条过滤器链。请求进来，按顺序经过十几个过滤器，每个过滤器只做一件事：建立安全上下文、认证、授权、CSRF、CORS、会话、Remember Me、OAuth2 令牌解析。下面顺着链往下走：先看 `SecurityFilterChain` 怎么装配、顺序为什么不能乱，再看 `AuthenticationManager` 与 `ProviderManager` 怎么分发认证、`UserDetailsService` 和 `PasswordEncoder` 各管哪一半，然后是授权决策、方法安全的 `@PreAuthorize/@Secured`、CSRF 与 CORS、OAuth2 的客户端与资源服务器两端、JWT 解析与刷新、会话管理和 Remember Me。文中的类名都能在 `org.springframework.security` 包里找到，代码按 Boot 3 的写法给出。
 
 ---
 
 ## 一、SecurityFilterChain：过滤器链的装配与顺序
 
-Spring Boot 3.x 用 `SecurityFilterChain` Bean 替代旧 `WebSecurityConfigurerAdapter`。链里每个过滤器对应一个职责，**顺序固定、不可随意调换**。
+Spring Boot 3.x 用 `SecurityFilterChain` Bean 替掉了 `WebSecurityConfigurerAdapter`，一个 `@Bean` 方法就把整条链配完。链里每个过滤器只承担一件事，顺序由框架写死；`addFilterBefore/After` 只能相对某个已有过滤器插位，没法整体重排。
 
 ```java
 @Configuration
@@ -56,9 +56,9 @@ class SecurityConfig {
 | `BearerTokenAuthenticationFilter` | 18 | **JWT/Opaque Token 解析**，建立认证 |
 | `AuthorizationFilter` | 19 | 方法安全 `@PreAuthorize` 的 AOP 切面入口（非过滤器，靠 `AuthorizationInterceptor`） |
 
-`SecurityFilterChain` 构建时 `HttpSecurity` 按 `Order` 注解排序注册，自定义过滤器用 `addFilterBefore/After` 插入。`FilterSecurityInterceptor` 是最后一道关卡，拿到 `Authentication` 后委托 `AccessDecisionManager` 做授权。
+`SecurityFilterChain` 构建时，`HttpSecurity` 按过滤器自身的 `Order` 排序注册，自定义过滤器用 `addFilterBefore/After` 相对已有过滤器插位。表里的 `FilterSecurityInterceptor` 和 `AuthorizationFilter` 其实是同一件事的新旧写法：`FilterSecurityInterceptor` 属于 `authorizeRequests()` 那条老路径，Boot 3 默认的 `authorizeHttpRequests()` 走 `AuthorizationFilter`，两者都在链尾拿 `Authentication` 做最终放行判断，区别在后一个用的是 `AuthorizationManager` 而不是 `AccessDecisionManager`。
 
-**多链路隔离**：不同路径前缀可配多个 `SecurityFilterChain` Bean，`@Order` 决定优先匹配哪条链：
+多链路是另一个容易配错的地方：不同路径前缀各给一个 `SecurityFilterChain` Bean，`@Order` 值小的优先匹配，第一个 `securityMatcher` 命中的链生效，后面的不再进入。
 
 ```java
 @Bean @Order(1)
@@ -78,13 +78,13 @@ SecurityFilterChain webChain(HttpSecurity http) throws Exception {
 }
 ```
 
-**FilterChainProxy 内部机制**：`FilterChainProxy` 持有 `List<SecurityFilterChain>`，`doFilterInternal` 遍历链，第一个 `securityMatcher` 匹配的链生效。未匹配任何链则放行（或按默认链处理）。
+`FilterChainProxy` 本身不在链里，它是所有链的入口：内部持有 `List<SecurityFilterChain>`，`doFilterInternal` 从头遍历，第一个 `securityMatcher` 匹配上的链拿去执行。一个都没匹配上就把请求原样放过去，不报错；除非另配了兜底链，这类路径的接口就安静地不需要登录了。
 
 ---
 
 ## 二、AuthenticationManager 与 ProviderManager：认证的多路分发
 
-`AuthenticationManager` 只有一个方法 `authenticate(Authentication)`，实现类 `ProviderManager` 持有 `List<AuthenticationProvider>`，**按顺序尝试**，第一个返回非 null 即成功，抛异常则继续下一个，全失败抛 `ProviderNotFoundException`。
+`AuthenticationManager` 只有一个方法 `authenticate(Authentication)`，实现类 `ProviderManager` 持有 `List<AuthenticationProvider>`，按顺序一个个试：返回非 null 就用它的结果，返回 null 或抛 `AuthenticationException` 就换下一个。全都失败时抛出最后那个异常；一个 Provider 都不认这种 `Authentication` 类型，才会走到 `ProviderNotFoundException`。
 
 ```java
 @Bean
@@ -112,11 +112,11 @@ public Authentication authenticate(Authentication authentication) {
 
 自定义 Provider 只需实现 `AuthenticationProvider`，注册为 Bean 会被 `AuthenticationConfiguration` 自动收集进 `ProviderManager`。
 
-**ProviderManager 细节**：
+`ProviderManager` 有两个开关值得先知道：
 - `eraseCredentialsAfterAuthentication`：认证后是否清空凭证（默认 true），OAuth2 场景需保留 access_token 可设 false
 - `parentAuthenticationManager`：父子链，子链全失败再回退父链，用于多租户/多认证体系回退
 
-**自定义 Provider 示例**：
+短信验证码登录写出来大概是这样：
 
 ```java
 @Component
@@ -183,7 +183,7 @@ PasswordEncoder passwordEncoder() {
 
 升级策略：新用户用 `bcrypt`，老用户登录时 `matches` 成功后检查 `encoder.upgradeEncoding(matchedPassword)`，若真则重新 `encode` 入库。
 
-**密码策略最佳实践**：
+密码这块要补的通常是下面几件事，都很琐碎：
 - 登录限流：`AuthenticationFailureBadCredentialsEvent` 监听器记录失败次数，结合 Redis 滑动窗口限流
 - 密码历史：存最近 N 个密码哈希，修改密码时检查不重复
 - 强度校验：注册/改密时前后端双校验（长度、字符类型、非常用弱密码）
@@ -209,7 +209,7 @@ PasswordEncoder passwordEncoder() {
 - 成功构建 `JwtAuthenticationToken`（实现 `Authentication`），放入 `SecurityContext`
 - **每请求必走完整链**，无 Session 依赖，`SecurityContextHolder` 用 `ThreadLocal` 隔离（或 `ReactiveSecurityContextHolder` 用 `Context`）
 
-**认证事件监听**：
+想知道谁在什么时候登录失败，不用改认证流程，挂个事件监听器就行：
 
 ```java
 @Component
@@ -227,7 +227,7 @@ class AuthEventListener {
 }
 ```
 
-**认证流程异常分类**：
+认证失败的原因分得很细，异常类和最终 HTTP 状态可以对着查：
 | 异常 | 来源 | HTTP 状态 | 典型场景 |
 |------|------|-----------|----------|
 | `BadCredentialsException` | `DaoAuthenticationProvider` | 401 | 密码错 |
@@ -243,7 +243,7 @@ class AuthEventListener {
 
 ## 五、授权决策：AccessDecisionManager 与 AccessDecisionVoter
 
-`FilterSecurityInterceptor` 拿到 `Authentication` 后，调用 `AccessDecisionManager.decide(auth, object, configAttributes)`。默认 `AffirmativeBased`：**只要有一个 Voter 投赞成票即通过**，全弃权或有否决票则拒绝。
+`FilterSecurityInterceptor` 拿到 `Authentication` 后，调用 `AccessDecisionManager.decide(auth, object, configAttributes)`。老路径的默认实现是 `AffirmativeBased`：**只要有一个 Voter 投赞成票即通过**，全弃权或有否决票则拒绝。
 
 三类内置 Voter：
 - `RoleVoter`：检查 `ROLE_` 前缀权限（`hasRole("ADMIN")` 对应 `ROLE_ADMIN`）
@@ -265,7 +265,7 @@ AuthorizationManager<RequestAuthorizationContext> authManager() {
 
 Spring Boot 3 推荐 `AuthorizationManager`（函数式接口）替代老 `AccessDecisionManager`，`authorizeHttpRequests` 里的 `.access(...)` 直接接受 Lambda。
 
-**自定义 Voter**：
+Voter 也可以自己写，比如只放行固定的来源 IP：
 
 ```java
 @Component
@@ -285,7 +285,7 @@ class IpWhitelistVoter implements AccessDecisionVoter<FilterInvocation> {
 - `ACCESS_DENIED = -1`：反对（一票否决制下直接拒绝）
 - `ACCESS_ABSTAIN = 0`：弃权
 
-**决策管理器策略**：
+谁来汇总这些票由 `AccessDecisionManager` 的实现决定，三种策略的差别在否决权上：
 - `AffirmativeBased`：有一票赞成即通过（默认）
 - `ConsensusBased`：赞成多于反对通过，平票时 `allowIfEqualGrantedDeniedDecisions` 决定
 - `UnanimousBased`：全员赞成或弃权才通过，任一反对即拒绝
@@ -307,7 +307,7 @@ class IpWhitelistVoter implements AccessDecisionVoter<FilterInvocation> {
 
 实现原理：`AuthorizationInterceptor`（AOP 切面）拦截调用，构建 `MethodInvocation`，委托 `PrePostAnnotationSecurityMetadataSource` 解析注解表达式，交给 `ExpressionBasedPreInvocationAdvice` 评估。SpEL 上下文变量：`authentication`、`principal`、`returnObject`、`filterObject`、方法参数 `#paramName`。
 
-**坑点**：
+方法安全有几个坑，踩过一次就记住了：
 - 默认 `proxyTargetClass = false`（JDK 动态代理），`@PreAuthorize` 在接口方法上才生效；实现类方法需 `proxyTargetClass = true`（CGLIB）或接口定义注解
 - `@Transactional` 与 `@PreAuthorize` 同在实现类方法上，**代理顺序决定谁先执行**；`@EnableMethodSecurity(order = Ordered.HIGHEST_PRECEDENCE)` 让授权先于事务
 - 内部方法互调（`this.method()`）不走代理，**授权失效**，需自注入或拆 Service
@@ -347,7 +347,7 @@ http.csrf(csrf -> csrf
 );
 ```
 
-**SameSite Cookie** 是现代替代方案：`SessionCookieConfig.setSameSite("Strict")` 或 `"Lax"`，浏览器自动阻止跨站发送 Cookie，配合关闭 CSRF 更简洁。
+SameSite 属性比 CSRF token 省事得多：把 `SessionCookieConfig.setSameSite("Strict")` 或 `"Lax"` 交给容器，浏览器自动阻止跨站携带 Cookie，再关掉 CSRF 就更简洁。
 
 ```java
 @Bean
@@ -383,7 +383,7 @@ http.cors(cors -> cors.configurationSource(corsSource()));
 
 注意：`allowCredentials=true` 时 `allowedOrigins` **不能用 `*`**，必须显式列域名。Spring Security 的 `CorsFilter` 比 `WebMvcConfigurer.addCorsMappings` 更早生效，优先用 Security 统一配置。
 
-**复杂场景**：多租户动态域名，用 `CorsConfigurationSource` 实现类从数据库/配置中心读取允许域名。
+多租户按域名动态放行的话，把 `CorsConfigurationSource` 换成自己的实现，从数据库或配置中心读白名单即可。
 
 ---
 
@@ -431,7 +431,7 @@ JwtAuthenticationConverter customConverter() {
 
 `NimbusJwtDecoder` 内部用 `NimbusJwtDecoderJwtDecoder`（Nimbus JOSE JWT 库）验签，缓存 JWK Set（默认 5 分钟），支持键轮换。`JwtDecoder` 抛 `JwtException` → `BearerTokenAuthenticationFilter` 捕获转 `AuthenticationEntryPoint` 返回 401。
 
-**JWK Set 缓存调优**：
+JWK Set 缓存是另一处容易想当然的地方，看着能配，其实没有入口：
 
 ```java
 @Bean
@@ -461,7 +461,7 @@ SecurityFilterChain opaqueChain(HttpSecurity http) throws Exception {
 
 每请求发 HTTP 调用验证，**高并发需自建缓存或网关层聚合**，否则成瓶颈。
 
-**Opaque Token 缓存包装**：
+给它套一层缓存是最省事的做法，五分钟足够：
 
 ```java
 @Bean
@@ -505,11 +505,11 @@ spring:
 5. `OAuth2AuthorizedClientRepository`（默认 `HttpSessionOAuth2AuthorizedClientRepository`）存入 Session
 6. 后续请求 `OAuth2AuthorizedClientManager` 从仓库取 `OAuth2AuthorizedClient`，自动判断过期并用 `refresh_token` 刷新
 
-**Token 刷新**在 `AuthorizedClientServiceOAuth2AuthorizedClientManager` / `DefaultOAuth2AuthorizedClientManager` 的 `authorize()` 里：发现 `accessTokenExpired()` → 调 `refreshToken(token)` → 更新仓库 → 返回新 `OAuth2AuthorizedClient`。
+刷新的位置在这两个 manager 的 `authorize()` 里：`AuthorizedClientServiceOAuth2AuthorizedClientManager` 或 `DefaultOAuth2AuthorizedClientManager` 发现 `accessTokenExpired()`，就去调 `refreshToken(token)`，更新仓库后返回新的 `OAuth2AuthorizedClient`。
 
 多租户/多客户端场景：`OAuth2AuthorizedClientManager` 可按 `registrationId` 区分，`@RegisteredOAuth2AuthorizedClient("keycloak")` 注入方法参数。
 
-**Client Credentials 模式**（服务间调用）：
+服务之间互相调用走 `client_credentials`，没有用户参与：
 
 ```java
 @Bean
@@ -534,7 +534,7 @@ class RemoteService {
 }
 ```
 
-**PKCE（Proof Key for Code Exchange）**：移动端/单页应用防授权码劫持，Spring Security 自动支持，`authorizationCodeGrant()` 默认开启。
+移动端和单页应用还要防授权码被劫持，PKCE（Proof Key for Code Exchange）就是干这个的。Spring Security 默认开启，`authorizationCodeGrant()` 不用额外配置。
 
 ---
 
@@ -560,14 +560,14 @@ JwtDecoder jwtDecoder(JwtDecoderProperties props) {
 }
 ```
 
-**算法选择**：
+签名算法分三族，选哪个主要看密钥怎么管、能不能轮换：
 - RS256/RS512：非对称，私钥签名、公钥验签，**推荐生产**，支持密钥轮换（JWK Set）
 - HS256/HS512：对称，同一密钥签验，**密钥泄露即全盘失效**，仅内部微服务通信可用
 - ES256/ES512：椭圆曲线，密钥更短、签名更快，需 BouncyCastle
 
-**刷新 Token 存储**：`refresh_token` 不进 JWT，存数据库/Redis（哈希），撤销时删记录。`access_token` 短时效（15-30min），`refresh_token` 长时效（7-30 天），轮换策略：每次刷新发新 refresh_token、废弃旧。
+刷新令牌不进 JWT，这一点决定了它必须单独存：放数据库或 Redis，存哈希，撤销时删记录。`access_token` 短时效（15-30min），`refresh_token` 长时效（7-30 天），每次刷新发新的、旧的作废。
 
-**自定义 Claims 校验**：
+多租户系统往往还要校自定义 claim，比如 `tenant_id` 和当前上下文是否对得上：
 
 ```java
 @Component
@@ -582,7 +582,7 @@ class CustomClaimValidator implements OAuth2TokenValidator<Jwt> {
 }
 ```
 
-**JWT 手工解析**（不走 Security 链）：
+有些场景不走过滤器链，比如内部任务拿到一个令牌只想取出 subject，注入 `JwtDecoder` 直接解就行：
 
 ```java
 @Component
@@ -601,6 +601,8 @@ class JwtUtil {
 
 ## 十一、会话管理：Session Fixation、并发控制、无状态
 
+会话策略、并发上限、过期跳转，一条链上就能配完：
+
 ```java
 http.sessionManagement(sess -> sess
     .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED) // 默认：需要时创建
@@ -615,9 +617,9 @@ http.sessionManagement(sess -> sess
 - `NEVER`：不创建，已有则用（配合 Remember Me）
 - `STATELESS`：**不创建、不使用 Session**，`SecurityContextRepository` 用 `NullSecurityContextRepository`，JWT/OAuth2 无状态模式必选
 
-**会话固定保护**：默认 `migrateSession`（登录前后 Session ID 不变，属性迁移），可改 `newSession`（登录成功新建 Session、旧失效）或 `changeSessionId`（Servlet 3.1+ 容器原生换 ID）。
+会话固定攻击的防线在登录那一刻，换不换 Session ID 由 `sessionFixation()` 的策略决定。Boot 3 跑在 Servlet 3.1+ 的容器上，默认是 `changeSessionId`：不新建 Session，只让容器把 ID 换掉，属性原样留着。另外两种是 `migrateSession`（新建 Session、把属性全部拷过去，Servlet 3.0 及更早容器的默认策略）和 `newSession`（新建干净 Session，只保留 Spring Security 自己的属性）。
 
-**分布式会话**：`Spring Session` + Redis，`SessionRegistry` 实现 `FindByIndexNameSessionRepository`，`maximumSessions` 跨实例生效。注意 `SessionDestroyedEvent` 发布时机：Session 过期/失效时异步发布，集群下可能延迟。
+单机时 `maximumSessions` 好用，多实例之后就不作数了：默认的 `SessionRegistry` 是进程内的，A 节点的登录 B 节点看不见。换成 `Spring Session` + Redis，让 `SessionRegistry` 去实现 `FindByIndexNameSessionRepository`（`SpringSessionBackedSessionRegistry` 就是这么做的），`maximumSessions` 才跨实例生效。`SessionDestroyedEvent` 是异步发布的，过期后事件会晚一步到，集群下延迟更明显，拿它做实时统计得留出这个时间差。
 
 ```java
 @Bean
@@ -626,7 +628,7 @@ SessionRegistry sessionRegistry(RedisOperationsSessionRepository repo) {
 }
 ```
 
-**并发会话控制原理**：`ConcurrentSessionControlAuthenticationStrategy` 在认证成功后检查 `SessionRegistry.getAllSessions(principal, false).size()`，超限则按策略处理。分布式下需共享 `SessionRegistry`。
+这一串动作发生在认证成功之后：`ConcurrentSessionControlAuthenticationStrategy` 先查 `SessionRegistry.getAllSessions(principal, false).size()`，超限就按 `maxSessionsPreventsLogin` 处理：默认 false，让最老的会话过期；设成 true 则直接拒绝这次登录。分布式下必须共用同一个 `SessionRegistry`，否则每个节点各算各的。
 
 ---
 
@@ -666,7 +668,7 @@ http.rememberMe(rm -> rm
 
 表结构：`series (PK)`, `username`, `token (hashed)`, `last_used`。登录生成新系列，Cookie 存 `series:token`，验证时查系列、比对哈希、更新 `last_used`。用户改密/登出/管理员撤销 → 删系列，**单设备单系列**，换设备新系列，原设备自动失效。
 
-**Remember Me 自动登录流程**：
+下一次请求带着 Cookie 回来，链路是这样走的：
 1. 请求到达 `SecurityContextHolderFilter`
 2. `HttpSessionSecurityContextRepository` 无 Session 上下文
 3. `RememberMeAuthenticationFilter` 读取 Cookie，解析 Token
@@ -701,7 +703,7 @@ SecurityWebFilterChain webChain(ServerHttpSecurity http) {
 }
 ```
 
-**Reactive 认证流程**：
+响应式的 `AuthenticationManager` 和阻塞版差在返回值上：
 
 ```java
 @Component
@@ -738,7 +740,7 @@ logging:
 
 生产排查建议：接入 `micrometer-tracing` + Zipkin，给每个过滤器加 Span，看耗时分布；`FilterChainProxy` 耗时高通常在 `FilterSecurityInterceptor`（授权复杂）或 `BearerTokenAuthenticationFilter`（JWK Set 远程调用未命中缓存）。
 
-**手工触发认证**（测试/脚本用）：
+测试或脚本里要绕过表单直接认证，用注入的 `AuthenticationManager` 就行：
 
 ```java
 @Autowired AuthenticationManager authManager;

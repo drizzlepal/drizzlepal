@@ -2,7 +2,7 @@
 
 > 标签：Spring 事件、缓存抽象、任务调度、WebSocket、RSocket、Spring Batch、Spring Integration、Spring for GraphQL、Spring Shell、国际化、版本升级
 
-前十二篇把 Spring 的地基、装修方案、核心机制（IoC、AOP、MVC、事务、WebFlux、安全、测试）都过了一遍。这篇收尾，把零散但实战高频的专题串起来：事件驱动怎么不乱、缓存抽象怎么不踩坑、定时任务怎么不重跑、WebSocket/RSocket 怎么选、Batch/Integration/GraphQL/Shell 各自的适用边界，最后给一份**版本升级清单**和**最佳实践总表**。每节只讲机制边界与避坑点，不展开教程。
+前十二篇把 Spring 的地基、装修方案、核心机制（IoC、AOP、MVC、事务、WebFlux、安全、测试）都过了一遍。这篇收尾，把零散但实战高频的专题串起来：事件驱动怎么不乱、缓存抽象怎么不踩坑、定时任务怎么不重跑、WebSocket/RSocket 怎么选、Batch/Integration/GraphQL/Shell 各自的适用边界，最后给一份版本升级清单和最佳实践总表。每节只讲机制边界与避坑点，不展开教程。
 
 ![事件驱动、异步执行、任务调度：三套并发模型的分工与边界](assets/spring-13-async-scheduling.svg)
 
@@ -14,7 +14,7 @@
 
 ## 一、事件与异步：别把三套模型混用
 
-Spring 提供三套"解耦/并发"机制，各有契约边界，**混用是故障源头**：
+Spring 里有三套做解耦和并发的机制，契约边界各不相同，混着用是故障的主要来源：
 
 | 机制 | 核心类/注解 | 执行语义 | 适用场景 | 禁忌 |
 |------|-------------|----------|----------|------|
@@ -22,11 +22,11 @@ Spring 提供三套"解耦/并发"机制，各有契约边界，**混用是故�
 | **@TransactionalEventListener** | `@TransactionalEventListener(phase = AFTER_COMMIT)` | 绑定事务阶段，**同步**执行在提交后 | 发消息、写审计、触发下游流程 | 别期望异步，事务提交后仍在原线程 |
 | **@Async** | `@Async("taskExecutor")` + `TaskExecutor` | **真异步**，线程池隔离、返回 `Future`/`CompletableFuture` | 耗时计算、外部调用、文件处理 | 别在事务方法上直接加 `@Async`（事务上下文丢失） |
 
-**组合陷阱**：
-- `@EventListener` + `@Async` 可行，但**失去事务绑定**——事件发布时事务可能还没提交，异步监听器跑起来时读不到新数据。要么用 `@TransactionalEventListener`（同步），要么在监听器里手动 `TransactionTemplate.execute()` 重开事务。
-- Reactor `Sinks.many().multicast().onBackpressureBuffer()` 做事件总线时，**背压策略要显式选**。`onBackpressureBuffer()` 无界缓存会 OOM，`onBackpressureDrop()` 丢事件，`onBackpressureLatest()` 只保留最新。生产建议 `onBackpressureBuffer(10000, BufferOverflowStrategy.ERROR)` + 监控队列积压。
+两种组合最容易出事：
+- `@EventListener` + `@Async` 可行，但**失去事务绑定**。事件发布时事务可能还没提交，异步监听器跑起来读不到新数据。要么用 `@TransactionalEventListener`（同步），要么在监听器里手动 `TransactionTemplate.execute()` 重开事务。
+- Reactor `Sinks.many().multicast().onBackpressureBuffer()` 做事件总线时，背压策略得显式选。`onBackpressureBuffer()` 无界缓存会 OOM，`onBackpressureDrop()` 丢事件，`onBackpressureLatest()` 只保留最新。生产上用 `onBackpressureBuffer(10000, BufferOverflowStrategy.ERROR)`，再加一层队列积压监控。
 
-**实战模板**：
+落到代码上是三个监听器，各管一段：
 ```java
 @Component
 @RequiredArgsConstructor
@@ -71,7 +71,7 @@ public class OrderEventHandlers {
 | `CacheResolver` | `SimpleCacheResolver`、动态解析 | 多缓存名按条件路由时用 |
 | `CacheErrorHandler` | `SimpleCacheErrorHandler`（抛异常）、忽略错误 | **生产必须配忽略错误**，Redis 抖动别把业务炸了 |
 
-**高频坑位**：
+坑集中在下面几处：
 
 1. **`@Cacheable` 同类内部调用不生效**。AOP 代理只拦截外部调用，`this.cachedMethod()` 走原始对象。解法：拆类、或注入自己 `ApplicationContext.getBean(ThisClass.class).cachedMethod()`、或用 `CacheTemplate` 编程式。
 2. **条件缓存 `condition`/`unless` 里访问参数要用 `#p0`、`#root.args`**。SpEL 表达式里 `#result` 只有 `unless` 可用，`condition` 只有入参。
@@ -79,7 +79,7 @@ public class OrderEventHandlers {
 4. **缓存穿透/击穿/雪崩**：`@Cacheable` 无内置防护。Caffeine 用 `CaffeineSpec` 配 `refreshAfterWrite` + `maximumSize`；Redis 用 `Redisson` 分布式锁 `tryLock` + 双重检查，或 `CacheManager` 层面接入 `CacheGuard` 切面。
 5. **多级缓存一致性**：CompositeCacheManager 读时先查 L1（Caffeine）再查 L2（Redis），写时双写。L1 失效通知靠 Redis Pub/Sub 广播 `cache:invalidate:key`，本地监听器清 L1。Spring Boot 3.2+ `RedisCacheManager` 已内置 `cache:notify` 频道，配 `spring.cache.redis.enable-notifications=true` 即可。
 
-**编程式模板**（比注解更可控）：
+注解不够用的时候走编程式，比注解可控：
 ```java
 @Service
 @RequiredArgsConstructor
@@ -113,7 +113,7 @@ public class ProductService {
 | **Quartz** | `SchedulerFactoryBean`、JobDetail/Trigger、JDBC JobStore | 分布式、持久化、集群、Misfire 策略 | `spring.quartz.job-store-type=jdbc`、集群 `org.quartz.jobStore.isClustered=true` |
 | **Spring Batch JobScheduler** | `JobLauncher`、`JobOperator`、分区 Step | 批量数据处理、重启性、分片并行 | `JobParameters` 幂等键、分区 `PartitionHandler` |
 
-**`@Scheduled` 进集群的后果**：每个节点都跑一遍，数据重复处理、报表重复生成、外部接口重复调用。别用"分布式锁包一层"修补——锁竞争、锁过期、时钟漂移全是坑。要么上 Quartz，要么只在单节点跑（K8s `leader-election`、Nacos 单节点调度）。
+`@Scheduled` 进了集群，每个节点都会跑一遍：数据重复处理、报表重复生成、外部接口重复调用。别指望"分布式锁包一层"能补上，锁竞争、锁过期、时钟漂移全是坑。要么上 Quartz，要么只让单节点跑（K8s `leader-election`、Nacos 单节点调度）。
 
 **Quartz Misfire 策略**（任务错过触发时怎么补）：
 - `MISFIRE_INSTRUCTION_SMART_POLICY`（默认）：SimpleTrigger 立即补发一次，CronTrigger 跳过补下一次。
@@ -122,7 +122,7 @@ public class ProductService {
 
 生产建议：**核心业务定时任务（对账、结算、清理）上 Quartz JDBC JobStore + MISFIRE_INSTRUCTION_FIRE_ONCE_NOW**，并配监控告警 `quartz.trigger.misfired`。
 
-**Cron 表达式**：Spring 用 Quartz 语法（6 位：秒 分 时 日 月 周），标准 Linux cron 是 5 位（无秒）。`@Scheduled(cron = "0 0 2 * * ?")` 每天 2 点；`@Scheduled(cron = "0 */5 * * * ?")` 每 5 分钟。**测试用 `CronExpression.isSatisfiedBy(Date)` 离线验证，别靠部署后观察。**
+Cron 表达式这块容易记混：Spring 用 Quartz 语法，6 位（秒 分 时 日 月 周），标准 Linux cron 是 5 位，没有秒。`@Scheduled(cron = "0 0 2 * * ?")` 每天 2 点，`@Scheduled(cron = "0 */5 * * * ?")` 每 5 分钟。测试用 `CronExpression.isSatisfiedBy(Date)` 离线验证，别靠部署后观察。
 
 ---
 
@@ -148,7 +148,7 @@ spring:
           connectiontimeout: 5000
           writetimeout: 5000
 ```
-**坑**：`MimeMessagePreparator` 回调里设置 `setHeader("X-Priority", "1")` 标高优先级；批量发用 `JavaMailSender.send(MimeMessage[])` 复用连接；附件用 `FileSystemResource` 而非 `ByteArrayResource` 避免大文件 OOM。
+邮件这块有几个现成的坑。`MimeMessagePreparator` 回调里用 `setHeader("X-Priority", "1")` 标高优先级；批量发送用 `JavaMailSender.send(MimeMessage[])` 复用连接；附件用 `FileSystemResource`，别用 `ByteArrayResource`，大文件会 OOM。
 
 ### 4.2 Bean Validation：分组校验与方法级校验
 ```java
@@ -178,7 +178,7 @@ public class UserController {
     public UserDto update(@PathVariable Long id, @Validated(UpdateGroup.class) @RequestBody UserDto dto) { ... }
 }
 ```
-**方法级校验**（Service 层）需显式注册 `MethodValidationPostProcessor`：
+Service 层的方法级校验要显式注册 `MethodValidationPostProcessor`：
 ```java
 @Configuration
 public class ValidationConfig {
@@ -222,7 +222,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     }
 }
 ```
-**认证**：`JwtHandshakeInterceptor` 在 `beforeHandshake` 里解析 token，放入 `attributes`，后续 `@MessageMapping` 方法用 `@Header("simpUser") Principal principal` 取当前用户。**心跳必须双向配**，否则负载均衡层（Nginx/ALB）空闲超时切断连接，客户端感知不到。
+认证这一层：`JwtHandshakeInterceptor` 在 `beforeHandshake` 里解析 token，放进 `attributes`，后续 `@MessageMapping` 方法用 `@Header("simpUser") Principal principal` 取当前用户。心跳必须双向配，否则负载均衡层（Nginx/ALB）空闲超时切断连接，客户端感知不到。
 
 ### 4.4 RSocket：还在孵化，生产慎用
 Spring Boot 3.2+ `spring-boot-starter-rsocket` 仍标记实验性。四种交互模型：
@@ -300,7 +300,7 @@ public class IntegrationConfig {
     }
 }
 ```
-**错误处理**：全局 `errorChannel` 捕获 `ErrorMessage`，`payload` 是异常，`headers` 有 `integrationMessage` 原消息。配 `ErrorMessageStrategy` 重试、死信队列、告警。
+错误处理靠全局 `errorChannel` 接住 `ErrorMessage`，`payload` 是异常，`headers` 里有 `integrationMessage` 原消息。配 `ErrorMessageStrategy` 做重试、死信队列、告警。
 
 ### 5.3 Spring for GraphQL：Schema-first + DataLoader 解决 N+1
 ```graphql
@@ -349,7 +349,7 @@ public class OrderController {
     }
 }
 ```
-`@BatchMapping` 配合 `DataLoader`，单请求内把 N 个 `Order.user` 合并成 1 次 `findUsersByIds`，彻底解决 N+1。**订阅**用 `@SubscriptionMapping` + `Flux`，传输层支持 HTTP（SSE）、WebSocket、RSocket。
+`@BatchMapping` 配合 `DataLoader`，单请求内把 N 个 `Order.user` 合并成 1 次 `findUsersByIds`，N+1 就是这么消掉的。**订阅**用 `@SubscriptionMapping` + `Flux`，传输层支持 HTTP（SSE）、WebSocket、RSocket。
 
 ### 5.4 Spring Shell 3.x：运维 CLI 的最小骨架
 ```java
@@ -408,7 +408,7 @@ public class I18nConfig {
     }
 }
 ```
-**字段级格式化**：`@DateTimeFormat(pattern = "yyyy-MM-dd")`、`@NumberFormat(pattern = "#,##0.00")`，配合 `FormattingConversionService` 自动在绑定/渲染时生效。前端用 `Accept-Language` 头，后端 `LocaleContextHolder.getLocale()` 取当前语言。
+字段级格式化用 `@DateTimeFormat(pattern = "yyyy-MM-dd")`、`@NumberFormat(pattern = "#,##0.00")`，配合 `FormattingConversionService` 在绑定和渲染时自动生效。前端送 `Accept-Language` 头，后端 `LocaleContextHolder.getLocale()` 取当前语言。
 
 ---
 
@@ -456,7 +456,7 @@ public class I18nConfig {
 | **3.1 → 3.2** | 虚拟线程 GA（`spring.threads.virtual.enabled`）、StructuredTaskScope 预览、RSocket 实验性、SSL Bundle、Docker Compose 支持 | 1. JDK 21+ 开启虚拟线程<br>2. Pinning 检测<br>3. `@NativeImageTest` 集成测试 | `-Djdk.tracePinnedThreads=short` |
 | **3.2 → 3.3** | StructuredTaskScope 稳定、Spring AI 0.8+、Pulsar 支持、Flyway/Liquibase 自动配置增强、GraalVM 23+ | 1. 结构化并发转正用法<br>2. 依赖升级到最新兼容版 | 官方 Release Notes + `SpringBoot3.3Migration` |
 
-**升级节奏建议**：
+节奏上按这个顺序走：
 1. **先锁依赖版本**：`dependency-management-plugin` 或 `versions-maven-plugin` 锁定全量传递依赖。
 2. **跑单测 + 切片测试**：`mvn test -Dtest='!*IntegrationTest'` 必须全绿。
 3. **跑集成测试**：Testcontainers 串行，数据库迁移脚本（Flyway/Liquibase）先跑通。

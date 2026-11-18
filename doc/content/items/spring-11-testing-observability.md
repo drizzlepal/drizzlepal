@@ -2,7 +2,7 @@
 
 > 标签：Spring Boot Test、Testcontainers、MockMvc、WebTestClient、Contract Testing、Actuator、Micrometer、Prometheus、Grafana、Micrometer Tracing、MDC、HealthIndicator、ApplicationStartup
 
-写业务代码时，测试和可观测性常被当成「有空再补」。等线上出问题——接口超时没堆栈、数据库连接泄漏没指标、新版本上线后熔断阈值不对劲——才发现补课成本是开发期的十倍。这篇把测试金字塔的每一层怎么写、可观测性三支柱怎么落地、启动耗时怎么分析，按实战顺序过一遍。
+写业务代码时，测试和可观测性常被当成「有空再补」。等线上出问题——接口超时没堆栈、数据库连接泄漏没指标、新版本上线后熔断阈值不对劲——才发现补课成本是开发期的十倍。下面按测试金字塔的每一层怎么写、可观测性三支柱怎么落地、启动耗时怎么分析，依次过一遍。
 
 ## 一、测试切片：只加载你需要的 Bean
 
@@ -34,12 +34,9 @@ class OrderControllerTest {
 }
 ```
 
-**关键点**：
-- `@WebMvcTest` 只加载 `@Controller`/`@RestController`、`@ControllerAdvice`、`@JsonComponent`、`Filter`、`WebMvcConfigurer`、Jackson、`MessageConverter`。Service、Repository、**不**加载。
-- 依赖的 Service 用 `@MockBean` 注入 Mock，或用 `@Import` 引入真实实现（集成风格）。
-- `MockMvc` 走 `DispatcherServlet` 模拟请求，**不启动端口**，全内存，毫秒级。
+`@WebMvcTest` 只加载 `@Controller`/`@RestController`、`@ControllerAdvice`、`@JsonComponent`、`Filter`、`WebMvcConfigurer`、Jackson、`MessageConverter`，Service 和 Repository 不加载。依赖的 Service 用 `@MockBean` 注入 Mock，或用 `@Import` 引入真实实现，走集成风格。`MockMvc` 走 `DispatcherServlet` 模拟请求，不启动端口，全内存，毫秒级。
 
-**@WebMvcTest 源码级原理**：
+注解本身的装配范围写得更直白：
 
 ```java
 @Target(ElementType.TYPE)
@@ -99,12 +96,9 @@ class OrderRepositoryTest {
 }
 ```
 
-**关键点**：
-- `@DataJpaTest` 加载 `@Entity`、`@Repository`、`DataSource`、`EntityManager`、`TransactionManager`、Hibernate、Flyway/Liquibase。**不加载** Controller、Service、Web 层。
-- `@AutoConfigureTestDatabase(replace=NONE)` 禁用内嵌 H2，改用 Testcontainers 真实 PostgreSQL。
-- `@DynamicPropertySource`（JUnit 5.2.5+）动态注入容器端口，**必须是 static 方法**。
-- `TestEntityManager` 提供 `persistFlushFind` 等便利方法，直接操作持久化上下文。
-- Testcontainers 容器复用：`withReuse(true)` + 静态字段，跨测试类共享容器，启动一次 PG 约 3-5s，后续类复用约 200ms。
+`@DataJpaTest` 加载 `@Entity`、`@Repository`、`DataSource`、`EntityManager`、`TransactionManager`、Hibernate、Flyway/Liquibase，Controller、Service、Web 层都不加载。`@AutoConfigureTestDatabase(replace=NONE)` 禁用内嵌 H2，改用 Testcontainers 真实 PostgreSQL；`@DynamicPropertySource`（JUnit 5.2.5+）动态注入容器端口，**必须是 static 方法**。`TestEntityManager` 提供 `persistFlushFind` 等便利方法，直接操作持久化上下文。
+
+容器复用靠 `withReuse(true)` 加静态字段：跨测试类共享容器，启动一次 PG 约 3-5s，后续类复用约 200ms。
 
 ### @RestClientTest：HTTP 客户端隔离测试
 
@@ -134,7 +128,7 @@ class ExternalPaymentClientTest {
 
 ### @SpringBootTest：集成测试与完整上下文
 
-真正需要完整上下文的场景：全链路测试、消息驱动测试、定时任务测试、自动配置条件验证。
+真正需要完整上下文的场景不多：全链路测试、消息驱动测试、定时任务测试、自动配置条件验证。
 
 ```java
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
@@ -167,7 +161,7 @@ class OrderIntegrationTest {
 }
 ```
 
-**WebTestClient vs MockMvc**：
+两者的差别集中在协议和启动方式上：
 | 维度 | MockMvc | WebTestClient |
 |------|---------|---------------|
 | 协议 | Servlet 模拟 | 真实 HTTP（或模拟） |
@@ -189,10 +183,7 @@ void autoConfig_whenCustomBeanPresent_thenBackOff() {
 }
 ```
 
-`ApplicationContextRunner` 启动轻量上下文，**不扫描 `@ComponentScan`**，只处理显式 `@Configuration` 和自动配置。适合测试：
-- `@ConditionalOnMissingBean` 退让逻辑
-- 自动配置类是否生效
-- Bean 覆盖优先级
+`ApplicationContextRunner` 启动轻量上下文，**不扫描 `@ComponentScan`**，只处理显式 `@Configuration` 和自动配置。`@ConditionalOnMissingBean` 的退让逻辑、自动配置类是否生效、Bean 覆盖优先级，这三类问题用它验证最省事，也不至于为了一个条件注解把整个应用拉起来。
 
 ![测试切片金字塔：从单元到集成的覆盖与启动代价](assets/spring-11-test-pyramid.svg)
 
@@ -232,12 +223,9 @@ public abstract class AbstractIntegrationTest {
 }
 ```
 
-**复用原理**：`withReuse(true)` 会在容器标签里写 `testcontainers=reuse`，Ryuk 容器（Testcontainers 守护进程）看到标签**不销毁**容器。下次同 JVM 进程启动同镜像同配置容器时，直接复用。
+复用的关键在标签：`withReuse(true)` 会在容器标签里写 `testcontainers=reuse`，Ryuk 容器（Testcontainers 守护进程）看到标签就不销毁容器。下次同 JVM 进程启动同镜像同配置的容器时，直接复用。
 
-**注意**：
-- 复用容器**不自动清理数据**，测试间需 `@Transactional` 回滚或 `@AfterEach` 手动 `TRUNCATE`。
-- 并行测试（`forkCount>1`）每个 JVM 进程独立复用，**不可跨进程共享**。
-- CI 环境建议 `Testcontainers.exposeHostPorts=true` 让宿主机访问容器端口。
+复用有代价。容器不会自动清理数据，测试之间要靠 `@Transactional` 回滚或 `@AfterEach` 手动 `TRUNCATE`，否则上一个用例的残留会变成下一个用例的假通过。并行测试（`forkCount>1`）里每个 JVM 进程各自复用，不可跨进程共享。CI 环境建议开 `Testcontainers.exposeHostPorts=true`，让宿主机也能访问容器端口。
 
 ### 网络隔离：自定义 Docker Network
 
@@ -274,13 +262,13 @@ static KafkaContainer kafka = new KafkaContainer("confluentinc/cp-kafka:7.5.0")
     .withReuse(true);
 ```
 
-**KafkaContainer** 内置 KRaft 模式，无需 ZooKeeper，启动更快。`kafka.getBootstrapServers()` 直接拿连接串。
+KafkaContainer 内置 KRaft 模式，无需 ZooKeeper，启动更快。`kafka.getBootstrapServers()` 直接拿连接串。
 
 ---
 
 ## 三、Contract Testing：生产者/消费者契约验证
 
-微服务间接口变更，消费者不知情是常见事故。Spring Cloud Contract（SCC）和 Pact 解决这问题：**消费者定义契约，生产者验证实现符合契约，CI 阻断不兼容变更**。
+微服务间接口变更，消费者不知情是常见事故。Spring Cloud Contract（SCC）和 Pact 解决这问题：消费者定义契约，生产者验证实现符合契约，CI 阻断不兼容变更。
 
 ### Spring Cloud Contract（生产者侧验证）
 
@@ -353,13 +341,13 @@ class OrderConsumerPactTest {
 
 生产者验证：`mvn pact:verify` 读取 Pact Broker 或本地文件跑验证测试。
 
-**选型**：SCC 契约在生产者代码库，适合单仓库或强管控团队；Pact 契约在消费者代码库，适合多团队独立演进、需 Pact Broker 集中管理。
+选型的分界线是契约放在谁家：SCC 把契约放在生产者代码库，适合单仓库或强管控团队；Pact 放在消费者代码库，适合多团队独立演进、需要 Pact Broker 集中管理的场景。
 
 ---
 
 ## 四、Actuator 端点与健康检查组合
 
-`spring-boot-starter-actuator` 暴露运维端点，**默认只开 health/info**，生产需显式配置：
+`spring-boot-starter-actuator` 暴露运维端点，默认只开 health/info，其余要显式配置：
 
 ```yaml
 management:
@@ -379,12 +367,12 @@ management:
       enabled: true
 ```
 
-**关键端点**：
+排查问题时常用的端点：
 - `/actuator/health`：聚合所有 `HealthIndicator`，返回 `UP`/`DOWN`/`UNKNOWN`。K8s 探针分离：`/actuator/health/liveness`（进程活着）、`/actuator/health/readiness`（能服务流量）。
-- `/actuator/metrics`：Micrometer 指标查询，`/actuator/prometheus`：Prometheus 抓取格式。
+- `/actuator/metrics`：Micrometer 指标查询；`/actuator/prometheus`：Prometheus 抓取格式。
 - `/actuator/loggers`：运行时调整日志级别，`POST {"configuredLevel":"DEBUG"}`。
 - `/actuator/threaddump`、`/actuator/heapdump`：现场快照。
-- `/actuator/conditions`：自动配置条件评估报告，排查「为什么没生效」神器。
+- `/actuator/conditions`：自动配置条件评估报告，排查「为什么没生效」时先看它。
 
 ### 自定义 HealthIndicator 实战
 
@@ -414,7 +402,7 @@ public class DownstreamHealthIndicator implements HealthIndicator {
 }
 ```
 
-**组合健康检查**：`CompositeHealthIndicator` 聚合多个 Indicator，**第一个 DOWN 即整体 DOWN**（可配 `HealthAggregator` 改策略）。数据源、Redis、Nacos、下游服务各自一个 Indicator，健康页一次性看全景。
+组合健康检查由 `CompositeHealthIndicator` 聚合多个 Indicator，**第一个 DOWN 即整体 DOWN**（可配 `HealthAggregator` 改策略）。数据源、Redis、Nacos、下游服务各自一个 Indicator，打开健康页就能一次看全。
 
 ### 健康检查分组与 K8s 探针
 
@@ -449,15 +437,13 @@ readinessProbe:
   periodSeconds: 5
 ```
 
-**Liveness vs Readiness**：
-- Liveness：进程存活，仅检查 JVM 是否卡死。**不应**检查下游依赖，否则下游挂了导致 Pod 重启，雪崩。
-- Readiness：能否服务流量，**必须**检查 DB、Redis、Nacos、核心下游。Not Ready 时 Service 不转发流量。
+两个探针的职责不能混。Liveness 判断进程存活，只该看 JVM 是否卡死，**不应**检查下游依赖，否则下游一挂就触发 Pod 重启，雪崩从这里开始。Readiness 判断能否服务流量，**必须**检查 DB、Redis、Nacos、核心下游，Not Ready 时 Service 不转发流量。
 
 ---
 
 ## 五、Micrometer 指标：MeterRegistry 与 Prometheus 导出
 
-Micrometer 是指标门面，**MeterRegistry** 多实现：`PrometheusMeterRegistry`、`InfluxMeterRegistry`、`DatadogMeterRegistry`、`CloudWatchMeterRegistry`、`JmxMeterRegistry`。
+Micrometer 是指标门面，MeterRegistry 背后可以换多种实现：`PrometheusMeterRegistry`、`InfluxMeterRegistry`、`DatadogMeterRegistry`、`CloudWatchMeterRegistry`、`JmxMeterRegistry`。
 
 ```java
 @Configuration
@@ -477,11 +463,7 @@ public class MetricsConfig {
 }
 ```
 
-**核心指标类型**：
-- `Counter`：单调递增计数（请求数、错误数、业务事件数）。
-- `Timer`：耗时分布（请求延迟、DB 执行时间、外部调用 RT），记录 count/sum/max + 直方图桶。
-- `Gauge`：瞬时值（连接池使用数、队列长度、JVM 内存）。
-- `DistributionSummary`：非时间分布（请求体大小、响应体大小）。
+四种基础类型分工清楚：`Counter` 单调递增，记请求数、错误数、业务事件数；`Timer` 记耗时分布（请求延迟、DB 执行时间、外部调用 RT），带 count/sum/max 和直方图桶；`Gauge` 记瞬时值（连接池使用数、队列长度、JVM 内存）；`DistributionSummary` 记非时间分布（请求体大小、响应体大小）。选错类型的直接后果是后面算不出分位数，计数和耗时的聚合方式本来就不一样。
 
 ### 自定义业务指标实战
 
@@ -525,7 +507,7 @@ public class OrderService {
 }
 ```
 
-**Timer 百分位配置**：`publishPercentiles(0.5, 0.95, 0.99)` 会在 Prometheus 里生成 `http_server_requests_seconds{quantile="0.95"}` 等时间序列，Grafana 直接查询。
+`publishPercentiles(0.5, 0.95, 0.99)` 会在 Prometheus 里生成 `http_server_requests_seconds{quantile="0.95"}` 等时间序列，Grafana 直接查询，不用自己写 PromQL 算分位。
 
 ### Prometheus 抓取配置与 Grafana 仪表盘
 
@@ -545,7 +527,7 @@ scrape_configs:
 
 Grafana 导入 Dashboard：JVM (4701)、Spring Boot (10280)、Tomcat (10279)、DataSource (10282)、Kafka (10283) 等官方模板开箱即用。
 
-**自定义告警规则示例**：
+一条错误率告警规则大致长这样：
 ```yaml
 groups:
   - name: spring-boot-alerts
@@ -567,7 +549,7 @@ groups:
 
 ## 六、链路追踪：Micrometer Tracing + Observation 统一采样
 
-Spring Cloud Sleuth 已废弃，**Micrometer Tracing** 统一指标与追踪的采样决策。核心组件：
+Spring Cloud Sleuth 已废弃，采样决策现在由 Micrometer Tracing 统一管指标与追踪。装配的核心组件不多：
 
 ```java
 @Configuration
@@ -604,7 +586,7 @@ public class TracingConfig {
 }
 ```
 
-**Observation 使用**：
+埋点用 Observation 把业务逻辑包起来：
 ```java
 @Service
 public class OrderService {
@@ -623,16 +605,13 @@ public class OrderService {
 }
 ```
 
-**ContextPropagation 跨线程**：
-- WebMvc：`ThreadLocal` 继承，`@Async` 需配置 `ContextPropagatingExecutor`。
-- WebFlux：`ReactorContextPropagation` 自动通过 `Context` 传递。
-- 手动跨线程：`ContextSnapshot snapshot = ContextPropagation.capture();` 子线程 `ContextPropagation.restore(snapshot)`。
+跨线程要按栈分开处理。WebMvc 靠 `ThreadLocal` 继承，`@Async` 需要配置 `ContextPropagatingExecutor`；WebFlux 由 `ReactorContextPropagation` 通过 `Context` 传递。手动跨线程时先 `ContextSnapshot snapshot = ContextPropagation.capture();`，子线程里再 `ContextPropagation.restore(snapshot)`。漏掉这一步，子线程里的日志就没有 traceId，链路在异步边界上断掉。
 
-**MDC 关联日志**：
+日志要靠 MDC 才能带上 traceId，logback 的 pattern 写成这样：
 ```xml
 <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} traceId=%X{traceId} spanId=%X{spanId} - %msg%n</pattern>
 ```
-`MicrometerTracingContextHolder` 在 Observation `start()` 时自动写入 MDC，结束时清理。**注意**：异步边界（`CompletableFuture`、`@Async`）必须显式传递 MDC，否则子线程丢失 traceId。
+`MicrometerTracingContextHolder` 在 Observation `start()` 时自动写入 MDC，结束时清理。它管不到异步边界：`CompletableFuture`、`@Async` 里必须显式传递 MDC，否则子线程的日志没有 traceId。
 
 ### Observation 采样策略与动态控制
 
@@ -655,9 +634,7 @@ public ObservationFilter dynamicSampler() {
 }
 ```
 
-**ParentBasedSampler 行为**：
-- 父 Span 被采样 → 子 Span 必采样（保证链路完整）
-- 父 Span 未采样 → 子 Span 按比例采样（可能丢链路，但省资源）
+ParentBasedSampler 的行为只有两条：父 Span 被采样，子 Span 必采样，保证链路完整；父 Span 未采样，子 Span 按比例采样，可能丢链路，但省资源。
 
 ### Observation API 实战：手动埋点与属性区分
 
@@ -691,9 +668,7 @@ public class OrderService {
 }
 ```
 
-**lowCardinality vs highCardinality**：
-- Low：写入 MeterRegistry 的 Tag，用于聚合查询（如 `sum(rate(http_server_requests_seconds_count{uri="/api/order",biz="order"}[5m]))`）。值域必须小（< 100）。
-- High：仅记录在 Span 属性里，用于 Jaeger/Zipkin 检索具体请求。值域可大（orderId、userId、traceId）。
+两个基数属性的去向不同。Low 会写进 MeterRegistry 的 Tag，用于聚合查询（如 `sum(rate(http_server_requests_seconds_count{uri="/api/order",biz="order"}[5m]))`），值域必须小（< 100）；High 只记在 Span 属性里，供 Jaeger/Zipkin 检索具体请求，值域可以大（orderId、userId、traceId）。把 High 塞进 Tag 就是基数爆炸的起点，这一条在评审时比命名规范更值得盯。
 
 ### ContextPropagation 跨线程完整方案
 
@@ -720,7 +695,7 @@ public class TracingPropagationConfig {
 }
 ```
 
-**WebFlux 场景**：`ReactorContextPropagation` 自动把 `TraceContext` 存入 `Context`，操作符链（`flatMap`、`map`、`subscribeOn`）透传。手动创建子 Span：
+WebFlux 下 `ReactorContextPropagation` 自动把 `TraceContext` 存入 `Context`，`flatMap`、`map`、`subscribeOn` 这些操作符链会一路透传。需要手动创建子 Span 时：
 
 ```java
 public Mono<OrderDTO> createAsync(CreateOrderRequest req) {
@@ -753,20 +728,22 @@ public class OrderApplication {
 }
 ```
 
-**分析工具**：`spring-boot-actuator` 暴露 `/actuator/startup` 端点，返回 JSON 步骤树。配合脚本或 Grafana 可视化：
+`spring-boot-actuator` 暴露 `/actuator/startup` 端点，返回 JSON 步骤树，配合脚本或 Grafana 可视化：
 
 ```bash
 curl http://localhost:9040/actuator/startup | jq '.events[] | select(.duration > 1000) | {name: .name, duration: .duration, tags: .tags}'
 ```
 
-**关键阶段**：
+阶段名对应启动的每一步：
 - `spring.boot.application.starting`：main 方法入口。
 - `spring.context.base-packages.scanning`：`@ComponentScan` 扫描。
 - `spring.beans.instantiation`：Bean 实例化，**单例非懒加载 Bean 全在这一步**，慢 Bean 直接显现。
 - `spring.boot.application.started`：`ApplicationReadyEvent` 发布前。
 - `spring.boot.application.ready`：就绪，包含 `CommandLineRunner`/`ApplicationRunner` 执行。
 
-**优化思路**：
+排查启动慢，先看 Bean 实例化这一步里哪几个 bean 的 duration 突出，再去看那个 bean 的构造过程：它可能在建连接池、拉配置或者做远程调用。
+
+真要优化时，代价从低到高大致这么排：
 1. 懒加载：`spring.main.lazy-initialization=true` 把实例化推到首次调用，**仅适合开发环境**，线上会把首请求延迟放大。
 2. 条件剪枝：`@ConditionalOnMissingBean`、`@ConditionalOnProperty` 减少不必要自动配置加载。
 3. 异步初始化：`@Async` 标注 `ApplicationRunner`，或 `SmartInitializingSingleton` 里提交到线程池。
@@ -815,8 +792,8 @@ for event in data.get("events", []):
 | 生产可观测 | Prometheus + Grafana + Zipkin/SkyWalking + Loki | 全链路追踪、告警、复盘 |
 | 启动分析 | BufferingApplicationStartup + /actuator/startup | 启动性能基线、回归检测 |
 
-**实战建议**：
-1. **测试分层跑**：单测+切片每提交跑（< 2min），集成测试夜ly/合并前跑（Testcontainers 串行，forkCount=1）。
+落到执行层面，这几件事值得固定成团队习惯：
+1. **测试分层跑**：单测+切片每提交跑（< 2min），集成测试夜间/合并前跑（Testcontainers 串行，forkCount=1）。
 2. **指标命名规范**：`<domain>.<action>.<measure>`，如 `order.create.duration`、`inventory.deduct.failed`，Tag 固定 `biz`、`env`、`zone`。
 3. **告警分级**：P0（服务 DOWN、错误率 > 5%）、P1（P99 延迟 > 1s、熔断打开）、P2（启动耗时回归 > 20%、连接池使用率 > 80%）。
 4. **日志分级**：ERROR 含 traceId/spanId 直接进告警；WARN 含关键业务标识（orderId、userId）便于检索；INFO 仅关键节点（入参、出参、外部调用）。
@@ -827,7 +804,7 @@ for event in data.get("events", []):
 ## 九、常见坑与避坑指南
 
 ### 测试层面
-1. **@MockBean 污染上下文**：同一测试类多个测试方法用不同 `@MockBean` 配置会导致上下文缓存失效，启动变慢。解决：用 `@Nested` 内部类隔离，或统一在 `@BeforeEach` 里 `Mockito.reset()`。
+1. **@MockBean 污染上下文**：`@MockBean` 定义的替身会进入 TestContext 的缓存键，同一测试类里每个方法换一套 Mock，等于每次都要重建上下文，启动时间明显变长。解决：把不同 Mock 组合拆到 `@Nested` 内部类，或统一在 `@BeforeEach` 里 `Mockito.reset()` 清桩。
 2. **Testcontainers 并行冲突**：`forkCount>1` 时多 JVM 进程各自启动容器，端口冲突、资源耗尽。解决：集成测试强制串行 `forkCount=1`，或用共享容器模式（需外部编排）。
 3. **@DynamicPropertySource 非 static**：忘记加 `static` 导致注入失败，报错极其隐蔽。养成肌肉记忆：`@DynamicPropertySource static void`。
 4. **MockMvc vs WebTestClient 混用**：同一测试类混用会导致端口冲突或上下文不一致。选一个风格：Servlet 栈用 MockMvc，响应式栈用 WebTestClient。
@@ -862,10 +839,7 @@ baselines:
   startup_time_seconds: 45
 ```
 
-**基线对比策略**：
-- CI/CD 集成 `promtool query instant` 抓取当前指标，与基线做差值比较
-- 任意核心指标偏离 > 20% 直接阻断发布
-- 基线每季度随业务增长重新校准，避免「基线过旧」导致假阳性
+对比靠 CI/CD 集成 `promtool query instant` 抓当前指标，与基线做差值比较，任意核心指标偏离 > 20% 直接阻断发布。基线本身也要维护，每季度随业务增长重新校准，否则「基线过旧」会制造假阳性，把正常波动拦在门外。
 
 ### 容量规划公式
 ```
@@ -876,10 +850,7 @@ baselines:
 - 安全系数：1.5~2.0（单实例挂掉不影响整体）
 - 单实例最大吞吐：压测得出，CPU 70%、Heap 70% 时的 QPS
 
-**实战示例**：
-- 订单服务峰值 5000 QPS，平均 RT 80ms，压测单实例 800 QPS（CPU 70%）
-- 目标实例数 = (5000 * 1.5 * 0.08 * 1.5) / 800 ≈ 12 个 Pod
-- K8s HPA 配置：`minReplicas=8, maxReplicas=30, targetCPUUtilizationPercentage=60`
+拿订单服务算一遍：峰值 5000 QPS，平均 RT 80ms，压测单实例 800 QPS（CPU 70%），代入公式得到目标实例数 = (5000 * 1.5 * 0.08 * 1.5) / 800 ≈ 12 个 Pod。K8s HPA 配 `minReplicas=8, maxReplicas=30, targetCPUUtilizationPercentage=60`。
 
 ### 启动时间预算
 | 阶段 | 预算 | 超标处理 |
@@ -890,7 +861,7 @@ baselines:
 | ApplicationRunner/CommandLineRunner | 5s | 非阻塞任务改 `@Async`、耗时任务延迟执行 |
 | **总计** | **25s** | **超 30s 必须优化** |
 
-**监控告警**：`/actuator/startup` 定时拉取，`spring.boot.application.ready` 超 30s 触发 P2 告警，排查慢 Bean。
+线上靠定时拉取 `/actuator/startup`：`spring.boot.application.ready` 超过 30s 触发 P2 告警，再回头排查慢 Bean。
 
 ---
 
@@ -910,7 +881,7 @@ baselines:
 - [ ] 资源池有 `Gauge`（连接池、线程池、缓存命中率）
 - [ ] 链路追踪：入口服务 100% 采样，下游 10% + 错误全采样
 - [ ] 日志：ERROR 含 traceId/spanId，WARN 含业务主键，INFO 仅关键节点
-- [ ] 告警：P0/P1/P1 三级规则已在 Grafana 配置，且有对应 Runbook
+- [ ] 告警：P0/P1/P2 三级规则已在 Grafana 配置，且有对应 Runbook
 - [ ] 仪表盘：服务级 RED 面板（Rate/Errors/Duration）、JVM、DB、Cache、MQ 全覆盖
 
 ### Runbook 模板（告警响应 SOP）
@@ -947,7 +918,7 @@ baselines:
 | 集成测试 | `@SpringBootTest` + Testcontainers | 共享测试环境 + WireMock | 共享环境数据脏读、版本冲突，Testcontainers 隔离性最强 |
 | 契约测试 | Spring Cloud Contract (单仓库) / Pact (多团队) | OpenAPI 验证 | OpenAPI 只验证结构不验证语义，契约测试验证行为 |
 | 性能测试 | JMeter / k6 / Gatling | Locust | JMeter GUI 易用但分布式压测配置繁琐，k6 代码即配置更适合 CI |
-| 变异测试 | Pitest | 无 | 运行极慢，仅核心模块跑，CI 夜ly 跑 |
+| 变异测试 | Pitest | 无 | 运行极慢，仅核心模块跑，CI 夜间跑 |
 
 ### 可观测性工具链选型
 
@@ -1000,10 +971,10 @@ services:
 
 ## 十三、从零搭建：最小可行观测栈（MVP）
 
-对于新项目或遗留系统改造，建议按以下优先级分阶段落地，每阶段可独立交付价值：
+对于新项目或遗留系统改造，按下面的顺序分阶段落地，每个阶段都能单独交付价值：
 
 ### Phase 1：指标优先（1 周）
-**目标**：所有服务暴露 `/actuator/prometheus`，Prometheus 抓取，Grafana 导入 Spring Boot 官方 Dashboard (10280)。
+第一阶段只解决指标：所有服务暴露 `/actuator/prometheus`，Prometheus 抓取，Grafana 导入 Spring Boot 官方 Dashboard (10280)。
 
 ```yaml
 # 最小配置
@@ -1021,10 +992,10 @@ management:
       env: ${SPRING_PROFILES_ACTIVE:dev}
 ```
 
-**验收**：Grafana 面板能看到 JVM 内存、GC、HTTP 请求率/错误率/延迟、DataSource 连接池、Tomcat 线程池。无代码侵入，纯配置。
+验收看 Grafana 面板：JVM 内存、GC、HTTP 请求率/错误率/延迟、DataSource 连接池、Tomcat 线程池都在。整阶段无代码侵入，纯配置。
 
 ### Phase 2：健康检查与探针（2 天）
-**目标**：K8s Liveness/Readiness 探针生效，自定义下游依赖健康检查。
+第二阶段让 K8s 的 Liveness/Readiness 探针真正生效，并补上自定义的下游依赖健康检查。
 
 ```java
 @Component
@@ -1040,10 +1011,10 @@ public class DatabaseHealthIndicator implements HealthIndicator {
 }
 ```
 
-**验收**：Pod 启动后 Ready 才接流量，下游挂了自动摘除，不拖垮上游。
+验收标准是 Pod 启动后 Ready 才接流量，下游挂了自动摘除，不拖垮上游。
 
 ### Phase 3：链路追踪（1 周）
-**目标**：引入 `micrometer-tracing-bridge-brave` + Zipkin，采样率 10% + 错误全采样，MDC 关联日志。
+第三阶段引入 `micrometer-tracing-bridge-brave` + Zipkin，采样率 10%，错误全采样，日志用 MDC 关联。
 
 ```xml
 <!-- logback-spring.xml 关键片段 -->
@@ -1051,10 +1022,10 @@ public class DatabaseHealthIndicator implements HealthIndicator {
 <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %thread ${traceId} %-5level %logger{36} - %msg%n</pattern>
 ```
 
-**验收**：任意报错日志点击 traceId 跳转 Zipkin 看到完整调用链，耗时分布清晰。
+验收时随便挑一条报错日志，点 traceId 能跳到 Zipkin 看到完整调用链，耗时分布也清楚。
 
 ### Phase 4：业务指标与告警（持续）
-**目标**：核心业务流程埋点 `Timer`/`Counter`，建立 RED 告警规则，配合 Runbook。
+第四阶段给核心业务流程埋 `Timer`/`Counter`，建立 RED 告警规则，并配上 Runbook。
 
 ```java
 // 订单创建全链路指标
@@ -1069,12 +1040,12 @@ try {
 }
 ```
 
-**验收**：业务异常（如库存不足、支付失败）有独立 Counter，运营/客服能从 Grafana 看实时业务漏斗。
+验收看两件事：业务异常（如库存不足、支付失败）是否有独立 Counter，运营和客服能不能从 Grafana 看到实时业务漏斗。
 
 ### Phase 5：日志聚合与复盘闭环（1 周）
-**目标**：Loki + Promtail 收集所有 Pod 日志，Label 包含 `service`、`namespace`、`pod`、`level`，Grafana Explore 支持 traceId 关联跳转。
+最后是日志：Loki + Promtail 收集所有 Pod 日志，Label 带 `service`、`namespace`、`pod`、`level`，Grafana Explore 支持 traceId 关联跳转。
 
-**验收**：线上故障复盘全流程：Grafana 告警 → 点击 traceId → Zipkin 看调用链 → 同 traceId 在 Loki 检索全上下文日志 → 定位根因 → 更新 Runbook。
+验收等于完整走一遍线上故障复盘：Grafana 告警，点 traceId，Zipkin 看调用链，同一个 traceId 在 Loki 检索全上下文日志，定位根因，最后更新 Runbook。
 
 ---
 
@@ -1134,13 +1105,13 @@ try {
 - [ ] 性能基线：Staging 压测通过，关键指标无回归
 ```
 
-**Reviewer 核验重点**：
+Reviewer 那边有几个固定的 grep 动作，比通读 diff 有效：
 1. **指标命名**：当场 grep `meterRegistry`、`Timer.builder`、`Counter.builder`，检查命名规范
 2. **Trace 传播**：搜 `@Async`、`supplyAsync`、`subscribeOn`，确认有 `ContextPropagatingExecutor` 或手动传播
 3. **高基数**：搜 `tag("userId")`、`tag("orderId")`、`tag("requestId")`，必须改为 `highCardinality` 或移除
 4. **日志脱敏**：搜 `password`、`token`、`secret`、`idCard`、`bankCard`，确认有 `%replace` 或手动脱敏
 
-把可观测性当作**功能性需求的一部分**，而非事后补票。每行业务代码提交时，监控代码同步提交，才能避免「上线才发现没监控」的被动局面。
+可观测性本身就是功能的一部分，事后补票的代价前面几节已经反复出现。业务代码提交时把监控代码一起提交，就不至于上线后才发现某条路径根本没有任何数据。
 
 ---
 

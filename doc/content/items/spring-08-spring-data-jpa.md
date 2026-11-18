@@ -2,7 +2,7 @@
 
 > 标签：Spring、Spring Data JPA、Repository、查询方法、Specification、EntityGraph、乐观锁
 
-Spring Data JPA 不是 JPA 的再封装，而是把「写 Repository 接口」这件事变成了编程模型。你定义接口，框架在启动时生成实现类、解析方法名、把 JPQL/SQL 拼出来、执行并映射结果。这篇把这条链路从接口定义、查询方法解析、@Query 与 Specification、Projections、审计、EntityGraph、分页、乐观锁 @Version、锁模式、自定义 Repository 实现、多数据源与跨事务实体逐层拆开，配源码类名与可跑的代码。
+Spring Data JPA 不是 JPA 的再封装，而是把「写 Repository 接口」这件事变成了编程模型。你定义接口，框架在启动时生成实现类、解析方法名、把 JPQL/SQL 拼出来、执行并映射结果。下面按调用链往下走：接口怎么变成实现类，方法名怎么变成 JPQL，`@Query` 和 Specification 各自管到哪一步，再往后是投影、审计、EntityGraph、分页、乐观锁与锁模式、自定义片段和多数据源。源码类名尽量给到，代码片段都能直接跑。
 
 ---
 
@@ -17,16 +17,16 @@ public interface UserRepository extends JpaRepository<User, Long> {
 }
 ```
 
-关键类与职责：
+这条链路上干活的类不多，分工如下：
 - `JpaRepositoryFactory`：把接口转成 `SimpleJpaRepository`，`getTargetRepository()` 把 `EntityManager` 与 `JpaEntityInformation` 传给构造器
 - `SimpleJpaRepository`：默认实现，持有 `EntityManager` 与 `JpaEntityInformation`，所有 `save/find/delete` 最终落在它的 `EntityManager` 操作上
 - `QueryDslPredicateExecutor`：若接口混入，额外获得 `Predicate` 查询能力，`findAll(Predicate, Pageable)` 走 Querydsl 路径
 - `JpaRepositoryFactoryBean`：`FactoryBean` 实现，`getObject()` 返回代理，注册到 Spring 容器
 - `RepositoryConfigurationDelegate`：解析 `@EnableJpaRepositories`，注册 `RepositoryFactoryBean` 到 BeanDefinitionRegistry
 
-启动阶段 `JpaRepositoryFactory.getTargetRepository()` 会把 `EntityManager` 与元数据传给 `SimpleJpaRepository` 构造器，后续所有 `save/find/delete` 最终都落在它的 `EntityManager` 操作上。代理是 `JdkDynamicAopProxy` 或 `CglibAopProxy`（取决于 `proxyTargetClass`），拦截调用委托给 `SimpleJpaRepository`。
+调用方拿到的其实是 `JdkDynamicAopProxy` 或 `CglibAopProxy` 生成的代理（取决于 `proxyTargetClass`），拦截后委托给 `SimpleJpaRepository`。所以你在自定义方法上打断点，断点经常落在 `SimpleJpaRepository` 里，`findById` 的默认实现就是一次 `em.find(...)`，没有隐藏的 SQL 生成器。
 
-**接口继承层级细节**：
+四个接口是层层继承的，往上每层只加新方法，顺序如下（自定义的基础接口加 `@NoRepositoryBean`，就只当基类用，不会被扫描成 Bean）：
 ```
 Repository (标记)
   ↓
@@ -36,8 +36,6 @@ PagingAndSortingRepository (findAll(Pageable/Sort))
   ↓
 JpaRepository (flush/saveAndFlush/deleteInBatch/getReferenceById)
 ```
-
-每层只增加新方法，不改变语义。自定义基础接口可用 `@NoRepositoryBean` 标记，防止被扫描成 Repository Bean。
 
 ---
 
@@ -61,7 +59,7 @@ order by u.createdAt desc
 - `IgnoreCase`、`Containing`、`StartsWith`、`EndsWith` 等关键字会翻译成 `lower() / like`，数据库若无函数索引会全表扫
 - `Distinct` 关键字在 JPQL 里会加 `distinct`，但 Hibernate 默认把 `distinct` 传给数据库，若结果集含集合 fetch 会导致行数膨胀，需 `hibernate.query.passDistinctThrough=false`
 
-**关键字完整映射表**：
+方法名里的关键字到 JPQL 的映射没什么惊喜，`StartingWith` 和 `Containing` 的差别只在 `%` 放在哪一侧：
 
 | 关键字 | JPQL 片段 | 说明 |
 |--------|-----------|------|
@@ -84,7 +82,7 @@ order by u.createdAt desc
 | `Top` / `First` | `limit` / `rownum` | 限制行数 |
 | `Distinct` | `distinct` | 去重 |
 
-**PartTree 缓存**：`PartTreeJpaQuery` 构造时解析方法名生成 `PartTree`，后续调用直接复用，避免重复解析。缓存键包含方法签名、实体类、EntityManagerFactory。
+`PartTreeJpaQuery` 在构造时就解析方法名生成 `PartTree`，后续每次调用复用同一棵树，不重新解析。缓存键包含方法签名、实体类、`EntityManagerFactory`，同名方法落在不同 EMF 上不会串。
 
 ---
 
@@ -116,7 +114,7 @@ List<User> findByIds(@Param("ids") Collection<Long> ids);
 Page<User> findActive(Integer status, Pageable pageable);
 ```
 
-**LockMode 在 @Query 里指定**：
+锁模式可以直接挂在 `@Query` 上，不必为一行 `FOR UPDATE` 另开一个自定义实现：
 
 ```java
 @Lock(LockModeType.PESSIMISTIC_WRITE)
@@ -160,9 +158,7 @@ userRepository.findAll(Specification.where(UserSpecs.usernameLike("zhang"))
 
 `Specification` 还能改写 `query`：`query.distinct(true)`、添加 `orderBy`、`groupBy`，甚至在 `toPredicate` 里手写 `subquery`。但滥用会导致可读性下降，建议仅用于「条件动态、结构固定」的场景。
 
-**Specification 与 Querydsl 对比**：
-- Specification：Spring Data 原生，无额外依赖，API 繁琐
-- Querydsl：Q 类型安全、流式 API、支持 JPA/SQL/Mongo 多后端，需 APT 生成 Q 类
+在 Specification 和 Querydsl 之间选，差别不只在语法糖。Specification 是 Spring Data 原生，不加依赖，但 `CriteriaBuilder` 的 API 繁琐，一个 `like` 要拆成 `root.get(...)` 和 `cb.like(...)` 两步；Querydsl 有 Q 类型和流式 API，同一套 DSL 还能对 JPA、SQL、Mongo 用，代价是构建里要挂 APT 生成 Q 类，实体改一次就得重新生成。
 
 ---
 
@@ -193,7 +189,7 @@ interface UserSummary {
 List<UserSummary> findByStatus(Integer status);
 ```
 
-Spring Data 生成实现类（`InterfaceProjectionFactory`），`getXxx()` 对应属性路径，支持嵌套、SpEL 表达式 `@Value("#{target.username + ':' + target.email}")`、默认方法。接口投影**不触发实体生命周期**，字段按需查询，适合只读列表页。
+Spring Data 生成实现类（`InterfaceProjectionFactory`），`getXxx()` 对应属性路径，支持嵌套、SpEL 表达式 `@Value("#{target.username + ':' + target.email}")`、默认方法。接口投影不触发实体生命周期，字段按需查询，适合只读列表页。
 
 ### 类投影（DTO 构造器）
 
@@ -210,7 +206,7 @@ class UserDTO {
 List<UserDTO> findActiveDTOs(Integer status);
 ```
 
-JPQL `new` 构造器要求全限定名、参数顺序一致、DTO 必须有对应构造器。类投影不支持嵌套、延迟加载，但序列化开销最小，**适合跨层传输**。
+JPQL `new` 构造器要求全限定名、参数顺序一致、DTO 必须有对应构造器。类投影不支持嵌套、延迟加载，但序列化开销最小，适合跨层传输。
 
 ### 动态投影：泛型方法按需返回
 
@@ -223,7 +219,7 @@ repo.findByStatus(1, UserDTO.class);
 
 运行时根据 `type` 判断是接口投影还是类投影，同一查询方法复用多种视图。
 
-**投影性能对比**：
+三种投影在 SQL 列数和生命周期上的差别：
 | 方式 | SQL 列数 | 实体生命周期 | 适用场景 |
 |------|----------|--------------|----------|
 | 实体 | 全列 | 完整 | 写操作、关联导航 |
@@ -257,7 +253,7 @@ class CurrentAuditor implements AuditorAware<String> {
 
 字段类型支持 `Date/Instant/LocalDateTime/long`。审计发生在 `EntityListener` 回调 `prePersist/preUpdate`，若手动 `em.merge()` 会触发两次 `preUpdate`，需注意幂等。多数据源场景每源需各自 `@EnableJpaAuditing(basePackages = "...")` 并注册各自的 `AuditorAware`。
 
-**审计表分离**：若不想污染业务表，可用 `@MappedSuperclass` 抽离审计字段，或用 `Envers` 做独立审计表（`@Audited`），Envers 通过 `RevisionListener` 记录每次变更的完整快照，支持时间点查询。
+不想把四个审计字段摊进每张业务表，`@MappedSuperclass` 抽个基类就够了。要留历史，不只是「最后谁改的」，得上 `Envers`：`@Audited` 标在实体上，`RevisionListener` 记下每次变更的完整快照，之后能按 revision 查某个时间点的状态。代价也真实：快照表跟着主表一起长。
 
 ```java
 @MappedSuperclass
@@ -270,7 +266,7 @@ public abstract class Auditable {
 }
 ```
 
-**Envers 示例**：
+实体上只多一个注解，读历史走 `AuditReader`：
 
 ```java
 @Entity @Audited
@@ -311,9 +307,9 @@ Optional<User> findById(Long id);
 - 临时 `attributePaths` 不支持嵌套属性路径（如 `orders.items`），需用 `@NamedEntityGraph`
 - `@EntityGraph` 只对返回实体的查询生效，`@Query` 返回 DTO/标量时无效
 
-**批量加载替代方案**：`hibernate.default_batch_fetch_size=50`，Hibernate 会把 `N` 条关联查询合并为 `IN (?,?,...)` 批量加载，避免 N+1 且不改 SQL 结构。
+不想动查询的写法，还有一条更省事的路：`hibernate.default_batch_fetch_size=50`。Hibernate 会把一批待初始化的代理攒在一起，`N` 条关联查询合并成 `IN (?,?,...)` 一次取回，N+1 没了，查询方法一行不用改。这个值不是越大越好，设到几百会撞上数据库对 `IN` 列表长度的限制，单次结果集也会变大。
 
-**子图（Subgraph）示例**：
+两层关联要一起抓，`attributePaths` 表达不了，得写子图：
 
 ```java
 @NamedEntityGraph(name = "User.withOrdersAndItems", attributeNodes = {
@@ -345,9 +341,9 @@ List<User> findAfter(@Param("lastId") Long lastId, @Param("status") Integer stat
 
 `Slice` 只查 `pageSize + 1` 条判断是否有下一页，适合无限滚动。`Page` 需总数时，确保有覆盖索引的 `count` 查询，或用估算总数（`EXPLAIN` 行数）近似。
 
-**Keyset 分页（Seek Method）**：`where id > :lastId order by id limit :size`，利用索引直接定位，无 `offset` 扫描，适合时间线、日志类单向翻页。双向翻页需维护 `firstId/lastId` 双游标。
+游标分页（seek method）走的是另一条路：`where id > :lastId order by id limit :size`，索引直接定位到起点，`offset` 那段扫描根本不存在，深页的开销不再随页码涨。适合时间线、日志这类单向翻页。要双向翻，得同时维护 `firstId` 和 `lastId` 两个游标，排序字段还必须唯一，否则边界上会重复或漏行。
 
-**Pageable 实现细节**：
+`Pageable` 的构造有新旧两套 API，返回类型的差别也容易记混：
 - `PageRequest.of(page, size, Sort.by("id").descending())`：最常用
 - `PageRequest.of(page, size, Sort.Direction.DESC, "id")`：旧 API
 - `Slice` 返回 `hasNext()`、`hasPrevious()`、无 `getTotalPages()`
@@ -374,7 +370,7 @@ public class Account {
 - 分布式场景若版本号回滚（数据库主备切换），乐观锁会误判，需业务层补偿
 - `Timestamp` 版本依赖数据库时钟精度，高并发下可能重复，推荐整数版本号
 
-**重试模式**：
+冲突之后让上层重试，比把 `OptimisticLockException` 原样抛给用户体面。Spring Retry 的写法：
 
 ```java
 @Retryable(maxAttempts = 3, backoff = @Backoff(delay = 50), include = ObjectOptimisticLockingFailureException.class)
@@ -388,7 +384,7 @@ public void transfer(Long from, Long to, BigDecimal amount) {
 }
 ```
 
-**手工版本检查**：
+不想依赖自动版本比较，`em.find` 带 `LockModeType.OPTIMISTIC` 再加一次显式比对也能做到：
 
 ```java
 @Transactional
@@ -426,11 +422,11 @@ Optional<User> findForUpdate(Long id);
 entityManager.lock(user, LockModeType.PESSIMISTIC_WRITE);
 ```
 
-悲观锁持有到事务提交，长事务易死锁，**索引覆盖、按固定顺序加锁、锁行不锁表**。`PESSIMISTIC_READ` 共享锁允许并发读、阻塞写，适合「读取后短时间内可能修改」的场景。
+悲观锁一直持有到事务提交，长事务里撞死锁的概率比想象中高。要做的准备有三件：让加锁的查询走索引（走不上索引，`FOR UPDATE` 会退化成锁住扫过的每一行）、所有事务按同一顺序加锁、只锁必要的行。`PESSIMISTIC_READ` 是共享锁，允许并发读、阻塞写，适合「读完之后短时间内可能要改」的场景。
 
-**死锁排查**：开启 `innodb_print_all_deadlocks=ON`，分析 `SHOW ENGINE INNODB STATUS`，典型死锁源于多表更新顺序不一致，统一按「父表先、子表后」或「主键升序」加锁。
+死锁真发生了，先开 `innodb_print_all_deadlocks=ON` 把每次死锁写进错误日志，再拿 `SHOW ENGINE INNODB STATUS` 看最近一次的等待图。典型成因是多表更新顺序不一致，统一成「父表先、子表后」或「主键升序」能消掉一大半。
 
-**锁超时配置**：
+锁等待的默认值各库不一样，跨库部署时容易误判：
 - MySQL：`innodb_lock_wait_timeout`（默认 50s）
 - PostgreSQL：`lock_timeout`（默认 0 无限等待）
 - SQL Server：`SET LOCK_TIMEOUT ms`
@@ -469,7 +465,7 @@ interface UserRepository extends JpaRepository<User, Long>, UserRepositoryCustom
 
 命名约定：`XxxRepository` + `Impl` 后缀，或 `@EnableJpaRepositories(repositoryImplementationPostfix = "CustomImpl")` 自定义后缀。片段实现类不被单独扫描为 Bean，工厂按约定装配进主 Repository 代理。
 
-**进阶：片段多实现按 Profile 切换**：
+同一片段接口写多个实现、用 `@Profile` 分开，多库部署时不用改代码：
 
 ```java
 @Profile("oracle")
@@ -479,7 +475,7 @@ class UserRepositoryOracleImpl implements UserRepositoryCustom { ... }
 class UserRepositoryPostgresImpl implements UserRepositoryCustom { ... }
 ```
 
-**片段注入 EntityManager 的几种方式**：
+片段实现里拿 `EntityManager` 有三种写法，行为不一样，别混着用：
 1. `@PersistenceContext EntityManager em`：容器管理，事务绑定
 2. `@Autowired EntityManagerFactory emf`：手工 `emf.createEntityManager()`
 3. 构造器注入 `EntityManager`：Spring Data 自动注入当前上下文的 EM
@@ -509,16 +505,16 @@ class UserDataSourceConfig { ... }
 
 每源独立 `LocalContainerEntityManagerFactoryBean`、`PlatformTransactionManager`、`JpaTransactionManager`。Repository 按包路径绑定到对应 `EntityManagerFactory`。
 
-**共享公共实体**：若 `User` 实体在两个源都需用，不能共用 `@Entity` 类（缓存、版本、延迟加载全乱）。解法：复制实体类 `UserMysql`/`UserPg` 分别映射，共享接口或 DTO。
+两个源都要用 `User` 时，第一反应是把同一个 `@Entity` 类配给两个 EMF。这条路走不通：一级缓存、版本号、延迟加载代理都挂在 `EntityManagerFactory` 上，一个类被两个 EMF 管着，缓存和版本会互相污染。能落地的做法是拆成 `UserMysql`/`UserPg` 两份实体，各自映射，共享接口或 DTO。
 
 ### 跨事务实体：同一实体类映射到不同库的表
 
-同一 `@Entity` 类不能同时由两个 `EntityManager` 管理。解法：
+跨库场景最后都得绕开同一份 `@Entity` 类被两个 `EntityManager` 管着这件事，常见三种解法：
 1. **复制实体类**：`OrderMysql`/`OrderPg` 分别映射，共享接口或 DTO
 2. **同步复制**：写主库后发事件/消息同步从库，读从库用只读 Repository
 3. **ShardingSphere/分库分表中间件**：对应用屏蔽多数据源，JPA 只见单一逻辑库
 
-若必须跨库事务，用 `ChainedTransactionManager` 或 Seata AT 模式，但 JPA 一级缓存不共享，**同一实体在两个事务里是两个对象**，版本号、脏检查互不干扰，需业务层保证最终一致。
+若必须跨库事务，用 `ChainedTransactionManager` 或 Seata AT 模式，但 JPA 一级缓存不共享，同一实体在两个事务里是两个对象，版本号、脏检查互不干扰，最终一致得业务层自己保证。
 
 ---
 
@@ -548,7 +544,7 @@ logging:
 
 或代码里开启 `hibernate.generate_statistics=true`，`sessionFactory.getStatistics().getQueryExecutionCount()` 统计执行次数。生产排查建议用 `p6spy` 或 `datasource-proxy` 拦截 JDBC，记录完整 SQL 与耗时，不依赖日志级别。
 
-**p6spy 配置示例**：
+p6spy 的依赖只有一项，真正要改的是 `spy.properties` 里那行格式串：
 
 ```xml
 <dependency>

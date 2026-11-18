@@ -4,7 +4,7 @@
 
 `@TraceLog` 加了，日志没打；`@Transactional` 加了，异常之后数据还在。两个现象看着无关，排查到最后经常落到同一句话上：这次调用没有经过代理。
 
-代理是 Spring 里最容易被当成"魔法"的一层，但它其实很朴素——容器里注册的那个 Bean 不是你的对象，而是一个包着你的对象的壳。切面、事务、缓存、异步、权限，全都挂在这个壳上。壳没被经过，注解就只是注解。
+代理是 Spring 里最容易被当成"魔法"的一层，实际上它很朴素。容器里注册的那个 Bean 不是你的对象，而是一个包着你的对象的壳，切面、事务、缓存、异步、权限全挂在这个壳上；壳没被经过，注解就只是注解。
 
 ## 一、容器里的 Bean 可能不是你写的那个对象
 
@@ -19,7 +19,7 @@ bean.getClass().getName();                 // ...$$SpringCGLIB$$0
 
 - `bean.getClass() == ContentAppService.class` 是 `false`，日志里打印类名会多一截后缀；
 - JDK 代理下 `bean instanceof ContentAppService` 是 `false`（它只实现了接口），`@Autowired` 按实现类注入会在启动期失败；
-- 断点打在方法体里，看到的 `this` 是原始对象，不是代理——这一点在第五节会变得很重要。
+- 断点打在方法体里，看到的 `this` 是原始对象而不是代理，这条在第五节会变得很重要。
 
 ## 二、两种代理，选择标准只有一条
 
@@ -32,11 +32,11 @@ bean.getClass().getName();                 // ...$$SpringCGLIB$$0
 
 Spring Framework 6 把 CGLIB 与 Objenesis 重新打包进 `spring-core`，6.1 起代理类改用 `MethodHandles.Lookup#defineClass` 定义，不再依赖 `--add-opens java.base/java.lang=ALL-UNNAMED` 这类启动参数。以前为了"让 CGLIB 在 JDK 17 上能跑"加的一堆 JVM 参数，现在可以删掉了。
 
-两种代理的差异不在性能，在**类型**：JDK 代理只能"是接口"，CGLIB 代理"是子类"。所以 CGLIB 能代理没有接口的类，代价是不能代理 `final` 类、不能覆写 `final` 方法，也拦不到 `private` 和 `static` 方法。
+两种代理的差异不在性能，在类型。JDK 代理只能"是接口"，CGLIB 代理"是子类"。所以 CGLIB 能代理没有接口的类，代价是不能代理 `final` 类、不能覆写 `final` 方法，也拦不到 `private` 和 `static` 方法。
 
 ## 三、proxyTargetClass 与 Boot 的默认值
 
-Spring Framework 原生 `@EnableAspectJAutoProxy` 的 `proxyTargetClass` 默认是 `false`：有接口就用 JDK 代理。Spring Boot 从 2.0 起把 `spring.aop.proxy-target-class` 的默认值改成 `true`，`AopAutoConfiguration` 里那个 `CglibAutoProxyConfiguration` 分支就是干这个的。所以在 Boot 3 项目里，**默认全是 CGLIB**，哪怕你的 Bean 实现了接口。
+Spring Framework 原生 `@EnableAspectJAutoProxy` 的 `proxyTargetClass` 默认是 `false`：有接口就用 JDK 代理。Spring Boot 从 2.0 起把 `spring.aop.proxy-target-class` 的默认值改成 `true`，`AopAutoConfiguration` 里那个 `CglibAutoProxyConfiguration` 分支就是干这个的。所以在 Boot 3 项目里，默认全是 CGLIB，哪怕你的 Bean 实现了接口。
 
 三个开关各管各的，别当成一个：
 
@@ -46,7 +46,7 @@ Spring Framework 原生 `@EnableAspectJAutoProxy` 的 `proxyTargetClass` 默认�
 
 改其中一个，另外两个不会跟着变。自己写 `@Configuration`、或者接多数据源的项目，这里最容易出偏差。
 
-反过来说，把 `proxy-target-class` 设成 `false` 的破坏力比想象大：所有"注入实现类"的地方都会在启动期抛 `BeanNotOfRequiredTypeException`，因为 JDK 代理不是那个类的实例。好在这种错足够响，不是运行期偶发。
+反过来说，把 `proxy-target-class` 设成 `false` 的破坏力比想象大：所有"注入实现类"的地方都会在启动期抛 `BeanNotOfRequiredTypeException`，因为 JDK 代理不是那个类的实例。这种错足够响，不会拖到运行期才偶发。
 
 ## 四、代理生成在哪个时刻
 
@@ -65,15 +65,15 @@ doCreateBean
                   → createProxy                    // JDK 还是 CGLIB，在这里定
 ```
 
-三个直接推论：
+先看 `@PostConstruct`。那时代理还没生成，`this` 就是原始对象，所以在里面自调用一定不走代理。
 
-1. **`@PostConstruct` 里的自调用一定不走代理**。那时代理还没生成，`this` 就是原始对象。
-2. **属性填充早于代理生成**，但别人注入你的时候你已经创建完了，所以注入到字段里的是代理——循环依赖除外。循环依赖时 Spring 用 `getEarlyBeanReference` 提前把代理暴露出去，否则 A 拿到原始对象、B 拿到代理，同一个 Bean 两个身份。这也是三级缓存里 `singletonFactories` 存 `ObjectFactory` 而不是直接存对象的原因之一。
-3. **多个 Advisor 合并进同一个代理**，不是套多层。`@Transactional` + `@TraceLog` 落在同一个方法上，只有一个代理，两条通知按 `@Order` 排。真正会套两层的是另一类情况：注入点上的 `@Lazy` 生成一个代理，它的 target 又是事务代理，一次调用要穿两层壳。
+再看注入顺序。属性填充早于代理生成，但别人注入你的时候你已经创建完了，注入到字段里的自然是代理。循环依赖是例外：Spring 用 `getEarlyBeanReference` 提前把代理暴露出去，否则会出现 A 拿到原始对象、B 拿到代理，同一个 Bean 两个身份。这也是三级缓存里 `singletonFactories` 存 `ObjectFactory` 而不是直接存对象的原因之一。
+
+还有多个 Advisor 同时命中的情况。它们合并进同一个代理，不是套多层。`@Transactional` 和 `@TraceLog` 落在同一个方法上，只有一个代理，两条通知按 `@Order` 排。真正会套两层的是另一种情况：注入点上的 `@Lazy` 生成一个代理，它的 target 又是事务代理，一次调用要穿两层壳。
 
 ## 五、自调用：方法体里的 `this` 是 target
 
-代理对象持有一个 target 引用。`proxy.method()` 进 `intercept`，`intercept` 再 `invoke(target, args)`。方法体里再调 `this.other()`，`this` 是 target，字节码直接跳过去，`intercept` 一次都没进。Advisor 链没走，注解等于没写。
+代理对象持有一个 target 引用。`proxy.method()` 进 `intercept`，`intercept` 再 `invoke(target, args)`。方法体里再调 `this.other()`，`this` 是 target，字节码直接跳过去，`intercept` 一次都没进，Advisor 链等于没走。
 
 三种绕法，按推荐顺序：
 
@@ -90,14 +90,14 @@ doCreateBean
 - `@Transactional` 在**当前线程**从连接池取连接，绑到 `TransactionSynchronizationManager` 的 ThreadLocal，方法返回后提交；
 - `@Async` 把调用打包成任务丢给 `TaskExecutor`，在**另一个线程**执行。
 
-同一个方法上挂两个注解，结果取决于 Advisor 的顺序，两种都不会得到"同一个事务"：
+同一个方法上挂两个注解，结果取决于 Advisor 的顺序，两种情况都得不到"同一个事务"：
 
 - `@Async` 在外：任务在线程池里执行剩下的链，事务在异步线程里才开，调用方的连接、ThreadLocal、`TransactionSynchronization` 一概不传；
 - `@Transactional` 在外：事务在调用线程开，异步任务在另一个线程拿不到这条连接，写操作跑在自动提交模式下。
 
-具体后果：调用方回滚，异步任务照跑；异步线程里 `TransactionSynchronizationManager.isSynchronizationActive()` 是 `false`，`afterCommit` 这类逻辑如果在异步线程注册，会走"没有事务就直接执行"的分支（本仓 `SpringTransactionInfraPort.afterCommit` 就有这个分支）；`@Async` 方法返回 `void` 时异常进 `AsyncUncaughtExceptionHandler`，既回不到调用方，也触发不了任何回滚——异常根本没离开那个线程。
+具体后果：调用方回滚，异步任务照跑；异步线程里 `TransactionSynchronizationManager.isSynchronizationActive()` 是 `false`，`afterCommit` 这类逻辑如果在异步线程注册，会走"没有事务就直接执行"的分支（本仓 `SpringTransactionInfraPort.afterCommit` 就有这个分支）；`@Async` 方法返回 `void` 时异常进 `AsyncUncaughtExceptionHandler`，既回不到调用方，也触发不了任何回滚，异常根本没离开那个线程。
 
-本仓目前没有用 `@Async`（`grep -rn "@Async" backend --include=*.java` 为空），异步都走消息和调度域。但边界规则一样：**跨线程就没有事务**。要一致，靠的是消息表、补偿和幂等键，不是注解。
+本仓目前没有用 `@Async`（`grep -rn "@Async" backend --include=*.java` 为空），异步都走消息和调度域。但边界规则一样：跨线程就没有事务。要一致，靠的是消息表、补偿和幂等键，不是注解。
 
 ## 七、一个真实切面：@TraceLog
 
@@ -126,7 +126,7 @@ public class LogAspect {
 
 几个值得注意的点：
 
-- `@annotation(traceLog)` 是运行期切点，靠反射读注解，所以 `TraceLog` 必须是 `RetentionPolicy.RUNTIME`（`backend/commons/logging/src/main/java/com/drizzlepal/commons/logging/annotation/TraceLog.java` 里正是这样声明的）。改成 `CLASS` 保留，切点会静默失效——不报错，只是不生效。
+- `@annotation(traceLog)` 是运行期切点，靠反射读注解，所以 `TraceLog` 必须是 `RetentionPolicy.RUNTIME`（`backend/commons/logging/src/main/java/com/drizzlepal/commons/logging/annotation/TraceLog.java` 里正是这样声明的）。改成 `CLASS` 保留，切点会静默失效，不报错，只是不生效。
 - 切面只对 Spring Bean 生效。Controller 里 `this.xxx()` 调自己，一样白写。
 - `recordResult()` 默认 `false`，因为返回值可能很大、也可能带敏感字段；序列化包在 `try/catch` 里，失败不影响业务。
 - 切面自己不打业务日志，避免被自己的 Appender 再采集一次，形成递归。

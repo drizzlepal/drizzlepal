@@ -2,7 +2,7 @@
 
 > 标签：Spring、AOP、事务、动态代理、切点表达式
 
-`@Transactional` 加在方法上，跑起来却不回滚；同一个类里互调，事务边界全失效；嵌套调用外层回滚、内层却提交了——这些坑的根因都在 AOP 代理怎么生成、切点怎么匹配、事务管理器怎么把连接绑到线程。这篇把这三条线索拎清楚，不讲“面试怎么答”，讲源码里到底是谁在什么时机做了什么。
+`@Transactional` 加在方法上，跑起来却不回滚；同一个类里互调，事务边界全失效；嵌套调用外层回滚、内层却提交了。这三个现象看着无关，根因却落在同一处：AOP 代理怎么生成、切点怎么匹配、事务管理器怎么把连接绑到线程。下面按这三条线索拆，重点是谁在什么时机做了什么。
 
 ---
 
@@ -32,7 +32,7 @@ public class DefaultAopProxyFactory implements AopProxyFactory, Serializable {
 2. `proxyTargetClass=true`（Boot 3.x 默认开启，`spring.aop.proxy-target-class=true`）
 3. 目标类**没有实现任何用户接口**（`getProxiedInterfaces()` 为空）
 
-反过来说：**只有“显式配置 `proxy-target-class=false`”且“目标类实现了至少一个接口”**，才会走 JDK Proxy。这也是为什么 Boot 3.x 里 `@Service` 类不加接口也能 `@Transactional` 生效——它默认就是 CGLIB。
+反过来，只有同时满足两个条件才会走 JDK Proxy：显式配置 `proxy-target-class=false`，并且目标类至少实现了一个接口。这也解释了 Boot 3.x 里 `@Service` 类不加接口也能让 `@Transactional` 生效的原因，它默认就是 CGLIB。
 
 ### JDK 动态代理：JdkDynamicAopProxy
 
@@ -51,7 +51,7 @@ final class JdkDynamicAopProxy implements AopProxy, InvocationHandler, Serializa
 ```
 
 - 实现 `InvocationHandler`，代理对象是 `Proxy.newProxyInstance()` 生成的**接口实例**。
-- 只能代理**接口方法**；`this.method()` 走的是原始对象，绕过代理 —— 这是“同类内部调用 `@Transactional` 失效”的铁律。
+- 只能代理接口方法。`this.method()` 走的是原始对象，绕过代理，这就是同类内部调用 `@Transactional` 失效的直接原因。
 - 反射调用开销在 JDK 17+ 已极小，但依然比 CGLIB 的 FastClass 索引调用慢一丢丢。
 
 ### CGLIB 子类代理：CglibAopProxy
@@ -99,7 +99,7 @@ class CglibAopProxy implements AopProxy, Serializable {
 | `@annotation(org.springframework.transaction.annotation.Transactional)` | 带此注解的方法 | 声明式事务的标准切点 |
 | `bean(orderService)` | Bean 名为 orderService | 极少数只针对单 Bean |
 
-**解析链路**：`PointcutParser.parsePointcutExpression()` → `AspectJExpressionPointcut` → 编译成 `PointcutExpression`，运行时走 `ShadowMatch` 判定。
+解析时，`PointcutParser.parsePointcutExpression()` 先把字符串交给 `AspectJExpressionPointcut`，编译成 `PointcutExpression`，运行时再由 `ShadowMatch` 判定是否匹配。
 
 ### 执行顺序：@Order 数值小 → 先执行
 
@@ -122,7 +122,7 @@ public class MetricsAspect { … }
 // order = Integer.MAX_VALUE - 1（几乎最后执行，离目标方法最近）
 ```
 
-**实测验证**：在同一个方法上加 `@Transactional` + 自定义 `@Around`，日志打印顺序是：
+同一个方法上同时挂 `@Transactional` 和自定义 `@Around`，日志打出来的顺序是这样的：
 ```
 LoggingAspect 前 → MetricsAspect 前 → TransactionInterceptor 开事务 → 目标方法 → TransactionInterceptor 提交/回滚 → MetricsAspect 后 → LoggingAspect 后
 ```
@@ -231,7 +231,7 @@ public void nestedSavepoint() {
 | `REPEATABLE_READ` | `TRANSACTION_REPEATABLE_READ` | 幻读（MySQL 靠 Next-Key Lock 避免） |
 | `SERIALIZABLE` | `TRANSACTION_SERIALIZABLE` | 串行化，性能最差 |
 
-**注意**：隔离级别在**物理事务开始时**生效。`REQUIRED` 嵌套时，内层指定的隔离级别**被忽略**（复用外层 Connection）；只有 `REQUIRES_NEW`、`NESTED` 能真正应用新隔离级别。
+隔离级别只在物理事务开始时生效。`REQUIRED` 嵌套时，内层指定的隔离级别会被直接忽略，因为它复用的是外层那个 `Connection`；只有 `REQUIRES_NEW`、`NESTED` 能真正应用新隔离级别。
 
 ---
 
@@ -242,7 +242,7 @@ public void nestedSavepoint() {
 public List<Order> listOrders() { … }
 ```
 
-**它不等于“数据库只读事务”**。Spring 做三件事：
+`readOnly = true` 不等于把数据库切到只读事务。Spring 在这一层做三件事：
 
 1. **标记 `TransactionDefinition.isReadOnly()`** → `DataSourceTransactionManager` 在 `getTransaction()` 里：
    - `connection.setReadOnly(true)`（JDBC 标准，但**多数驱动不生效**，MySQL Connector/J 8.0+ 仅作提示）。
@@ -250,7 +250,7 @@ public List<Order> listOrders() { … }
 2. **Hibernate/JPA 层面**：`Session.setFlushMode(FlushMode.MANUAL)`，禁用脏检查与自动 flush，查询可走二级缓存。
 3. **MyBatis 无感知**：除非自己在拦截器里读 `TransactionSynchronizationManager.isCurrentTransactionReadOnly()`。
 
-**嵌套陷阱**：
+嵌套时还有几种容易漏掉的情况：
 - 外层 `readOnly=true`，内层 `REQUIRED` 无显式注解 → **继承外层只读**，内层若做写操作会在 flush 时抛异常（Hibernate）或静默失败（JDBC 只读连接）。
 - 内层显式 `@Transactional(readOnly=false)` → **覆盖外层**，新建 `TransactionAttribute` 覆盖只读标记。
 - `REQUIRES_NEW` 独立评估，不受外层只读影响。
@@ -268,7 +268,7 @@ public void transfer() throws BizException { … }
 
 `TransactionAttribute.rollbackOn(Throwable ex)` 里按继承链匹配：`ex instanceof rollbackFor` → 回滚；`ex instanceof noRollbackFor` → 不回滚（优先级高于 rollbackFor）。
 
-**实战建议**：
+落到写法上，两条建议：
 - 业务异常统一继承 `RuntimeException`（如 `BizRuntimeException`），省去 `rollbackFor`。
 - 必须用受检异常时，显式声明 `rollbackFor`，**别靠 `Throwable` 兜底**（会把 `InterruptedException` 等系统异常也回滚，导致线程中断信号丢失）。
 
@@ -299,7 +299,7 @@ public void complexFlow() {
 }
 ```
 
-**与声明式的区别**：
+和声明式相比，差别在这几处：
 - `TransactionCallbackWithoutResult` 无返回值；`TransactionCallback<T>` 有返回值。
 - `status.setRollbackOnly()` 只是打标，**不会抛异常**，代码继续执行；声明式靠抛异常触发回滚。
 - `status.isRollbackOnly()` 可查询当前标记（嵌套 REQUIRED 时外层标记也可见）。

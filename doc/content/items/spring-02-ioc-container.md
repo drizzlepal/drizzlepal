@@ -2,9 +2,9 @@
 
 > 标签：Spring、IoC 容器、循环依赖
 
-把 Spring 叫成「IoC 容器」其实有点片面 —— `BeanFactory` 才是那个只负责「拿 Bean」的最小接口，`ApplicationContext` 才是加上了事件、国际化、资源加载、BeanPostProcessor 自动注册的一揽子企业级能力。搞不清这两者边界，排查启动慢、Bean 不生效、循环依赖炸容器时就会走弯路。
+把 Spring 叫成「IoC 容器」其实有点片面。`BeanFactory` 才是那个只负责「拿 Bean」的最小接口，`ApplicationContext` 在它之上加了事件、国际化、资源加载、BeanPostProcessor 自动注册这一揽子企业级能力。搞不清这两者的边界，排查启动慢、Bean 不生效、循环依赖炸容器时就容易走弯路。
 
-这篇把容器的核心机制拆成五块：两个顶层接口的分工、BeanDefinition 从哪来、FactoryBean 怎么把「产出类型」告诉容器、三级缓存怎么破解字段/Setter 循环依赖、以及 `@Lazy` 与 `@Primary` 在自动装配时的决策链条。所有结论均在 **JDK 17 + Spring Framework 6.2.x** 上跑过。
+这篇把容器拆成五块：两个顶层接口的分工、BeanDefinition 从哪来、FactoryBean 怎么把「产出类型」告诉容器、三级缓存怎么破解字段/Setter 循环依赖、以及 `@Lazy` 与 `@Primary` 在自动装配时的决策链条。下面所有结论都在 JDK 17 + Spring Framework 6.2.x 上跑过。
 
 ---
 
@@ -26,13 +26,13 @@ ApplicationContext (接口)
             └─ AnnotationConfigApplicationContext / GenericApplicationContext / ServletWebServerApplicationContext
 ```
 
-- **`DefaultListableBeanFactory`** 是唯一的全功能 `BeanFactory` 实现，持有所有 BeanDefinition、单例缓存、类型转换服务、自动装配解析器。
-- **`AbstractApplicationContext`** 继承 `DefaultListableBeanFactory`（组合而非继承，持有 `beanFactory` 字段），在 `refresh()` 里把「企业级能力」装上：
-  1. `invokeBeanFactoryPostProcessors()` —— 处理 `@Configuration`、`@ComponentScan`、自动配置导入
-  2. `registerBeanPostProcessors()` —— 注册 `BeanPostProcessor`（**AOP 代理、@Autowired、@Async、@Transactional 全靠它**）
-  3. `onRefresh()` —— 子类扩展点，Web 场景在这里创建并启动 Tomcat
-  4. `finishBeanFactoryInitialization()` —— **实例化所有非懒加载单例**
-  5. `finishRefresh()` —— 发布 `ContextRefreshedEvent`，端口真正开放
+- `DefaultListableBeanFactory` 是唯一的全功能 `BeanFactory` 实现，持有所有 BeanDefinition、单例缓存、类型转换服务、自动装配解析器。
+- `AbstractApplicationContext` 并不继承它，而是通过组合持有 `beanFactory` 字段，在 `refresh()` 里把「企业级能力」装上：
+  1. `invokeBeanFactoryPostProcessors()`：处理 `@Configuration`、`@ComponentScan`、自动配置导入
+  2. `registerBeanPostProcessors()`：注册 `BeanPostProcessor`，AOP 代理、@Autowired、@Async、@Transactional 全靠它
+  3. `onRefresh()`：子类扩展点，Web 场景在这里创建并启动 Tomcat
+  4. `finishBeanFactoryInitialization()`：实例化所有非懒加载单例
+  5. `finishRefresh()`：发布 `ContextRefreshedEvent`，端口真正开放
 
 ### 1.2 关键差异：惰性 vs 立即刷新
 
@@ -49,7 +49,7 @@ ctx.refresh(); // 这里会触发 finishBeanFactoryInitialization()
 System.out.println(ctx.containsBean("eagerBean")); // true
 ```
 
-**在 JDK 17 上跑过**：`BeanFactory` 创建完成时 `lazyBean` 还没实例化；`ApplicationContext.refresh()` 返回时 `eagerBean` 已在单例池里。
+在 JDK 17 上跑过：`BeanFactory` 创建完成时 `lazyBean` 还没实例化；`ApplicationContext.refresh()` 返回时 `eagerBean` 已在单例池里。
 
 ### 1.3 什么时候直接用 BeanFactory
 
@@ -69,20 +69,20 @@ System.out.println(ctx.containsBean("eagerBean")); // true
 | **注解扫描** | `@Component`、`@Service`、`@Configuration` + `@Bean` | `ClassPathBeanDefinitionScanner.scan()` → `ConfigurationClassPostProcessor` | `AnnotationConfigApplicationContext` |
 | **编程式注册** | `registry.registerBeanDefinition()`、`@Bean` 方法返回、`ImportBeanDefinitionRegistrar` | 任意时机，甚至 `BeanFactoryPostProcessor` 里 | `DefaultListableBeanFactory`、`GenericApplicationContext` |
 
-**在 JDK 17 上跑过**：三种方式注册的 `BeanDefinition` 最终都汇聚到 `DefaultListableBeanFactory.beanDefinitionMap`（`ConcurrentHashMap<String, BeanDefinition>`），后续实例化、自动装配、销毁全看这张表。
+在 JDK 17 上跑过，三种方式注册的 `BeanDefinition` 最终都汇聚到 `DefaultListableBeanFactory.beanDefinitionMap`（`ConcurrentHashMap<String, BeanDefinition>`），后续实例化、自动装配、销毁全看这张表。
 
 ### 2.1 注解扫描的两阶段
 
-1. **`@ComponentScan` 阶段**：`ClassPathBeanDefinitionScanner` 扫描路径，把带 `@Component`、`@Service` 等注解的类生成 `ScannedGenericBeanDefinition`（`source=scanned`）
-2. **`@Configuration` 类处理阶段**：`ConfigurationClassPostProcessor` 解析 `@Configuration` 类里的 `@Bean` 方法，生成 `ConfigurationClassBeanDefinition`（`source=configuration`）
+1. `@ComponentScan` 阶段：`ClassPathBeanDefinitionScanner` 扫描路径，把带 `@Component`、`@Service` 等注解的类生成 `ScannedGenericBeanDefinition`（`source=scanned`）
+2. `@Configuration` 类处理阶段：`ConfigurationClassPostProcessor` 解析 `@Configuration` 类里的 `@Bean` 方法，生成 `ConfigurationClassBeanDefinition`（`source=configuration`）
 
-**坑**：`@ComponentScan` 扫到的类如果也是 `@Configuration`，会被处理两次 —— 一次当组件扫描，一次当配置类。Spring 6.x 里 `ConfigurationClassPostProcessor` 会去重，但 `BeanDefinition` 的 `source` 字段能看出谁先谁后。
+这里有个坑：`@ComponentScan` 扫到的类如果也是 `@Configuration`，会被处理两次，一次当组件扫描，一次当配置类。Spring 6.x 里 `ConfigurationClassPostProcessor` 会去重，但 `BeanDefinition` 的 `source` 字段能看出谁先谁后。
 
 ---
 
 ## 三、FactoryBean 与 getObjectType：把「产出类型」告诉容器
 
-`FactoryBean<T>` 是个**特殊 Bean**：容器看到它实现了 `FactoryBean`，就不把它当普通 Bean 返回，而是调 `getObject()` 把产出物给你。但容器还得知道「它产出什么类型」，才能做类型匹配、自动装配、AOP 代理判断 —— 这就是 `getObjectType()` 的职责。
+`FactoryBean<T>` 是个特殊 Bean：容器看到它实现了 `FactoryBean`，就不把它当普通 Bean 返回，而是调 `getObject()` 把产出物给你。但容器还得知道它产出什么类型，才能做类型匹配、自动装配、AOP 代理判断，这就是 `getObjectType()` 的职责。
 
 ```java
 public class MyFactoryBean implements FactoryBean<Connection>, InitializingBean {
@@ -135,17 +135,17 @@ MyFactoryBean factoryBean = (MyFactoryBean) ctx.getBean("&myFactoryBean");
 
 ### 3.2 getObjectType() 的三个作用
 
-1. **类型匹配**：`ctx.getBean(Connection.class)` 能找到它
-2. **自动装配推断**：`@Autowired Connection conn` 能注入
-3. **AOP 代理判断**：`SmartInstantiationAwareBeanPostProcessor.predictBeanType()` 会读它决定是否创建代理
+1. 类型匹配：`ctx.getBean(Connection.class)` 能找到它
+2. 自动装配推断：`@Autowired Connection conn` 能注入
+3. AOP 代理判断：`SmartInstantiationAwareBeanPostProcessor.predictBeanType()` 会读它决定是否创建代理
 
-**在 JDK 17 上跑过**：`getObjectType()` 返回 `Connection.class`，`ctx.getBean(Connection.class)` 直接拿到产出的 `Connection` 实例；`ctx.getBean("&myFactoryBean")` 拿到 `MyFactoryBean` 本身。
+在 JDK 17 上跑过：`getObjectType()` 返回 `Connection.class`，`ctx.getBean(Connection.class)` 直接拿到产出的 `Connection` 实例；`ctx.getBean("&myFactoryBean")` 拿到 `MyFactoryBean` 本身。
 
 ---
 
 ## 四、循环依赖三级缓存：字段/Setter 注入的破解之道
 
-Spring 只解决**单例 + 字段/Setter 注入**的循环依赖。构造器循环依赖**无解**，直接抛 `BeanCurrentlyInCreationException`。
+Spring 只解决单例 + 字段/Setter 注入的循环依赖。构造器循环依赖无解，直接抛 `BeanCurrentlyInCreationException`。
 
 ### 4.1 三级缓存结构（`DefaultSingletonBeanRegistry`）
 
@@ -162,25 +162,25 @@ Spring 只解决**单例 + 字段/Setter 注入**的循环依赖。构造器循�
 @Service class B { @Autowired A a; }
 ```
 
-1. **实例化 A** → `createBeanInstance()` 完成，放入三级缓存：`singletonFactories.put("a", () -> getEarlyBeanReference("a", mbd, bean))`
-2. **属性填充 A** → 需要注入 B → `getBean("b")`
-3. **实例化 B** → 同理放入三级缓存
-4. **属性填充 B** → 需要注入 A → `getBean("a")`
-5. **从三级缓存获取 A 的早期引用** → `singletonFactories.get("a").getObject()` → 返回 A（或 A 的代理）
-5. **B 填充完成** → 放入一级缓存 `singletonObjects`，从二/三级移除
-5. **回到 A 的属性填充** → 拿到完整的 B → A 填充完成 → 放入一级缓存
+1. 实例化 A：`createBeanInstance()` 完成，放入三级缓存 `singletonFactories.put("a", () -> getEarlyBeanReference("a", mbd, bean))`
+2. 属性填充 A：需要注入 B，走 `getBean("b")`
+3. 实例化 B：同理放入三级缓存
+4. 属性填充 B：需要注入 A，走 `getBean("a")`
+5. 从三级缓存取 A 的早期引用：`singletonFactories.get("a").getObject()`，返回 A（或 A 的代理）
+6. B 填充完成，放入一级缓存 `singletonObjects`，从二/三级移除
+7. 回到 A 的属性填充，拿到完整的 B，A 填充完成，放入一级缓存
 
 ### 4.3 为什么要三级？二级不够吗？
 
-**二级缓存 `earlySingletonObjects` 只存原始实例**。如果 A 被 AOP 代理（如 `@Transactional`），B 注入的应该是**代理对象**，不是原始实例。
+二级缓存 `earlySingletonObjects` 只存原始实例。如果 A 被 AOP 代理（如 `@Transactional`），B 注入的应该是代理对象，不是原始实例。
 
-三级缓存 `singletonFactories` 存的是 `ObjectFactory`，`getEarlyBeanReference()` 里会走 `SmartInstantiationAwareBeanPostProcessor.getEarlyBeanReference()` —— **这就是 AOP 代理（`AutoProxyCreator`）生成代理的时机**。
+三级缓存 `singletonFactories` 存的是 `ObjectFactory`，`getEarlyBeanReference()` 里会走 `SmartInstantiationAwareBeanPostProcessor.getEarlyBeanReference()`，AOP 代理（`AutoProxyCreator`）就是在这个时机生成的。
 
-**在 JDK 17 上跑过**：字段互注的 `ServiceA`/`ServiceB` 启动成功，双方持有同一实例；构造器互注的 `ConstructorA`/`ConstructorB` 抛 `UnsatisfiedDependencyException: Requested bean is currently in creation`。
+在 JDK 17 上跑过：字段互注的 `ServiceA`/`ServiceB` 启动成功，双方持有同一实例；构造器互注的 `ConstructorA`/`ConstructorB` 抛 `UnsatisfiedDependencyException: Requested bean is currently in creation`。
 
 ### 4.4 Boot 2.6+ 默认关闭
 
-`spring.main.allow-circular-references=false`。出现循环依赖通常说明**职责划分有问题**，优先重构（拆服务、引入中间层、改用 Setter/字段注入），别急着打开开关。
+`spring.main.allow-circular-references=false`。出现循环依赖通常说明职责划分有问题，优先重构（拆服务、引入中间层、改用 Setter/字段注入），别急着打开开关。
 
 ---
 
@@ -195,7 +195,7 @@ Spring 只解决**单例 + 字段/Setter 注入**的循环依赖。构造器循�
 4. 抛出 NoUniqueBeanDefinitionException
 ```
 
-`@Lazy` 不参与类型匹配决策，它只控制**何时初始化**：加 `@Lazy` 的注入点会注入一个**代理对象**，首次调用方法时才真正初始化目标 Bean。
+`@Lazy` 不参与类型匹配决策，它只控制何时初始化：加 `@Lazy` 的注入点会注入一个代理对象，首次调用方法时才真正初始化目标 Bean。
 
 ```java
 @Configuration
@@ -212,14 +212,15 @@ class Config {
     public ConsumerWithLazy(@Lazy DataSource ds) {...} }
 ```
 
-**在 JDK 17 上跑过**：
+在 JDK 17 上跑过：
+
 - 无注解 → 注入 `PrimaryDataSource`（`@Primary` 胜出）
 - `@Qualifier("secondaryDataSource")` → 注入 `SecondaryDataSource`（`@Qualifier` > `@Primary`）
-- `@Lazy DataSource` → 注入 **JDK 动态代理**（`$Proxy35`），首次调用才初始化 `LazyDataSource`（若无 `@Primary` 则按类型匹配走 `@Primary` 的 Bean）
+- `@Lazy DataSource` → 注入 JDK 动态代理（`$Proxy35`），首次调用才初始化 `LazyDataSource`（若无 `@Primary` 则按类型匹配走 `@Primary` 的 Bean）
 
 ### 5.1 决策链源码路径
 
-`DefaultListableBeanFactory.doResolveDependency()` → `resolveMultipleBeans()` → `determineAutowireCandidate()`：
+决策发生在 `DefaultListableBeanFactory.doResolveDependency()` → `resolveMultipleBeans()` → `determineAutowireCandidate()`：
 
 ```java
 // 简化版逻辑

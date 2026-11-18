@@ -4,7 +4,7 @@
 
 打开 `backend/settings/import-control.xml`，80 行里只有一条 `<disallow>`，其余全是 `<allow>`。这个比例就是 commons 的设计：默认放行框架，只在少数几处收紧，然后把收紧的那几处变成编译错误。
 
-公共组件最容易被问「它提供了什么」。读这个文件会发现，更值得问的是「它禁止了什么」——提供的能力可以被绕开，禁止的东西绕不开。
+公共组件最容易被问「它提供了什么」。读这个文件会发现，更值得问的是「它禁止了什么」：提供的能力可以被绕开，禁止的东西绕不开。
 
 ## 一、清单：十四个模块
 
@@ -27,7 +27,7 @@
 | ai | 模型调用抽象：`ChatRequest` / `ChatMessage` / `ToolCallRequest` |
 | agent | `Agent` / `Session` / `FileSessionStore` |
 
-十四个模块里，真正带「禁止」性质的只有 utils、test、logging 三个，其余是能力供给。这个比例是有意的：能力可以多，收口必须少，否则规则会先于代码腐烂。
+十四个模块里，真正带「禁止」性质的只有 utils、test、logging 三个，其余是能力供给。这个比例是有意的：能力可以多，收口必须少，否则规则会先于代码腐烂。八十行读下来不费劲，靠的也是这个比例。
 
 ## 二、import-control 的写法：白名单加逐个开洞
 
@@ -46,7 +46,7 @@
 </import-control>
 ```
 
-然后是十个 `subpackage` 开洞。这些洞不是设计出来的，是长出来的——每一条都对应一次「确实需要」：
+然后是十个 `subpackage` 开洞。这些洞不是设计出来的，是长出来的，每一条都对应一次「确实需要」：
 
 | 开洞位置 | 放行什么 | 为什么 |
 | --- | --- | --- |
@@ -69,15 +69,15 @@
 
 模块化开发时，任何一处框架泄漏都只是「这个域多引了个包」，看不出问题。等到多域整合进一个单体，它才开始收利息：
 
-- **同名类**。两个域各自引不同版本的 hutool，类加载器只会认其中一个。这就是 shade 存在的理由：`commons/utils/pom.xml` 把 hutool 全量重定位到 `com.drizzlepal.shaded.hutool`，从类名上就切断了和外部 hutool 的竞争。
-- **`ThreadLocal` 残留**。`TraceIdFilter` 在 `finally` 里清 `TraceId` 和 `TokenContext`——线程是容器复用的，不清就会把上一个请求的身份带给下一个。这不是理论风险，是过滤器必须写成 `try/finally` 的唯一原因。
-- **全局 Bean 覆盖**。源稿记过一次 SpringDoc 相关的覆盖事故，我在仓库里能验证的只有：`org.springdoc` 在顶层 allow 里，全仓可用，没有额外的收口。也就是说这类冲突目前只能靠「别乱加 `@Bean`」的自觉，import-control 管不到。
+- 同名类。两个域各自引不同版本的 hutool，类加载器只会认其中一个。这就是 shade 存在的理由：`commons/utils/pom.xml` 把 hutool 全量重定位到 `com.drizzlepal.shaded.hutool`，从类名上就切断了和外部 hutool 的竞争。
+- `ThreadLocal` 残留。`TraceIdFilter` 在 `finally` 里清 `TraceId` 和 `TokenContext`。线程是容器复用的，不清就会把上一个请求的身份带给下一个。这不是理论风险，是过滤器必须写成 `try/finally` 的唯一原因。
+- 全局 Bean 覆盖。源稿记过一次 SpringDoc 相关的覆盖事故，我在仓库里能验证的只有：`org.springdoc` 在顶层 allow 里，全仓可用，没有额外的收口。也就是说这类冲突目前只能靠「别乱加 `@Bean`」的自觉，import-control 管不到。
 
 第三条是这套机制的真实边界：它管 import，不管 Bean。把 import-control 当成万能防线，是另一种形式的「框架会替我兜住」。
 
 ## 四、构建链：自下而上，顺序有硬约束
 
-多模块构建的顺序不是风格问题。本地仓库找不到兄弟包时，构建会以「依赖解析失败」的形式失败，而不是以「你顺序写错了」的形式失败——所以顺序得记住：
+多模块构建的顺序不是风格问题。本地仓库找不到兄弟包时，构建会以「依赖解析失败」的形式失败，而不是以「你顺序写错了」的形式失败，所以顺序得记住：
 
 ```
 utils
@@ -100,9 +100,9 @@ utils
 
 写这篇时对着目录核了一遍，有两处得说明白。
 
-**`commons/jdbc` 是空的。** 源稿说它负责「数据库连接装配：env / 域级变量、schema 显式选择」，但目录里只有一个 `Main.java`，内容是打印一行 `DateUtils` 的转换结果。真正的 schema 选择落在两处：`backend/.env` 里 16 条带 `currentSchema=` 的 JDBC URL，以及 `domains/message/infrastructure` 的 `application.yml`。同一个 `.env` 里还有一条不带 schema 的 `POSTGRES_DEFAULT_JDBC_URL`——它是兜底，也是后门，规范上禁止域使用它。这条规则目前靠约定，没有工具拦。
+`commons/jdbc` 其实是空的。源稿说它负责「数据库连接装配：env / 域级变量、schema 显式选择」，但目录里只有一个 `Main.java`，内容是打印一行 `DateUtils` 的转换结果。真正的 schema 选择落在两处：`backend/.env` 里 16 条带 `currentSchema=` 的 JDBC URL，以及 `domains/message/infrastructure` 的 `application.yml`。同一个 `.env` 里还有一条不带 schema 的 `POSTGRES_DEFAULT_JDBC_URL`——它是兜底，也是后门，规范上禁止域使用它。这条规则目前靠约定，没有工具拦。
 
-**模块数从十变成十四。** `geoip`、`archunit`、`springtest`、`ai`、`agent` 都是后来加的。清单类文档最容易在这里失真：表格不更新，读者就会以为体系没长过。
+模块数也对不上：`geoip`、`archunit`、`springtest`、`ai`、`agent` 都是后来加的，现在是十四个。清单类文档最容易在这里失真：表格不更新，读者就会以为体系没长过。
 
 ## 六、这笔摩擦是刻意的
 
@@ -110,4 +110,4 @@ utils
 
 换来的是：日志总走同一扇门、令牌总同一来源、hutool 不会三胞胎并存。这些收益平时看不见，只在整合、升级、排障的那几个小时里兑现。
 
-绕远路的下一个动作是找正确的模块，而不是往 pom 里抄一段依赖。编译器会替你记住这件事，前提是没人把 `<disallow>` 注释掉。
+业务域想引一个包而被拦住时，下一步该去找正确的模块，而不是往 pom 里抄一段依赖。这套约束只在 `<disallow>` 还在的时候有效，注释掉它，这层拦截就没了。

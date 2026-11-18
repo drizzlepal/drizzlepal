@@ -2,7 +2,7 @@
 
 > 标签：JdbcTemplate、NamedParameterJdbcTemplate、事务管理、@Transactional、PlatformTransactionManager、JPA、Hibernate、Spring Data JPA、QueryDSL、AbstractRoutingDataSource
 
-数据访问层是业务代码最容易“写成污水池”的地方：SQL 散落在 Service 里、事务边界靠直觉划、多数据源靠 ThreadLocal 硬切。Spring 给了一套完整的抽象——**JdbcTemplate 解决“怎么执行 SQL”，事务抽象解决“哪里开哪里提交”，Spring Data JPA 解决“少写 CRUD”，AbstractRoutingDataSource 解决“运行时切数据源”**。
+数据访问层是业务代码最容易写成污水池的地方：SQL 散落在 Service 里、事务边界靠直觉划、多数据源靠 ThreadLocal 硬切。Spring 在这四件事上各给了一层抽象，`JdbcTemplate` 管怎么执行 SQL，事务抽象管哪里开、哪里提交，Spring Data JPA 管少写 CRUD，`AbstractRoutingDataSource` 管运行时切数据源。
 
 这篇把每层的核心类、扩展点、常见坑过一遍。不列 API 表，讲机制：`JdbcTemplate` 怎么拿连接、怎么防漏、`PlatformTransactionManager` 怎么和连接绑定、`@Transactional` 传播/隔离/只读/回滚在 AOP 里怎么拦截、`SimpleJpaRepository` 怎么生成查询、`AbstractRoutingDataSource` 怎么在 `determineCurrentLookupKey` 里不踩坑。最后给两张图：一张是事务同步管理器与连接持有器的交互，一张是多数据源路由的决定链路。
 
@@ -69,7 +69,7 @@ public class OrderJdbcRepository {
 }
 ```
 
-**核心执行流程**（以 `query` 为例）：
+`query` 走一遍 `execute` 的回调，最能看清这一层到底做了什么：
 
 ```java
 public <T> List<T> query(String sql, RowMapper<T> rowMapper, Object... args) {
@@ -116,13 +116,13 @@ public <T> T execute(ConnectionCallback<T> action) {
 }
 ```
 
-**关键点**：
+上面两个方法里有五处细节，后面几节还会反复碰到：
 
-1. **`DataSourceUtils.getConnection/releaseConnection`** 是事务感知的：若当前线程已有事务绑定的连接（`TransactionSynchronizationManager.getResource(dataSource)`），直接复用，**不从池里再拿**；否则从池拿新连接，用完若无事务则归还池，有事务则绑定到事务同步管理器。
-2. **异常翻译**：`SQLException` → `DataAccessException` 体系（`DuplicateKeyException`、`DataIntegrityViolationException`、`CannotAcquireLockException` 等），保留原始 SQL 与错误码，上层不用 `catch SQLException`。
-3. **`PreparedStatementCreator` / `PreparedStatementSetter`** 分离：前者创建 `PreparedStatement`（可指定 `RETURN_GENERATED_KEYS`），后者只绑定参数。`update(PreparedStatementCreator, KeyHolder)` 支持回写自增键。
-4. **`RowMapper` / `ResultSetExtractor`**：前者逐行映射，后者整个 `ResultSet` 一次性处理（适合复杂聚合、游标流式读取）。
-5. **`fetchSize` / `maxRows` / `queryTimeout`** 可在 `JdbcTemplate` 实例上全局设置，也可单次 `query(connection -> { ps.setFetchSize(100); ... })` 覆盖。
+1. `DataSourceUtils.getConnection` / `releaseConnection` 是事务感知的。当前线程若已有事务绑定的连接（`TransactionSynchronizationManager.getResource(dataSource)`），直接复用，不从池里再拿；否则从池拿新连接，用完无事务就归还，有事务则绑定到事务同步管理器。
+2. 异常翻译把 `SQLException` 收进 `DataAccessException` 体系（`DuplicateKeyException`、`DataIntegrityViolationException`、`CannotAcquireLockException` 等），原始 SQL 与错误码都留在异常里，上层不用再 `catch SQLException`。
+3. `PreparedStatementCreator` 负责创建 `PreparedStatement`（可指定 `RETURN_GENERATED_KEYS`），`PreparedStatementSetter` 只管绑定参数；两者分开之后，`update(PreparedStatementCreator, KeyHolder)` 才能把自增键写回来。
+4. `RowMapper` 逐行映射，`ResultSetExtractor` 拿整个 `ResultSet` 一次处理，复杂聚合和游标流式读取走后者。
+5. `fetchSize`、`maxRows`、`queryTimeout` 可以在 `JdbcTemplate` 实例上全局设，也可以单次 `query(connection -> { ps.setFetchSize(100); ... })` 覆盖。
 
 ---
 
@@ -169,11 +169,11 @@ public class OrderNamedRepository {
 }
 ```
 
-**批量操作细节**：
+批处理有几个细节绕不开：
 
 - `batchUpdate` 返回 `int[]`，每条受影响行数；若驱动/JDBC 不支持真正批量，会回退逐条执行（`rewriteBatchedStatements=true` 在 MySQL URL 开启真批量）。
 - `SqlParameterSource` 实现：`MapSqlParameterSource`（Map）、`BeanPropertySqlParameterSource`（JavaBean）、`ArraySqlParameterSource`（数组）。
-- **大批量分页提交**：单次 `batchUpdate` 超过 1000 条建议分批，避免单次事务过大、锁升级、Binlog 膨胀。
+- 单次 `batchUpdate` 超过 1000 条就建议分批，否则一个大事务会带来锁升级和 Binlog 膨胀。
 
 ```java
 public void batchInsertLarge(List<Order> orders) {
@@ -215,7 +215,7 @@ public class OrderSimpleRepository {
 }
 ```
 
-**`SimpleJdbcCall` 调存储过程/函数**：
+要调存储过程或函数时，`SimpleJdbcCall` 把参数声明和结果映射一起兜住：
 
 ```java
 SimpleJdbcCall call = new SimpleJdbcCall(dataSource)
@@ -261,7 +261,7 @@ public interface TransactionStatus extends SavepointManager, Flushable {
 }
 ```
 
-**`DataSourceTransactionManager`（JDBC 单数据源）实现要点**：
+`DataSourceTransactionManager` 开事务时依次做下面四件事，顺序不能换：
 
 ```java
 @Override
@@ -289,9 +289,9 @@ protected Connection getTransactionalConnection(DataSource dataSource) throws Da
 }
 ```
 
-**事务同步管理器** 是 `ThreadLocal<Map<DataSource, Object>>`，键是 `DataSource` 实例（或其 `toString()`），值是 `ConnectionHolder` / `SessionHolder` / 自定义资源持有器。
+事务同步管理器本身就是一个 `ThreadLocal<Map<DataSource, Object>>`，键是 `DataSource` 实例（或其 `toString()`），值是 `ConnectionHolder` / `SessionHolder` / 自定义资源持有器。
 
-> **坑点**：多数据源时，**同一个 `DataSource` 实例**在同一线程只能绑定一个连接。如果两个 `DataSourceTransactionManager` 共享同一个 `DataSource` Bean，事务边界会互相干扰——必须每数据源一个 `PlatformTransactionManager` Bean，`@Transactional("orderTxManager")` 指定。
+> 多数据源时这里有个容易忽略的约束：**同一个 `DataSource` 实例**在同一线程只能绑定一个连接。两个 `DataSourceTransactionManager` 如果共享同一个 `DataSource` Bean，事务边界会互相干扰，必须每数据源一个 `PlatformTransactionManager` Bean，用 `@Transactional("orderTxManager")` 指定。
 
 ---
 
@@ -328,7 +328,7 @@ public @interface Transactional {
 | `NEVER` | 不得在事务中运行，否则抛异常 | 禁用事务的迁移脚本 |
 | `NESTED` | **JDBC Savepoint 嵌套事务**，回滚到保存点 | 单表多步操作部分回滚 |
 
-**`REQUIRES_NEW` 与 `NESTED` 区别**：
+两者的差别在连接和保存点，不在枚举名字上：
 
 - `REQUIRES_NEW`：物理新连接、新事务，**外层事务挂起**（连接从 `TransactionSynchronizationManager` 解绑），内层提交/回滚不影响外层。需数据源支持多连接。
 - `NESTED`：同一连接，`connection.setSavepoint()`，**仅 JDBC 支持**（`DataSourceTransactionManager`），JPA/Hibernate 不支持。内层回滚到 Savepoint，外层可继续。
@@ -342,19 +342,19 @@ public @interface Transactional {
 | `REPEATABLE_READ` | 不可能 | 不可能 | 可能 | MySQL InnoDB 默快照读实现（MVCC） |
 | `SERIALIZABLE` | 不可能 | 不可能 | 不可能 | 表锁/范围锁，并发最低 |
 
-> **实测**：MySQL InnoDB `REPEATABLE_READ` 下，`SELECT ... FOR UPDATE` / `LOCK IN SHARE MODE` 会加**记录锁/间隙锁/Next-Key Lock**，幻读在“当前读”下被阻止，但“快照读”仍可能见到新插入行。Spring `@Transactional(isolation = Isolation.REPEATABLE_READ)` 只设置会话隔离级别，**不自动加锁**，业务需显式 `FOR UPDATE`。
+> 实测下来，MySQL InnoDB `REPEATABLE_READ` 下 `SELECT ... FOR UPDATE` / `LOCK IN SHARE MODE` 会加**记录锁/间隙锁/Next-Key Lock**，幻读在“当前读”下被阻止，但“快照读”仍可能见到新插入行。Spring `@Transactional(isolation = Isolation.REPEATABLE_READ)` 只设置会话隔离级别，**不自动加锁**，业务需显式 `FOR UPDATE`。
 
 ### 只读优化
 
-`readOnly = true` 语义：
+`readOnly = true` 落到三层，效果各不一样：
 
-1. **JDBC**：`connection.setReadOnly(true)` → 驱动可能拒绝写操作、优化执行计划（MySQL 需 `readOnlyPropagatesToServer=true`）
-2. **Hibernate**：`FlushMode.MANUAL`，脏检查跳过，`Session` 不刷新
-3. **事务管理器**：`DataSourceTransactionManager` 会在 `prepareTransactionalConnection` 里设置只读标志，**但不强制回滚写操作**——数据库层面才拦截
+1. JDBC 层调 `connection.setReadOnly(true)`，驱动可能据此拒绝写操作、优化执行计划（MySQL 还要 `readOnlyPropagatesToServer=true`）。
+2. Hibernate 把 `FlushMode` 设成 `MANUAL`，脏检查跳过，`Session` 不刷新。
+3. `DataSourceTransactionManager` 在 `prepareTransactionalConnection` 里设置只读标志，但不强制回滚写操作，真正拦住写的是数据库。
 
 ### 回滚规则
 
-默认：**未检异常** + **`Error`** 触发回滚，**受检异常** 不回滚。
+默认只有未检异常和 `Error` 触发回滚，受检异常不回滚。
 
 ```java
 @Transactional(rollbackFor = {BusinessException.class, IOException.class},
@@ -362,7 +362,7 @@ public @interface Transactional {
 public void process(Order order) { ... }
 ```
 
-**坑点**：
+回滚规则上有两个年年有人踩的坑：
 
 - `try-catch` 吞掉异常 → 事务**不回滚**（拦截器没见到异常）。要么不 catch、要么 `TransactionAspectSupport.currentTransactionStatus().setRollbackOnly()`。
 - `@Transactional` 在**同类内部调用**失效（代理不拦截 `this.method()`），解法：拆类、注入自己、或 `AopContext.currentProxy()`（需 `exposeProxy=true`）。
@@ -409,7 +409,7 @@ public class OrderService {
 }
 ```
 
-**`TransactionTemplate.execute` 返回值**即方法返回值；抛异常自动回滚。`setRollbackOnly()` 只标记，不抛异常。
+`TransactionTemplate.execute` 的返回值就是方法返回值，抛异常自动回滚；`setRollbackOnly()` 只打标记，不抛异常。
 
 ---
 
@@ -444,17 +444,17 @@ public class JpaConfig {
 }
 ```
 
-**关键 Bean 关系**：
+这几个 Bean 的生命周期差别很大，弄混了后面全是麻烦：
 
 - `EntityManagerFactory`：线程安全，重量级，应用启动创建一次
 - `EntityManager`：**非线程安全**，对应一个持久化上下文（一级缓存），请求级/事务级
 - `JpaTransactionManager`：`getTransaction` 时从 `EntityManagerFactory` 开 `EntityManager`，绑定到 `TransactionSynchronizationManager`（键是 `EntityManagerFactory`），`commit` 时 `flush` + `commit`，`rollback` 时 `rollback`，最后 `close`
 
-**`OpenEntityManagerInView`（`spring.jpa.open-in-view=true` 默认开启）**：
+`OpenEntityManagerInView` 在 Boot 里默认就开着（`spring.jpa.open-in-view=true`），它的代价值得单独说：
 
 - 拦截器在 `preHandle` 开 `EntityManager` 绑定到线程，`postHandle`/`afterCompletion` 关闭
 - 允许视图层（Thymeleaf、JSON 序列化）懒加载关联，**但延长了持久化上下文生命周期**，易导致 N+1、连接泄漏、长事务
-- **建议关闭**：`spring.jpa.open-in-view=false`，Service 层用 `@Transactional` 把需要的关联 `fetch` 完或 `JOIN FETCH` 查好
+- 一般建议关掉（`spring.jpa.open-in-view=false`），让 Service 层在 `@Transactional` 里把需要的关联 `fetch` 完，或者用 `JOIN FETCH` 一次查好
 
 ---
 
@@ -480,7 +480,7 @@ public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecific
 }
 ```
 
-**运行时生成实现**：
+这些接口要等运行时才变成实现类，链路是：
 
 1. `JpaRepositoryFactoryBean` → `JpaRepositoryFactory` → `getTargetRepository`
 2. 解析接口方法：
@@ -490,7 +490,7 @@ public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecific
    - `Pageable`/`Sort`：翻译成 `LIMIT/OFFSET` / `ORDER BY`
 3. 返回 `SimpleJpaRepository` 实例（或自定义 `BaseRepository` 实现）
 
-**`SimpleJpaRepository` 核心方法**：
+`SimpleJpaRepository` 是这些接口方法最后的去处，核心方法长这样：
 
 ```java
 @Transactional(readOnly = true)
@@ -529,7 +529,7 @@ public class SimpleJpaRepository<T, ID> implements JpaRepositoryImplementation<T
 }
 ```
 
-**自定义 Repository 基类**（避免每个 Repository 重复写通用方法）：
+每个 Repository 重复写同一批通用方法很烦，可以连基类一起换掉：
 
 ```java
 public interface BaseRepository<T, ID> extends JpaRepository<T, ID> {
@@ -616,13 +616,13 @@ public class OrderQueryRepository {
 }
 ```
 
-**生成 QType**：`annotationProcessorPaths` 配置 `com.querydsl:querydsl-apt`（JPA），编译期自动生成 `target/generated-sources/annotations/QOrder.java` 等。
+QType 不会自己出现，得在 `annotationProcessorPaths` 里配上 `com.querydsl:querydsl-apt`（JPA），编译期生成 `target/generated-sources/annotations/QOrder.java` 之类的元模型类。
 
 ---
 
 ## 十、多数据源与 AbstractRoutingDataSource：运行时切换数据源
 
-**场景**：主库写、从库读；多租户按租户 ID 路由到不同 Schema/库；分库分表按 Sharding Key 路由。
+需要路由的场合通常有三种：主库写、从库读；多租户按租户 ID 落到不同 Schema 或库；分库分表按 Sharding Key 路由。
 
 ### 1. 主从路由：`AbstractRoutingDataSource` + `ThreadLocal`
 
@@ -644,7 +644,7 @@ public class MasterSlaveRoutingDataSource extends AbstractRoutingDataSource {
 }
 ```
 
-**配置**：
+装配的样子是这样：
 
 ```java
 @Configuration
@@ -685,7 +685,7 @@ public class DataSourceConfig {
 }
 ```
 
-**AOP 切面自动路由**：
+手工 `useSlave()` 容易漏，交给切面按 `@Transactional(readOnly=true)` 自动路由：
 
 ```java
 @Aspect
@@ -709,7 +709,7 @@ public class DataSourceRoutingAspect {
 }
 ```
 
-> **坑点**：`@Transactional` 开启事务时，**已经绑定连接**了。路由切面必须在 `@Transactional` **之前**跑（`@Order` 更高），否则 `determineCurrentLookupKey` 返回的键对已绑定的连接无效。若需事务中途切数据源，得用 `REQUIRES_NEW` 新事务 + 切面配合。
+> 这里的坑在于：`@Transactional` 开启事务时，连接**已经绑定**了。路由切面必须在它之前跑（`@Order` 更高），否则 `determineCurrentLookupKey` 返回的键对已绑定的连接无效。要在事务中途切数据源，得用 `REQUIRES_NEW` 开新事务再配合切面。
 
 ### 2. 多租户 Schema 路由：`AbstractRoutingDataSource` + `CurrentTenantIdentifierResolver`
 
@@ -751,7 +751,7 @@ public class MultiTenantConfig {
 }
 ```
 
-**Hibernate `MultiTenantConnectionProvider`** 接口决定怎么从路由 DataSource 拿连接：
+Hibernate 通过 `MultiTenantConnectionProvider` 决定怎么从路由 DataSource 拿连接：
 
 ```java
 public class MultiTenantConnectionProviderImpl implements MultiTenantConnectionProvider {
@@ -801,7 +801,7 @@ public class MultiTenantConnectionProviderImpl implements MultiTenantConnectionP
 
 ## 十二、测试与验证
 
-**事务隔离级别实测**（MySQL）：
+隔离级别的行为可以用两个连接直接验，下面这个测试在 MySQL 上看 `READ_COMMITTED`：
 
 ```java
 @SpringBootTest
@@ -844,7 +844,7 @@ class IsolationLevelTest {
 }
 ```
 
-**`AbstractRoutingDataSource` 切换验证**：
+路由开关本身也得测，否则切错了没人知道：
 
 ```java
 @SpringBootTest

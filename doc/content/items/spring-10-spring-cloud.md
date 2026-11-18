@@ -2,11 +2,11 @@
 
 > 标签：Spring Cloud、Config、Discovery、Gateway、Resilience4j、Micrometer Tracing、Seata、@RefreshScope
 
-微服务拆分后，原来单体里靠方法调用解决的事，全变成了网络调用。网络不稳定、配置分散、服务实例动态变化、调用链路跨进程、事务跨数据源——每一项单独看都有成熟方案，但把它们拼在一起跑在生产环境，才是 Spring Cloud 要解决的问题。这篇不讲概念堆砌，讲组件怎么串起来、关键类在哪、坑在哪里。
+微服务拆分后，原来单体里靠方法调用解决的事全变成网络调用。网络不稳定、配置分散、服务实例动态变化、调用链路跨进程、事务跨数据源，每一项单独看都有成熟方案，拼在一起跑生产又是另一回事。这篇按组件的实际接线顺序讲：谁调谁、关键类在哪、哪一步会失效。
 
 ## 一、配置中心：Config Server / Client 与 @RefreshScope
 
-配置中心的核心矛盾是：**配置变了，正在跑的 Bean 怎么知道？**
+配置中心绕不开的问题是：配置改了，正在跑的 Bean 怎么知道。
 
 Spring Cloud Config Server 把配置存 Git / Nacos / Vault，Client 启动时拉取，后续通过 `/actuator/refresh` 端点触发更新。关键机制在 `ConfigClientWatch`（轮询）或 Nacos 的长轮询推送，收到变更后发布 `EnvironmentChangeEvent`，`ConfigurationPropertiesRebinder` 重新绑定 `@ConfigurationProperties` Bean，`@RefreshScope` 标记的 Bean 被标记为脏，下次访问时由 `RefreshScope` 代理重新创建。
 
@@ -21,11 +21,11 @@ public class RateLimitConfig {
 }
 ```
 
-`@RefreshScope` 的实现是 `RefreshScope` 实现 `Scope` 接口，`get(String name, ObjectFactory<?> factory)` 里把 Bean 存在 `Map<String, BeanLifecycleWrapper>`，刷新时调用 `destroy()` 清理旧实例，下次 `get()` 走工厂重建。**注意**：原型作用域 `@Scope("prototype")` 配合 `@RefreshScope` 会导致每次刷新都新建，且旧实例若持有非托管资源（连接池、线程池）需自己在 `@PreDestroy` 里清理。
+`@RefreshScope` 的实现是 `RefreshScope` 实现 `Scope` 接口，`get(String name, ObjectFactory<?> factory)` 把 Bean 存在 `Map<String, BeanLifecycleWrapper>` 里，刷新时调 `destroy()` 清掉旧实例，下次 `get()` 走工厂重建。所以刷新只对通过代理取 bean 的地方生效，手里攥着旧引用的组件照样看不到新值。
 
 Config Server 端的加密解密用 `TextEncryptor`，启动参数 `--encrypt.key=` 或环境变量 `ENCRYPT_KEY`。生产环境建议把加密密钥放 KMS，别写配置文件。
 
-**常见坑**：
+踩过的坑主要在这三处：
 1. `@Value` 直接注入字段不会自动刷新，必须配合 `@RefreshScope` 且通过代理访问（构造器注入的 final 字段更不行）。
 2. `spring.cloud.config.fail-fast=true` 启动时配置拿不到直接炸，避免拿到旧配置跑起来。
 3. Nacos 做配置中心时，`spring.config.import=nacos:xxx` 优先级高于本地 `application.yml`，覆盖顺序容易搞反。
@@ -46,13 +46,13 @@ NacosConfigService.listener()
   → 下次代理调用时 RefreshScope.get() → destroy() → factory.getObject() 重建
 ```
 
-**关键源码路径**：
+整条链上的类只有四个，出问题顺着它们的位置往里查：
 - `org.springframework.cloud.context.scope.refresh.RefreshScope`：核心 Scope 实现
 - `org.springframework.cloud.context.properties.ConfigurationPropertiesRebinder`：重绑定入口
 - `org.springframework.cloud.config.client.ConfigClientWatch`：Git 后端轮询监听
 - `com.alibaba.cloud.nacos.NacosConfigManager`：Nacos 长轮询 + 本地缓存
 
-**原型 Bean 陷阱**：`@RefreshScope` + `@Scope("prototype")` 时，每次刷新触发 `destroy()`，但原型 Bean 不由容器管理生命周期，`destroy()` 里拿不到实例。解决：要么不用原型，要么自己维护 `Map<String, Object>` 并在 `@PreDestroy` 里清理。
+原型 Bean 在这条链上是个死角。`@RefreshScope` 叠加 `@Scope("prototype")` 时，每次刷新都会触发 `destroy()`，但原型 Bean 不由容器管理生命周期，`destroy()` 里根本拿不到实例，清理等于没做。要么别让两者叠加，要么自己维护一个 `Map<String, Object>`，在 `@PreDestroy` 里逐个关掉。
 
 ### 多环境配置隔离实战
 
@@ -88,7 +88,7 @@ spring:
 
 ## 二、服务发现：DiscoveryClient 抽象与 Nacos / Eureka 实现
 
-服务发现的本质是：**客户端怎么拿到可用实例列表，且列表怎么保持接近实时？**
+服务发现要回答两件事：客户端怎么拿到可用实例列表，以及这个列表怎么保持接近实时。
 
 `DiscoveryClient` 是接口，`getInstances(String serviceId)` 返回 `List<ServiceInstance>`。`NacosDiscoveryClient` 通过 Nacos SDK 订阅服务变更，本地维护 `ConcurrentHashMap<String, List<ServiceInstance>>` 缓存，心跳上报由 `NacosAutoServiceRegistration` 定时任务完成。`EurekaClient` 则用 `EurekaClientConfig` 配置注册中心 URL，`DiscoveryClient` 实现里封装了 `Applications` 缓存和定时刷新。
 
@@ -103,11 +103,11 @@ public List<ServiceInstance> getHealthyInstances(String serviceId) {
 }
 ```
 
-**关键区别**：
+两个实现在一致性模型上分得最开：
 - Nacos：AP 模型，最终一致性，客户端缓存可能读到旧实例，需配合 `nacos.client.ip` / `nacos.client.port` 做精准注册。
 - Eureka：CP 模型（自我保护模式下趋向 AP），Server 端维护注册表，客户端每 30s 全量拉取 + 增量轮询。
 
-**生产建议**：
+上生产之前，这几件事先做掉：
 1. 关掉 Eureka 客户端缓存刷新日志：`eureka.client.log-delta-diff=false`。
 2. Nacos 客户端配置 `nacos.naming.push.empty-protection=true` 防止空推送把本地缓存清空。
 3. 服务实例下线优雅停机：`@PreDestroy` 里调用 `serviceRegistry.deregister(registration)`，并等待心跳周期结束，避免流量打到已停实例。
@@ -145,7 +145,7 @@ public class NacosDiscoveryClient implements DiscoveryClient {
 }
 ```
 
-**缓存一致性陷阱**：Nacos 客户端缓存是**最终一致**的。网络分区时，客户端可能持有已下线实例。负载均衡层（`ReactiveLoadBalancer`）会在请求失败时触发 `ServiceInstanceListSupplier` 刷新，但这有延迟。生产建议：
+Nacos 客户端缓存最终一致，这个代价只在网络分区时才显形：客户端手里可能还留着已经下线的实例。负载均衡层（`ReactiveLoadBalancer`）会在请求失败之后触发 `ServiceInstanceListSupplier` 刷新，但那是失败之后的事，第一个请求照样打到死实例上。缓解手段三条：
 - 开启 `nacos.naming.cache.regions` 多区域缓存
 - 配置 `nacos.client.naming.failed.watch.count=3` 连续 3 次失败才剔除
 - 结合 `Retry` + `CircuitBreaker` 容忍短暂不一致
@@ -173,7 +173,7 @@ public class DiscoveryClient implements EurekaClient {
 }
 ```
 
-**自我保护模式**：Eureka Server 统计最近 15 分钟心跳续约率，若低于阈值（默认 0.85），进入自我保护，**不再剔除过期实例**。这保护了网络抖动时的可用性，但会导致客户端缓存有脏数据。关闭：`eureka.server.enable-self-preservation=false`（仅推荐单机测试）。
+Eureka Server 的自我保护统计最近 15 分钟的心跳续约率，低于阈值（默认 0.85）就进入保护，不再剔除过期实例。它保的是网络抖动时的可用性，代价是客户端缓存里留着脏数据。关闭开关是 `eureka.server.enable-self-preservation=false`，只有单机测试才建议关。
 
 ---
 
@@ -197,17 +197,17 @@ public RouteLocator customRoutes(RouteLocatorBuilder builder) {
 }
 ```
 
-**RoutePredicateFactory**：`Path`、`Header`、`Query`、`Method`、`Host`、`Cookie`、`RemoteAddr`、`Weight`、`Before`/`After`/`Between`。组合用 `and()`/`or()`/`negate()`。
+谓词工厂覆盖常见的匹配维度：`Path`、`Header`、`Query`、`Method`、`Host`、`Cookie`、`RemoteAddr`、`Weight`、`Before`/`After`/`Between`，组合用 `and()`/`or()`/`negate()`。
 
-**GatewayFilter 分类**：
+过滤器分两类，作用范围不同：
 - `GlobalFilter`：全局生效，`Ordered` 控制顺序。内置 `NettyRoutingFilter`（转发）、`WebSocketRoutingFilter`、`ForwardRoutingFilter`、`LoadBalancerClientFilter`（lb:// 解析）、`ReactiveLoadBalancerClientFilter`（ReactiveLoadBalancer）。
 - `GatewayFilterFactory`：按路由配置。常用：`StripPrefix`、`AddRequestHeader`/`AddResponseHeader`、`RequestRateLimiter`、`Retry`、`CircuitBreaker`、`RewritePath`、`MapRequestContext`。
 
-**熔断在 Gateway 里怎么接入**：`SpringCloudCircuitBreakerFilter` 里用 `CircuitBreakerFactory` 创建 `Resilience4jCircuitBreaker`，包装 `filter.exchange()` 调用。熔断打开时走 `fallbackUri`（支持 `forward:` 內部转发、`lb://` 另一服务、静态响应）。
+熔断是从 Filter 链接进来的。`SpringCloudCircuitBreakerFilter` 用 `CircuitBreakerFactory` 创建 `Resilience4jCircuitBreaker`，把 `filter.exchange()` 整个包进去；熔断打开时改走 `fallbackUri`，支持 `forward:` 内部转发、`lb://` 另一服务、静态响应三种。
 
-**负载均衡**：`ReactiveLoadBalancer` 接口，`RoundRobinLoadBalancer`、`ZoneAwareLoadBalancer`、`RandomLoadBalancer`。`ServiceInstanceListSupplier` 从 `DiscoveryClient` 拿实例列表，缓存刷新由 `FixedDelayTaskScheduler` 控制。自定义策略实现 `ReactiveLoadBalancer<ServiceInstance>` 并 `@Primary` 注册。
+负载均衡这层是 `ReactiveLoadBalancer` 接口，实现有 `RoundRobinLoadBalancer`、`ZoneAwareLoadBalancer`、`RandomLoadBalancer`。`ServiceInstanceListSupplier` 从 `DiscoveryClient` 拿实例列表，缓存刷新由 `FixedDelayTaskScheduler` 控制；要换策略就实现 `ReactiveLoadBalancer<ServiceInstance>`，标 `@Primary` 注册。
 
-**坑点**：
+实际踩下来，坑有三个：
 1. `lb://` 依赖 `LoadBalancerClientFilter`，它在 `NettyRoutingFilter` 之前，顺序由 `Ordered` 决定。自定义 `GlobalFilter` 若要在负载均衡后改请求，`order` 必须大于 `LoadBalancerClientFilter`（-10150）。
 2. `RequestRateLimiter` 默认用 `PrincipalNameKeyResolver`，未登录请求会拿到 `anonymous` 导致限流失效，需自定义 `KeyResolver` 基于 IP 或 Header。
 3. Netty 事件循环阻塞：Filter 链里不能做阻塞 IO（JDBC、HTTP 客户端同步调用），必须用 `WebClient` 或 `R2DBC`。
@@ -234,7 +234,7 @@ public RouteLocator customRoutes(RouteLocatorBuilder builder) {
   → 响应回写
 ```
 
-**自定义 GlobalFilter 实战**：记录请求耗时、注入 TraceId
+下面的 Filter 把 TraceId 注入下游并回传响应头。`@Order(-1000)` 让它在负载均衡之后、`NettyRoutingFilter` 之前跑：
 
 ```java
 @Component
@@ -306,22 +306,22 @@ public CircuitBreakerRegistry circuitBreakerRegistry() {
 }
 ```
 
-**关键配置含义**：
+四个参数决定它什么时候跳、跳得多快：
 - `slidingWindowType`：COUNT_BASED 数请求数，TIME_BASED 数时间窗。高 QPS 用 TIME_BASED 更稳。
 - `minimumNumberOfCalls`：窗口内最小调用数，不足不计算失败率，防冷启动误判。
-- `recordExceptions`：**只记录网络/超时类异常**，业务异常（如参数校验失败）不应触发熔断，否则正常逻辑也会被误杀。
+- `recordExceptions`：只收网络/超时类异常。业务异常（如参数校验失败）不该触发熔断，否则正常逻辑也会被误杀。
 - `permittedNumberOfCallsInHalfOpenState`：探测请求数，太少统计不准，太多冲垮恢复中的下游。
 
-**装饰器模式**：
+用起来是标准的装饰器写法：
 ```java
 Supplier<String> decorated = CircuitBreaker.decorateSupplier(circuitBreaker, () -> remoteCall());
 Try.ofSupplier(decorated).recover(throwable -> fallback()).get();
 ```
 异步版本：`CircuitBreaker.decorateCompletionStage()` / `decorateFuture()` 配合 `CompletableFuture`。
 
-**Sentinel 区别**：Sentinel 是**资源维度**限流熔断，`@SentinelResource` 标注资源名，规则在 Dashboard 动态下发。Resilience4j 是**代码维度**，配置在应用内，规则变更需重启或配合 Config Center 刷新。Sentinel 支持热点参数限流、系统自适应限流（load/RT/CPU），Resilience4j 需自己组合 `RateLimiter` + `Bulkhead`。
+Sentinel 走的是另一条路。它按资源维度做限流熔断，`@SentinelResource` 标资源名，规则在 Dashboard 动态下发；Resilience4j 是代码维度，配置写在应用内，规则变更要重启或配合 Config Center 刷新。Sentinel 还带热点参数限流和系统自适应限流（load/RT/CPU），这部分在 Resilience4j 里得自己拼 `RateLimiter` 和 `Bulkhead`。
 
-**选型建议**：规则需运维动态调整、多语言异构 → Sentinel；Java 栈、配置即代码、Spring 生态深度集成 → Resilience4j。
+所以选型基本看两件事：规则要不要运维当场改、有没有多语言异构，占一条就用 Sentinel；纯 Java 栈、偏好配置即代码、深度用 Spring 生态，Resilience4j 更顺手。
 
 ### Resilience4j 熔断器状态机深度解析
 
@@ -342,9 +342,9 @@ HALF_OPEN (探测)
   └─ 任一失败 → OPEN (重新计时)
 ```
 
-**状态机线程安全**：`CircuitBreakerStateMachine` 非线程安全，`CircuitBreaker` 用 `AtomicReference<CircuitBreakerState>` 保证状态可见性，但复合操作（检查状态+更新计数）需外部同步。高并发下建议用 `SemaphoreBulkhead` 限制并发，减少状态竞争。
+`CircuitBreakerStateMachine` 本身不是线程安全的。`CircuitBreaker` 用 `AtomicReference<CircuitBreakerState>` 保证状态可见，但先查状态再更新计数这种复合操作还得靠外部同步。高并发场景顺手加个 `SemaphoreBulkhead` 限并发，状态竞争会小很多。
 
-**事件监听与指标暴露**：
+事件和指标都得接出来，否则熔断了没人知道：
 
 ```java
 @Bean
@@ -387,7 +387,7 @@ public class SpringCloudCircuitBreakerFilter implements GlobalFilter {
 }
 ```
 
-**fallbackUri 三种形式**：
+`fallbackUri` 支持三种形式，选哪种取决于降级逻辑写在哪：
 - `forward:/fallback/order`：内部转发，走 DispatcherServlet，可复用 Controller 逻辑
 - `lb://fallback-service`：负载均衡到另一服务
 - `http://static-fallback.com`：静态响应
@@ -412,29 +412,29 @@ public WebMvcTracingObservationFilter tracingFilter(ObservationRegistry registry
 }
 ```
 
-**Observation 怎么工作**：
+一次 Observation 的生命周期分四步：
 1. `Observation.start()` 创建 `Span`（或复用当前），记录开始时间。
 2. `ContextPropagation.setCurrentContext()` 把 `TraceContext`（traceId、spanId、sampled）存入当前线程/Reactor Context。
 3. 业务代码里 `Observation.currentContext()` 拿到当前上下文，创建子 Observation。
 4. `Observation.stop()` 记录结束时间，`MeterRegistry` 记录 Timer，`Tracer` 上报 Span。
 
-**采样决策**：`Sampler` 接口，`TraceIdRatioBasedSampler(0.1)` 10% 采样，`ParentBasedSampler` 父采样则子采样。`ObservationRegistry` 里注册 `ObservationFilter` 可按 URI、异常类型动态决定是否采样。
+采样决策在 `Sampler` 接口上：`TraceIdRatioBasedSampler(0.1)` 是 10% 采样，`ParentBasedSampler` 跟着父级的判断走。想按 URI 或异常类型动态决定，往 `ObservationRegistry` 里注册 `ObservationFilter`。
 
-**跨线程传播**：
+TraceContext 跨线程最容易丢，三种场景的传法不一样：
 - 同步调用：`ContextPropagation.currentContext()` 自动传给子线程（需 `ThreadLocal` 继承或 `Executors` 包装）。
 - WebFlux：`ReactorContextPropagation` 把 `TraceContext` 存在 `Context` 里，操作符链自动传递。
 - 线程池：用 `ContextPropagatingExecutorService` 包装，或 `ContextPropagation.createThreadFactory()`。
 
-**导出端**：
+导出端三种，Span 模型一致，协议不同：
 - Zipkin：`ZipkinRestTemplateSender` / `ZipkinWebClientSender`，`spring.zipkin.baseUrl` 配置。
 - SkyWalking：`SkyWalkingTracer`，gRPC 上报，需 SkyWalking OAP 后端。
 - OTel：`OpenTelemetryTracer`，OTLP 协议通用。
 
-**MDC 关联日志**：
+日志里得带上 traceId 才能和 Span 对上，logback 的 pattern 改这一行：
 ```xml
 <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} traceId=%X{traceId} spanId=%X{spanId} - %msg%n</pattern>
 ```
-`MicrometerTracingContextHolder` 里的 `TraceContext` 在 `Observation` 开始时自动写入 MDC，结束时清理。**注意**：异步边界（`CompletableFuture`、`@Async`）必须显式传递 MDC，否则子线程丢失 traceId。
+`MicrometerTracingContextHolder` 在 `Observation` 开始时把 `TraceContext` 写进 MDC，结束时清掉，所以日志里的 traceId 只保证在同步调用链上成立。异步边界（`CompletableFuture`、`@Async`）得显式传 MDC，否则子线程里 traceId 是空的。
 
 ### Observation API 实战：手动埋点与属性区分
 
@@ -468,9 +468,7 @@ public class OrderService {
 }
 ```
 
-**lowCardinality vs highCardinality**：
-- Low：写入 MeterRegistry 的 Tag，用于聚合查询（如 `sum(rate(http_server_requests_seconds_count{uri="/api/order",biz="order"}[5m]))`）。值域必须小（< 100）。
-- High：仅记录在 Span 属性里，用于 Jaeger/Zipkin 检索具体请求。值域可大（orderId、userId、traceId）。
+lowCardinality 和 highCardinality 的差别在落点，混用会把指标打爆。前者写进 MeterRegistry 的 Tag，供聚合查询用（如 `sum(rate(http_server_requests_seconds_count{uri="/api/order",biz="order"}[5m]))`），值域必须小（< 100）；highCardinality 只记在 Span 属性里，供 Jaeger/Zipkin 检索具体请求，值域可以大（orderId、userId、traceId）。
 
 ### ContextPropagation 跨线程完整方案
 
@@ -497,7 +495,7 @@ public class TracingPropagationConfig {
 }
 ```
 
-**WebFlux 场景**：`ReactorContextPropagation` 自动把 `TraceContext` 存入 `Context`，操作符链（`flatMap`、`map`、`subscribeOn`）透传。手动创建子 Span：
+WebFlux 下 `ReactorContextPropagation` 把 `TraceContext` 存进 `Context`，`flatMap`、`map`、`subscribeOn` 这些操作符自动透传。要手动建子 Span，就从 Context 里取父 Observation：
 
 ```java
 public Mono<OrderDTO> createAsync(CreateOrderRequest req) {
@@ -514,9 +512,9 @@ public Mono<OrderDTO> createAsync(CreateOrderRequest req) {
 
 ## 六、分布式事务：Seata AT 模式与 TCC 模式
 
-跨服务事务，Seata 提供三种模式：**AT（自动补偿）**、**TCC（手动补偿）**、**Saga（长事务）**。Spring Cloud Alibaba 集成 `@GlobalTransactional` / `@TwoPhaseBusinessAction`。
+跨服务事务，Seata 给了三种模式：AT（自动补偿）、TCC（手动补偿）、Saga（长事务）。Spring Cloud Alibaba 的集成点是 `@GlobalTransactional` 和 `@TwoPhaseBusinessAction`。
 
-**AT 模式**：
+AT 模式加一个注解就能圈住三段本地事务，业务代码不用感知补偿：
 ```java
 @GlobalTransactional
 public void createOrder(OrderDTO dto) {
@@ -527,12 +525,12 @@ public void createOrder(OrderDTO dto) {
 ```
 原理：Seata 代理 `DataSource`（`DataSourceProxy`），解析 SQL 生成**前镜像**（更新前行数据）、**后镜像**（更新后行数据），提交时向 TC 注册分支事务，TC 协调全局提交/回滚。回滚时用前镜像生成反向 SQL。
 
-**关键点**：
+成立的前提有三条：
 - 必须用 `DataSourceProxy` 包装原 DataSource，`@EnableAutoDataSourceProxy` 自动完成。
 - 表必须有**主键**，否则无法生成行锁和前后镜像。
 - `undo_log` 表存回滚日志，TC 宕机重启后靠它补偿。
 
-**TCC 模式**：
+TCC 的补偿逻辑得自己写，框架只负责按顺序调：
 ```java
 @TwoPhaseBusinessAction(name = "deductInventory", commitMethod = "commit", rollbackMethod = "rollback")
 public boolean tryDeduct(@BusinessActionContextParameter("skuId") Long skuId, int count) {
@@ -549,7 +547,7 @@ public boolean rollback(BusinessActionContext ctx) {
 ```
 Try：资源预留（冻结库存、预扣款）；Confirm：确认执行；Cancel：释放预留。适合**强一致性要求高、可控制资源预留**的场景。
 
-**Seata Server 部署**：TC 高可用需配置 `registry.type=nacos`、`config.type=nacos`，多实例共享注册配置中心。**注意**：TC 状态机内存存储，重启丢失未完成全局事务状态，生产必须开启 `store.mode=db` 持久化到数据库。
+Seata Server 这一侧，TC 要高可用就得配 `registry.type=nacos`、`config.type=nacos`，多实例共享注册和配置中心。还有一件事不能省：TC 把全局事务状态存在内存里，重启就丢未完成的事务，生产必须开 `store.mode=db` 落库。
 
 ### AT 模式源码级原理
 
@@ -587,7 +585,7 @@ public class PreparedStatementProxy extends AbstractPreparedStatementProxy {
 }
 ```
 
-**全局事务协调流程**：
+一次全局事务在 TM、TC、RM 三者之间是这样走的：
 
 ```
 TM (业务发起方)                    TC (Seata Server)                    RM (资源管理方)
@@ -615,7 +613,7 @@ TM (业务发起方)                    TC (Seata Server)                    RM 
    │◄─ 完成 ────────────────────────┤                                     │
 ```
 
-**undo_log 表结构**：
+回滚要靠 `undo_log`，这张表得先建好：
 
 ```sql
 CREATE TABLE undo_log (
@@ -632,7 +630,7 @@ CREATE TABLE undo_log (
 );
 ```
 
-**AT 模式限制**：
+AT 模式的限制有四条：
 1. 只支持单表更新（`INSERT`/`UPDATE`/`DELETE`），不支持跨表联合唯一约束、触发器、存储过程。
 2. 必须有主键，且主键不能更新。
 3. 不支持 `SELECT ... FOR UPDATE` 之外的显式锁。
@@ -702,7 +700,7 @@ public class InventoryTccService {
 
 把前面串起来：配置变更 → Config Server 推送 / Client 轮询 → `EnvironmentChangeEvent` → `ConfigurationPropertiesRebinder.rebind()` → `@ConfigurationProperties` Bean 重新绑定 → `@RefreshScope` Bean 标记脏 → 下次访问代理重建。
 
-**完整配置示例**：
+一份能跑起来的客户端配置长这样：
 ```yaml
 spring:
   cloud:
@@ -728,7 +726,7 @@ management:
       show-details: always
 ```
 
-**实战建议**：
+落到日常操作，四条值得写进规范：
 1. **配置分层**：通用配置放 `application.yml`，服务特有放 `{service}.yml`，环境差异放 `application-{profile}.yml`，Nacos 按 `dataId` 分组。
 2. **敏感配置加密**：Config Server 开启 `encrypt.key`，Client 侧解密自动完成，日志里不打印明文。
 3. **灰度发布配置**：Nacos 支持 `beta-ips` 指定灰度实例，配合 `spring.cloud.config.label` 做版本化配置。
@@ -738,7 +736,7 @@ management:
 
 ## 八、生产环境运维检查清单
 
-把前面所有组件串起来，上线前必须核对的关键项：
+上线前要核对的项，按组件分组：
 
 ### 配置中心
 - [ ] Config Server / Nacos 高可用部署（至少 3 节点），客户端 `fail-fast=true` + 重试策略
@@ -787,37 +785,30 @@ management:
 ## 九、故障复盘实战：从现象到根因
 
 ### 场景一：配置刷新后限流失效
-**现象**：发布新限流阈值，调用 `/actuator/refresh` 返回 `["gateway.rate-limit"]`，但网关仍按旧阈值限流。
-**排查**：
-1. `RateLimitConfig` 有 `@RefreshScope` 吗？无 → 加上。
-2. `RateLimitConfig.getLimit()` 是否被 GatewayFilter 直接调用？是 → 但 Filter 链里持有旧实例引用。
-3. `RequestRateLimiterGatewayFilterFactory` 内部缓存了 `RateLimiter`，不随 Bean 刷新。
-**根因**：`RequestRateLimiter` 用 `KeyResolver` + `RateLimiter` 创建时捕获配置，刷新配置 Bean 不会重建 Filter。
-**修复**：自定义 `RateLimiter` 实现 `refresh()` 方法，或重启网关（配置变更建议滚动重启）。
-**预防**：所有动态配置消费者，必须实现 `ApplicationListener<EnvironmentChangeEvent>` 主动感知刷新。
+
+发布新的限流阈值，调用 `/actuator/refresh` 返回 `["gateway.rate-limit"]`，说明变更的 key 已经识别到了，但网关仍然按旧阈值限流。
+
+往下查的顺序是：先确认 `RateLimitConfig` 有没有 `@RefreshScope`，没有就直接加上；有的话看 `RateLimitConfig.getLimit()` 被谁调用，如果 Filter 链里持有的是旧实例引用，配置刷新也换不掉它；再看 `RequestRateLimiterGatewayFilterFactory`，它内部缓存了 `RateLimiter`，不随 Bean 刷新重建。
+
+根因在最后一层：`RequestRateLimiter` 用 `KeyResolver` 加 `RateLimiter` 创建时就把配置捕获进去了，刷新配置 Bean 不会重建 Filter。修法要么给自定义 `RateLimiter` 补一个 `refresh()` 方法，要么滚动重启网关（配置变更本来也建议滚动重启）。更长远的做法是所有动态配置的消费者都实现 `ApplicationListener<EnvironmentChangeEvent>`，主动感知刷新，别等下一次重启。
 
 ### 场景二：熔断误杀导致雪崩
-**现象**：下游服务偶发超时，熔断器 OPEN，流量全走 fallback，fallback 又调用另一服务，把另一服务也拖垮。
-**排查**：
-1. `failureRateThreshold=50%`，`minimumNumberOfCalls=10`，窗口 20 次调用。低峰期 1 分钟才 5 个请求，不触发熔断；高峰期 1 秒 100 请求，1 次超时就熔断。
-2. `recordExceptions` 包含 `TimeoutException`，但业务代码把超时包装成 `BusinessException` 抛出，熔断器没记录。
-3. fallback 里用 `RestTemplate` 同步调用另一服务，无超时控制，线程池耗尽。
-**根因**：滑动窗口参数未按流量画像调优、异常分类错误、fallback 无熔断保护。
-**修复**：
-- 高峰期用 `TIME_BASED` 窗口，`minimumNumberOfCalls` 设为预期最小调用量
-- `recordExceptions` 精准到网络层异常，业务异常走单独错误率统计
-- fallback 也要套 `CircuitBreaker` + `TimeLimiter`，或直接返回降级数据不再调用下游
-**预防**：熔断参数必须经混沌工程（Chaos Mesh 注入延迟/异常）验证，非生产环境压测校准。
+
+下游服务偶发超时，熔断器 OPEN，流量全走 fallback；fallback 又去调另一个服务，把那个服务也拖垮了。
+
+第一处可疑是参数：`failureRateThreshold=50%`，`minimumNumberOfCalls=10`，窗口 20 次调用。低峰期 1 分钟才 5 个请求，凑不满窗口，根本不熔断；高峰期 1 秒 100 请求，1 次超时就能把失败率顶上去。同一份配置，在两种流量下给出相反的判断。
+
+第二处是异常分类：`recordExceptions` 里包含 `TimeoutException`，但业务代码把超时包装成 `BusinessException` 再抛，熔断器看到的只是普通业务异常，没记录。第三处是 fallback 自己，里面用 `RestTemplate` 同步调另一个服务，没有超时控制，线程池就这么耗尽了。
+
+三件事叠在一起才是雪崩：滑动窗口参数没按流量画像调优、异常分类错了、fallback 没有熔断保护。修法是高峰期改用 `TIME_BASED` 窗口，`minimumNumberOfCalls` 按预期最小调用量设；`recordExceptions` 收敛到网络层异常，业务异常走单独的错误率统计；fallback 也要套一层 `CircuitBreaker` 加 `TimeLimiter`，或者干脆返回降级数据，不再往下游调。这类参数拍脑袋定没用，用 Chaos Mesh 注入延迟和异常，在非生产环境压测校准过再上。
 
 ### 场景三：链路追踪断链
-**现象**：Zipkin 里看到 Trace 只有入口 Span，下游服务 Span 缺失，但日志里有 traceId。
-**排查**：
-1. 下游服务没引 `spring-cloud-starter-sleuth` / `micrometer-tracing-bridge-brave`？已引入。
-2. `RestTemplate` / `WebClient` 调用时 Header 传递正常？`X-B3-TraceId` 在请求头里。
-3. 下游服务是 `@Async` 处理？线程池未配 `ContextPropagatingTaskExecutor`，子线程丢失 TraceContext。
-**根因**：异步边界 ContextPropagation 缺失。
-**修复**：所有 `@Async` 线程池、手动 `CompletableFuture`、响应式 `subscribeOn` 必须显式传播 Context。
-**预防**：写统一 `TracingAutoConfiguration`，自动包装 `TaskExecutor`、`ExecutorService`、`Scheduler`，新项目强制依赖。
+
+Zipkin 里一条 Trace 只剩入口 Span，下游服务的 Span 缺失，可两边的日志里都有 traceId。
+
+先排依赖：下游服务有没有引 `spring-cloud-starter-sleuth` / `micrometer-tracing-bridge-brave`，查过是引了的，排除。再看 Header，`RestTemplate` / `WebClient` 调用时 `X-B3-TraceId` 在请求头里传得好好的，也排除。最后看线程模型：下游那段逻辑是 `@Async` 处理的，线程池没配 `ContextPropagatingTaskExecutor`，子线程里 TraceContext 是空的。日志里还能看到 traceId，是因为那行日志打在主线程上。
+
+根因就是异步边界上缺了 ContextPropagation。修的时候把所有 `@Async` 线程池、手动 `CompletableFuture`、响应式 `subscribeOn` 都显式传一遍 Context。更稳的做法是写一个统一的 `TracingAutoConfiguration`，自动包装 `TaskExecutor`、`ExecutorService`、`Scheduler`，让新项目直接依赖它。
 
 ---
 

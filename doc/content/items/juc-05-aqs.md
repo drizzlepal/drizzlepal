@@ -41,7 +41,7 @@ protected final boolean compareAndSetState(int expect, int update) { ... }
 
 32 位不够用时（比如需要 64 位计数）有 `AbstractQueuedLongSynchronizer`，算法一样，`state` 换成 `long`。所以"state 是锁计数"这种说法只在 `ReentrantLock` 里成立，读到别的子类要重新看语义。
 
-`volatile` 保证可见性，`compareAndSetState` 保证"读-改-写"的原子性。注意 `setState` 是不带 CAS 的——它只允许在确定自己是唯一写者时用（比如已经持锁的线程改重入计数）。
+`volatile` 保证可见性，`compareAndSetState` 保证"读-改-写"的原子性。注意 `setState` 是不带 CAS 的：它只允许在确定自己是唯一写者时用（比如已经持锁的线程改重入计数）。
 
 ## 三、队列：CLH 的变体，但已经不是 CLH 了
 
@@ -85,7 +85,7 @@ private Node enq(final Node node) {
 }
 ```
 
-注意 `node.prev = t` 在 CAS 之前，`t.next = node` 在 CAS 之后。这个顺序决定了"从 tail 往前一定走得到，从 head 往后可能走不到"——后面 `unparkSuccessor` 反向扫描就是为了这个。
+注意 `node.prev = t` 在 CAS 之前，`t.next = node` 在 CAS 之后。这个顺序决定了"从 tail 往前一定走得到，从 head 往后可能走不到"，后面 `unparkSuccessor` 反向扫描就是为了这个。
 
 ![AQS 的 state 与排队链表](assets/juc-05-aqs-queue.svg)
 
@@ -99,9 +99,9 @@ public final void acquire(int arg) {
 }
 ```
 
-**决定一：先试一次再排队。** 大多数情况下锁是空的，`tryAcquire` 一次 CAS 就结束，不进队列。这条快路径是 AQS 吞吐的来源，也是"非公平"的来源——后来者可以直接抢。
+第一个决定是先试一次再排队。大多数情况下锁是空的，`tryAcquire` 一次 CAS 就结束，不进队列。这条快路径是 AQS 吞吐的来源，也是"非公平"的来源，后来者可以直接抢。
 
-**决定二：入队用 CAS，失败才自旋。**
+第二个决定是入队用 CAS，失败才自旋。
 
 ```java
 private Node addWaiter(Node mode) {
@@ -121,7 +121,7 @@ private Node addWaiter(Node mode) {
 
 快速路径只尝试一次 CAS，失败就退到 `enq` 的 `for (;;)` 里重试。这和 `ConcurrentHashMap` 的"先试一次、失败再走慢路径"是同一个套路。
 
-**决定三：排队期间反复重试 `tryAcquire`。**
+第三个决定是排队期间要反复重试 `tryAcquire`。
 
 ```java
 final boolean acquireQueued(final Node node, int arg) {
@@ -146,9 +146,9 @@ final boolean acquireQueued(final Node node, int arg) {
 }
 ```
 
-`p == head` 是"排队线程之间只有队首能抢"的条件，它保证了**队列内部**的先后；新来的线程仍可能在 `acquire` 的第一步 `tryAcquire` 里插队，那才是"非公平"的落点。`setHead(node)` 把自己变成新哨兵，同时把 `prev` 置空、`thread` 置空——老 head 就此断开。
+`p == head` 是"排队线程之间只有队首能抢"的条件，它保证了**队列内部**的先后；新来的线程仍可能在 `acquire` 的第一步 `tryAcquire` 里插队，那才是"非公平"的落点。`setHead(node)` 把自己变成新哨兵，同时把 `prev` 置空、`thread` 置空，老 head 就此断开。
 
-**决定四：park 之前必须给前驱置 SIGNAL。**
+第四个决定是 park 之前必须先给前驱置 SIGNAL。
 
 ```java
 private static boolean shouldParkAfterFailedAcquire(Node pred, Node node) {
@@ -166,9 +166,9 @@ private static boolean shouldParkAfterFailedAcquire(Node pred, Node node) {
 }
 ```
 
-返回 `false` 意味着"别 park，再试一轮"。所以一个节点通常要转两圈才真正 park：第一圈置前驱 SIGNAL，第二圈看到 SIGNAL 才 park。这不是浪费——如果置位后立刻 park，而释放方在这两个动作之间已经把锁放掉并读了一次 `waitStatus`，那次唤醒就丢了。置位发生在 park 之前，释放方只要看到 SIGNAL 就一定会 `unpark`，即使你还没睡下去，`unpark` 也会留下许可（`LockSupport` 的语义），下一次 `park` 立即返回。
+返回 `false` 意味着"别 park，再试一轮"。所以一个节点通常要转两圈才真正 park：第一圈置前驱 SIGNAL，第二圈看到 SIGNAL 才 park。这不是浪费：如果置位后立刻 park，而释放方在这两个动作之间已经把锁放掉并读了一次 `waitStatus`，那次唤醒就丢了。置位发生在 park 之前，释放方只要看到 SIGNAL 就一定会 `unpark`，即使你还没睡下去，`unpark` 也会留下许可（`LockSupport` 的语义），下一次 `park` 立即返回。
 
-`parkAndCheckInterrupt()` 是 `LockSupport.park(this); return Thread.interrupted();`——它**清掉**中断标志，把结果交给 `acquireQueued` 累积到 `interrupted`，最后由 `acquire` 的 `selfInterrupt()` 补回去。这样"拿到锁"和"响应中断"两件事互不干扰：不打断获取，也不吞掉中断。
+`parkAndCheckInterrupt()` 是 `LockSupport.park(this); return Thread.interrupted();`，它清掉中断标志，把结果交给 `acquireQueued` 累积到 `interrupted`，最后由 `acquire` 的 `selfInterrupt()` 补回去。这样"拿到锁"和"响应中断"两件事互不干扰：不打断获取，也不吞掉中断。
 
 ## 五、release：唤醒为什么要从 tail 往前找
 
@@ -225,7 +225,7 @@ private void setHeadAndPropagate(Node node, int propagate) {
 
 成功拿到共享状态之后，如果"还剩资源"（`propagate > 0`）或者队列处于 SIGNAL/PROPAGATE 状态，就继续叫下一个。`doReleaseShared` 在 head 上做三件事：`SIGNAL → 0` 并 unpark；`0 → PROPAGATE`；head 变了就重来。
 
-`PROPAGATE` 这个状态专门用来堵一个窗口：`releaseShared` 连续两次调用，第一次把 head 的 SIGNAL 清了并唤醒，第二次看到 `waitStatus == 0` 就什么都没做——如果这时唤醒的线程还没跑到 `setHeadAndPropagate`，传播链就断了。把 0 改成 PROPAGATE，后续的 `acquireShared` 会看到"还有事情要传播"。
+`PROPAGATE` 这个状态专门用来堵一个窗口：`releaseShared` 连续两次调用，第一次把 head 的 SIGNAL 清了并唤醒，第二次看到 `waitStatus == 0` 就什么都没做，如果这时唤醒的线程还没跑到 `setHeadAndPropagate`，传播链就断了。把 0 改成 PROPAGATE，后续的 `acquireShared` 会看到"还有事情要传播"。
 
 我写了一个最小共享同步器验证传播（`state` 0/1 的一次性闸门，四个线程 `acquireShared`，一次 `releaseShared`）：
 
@@ -246,7 +246,7 @@ open 之前 getQueueLength=4 共享等待线程数=4
 open 之后 getQueueLength=0
 ```
 
-四个都通过了，打印先后不保证顺序（那是调度的事）。8、17、21 上都是这个结果。对比一下：独占锁的 `release` 只 `unpark` 一个，共享锁的 `releaseShared` 会沿链传播——`CountDownLatch` 和 `Semaphore` 靠的就是这一点。
+四个都通过了，打印先后不保证顺序（那是调度的事）。8、17、21 上都是这个结果。对比一下：独占锁的 `release` 只 `unpark` 一个，共享锁的 `releaseShared` 会沿链传播，`CountDownLatch` 和 `Semaphore` 靠的就是这一点。
 
 ## 七、取消：CANCELLED 节点怎么收拾
 
@@ -261,7 +261,7 @@ open 之后 getQueueLength=0
 
 第 6 步的兜底很关键：前驱是 head 时不能直接改 `head.next`（head 可能正在被 `setHead` 换掉），只能叫醒后继让它自己走。
 
-取消的节点不会被立刻摘干净，只标记状态，靠后续操作顺手清理：`shouldParkAfterFailedAcquire` 遇到 CANCELLED 前驱会往前跳并重接 `next`，`unparkSuccessor` 反向扫描时跳过它们。`getQueueLength()` 从 tail 沿 `prev` 数 `thread != null` 的节点——`cancelAcquire` 第一步就是把 `thread` 置空，所以取消的不算；但遍历时链表还在变，它终究是个估算值，别拿来做精确断言。
+取消的节点不会被立刻摘干净，只标记状态，靠后续操作顺手清理：`shouldParkAfterFailedAcquire` 遇到 CANCELLED 前驱会往前跳并重接 `next`，`unparkSuccessor` 反向扫描时跳过它们。`getQueueLength()` 从 tail 沿 `prev` 数 `thread != null` 的节点，而 `cancelAcquire` 第一步就是把 `thread` 置空，所以取消的不算；但遍历时链表还在变，它终究是个估算值，别拿来做精确断言。
 
 ## 八、ConditionObject：第二条队列
 
@@ -288,7 +288,7 @@ public final void await() throws InterruptedException {
 
 四件事值得单独说：
 
-- **`fullyRelease` 放的是全部重入计数**，返回保存的 `state`。所以 `await` 期间锁是完全放开的，别的线程能进来——这是它和 `sleep` 的根本区别。醒来时 `acquireQueued(node, savedState)` 把 `savedState` 原样恢复。
+- **`fullyRelease` 放的是全部重入计数**，返回保存的 `state`。所以 `await` 期间锁是完全放开的，别的线程能进来，这是它和 `sleep` 的根本区别。醒来时 `acquireQueued(node, savedState)` 把 `savedState` 原样恢复。
 - **`while (!isOnSyncQueue(node))` 的循环条件不是 `waitStatus`**，而是"这个节点有没有被搬到同步队列"。被 `signal` 搬走之后，循环退出，接着去抢锁。
 - **中断有两种处理**：`checkInterruptWhileWaiting` 调 `transferAfterCancelledWait`，如果节点还在条件队列里，说明是"我在等的时候被打断"，CAS `CONDITION → 0` 并自己 `enq` 进同步队列，返回 `THROW_IE`（醒来后抛 `InterruptedException`）；如果节点已经在同步队列里，说明 `signal` 先到，返回 `REINTERRUPT`（醒来后补中断标志，不抛）。
 - **`unlinkCancelledWaiters`** 清理条件队列里被取消的节点，只在 `nextWaiter != null` 时跑，避免每次都遍历。
@@ -306,7 +306,7 @@ final boolean transferForSignal(Node node) {
 }
 ```
 
-注意 `signal` 只是"搬家"，被搬过去的线程仍然要排一次队、重新 `tryAcquire`。所以"`signal` 之后条件一定成立"是错的——这也是所有 `Condition` 用法都必须写 `while` 的原因（06 篇）。
+注意 `signal` 只是"搬家"，被搬过去的线程仍然要排一次队、重新 `tryAcquire`。所以"`signal` 之后条件一定成立"是错的，这也是所有 `Condition` 用法都必须写 `while` 的原因（06 篇）。
 
 ![await 与 signal 在两个队列之间的搬运](assets/juc-05-condition-transfer.svg)
 
@@ -366,7 +366,7 @@ tryLock(300ms) 结果=false 实际等了约 300ms
 - `getQueueLength=3` 是三个真在排队的线程，`acquire` 一进来就 `addWaiter` 了。
 - `lockInterruptibly` 被打断后队列长度归零，说明 `doAcquireInterruptibly` 在 `finally` 里调了 `cancelAcquire`，节点被标记并摘掉。
 - `tryLock(300ms)` 返回 `false` 且真的等了 300ms，说明 `tryAcquireNanos` 不是"立刻返回"，它用的是 `LockSupport.parkNanos`。
-- `自身状态=WAITING`：非可重入锁在 `state == 1` 时，同一线程再 `lock()` 也会入队 park——自己等自己。这正是 `ReentrantLock` 要在 `tryAcquire` 里判断 `getExclusiveOwnerThread() == currentThread()` 并 `state++` 的原因。
+- `自身状态=WAITING`：非可重入锁在 `state == 1` 时，同一线程再 `lock()` 也会入队 park，自己等自己。这正是 `ReentrantLock` 要在 `tryAcquire` 里判断 `getExclusiveOwnerThread() == currentThread()` 并 `state++` 的原因。
 
 想要公平版，只在 `tryAcquire` 里加一个判断：
 
@@ -427,7 +427,7 @@ $ javap -p java.util.concurrent.locks.AbstractQueuedSynchronizer   # JDK 17.0.16
 
 `postSpins` 从 1 开始，每次 `park` 后左移加一，也就是 1、3、7、15…… 注释写得很直白：减少重新等待时的不公平。临界区很短时，被唤醒的线程自旋几轮就能拿到，省掉一次 park/unpark 的系统调用。
 
-**行为没变，名字全变了。** 我在三个 JDK 上跑同一套自写锁、同一个共享闸门、同一段 `lockInterruptibly` 用例，输出一致；差异只在实现。所以读源码前先 `java -version`，再决定看哪一套。拿 `addWaiter` 去 17 的源码里搜，是搜不到的。
+行为没变，名字全变了。我在三个 JDK 上跑同一套自写锁、同一个共享闸门、同一段 `lockInterruptibly` 用例，输出一致，差异只在实现。所以读源码前先 `java -version`，再决定看哪一套。拿 `addWaiter` 去 17 的源码里搜，是搜不到的。
 
 ## 十一、几条别做的事
 
@@ -441,7 +441,7 @@ $ javap -p java.util.concurrent.locks.AbstractQueuedSynchronizer   # JDK 17.0.16
 
 AQS 的复杂度不在算法，在竞态的边界：入队后要再试一次，是因为 CAS 入队和释放之间有个窗口；park 前要先置 SIGNAL，是因为唤醒可能发生在你睡下之前；唤醒要从 tail 反向找，是因为取消的节点会把 `next` 指向自己。每一条都能对应到一个具体的窗口，理解了这个，`acquire` 那三行就不再是黑盒。
 
-下一篇回到使用者视角：`ReentrantLock` 怎么在 AQS 上加出公平、可重入、可中断和 `Condition`，以及那些用错的地方——`finally` 的位置、锁对象的选择、`if` 代替 `while`。
+下一篇回到使用者视角：`ReentrantLock` 怎么在 AQS 上加出公平、可重入、可中断和 `Condition`，以及那些用错的地方，比如 `finally` 的位置、锁对象的选择、`if` 代替 `while`。
 
 ---
 

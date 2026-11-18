@@ -2,7 +2,7 @@
 
 > 标签：Spring、依赖注入、自动装配
 
-依赖注入（DI）是 IoC 容器最可见的能力：不用 `new`，声明依赖，容器帮你塞进来。但「怎么塞」、「塞哪个」、「塞不到怎么办」这几个问题，决定了代码能不能跑、测试好不好写、启动快不快。这篇把 DI 的五个核心维度摊开：**三种注入方式的优先级与取舍、多候选时的决策链、可选依赖的两种写法、@Value 背后的 SpEL 与宽松绑定、以及方法注入与 @Lookup 怎么解决单例里用原型 Bean**。
+依赖注入（DI）是 IoC 容器最可见的能力：不写 `new`，声明依赖，容器塞进来。真正让人反复踩坑的是后面三个问题：怎么塞、塞哪个、塞不到怎么办。它们分别决定了代码能不能跑、测试好不好写、启动快不快。这篇沿五个维度往下走：三种注入方式的优先级与取舍、多候选时的决策链、可选依赖的两种写法、`@Value` 背后的 SpEL 与宽松绑定，以及单例里怎么用原型 Bean。
 
 所有结论均在 **JDK 17 + Spring Framework 6.2.x** 上跑过。
 
@@ -10,7 +10,7 @@
 
 ## 一、构造器 vs 字段 vs Setter：优先级与工程取舍
 
-Spring 支持三种注入方式，但它们**不是平权的** —— 容器有明确的处理顺序，工程上也有明确的推荐。
+Spring 支持三种注入方式，三者并不平权。容器有明确的处理顺序，工程上也有一套推荐，两套标准并不总是一致。
 
 ### 1.1 容器内部的处理顺序
 
@@ -22,9 +22,9 @@ Spring 支持三种注入方式，但它们**不是平权的** —— 容器有�
 // 3. 字段注入（Field 扫描带 @Autowired 的字段）
 ```
 
-**关键点**：
-- **构造器注入发生在实例化阶段**（`createBeanInstance()`），对象一出生依赖就齐了
-- **Setter/字段注入发生在属性填充阶段**（`populateBean()`），对象先出生，再回填依赖
+三个阶段的差别落在时机上：
+- 构造器注入发生在实例化阶段（`createBeanInstance()`），对象一出生依赖就齐了
+- Setter 和字段注入发生在属性填充阶段（`populateBean()`），对象先出生，再回填依赖
 - 同一个 Bean 如果既有构造器注入又有 Setter 注入，**构造器参数优先**，Setter 会覆盖同名属性（但通常不这么写）
 
 ### 1.2 工程上的推荐：构造器优先
@@ -52,7 +52,7 @@ public class OrderService {
 | **强制依赖** | 编译期保证 | 运行期才知 | 运行期才知 |
 | **可选依赖** | 需重载构造器 | 自然支持 | 自然支持 |
 
-**在 JDK 17 上跑过**：同一个类同时声明构造器参数、Setter、字段注入同名属性，最终值以**构造器参数为准**（Setter/字段不覆盖已初始化的 final 字段）。
+我在 JDK 17 上试过让同一个类同时声明构造器参数、Setter 和字段注入指向同名属性，最终值以构造器参数为准，后两者都没有覆盖已经初始化的 `final` 字段。
 
 ### 1.3 什么时候用 Setter/字段注入
 
@@ -60,7 +60,7 @@ public class OrderService {
 - **循环依赖不得不破**：遗留代码重构成本太大，暂时用字段注入 + `@Lazy` 绕过
 - **框架集成**：某些框架（如 JPA 的 `@PersistenceContext`）只能用字段/Setter
 
-**原则**：新代码默认构造器注入；必须可选时用 Setter + `@Autowired(required=false)`；字段注入仅限框架强制场景。
+落到日常取舍：新代码默认构造器注入；确实需要可选时才用 Setter 配 `@Autowired(required=false)`；字段注入留给框架强制的场景。
 
 ---
 
@@ -129,11 +129,11 @@ class OrderService {
 }
 ```
 
-**在 JDK 17 上跑过**：`@Qualifier` 精确匹配优先级高于 `@Primary`；无注解时 `@Primary` 生效；三个都没有且多候选 → 抛 `NoUniqueBeanDefinitionException`。
+我在 JDK 17 上验了三种情况：`@Qualifier` 的精确匹配优先于 `@Primary`；不加注解时 `@Primary` 生效；两个标记都没有而候选多于一个，抛 `NoUniqueBeanDefinitionException`。
 
 ### 2.3 @Primary vs @ConditionalOnMissingBean
 
-`@Primary` 是**同类型多 Bean 时的首选标记**，`@ConditionalOnMissingBean` 是**自动配置退让机制** —— 两者常配合：
+`@Primary` 管的是同类型有多个 Bean 时选谁，`@ConditionalOnMissingBean` 管的是自动配置什么时候该让位。两件事不同，但经常一起出现：
 
 ```java
 @AutoConfiguration
@@ -179,11 +179,11 @@ class NotificationService {
 
 ### 3.2 注意事项
 
-- **集合类型注入**：`List<Sender> senders` 默认**不是可选的** —— 无匹配 Bean 时注入空列表 `[]`，不是 `null`。想区分「无配置」vs「配置了空列表」，得用 `@Nullable List<Sender>` 或自定义 `ObjectProvider<Sender>`。
+集合类型有个反直觉的地方：`List<Sender> senders` 默认并不是可选的，无匹配 Bean 时注入的是空列表 `[]`，不是 `null`。想区分「没有配置」和「配置成空」，得写成 `@Nullable List<Sender>`，或者自己用 `ObjectProvider<Sender>`。数组和 Map 走的是同一套路数，只是空值形态不同：
 - **数组类型**：同集合，默认注入空数组。
 - **Map 类型**：`Map<String, Sender>` 按 Bean 名注入，无匹配时空 Map。
 
-**在 JDK 17 上跑过**：`@Autowired(required=false)` 与 `@Nullable` 行为一致；集合/数组/Map 类型无匹配 Bean 时注入空容器。
+`@Autowired(required=false)` 与 `@Nullable` 这两条在 JDK 17 上行为一致：Bean 不存在时字段都是 `null`，不报错。
 
 ---
 
@@ -243,7 +243,7 @@ class ServerConfig {
 }
 ```
 
-**宽松绑定规则**（`RelaxedDataBinder` / `PropertyEditor` 体系）：
+格式互通靠的是 `RelaxedDataBinder` 和 `PropertyEditor` 这套体系，规则大致如下：
 - `kebab-case`、`camelCase`、`snake_case`、`UPPER_CASE` 互通：`server.max-threads` ↔ `server.maxThreads` ↔ `server.max_threads` ↔ `SERVER_MAX_THREADS`
 - 布尔值：`true/false`、`on/off`、`yes/no`、`1/0` 互通
 - 数字：支持 `_` 分隔（`1_000_000`）、科学计数法（`1e6`）
@@ -266,15 +266,15 @@ public class AppProperties {
 }
 ```
 
-优势：**集中校验（JSR-303）、IDE 提示、整体注入测试、文档化**。
+好处在于校验集中在类里（JSR-303 直接生效）、IDE 有提示、能整体注入测试，字段本身也顺带成了配置文档。
 
-**在 JDK 17 上跑过**：`@Value("#{systemProperties['java.version']}")` 读到 `17.0.16`；`@Value("${app.port:8080}")` 宽松绑定 `String→int`、`true/false→boolean`、逗号分隔→`List<String>` 均正常。
+JDK 17 上跑下来，`@Value("#{systemProperties['java.version']}")` 读到的值是 `17.0.16`。`@Value("${app.port:8080}")` 的几种转换也都正常：`String→int`、`true/false→boolean`、逗号分隔→`List<String>`。
 
 ---
 
 ## 五、方法注入与 @Lookup：单例里怎么用原型 Bean
 
-**单例 Bean 注入原型 Bean** 是个经典坑：注入时原型 Bean 只创建一次，后续全是同一个实例。
+单例里注入原型 Bean 是个经典坑：注入只发生在单例创建的那一刻，原型 Bean 因此只被创建一次，之后每次拿到的都是同一个实例。
 
 ### 5.1 问题复现
 
@@ -318,9 +318,9 @@ class SingletonService {
 }
 ```
 
-**原理**：`@Lookup` 方法所在的类会被 CGLIB 代理，代理类重写该方法，内部调用 `beanFactory.getBean(RequestContext.class)`。
+原理不复杂：`@Lookup` 方法所在的类会被 CGLIB 代理，代理类重写该方法，内部去调 `beanFactory.getBean(RequestContext.class)`。
 
-**限制**：
+限制有三条：
 - 类不能是 `final`，方法不能是 `final`/`private`
 - 只能用于**单例 Bean** 里获取**原型/非单例 Bean**
 - 返回类型必须是具体类（不能是接口，除非接口只有一个实现）
@@ -346,9 +346,9 @@ class SingletonService {
 }
 ```
 
-`ObjectProvider` 还支持延迟获取、流式处理（`stream()`）、可用性检查，是**现代 Spring 推荐的写法**。
+`ObjectProvider` 还支持延迟获取、流式处理（`stream()`）和可用性检查，不依赖 CGLIB，用起来比 `@Lookup` 省事。
 
-**在 JDK 17 上跑过**：`@Lookup` 方法返回不同实例；`ObjectProvider.getObject()` 每次新建原型 Bean。
+这两条都在 JDK 17 上验过：`@Lookup` 方法每次返回不同实例，`ObjectProvider.getObject()` 每次新建一个原型 Bean。
 
 ---
 

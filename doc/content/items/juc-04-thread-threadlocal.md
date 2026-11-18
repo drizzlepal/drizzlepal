@@ -17,7 +17,7 @@ t.run();     // run() 里看到的线程名=main
 t.start();   // run() 里看到的线程名=worker
 ```
 
-`start()` 走 `start0()`（native，最终到 `JVM_StartThread`）：分配栈、把线程登记进 `ThreadGroup`、状态从 `NEW` 推到 `RUNNABLE`，之后由 JVM 回调 `run()`。它只允许成功一次，第二次调用抛 `IllegalThreadStateException`——状态机不给 `TERMINATED` 回到 `RUNNABLE` 的路。
+`start()` 走 `start0()`（native，最终到 `JVM_StartThread`）：分配栈、把线程登记进 `ThreadGroup`、状态从 `NEW` 推到 `RUNNABLE`，之后由 JVM 回调 `run()`。它只允许成功一次，第二次调用抛 `IllegalThreadStateException`：状态机不给 `TERMINATED` 回到 `RUNNABLE` 的路。
 
 要返回值就用 `Callable` 配 `FutureTask`，或者直接交给线程池。手写 `new Thread` 只适合那种确实只有一根的线程（一个独立心跳、一个单例守护任务），其余情况线程池的队列、拒绝策略和线程命名都会替你省事。
 
@@ -82,7 +82,7 @@ try {
 先 isInterrupted=true 再 interrupted=true 之后 isInterrupted=false
 ```
 
-`interrupted()` 是"读并清"，`isInterrupted()` 是"只读"。所以 catch 块里如果不打算退出，要自己决定：继续跑就把标志补回去（`Thread.currentThread().interrupt()`），否则收尾退出。AQS 里的 `parkAndCheckInterrupt()` 就属于前者——它把 `Thread.interrupted()` 的结果交给上层记录，最后用 `selfInterrupt()` 把标志补回来（05 篇细说）。
+`interrupted()` 是"读并清"，`isInterrupted()` 是"只读"。所以 catch 块里如果不打算退出，要自己决定：继续跑就把标志补回去（`Thread.currentThread().interrupt()`），否则收尾退出。AQS 里的 `parkAndCheckInterrupt()` 就属于前者：它把 `Thread.interrupted()` 的结果交给上层记录，最后用 `selfInterrupt()` 把标志补回来（05 篇细说）。
 
 对于不进任何阻塞点的循环，中断只能靠自觉检查：
 
@@ -93,7 +93,7 @@ while (!Thread.currentThread().isInterrupted() && hasMore()) {
 }
 ```
 
-线程池 `shutdownNow()` 返回的是"还没开始执行的任务"，正在跑的任务只能被 `interrupt()` 提示一下。任务不理这个提示，`awaitTermination` 就等不到——这是"服务已经停了但线程还在"最常见的原因。
+线程池 `shutdownNow()` 返回的是"还没开始执行的任务"，正在跑的任务只能被 `interrupt()` 提示一下。任务不理这个提示，`awaitTermination` 就等不到，这是"服务已经停了但线程还在"最常见的原因。
 
 NIO 的 `InterruptibleChannel` 是另一套：线程在 `read` / `write` 上被中断时，channel 会被关闭，调用方收到 `ClosedByInterruptException`，同时中断标志保持为 true。所以"中断一个卡在 socket 读上的线程"确实有效，但代价是这条 channel 废了。Netty 这类框架宁愿用 selector 的 `wakeup()` 自己管生命周期，也不愿让一次中断把连接打掉。
 
@@ -129,7 +129,7 @@ public final synchronized void join(final long millis) throws InterruptedExcepti
 
 `synchronized` 加在方法上，锁的是 `Thread` 实例；线程退出时 JVM 会对它 `notifyAll`。这解释了两件事：为什么自己在 `Thread` 对象上调 `wait` / `notify` 会干扰 `join`（文档明确不建议），以及为什么"线程结束"这个事件本身不需要额外的锁来保护。
 
-`sleep` 不释放锁，这一点排查死锁时经常被漏掉：一个线程 `synchronized` 住之后 `sleep(10s)`，别的线程照样进不来。`wait` 相反，它必须已经持有 monitor（否则 `IllegalMonitorStateException`），而且会把 monitor 完全放开——这就是 06 篇 `Condition.await` 语义的来源。
+`sleep` 不释放锁，这一点排查死锁时经常被漏掉：一个线程 `synchronized` 住之后 `sleep(10s)`，别的线程照样进不来。`wait` 相反，它必须已经持有 monitor（否则 `IllegalMonitorStateException`），而且会把 monitor 完全放开，这就是 06 篇 `Condition.await` 语义的来源。
 
 `yield()` 只是提示。Linux 上它落到 `sched_yield`，没有同优先级可运行线程时基本立刻返回。拿它做"让对方先跑完"是错的，同步要靠锁或信号，不靠礼让。
 
@@ -150,11 +150,11 @@ d.start();
 System.out.println("main 返回");
 ```
 
-JDK 17 上输出只有 `main 返回`，`finally` 那行没出现。这不是 JVM 的 bug，`finally` 本来就不保证执行——线程被强行终止时栈直接没了，没有地方跑收尾代码。
+JDK 17 上输出只有 `main 返回`，`finally` 那行没出现。这不是 JVM 的 bug，`finally` 本来就不保证执行：线程被强行终止时栈直接没了，没有地方跑收尾代码。
 
 两个约束：`setDaemon` 必须在 `start()` 之前调（启动后调抛 `IllegalThreadStateException`），子线程默认继承父线程的守护属性。心跳上报、指标采集这类"主流程结束就该停"的活适合守护线程；要落盘、要提交事务的活不行。
 
-还有一点容易踩：`Executors` 的 `DefaultThreadFactory` 造出来的是**非守护线程**。所以"我把任务丢进线程池，它总不会拦住 JVM 退出吧"这个假设是错的——池里的工人线程没关，JVM 就不退。要么 `shutdown()` 之后 `awaitTermination`，要么在自定义 `ThreadFactory` 里显式 `setDaemon(true)`，但后者会让池在退出时被硬切，未完成的活一样丢。
+还有一点容易踩：`Executors` 的 `DefaultThreadFactory` 造出来的是**非守护线程**。所以"我把任务丢进线程池，它总不会拦住 JVM 退出吧"这个假设是错的：池里的工人线程没关，JVM 就不退。要么 `shutdown()` 之后 `awaitTermination`，要么在自定义 `ThreadFactory` 里显式 `setDaemon(true)`，但后者会让池在退出时被硬切，未完成的活一样丢。
 
 ## 六、ThreadLocal：值挂在 Thread 上，不在 ThreadLocal 上
 
@@ -182,7 +182,7 @@ public void set(T value) {
 
 `ThreadLocalMap.set` 定位槽位用 `key.threadLocalHashCode & (len - 1)`，`threadLocalHashCode` 在 `ThreadLocal` 实例创建时从全局 `AtomicInteger` 取，每次加 `0x61c88647`——黄金分割常数，也就是常说的斐波那契散列，好处是连续创建的 `ThreadLocal` 实例散得开。冲突处理是线性探测（`nextIndex(i, len)` 就是 `i+1` 回绕），不是链表，也没有树化。`get` 走快路径 `getEntry`（只查散列位置），未命中再 `getEntryAfterMiss` 沿探测链往后找，路上遇到 key 为 null 的槽位顺手 `expungeStaleEntry`。
 
-这里有个设计上的选择值得说清：`ThreadLocalMap` 的 key 是 **ThreadLocal 实例**，不是 Thread。所以一个 `ThreadLocal` 对象（比如某个 `static final` 常量）可以同时服务所有线程，每个线程在**自己那张表**里有一条记录。反过来，如果按 `Map<Thread, Object>` 来实现，每加一个变量都要一张全局表、一把全局锁，线程死了还得有人清理；挂在 Thread 上就变成了无锁的——写自己那张表不需要同步。
+这里有个设计上的选择值得说清：`ThreadLocalMap` 的 key 是 **ThreadLocal 实例**，不是 Thread。所以一个 `ThreadLocal` 对象（比如某个 `static final` 常量）可以同时服务所有线程，每个线程在**自己那张表**里有一条记录。反过来，如果按 `Map<Thread, Object>` 来实现，每加一个变量都要一张全局表、一把全局锁，线程死了还得有人清理；挂在 Thread 上就变成了无锁的，写自己那张表不需要同步。
 
 `withInitial` 只是把"没有值时算一个默认值"封起来：
 
@@ -191,13 +191,13 @@ private static final ThreadLocal<SimpleDateFormat> FMT =
         ThreadLocal.withInitial(() -> new SimpleDateFormat("yyyy-MM-dd HH:mm:ss"));
 ```
 
-它省掉的是判空，不是 `remove`。第一次 `get()` 时 `setInitialValue()` 会调 `initialValue()` 并把结果写进表里——从这一刻起，这个线程的表里就有了一条 Entry，线程池场景下该清的还是得清。
+它省掉的是判空，不是 `remove`。第一次 `get()` 时 `setInitialValue()` 会调 `initialValue()` 并把结果写进表里。从这一刻起，这个线程的表里就有了一条 Entry，线程池场景下该清的还是得清。
 
 ![ThreadLocal 的引用关系与线程池里的残留](assets/juc-04-threadlocal.svg)
 
 ### 弱引用解决的是哪一半问题
 
-key 是弱引用，意味着"`ThreadLocal` 对象本身没人引用了，它可以被回收"。但回收之后 `Entry` 对象还在 `table` 里，`value` 还是强引用——只要这根线程活着，那块内存就还不掉。
+key 是弱引用，意味着"`ThreadLocal` 对象本身没人引用了，它可以被回收"。但回收之后 `Entry` 对象还在 `table` 里，`value` 还是强引用，只要这根线程活着，那块内存就还不掉。
 
 我用反射把 `Thread.threadLocals` 的槽位打出来看（JDK 17，需要 `--add-opens java.base/java.lang=ALL-UNNAMED`）：
 
@@ -221,7 +221,7 @@ C 在 remove 之后读到=null
 
 同一个 `tid`，第二个任务读到了第一个任务写的值。业务代码里这一格通常是"当前登录用户"或"租户 ID"，后果不用多说。
 
-规矩只有一条：**在线程池里用 ThreadLocal，就在 `finally` 里 `remove()`**。
+线程池里用 ThreadLocal 的规矩只有一条：`finally` 里必须 `remove()`。
 
 ```java
 CTX.set(ctx);
@@ -277,7 +277,7 @@ Thread t = Thread.ofVirtual()
         .start(task);
 ```
 
-这解决的是"继承"那一半。真正占内存的是每个虚拟线程自己的表，所以 JDK 的文档建议在虚拟线程里慎用 ThreadLocal，尤其是把线程池那套上下文透传照搬过去的时候——传统池子只有几十根线程，虚拟线程可能是一次请求一根。
+这解决的是"继承"那一半。真正占内存的是每个虚拟线程自己的表，所以 JDK 的文档建议在虚拟线程里慎用 ThreadLocal，尤其是把线程池那套上下文透传照搬过去的时候：传统池子只有几十根线程，虚拟线程可能是一次请求一根。
 
 ## 八、收束
 

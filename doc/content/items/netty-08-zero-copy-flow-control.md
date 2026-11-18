@@ -23,7 +23,7 @@ FileRegion region = new DefaultFileRegion(fileChannel, 0, fileChannel.size());
 ctx.writeAndFlush(region);
 ```
 
-`FileRegion` 的收益很清楚：一个 500MB 的文件，走堆内 `byte[]` 要经历"读进堆→拷到堆外→交给 socket"，两次完整的内存带宽；走 `sendfile` 只有内核态内部的 DMA。**但它和 SSL 不兼容**——加密必须看见明文，内核没法替你加密。所以 TLS 场景要用 `ChunkedFile` + `ChunkedWriteHandler`，让数据分块经过 `SslHandler`。
+`FileRegion` 的收益很清楚：一个 500MB 的文件，走堆内 `byte[]` 要经历"读进堆→拷到堆外→交给 socket"，两次完整的内存带宽；走 `sendfile` 只有内核态内部的 DMA。但它和 SSL 不兼容，加密必须看见明文，内核没法替你加密。所以 TLS 场景要用 `ChunkedFile` + `ChunkedWriteHandler`，让数据分块经过 `SslHandler`。
 
 ![四条零拷贝路径各自省掉哪一次拷贝](assets/netty-08-zero-copy.svg)
 
@@ -42,11 +42,11 @@ channel.flush()
 
 三个推论，每条都能解释一类线上问题：
 
-1. **只 `write` 不 `flush` = 数据不发**。除了 EventLoop 每轮结束的自动 flush（有 `FlushConsolidationHandler` 时），没人会替你 flush。
-2. **`write` 的 `ChannelFuture` 完成不代表数据到了对端**，只代表写进了内核缓冲区（`doWrite` 成功）。
-3. **写不完的数据继续留在 `ChannelOutboundBuffer`**，而且它是**堆外/池化内存**——慢消费者会让它越积越多。
+1. 只 `write` 不 `flush`，数据不会发。除了 EventLoop 每轮结束的自动 flush（有 `FlushConsolidationHandler` 时），没人会替你 flush。
+2. `write` 的 `ChannelFuture` 完成不代表数据到了对端，只代表写进了内核缓冲区（`doWrite` 成功）。
+3. 写不完的数据继续留在 `ChannelOutboundBuffer`，而它是堆外/池化内存，慢消费者会让它越积越多。
 
-`ChannelOutboundBuffer` 里存的是"待写消息链"，每条消息可能是 `ByteBuf`、`FileRegion` 或一个 `Entry`。它同时维护一个**总字节数**，这个数就是水位线判断的依据。
+`ChannelOutboundBuffer` 里存的是"待写消息链"，每条消息可能是 `ByteBuf`、`FileRegion` 或一个 `Entry`。它同时维护一个总字节数，这个数就是水位线判断的依据。
 
 ## 三、水位线与 isWritable
 
@@ -55,10 +55,10 @@ channel.flush()
         new WriteBufferWaterMark(32 * 1024, 64 * 1024))   // 低 / 高
 ```
 
-- 未发送字节数 > **高水位**（默认 64KB）→ `channel.isWritable()` 变 false，`channelWritabilityChanged` 触发。
-- 降到 **低水位**（默认 32KB）以下 → 恢复 true。
+- 未发送字节数 > 高水位（默认 64KB）→ `channel.isWritable()` 变 false，`channelWritabilityChanged` 触发。
+- 降到低水位（默认 32KB）以下 → 恢复 true。
 
-**它不是自动刹车**，只是一个信号。你不看它，它什么也不做，缓冲区照样涨到 OOM。
+它不是自动刹车，只是一个信号。你不看它，它什么也不做，缓冲区照样涨到 OOM。
 
 正确的用法是在业务侧按这个信号生产：
 
@@ -70,7 +70,7 @@ if (!ctx.channel().isWritable()) {
 }
 ```
 
-对服务端推送场景（IM、行情、SSE），典型做法是：`channelWritabilityChanged` 里把该 Channel 挂到"慢消费者"列表，暂停给它推数据，或者干脆断开——**推送系统里，宁可断开也不能无限缓冲**，一个卡住的客户端吃掉几百 MB 堆外内存是完全可以发生的。
+对服务端推送场景（IM、行情、SSE），典型做法是：`channelWritabilityChanged` 里把该 Channel 挂到"慢消费者"列表，暂停给它推数据，或者干脆断开。推送系统里宁可断开也不能无限缓冲，一个卡住的客户端吃掉几百 MB 堆外内存是完全可以发生的。
 
 ![write → ChannelOutboundBuffer → flush 的水位线路径](assets/netty-08-write-flow.svg)
 
@@ -82,9 +82,9 @@ if (!ctx.channel().isWritable()) {
 .childOption(ChannelOption.AUTO_READ, false)
 ```
 
-关掉自动读之后，EventLoop 不再主动从 socket 读，直到你显式 `ctx.read()`。这是"消费端处理不过来就别收"的实现方式——比读进内存再丢弃要诚实得多。
+关掉自动读之后，EventLoop 不再主动从 socket 读，直到你显式 `ctx.read()`。这是"消费端处理不过来就别收"的实现方式，比读进内存再丢弃要诚实得多。
 
-典型用法是**处理完一批再读下一批**：
+典型用法是处理完一批再读下一批：
 
 ```java
 @Override
@@ -95,7 +95,7 @@ public void channelReadComplete(ChannelHandlerContext ctx) {
 }
 ```
 
-代价是**吞吐会下降**（读的时机由业务控制，可能空转），所以只在对延迟不敏感、但对内存敏感的场景用。
+代价是吞吐会下降（读的时机由业务控制，可能空转），所以只在对延迟不敏感、但对内存敏感的场景用。
 
 ## 五、批量 flush：`FlushConsolidationHandler`
 
@@ -105,7 +105,7 @@ public void channelReadComplete(ChannelHandlerContext ctx) {
 pipeline.addLast(new FlushConsolidationHandler(256, true));
 ```
 
-适用：一个 `channelRead` 里连写多条消息的场景（RPC 批量响应、游戏帧同步）。**别在延迟敏感的应答路径上随便开**——它在合并期间会让数据多等一个事件循环周期（默认 1ms 级），对 P99 敏感的场景要先量。
+适用：一个 `channelRead` 里连写多条消息的场景（RPC 批量响应、游戏帧同步）。别在延迟敏感的应答路径上随便开，它在合并期间会让数据多等一个事件循环周期（默认 1ms 级），对 P99 敏感的场景要先量。
 
 ## 六、零拷贝在响应式栈里变了形
 
@@ -114,14 +114,14 @@ pipeline.addLast(new FlushConsolidationHandler(256, true));
 - `write` 对应 `NettyOutbound.send(Publisher)`；
 - 水位线对应 `request(n)` 的预取（`limitRate`）；
 - `FlushConsolidationHandler` 由框架自动装配；
-- 但**堆外内存的归属问题没变**：`DataBuffer` 仍然包着 `ByteBuf`，仍然靠引用计数，仍然会在异常路径和取消订阅时漏。
+- 但堆外内存的归属问题没变：`DataBuffer` 仍然包着 `ByteBuf`，仍然靠引用计数，仍然会在异常路径和取消订阅时漏。
 
 所以第 05 篇那三条引用计数规则，在响应式栈里一字不改地适用。
 
 ## 七、排查这类问题的三个观察点
 
-1. **`ChannelOutboundBuffer` 的总字节数**：没有直接指标，但 `PendingWriteBytes` 在 Micrometer 的 Netty 集成里有；自己实现的话在 `channelWritabilityChanged` 里打点。
-2. **`isWritable()` 长时间为 false**：说明对端读得太慢或链路拥塞，这时候内存增长是果不是因。
-3. **堆外内存曲线与连接数脱钩**：某个连接持续积压，用 `ss -tn` 看它的 `Recv-Q`/`Send-Q` 能直接定位。
+1. `ChannelOutboundBuffer` 的总字节数：没有直接指标，但 `PendingWriteBytes` 在 Micrometer 的 Netty 集成里有；自己实现的话在 `channelWritabilityChanged` 里打点。
+2. `isWritable()` 长时间为 false：说明对端读得太慢或链路拥塞，这时候内存增长是果不是因。
+3. 堆外内存曲线与连接数脱钩：某个连接持续积压，用 `ss -tn` 看它的 `Recv-Q`/`Send-Q` 能直接定位。
 
-下一篇转个方向：连接不会永远活着。心跳、空闲检测、断线重连，是长连接服务能长期跑下去的三件基础设施。
+下一篇转个方向：连接不会永远活着。心跳、空闲检测、断线重连，是长连接服务长期跑下去要处理的三件事。

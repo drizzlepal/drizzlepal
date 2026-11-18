@@ -2,9 +2,9 @@
 
 > 标签：Spring、Bean 生命周期、扩展点
 
-生命周期图几乎每篇文章都有，但很少有人回答那个真正卡住人的问题：**我想做的那件事，应该写在哪个钩子里**。
+生命周期图到处都有，真正卡住人的却是另一个问题：我想做的那件事，该写在哪个钩子里。
 
-在 `@PostConstruct` 里调 `@Transactional` 方法不生效、在构造器里用 `ApplicationContext` 拿到 null、`@PreDestroy` 对 prototype 根本不触发——这些都不是"记错了 API"，而是把代码放在了错误的位置。这篇按"能不能做"的角度重走一遍生命周期。
+在 `@PostConstruct` 里调 `@Transactional` 方法不生效、在构造器里用 `ApplicationContext` 拿到 null、`@PreDestroy` 对 prototype 根本不触发。这几件事跟记没记住 API 关系不大，问题出在代码被放到了还做不到这件事的阶段。下面按"能不能做"的角度重走一遍生命周期。
 
 ## 一、主干：`doCreateBean` 的五个阶段
 
@@ -45,8 +45,8 @@ wrappedBean = applyBeanPostProcessorsAfterInitialization(...);         // 3.4 BP
 
 本仓的真实例子：
 
-- `backend/commons/logging/src/main/java/com/drizzlepal/commons/logging/LogOutputStrategyBeanRegistrar.java` 实现 `SmartInitializingSingleton` —— 它需要在所有输出策略 Bean 都就绪之后再统一挂载，用 `@PostConstruct` 会早于其它策略的创建。
-- `backend/commons/security/src/main/java/com/drizzlepal/commons/security/spring/SecurityAutoConfiguration.java` 用 `@Bean + @ConditionalOnMissingBean` 注册安全组件 —— 属于"定义层"，比任何生命周期回调都早。
+- `backend/commons/logging/src/main/java/com/drizzlepal/commons/logging/LogOutputStrategyBeanRegistrar.java` 实现 `SmartInitializingSingleton`，原因是它要在所有输出策略 Bean 都就绪之后再统一挂载；换成 `@PostConstruct` 会早于其它策略的创建。
+- `backend/commons/security/src/main/java/com/drizzlepal/commons/security/spring/SecurityAutoConfiguration.java` 用 `@Bean + @ConditionalOnMissingBean` 注册安全组件。这属于定义层的活，比任何生命周期回调都早。
 
 ![Bean 生命周期与各类扩展点的插入位置](assets/spring-04-lifecycle-anchor.svg)
 
@@ -109,6 +109,6 @@ public void shutdown() { ... }   // singleton：容器关闭时调用；prototyp
 
 ## 七、一句话总结
 
-**"初始化"（`@PostConstruct`）只保证自己准备好了；"就绪"（`SmartInitializingSingleton` / `ApplicationRunner`）才保证整个应用准备好了。** 把需要全局状态的逻辑放在前者，是绝大多数启动期诡异 bug 的来源。
+把"初始化"和"就绪"分开看，能解释这类问题的大部分来源。`@PostConstruct` 只保证当前这个 Bean 自己准备好了，`SmartInitializingSingleton` 和 `ApplicationRunner` 才保证整个应用准备好了。需要全局状态的逻辑如果写在 `@PostConstruct` 里，能不能跑起来就取决于别的 Bean 恰好已经创建完，而这个顺序容器并不保证。
 
 下一篇专门讲循环依赖：它是这套生命周期里唯一需要"提前暴露半成品"的场景，也是三级缓存存在的全部理由。

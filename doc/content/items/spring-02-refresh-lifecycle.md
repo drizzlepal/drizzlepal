@@ -2,7 +2,7 @@
 
 > 标签：Spring、启动流程、BeanFactoryPostProcessor
 
-`SpringApplication.run(App.class, args)` 这一行代码，展开后决定了应用的完整启动形态。大多数开发者只知道"它启动了 Spring"，却不知道这行代码里藏着多少个"如果你不显式配置，我就帮你决定"的默认行为。这篇把启动链路按执行顺序拆开，把每个决定点、每个扩展点、每个默认行为都摊开来看。
+`SpringApplication.run(App.class, args)` 这一行代码，展开后决定了应用的完整启动形态。大多数人只知道"它启动了 Spring"，却不知道这行里藏着一串"如果你不显式配置，我就帮你决定"的默认行为。下面按执行顺序把启动链路拆开，逐个看决定点和扩展点。
 
 ## 一、SpringApplication.run 的十步曲
 
@@ -40,7 +40,7 @@ public ConfigurableApplicationContext run(String... args) {
 
 ## 二、Environment 的 PropertySource 顺序（Boot 2.4+ ConfigData 模型）
 
-这是线上"配置怎么被覆盖"的唯一真相。Boot 2.4 引入 `ConfigDataEnvironmentPostProcessor` 重写了加载逻辑，**优先级从高到低**：
+这是线上"配置怎么被覆盖"的唯一真相。Boot 2.4 引入 `ConfigDataEnvironmentPostProcessor` 重写了加载逻辑，优先级从高到低：
 
 ```text
 1. 命令行参数（--server.port=8081）
@@ -52,11 +52,11 @@ public ConfigurableApplicationContext run(String... args) {
 7. SpringApplication.setDefaultProperties 设置的默认值
 ```
 
-**2.4 版本的关键变化**：profile-specific 文件（如 `application-prod.yml`）不再按"基础文件先加载"，而是**按优先级插入到基础文件之后、更高优先级之前**。这导致跨版本升级时"优先级反了"的体感。
+2.4 改过一件事：profile-specific 文件（如 `application-prod.yml`）不再按"基础文件先加载"处理，而是按优先级插入到基础文件之后、更高优先级之前。跨版本升级时"优先级反了"的体感，多半来自这里。
 
 ## 三、refresh() 的完整子流程
 
-`AbstractApplicationContext.refresh()` 是 Spring 容器初始化的总开关，源码里十几个步骤按序执行，**顺序改不得**：
+`AbstractApplicationContext.refresh()` 是 Spring 容器初始化的总开关，源码里十几个步骤按序执行，顺序改不得：
 
 ```text
 1. prepareRefresh()
@@ -82,11 +82,11 @@ public ConfigurableApplicationContext run(String... args) {
 
 ![refresh() 完整子流程与关键扩展点](assets/spring-02-refresh-flow.svg)
 
-**三个最容易踩坑的顺序**：
+最容易踩坑的顺序有三个。
 
-1. `invokeBeanFactoryPostProcessors` **先于** `registerBeanPostProcessors` —— 所以 `@Configuration` 里的 `@Bean` 方法里拿不到后置处理器生成的代理。
-2. `onRefresh()` **在** `finishBeanFactoryInitialization` **之前** —— 内嵌 Tomcat 在业务 Bean 全部实例化**之前**就已启动并监听端口。**端口通了 ≠ 服务可用**，就绪探针必须发真实业务请求。
-3. `registerBeanPostProcessors` 会按 `@Order`、`PriorityOrdered`、`Ordered` 排序 —— 自定义 `BeanPostProcessor` 想插到 `@Autowired` 之前，得实现 `PriorityOrdered` 并给小的 `getOrder()`。
+1. `invokeBeanFactoryPostProcessors` 先于 `registerBeanPostProcessors`。所以 `@Configuration` 里的 `@Bean` 方法里拿不到后置处理器生成的代理。
+2. `onRefresh()` 在 `finishBeanFactoryInitialization` 之前。内嵌 Tomcat 在业务 Bean 全部实例化之前就已启动并监听端口，端口通了不等于服务可用，就绪探针必须发真实业务请求。
+3. `registerBeanPostProcessors` 会按 `@Order`、`PriorityOrdered`、`Ordered` 排序。自定义 `BeanPostProcessor` 想插到 `@Autowired` 之前，得实现 `PriorityOrdered` 并给一个小的 `getOrder()` 值。
 
 ## 四、内嵌服务器的创建时机
 
@@ -107,7 +107,7 @@ ServletWebServerFactory factory = getWebServerFactory();  // 默认 TomcatServle
 this.webServer = factory.getWebServer(this::selfInitialize);  // 启动内嵌 Tomcat
 ```
 
-关键点：`DispatcherServlet` **不再由 Servlet 容器 SPI 发现**，而是包装成 `DispatcherServletRegistrationBean`，通过 `ServletContextInitializer` 注册进内嵌 Tomcat。这意味着 `DispatcherServlet` 的初始化完全在 Spring 控制下，**不再依赖 web.xml 或 WebApplicationInitializer**。
+`DispatcherServlet` 不再由 Servlet 容器 SPI 发现，而是包装成 `DispatcherServletRegistrationBean`，通过 `ServletContextInitializer` 注册进内嵌 Tomcat。它的初始化完全在 Spring 控制下，不再依赖 web.xml 或 WebApplicationInitializer。
 
 ![Spring 启动顺序：WAR 里 Tomcat → Spring，Boot 里 Spring → Tomcat](assets/spring-02-startup-order.svg)
 
@@ -132,7 +132,7 @@ protected void finishRefresh() {
 }
 ```
 
-`finishRefresh` 里的 `LiveBeansView.registerApplicationContext` 会让内嵌服务器真正开始接受请求。**在此之前端口可能已经在监听，但请求会被拒绝或挂起**。这就是为什么 Kubernetes 的 `readinessProbe` 必须发真实业务请求（如 `/actuator/health`），而不是只探测端口。
+真正把内嵌服务器拉到可接受请求状态的是它上游那行 `getLifecycleProcessor().onRefresh()`，`WebServerStartStopLifecycle` 在这一步才把连接器启动起来。在这之前端口可能已经在监听，但请求会被拒绝或挂起。这也是 Kubernetes 的 `readinessProbe` 必须发真实业务请求（如 `/actuator/health`）、而不能只探测端口的原因。
 
 ![Environment PropertySource 优先级（Boot 2.4+ ConfigData 模型）](assets/spring-02-property-source.svg)
 
@@ -145,13 +145,13 @@ protected void finishRefresh() {
 2024-01-15 10:30:12.345  INFO 12345 --- [main] o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker: Bean 'configurationPropertiesRebinderAutoConfiguration' of type [org.springframework.cloud...] is not eligible for getting processed by all BeanPostProcessors
 ```
 
-在 `AbstractApplicationContext.refresh` 上打断点，单步跑过 `onRefresh()` → `finishRefresh()`，可观察到：
+在 `AbstractApplicationContext.refresh` 上打断点，单步跑过 `onRefresh()` → `finishRefresh()`，看到的是这个顺序：
 
 1. `onRefresh()` 结束时，Tomcat 已在 `8080` 监听（`ss -ltnp | grep 8080` 可见）
 2. `finishBeanFactoryInitialization` 还在跑（业务 Bean 还在实例化）
 3. `finishRefresh` 结束后，`/actuator/health` 才返回 `UP`
 
-**结论**：就绪探针必须等 `ContextRefreshedEvent` 之后，或直接探测 `/actuator/health`。
+三次观察对上了：端口先开，业务 Bean 后到，`ContextRefreshedEvent` 发布完 `/actuator/health` 才可能是 UP。
 
 ---
 

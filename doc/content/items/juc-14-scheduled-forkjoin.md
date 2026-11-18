@@ -26,21 +26,21 @@ poolSize=1（max 设 4 也没用，DelayedWorkQueue 无界）
 跑 s
 ```
 
-线程数一直是 1。原因很直接：`DelayedWorkQueue` 没有容量上限，`offer` 永远成功，于是 `execute` 的第 2 道门永远通过，第 3 道门（看 `max`）根本走不到。所以配定时任务池只需要一个数——`corePoolSize`，它等于"最多同时有几个定时任务在跑"。`newScheduledThreadPool(n)` 里的 n 就是这个意思。
+线程数一直是 1。原因很直接：`DelayedWorkQueue` 没有容量上限，`offer` 永远成功，于是 `execute` 的第 2 道门永远通过，第 3 道门（看 `max`）根本走不到。所以配定时任务池只需要一个数：`corePoolSize`，它等于「最多同时有几个定时任务在跑」。`newScheduledThreadPool(n)` 里的 n 就是这个意思。
 
-顺带说清它为什么不直接用 `DelayQueue`（那个类在 JDK 5 就有了，接口看着正好）。`DelayQueue` 把等待逻辑放在 `take()` 里，每次 `offer` 都要唤醒并重新竞争，`ScheduledThreadPoolExecutor` 需要的是"同一时刻只有一个线程在算下一次唤醒时间"，所以它自己写了一个堆：`ScheduledFutureTask` 带 `heapIndex` 字段，元素移动时同步更新下标，取消一个任务才能做到 `O(log n)` 地摘除；`DelayQueue` 的 `remove(Object)` 是线性扫描。队列里几千个任务的时候，这个差别会体现在"配置变更卡住两秒"上。
+顺带说清它为什么不直接用 `DelayQueue`（那个类在 JDK 5 就有了，接口看着正好）。`DelayQueue` 把等待逻辑放在 `take()` 里，每次 `offer` 都要唤醒并重新竞争，`ScheduledThreadPoolExecutor` 需要的是「同一时刻只有一个线程在算下一次唤醒时间」，所以它自己写了一个堆：`ScheduledFutureTask` 带 `heapIndex` 字段，元素移动时同步更新下标，取消一个任务才能做到 `O(log n)` 地摘除；`DelayQueue` 的 `remove(Object)` 是线性扫描。队列里几千个任务的时候，这个差别会体现在「配置变更卡住两秒」上。
 
 ## 二、DelayedWorkQueue：堆、leader 和重新入堆
 
 ![DelayedWorkQueue 的结构](assets/juc-14-delayed-queue.svg)
 
-队列是个按 `time` 排序的二叉堆，取任务就是取堆顶。等待的逻辑值得看清楚，因为它决定了"池子空着的时候线程在干什么"：
+队列是个按 `time` 排序的二叉堆，取任务就是取堆顶。等待的逻辑值得看清楚，因为它决定了池子空着的时候线程在干什么：
 
 - 堆顶任务的 `time` 换算成 `delay`。
 - 抢到 leader 身份的线程用 `awaitNanos(delay)` 带超时地等；其他线程 `await()` 无超时地等。
 - leader 到点取走堆顶、重新 `siftDown`，然后 `signal` 一个 follower 去当新的 leader。
 
-这是 leader-follower 的变体，目的只有一个：**同一时刻只有一个线程在做定时等待**，其余线程挂在条件队列上不占 CPU 也不做无谓的唤醒。如果所有线程都 `awaitNanos(同一个 delay)`，到点时会有 N 个线程同时醒来抢同一把锁，纯属浪费。
+这是 leader-follower 的变体，目的只有一个：同一时刻只有一个线程在做定时等待，其余线程挂在条件队列上，不占 CPU，也不做无谓的唤醒。如果所有线程都 `awaitNanos(同一个 delay)`，到点时会有 N 个线程同时醒来抢同一把锁，纯属浪费。
 
 代价是同一个池里的任务会互相影响。`corePoolSize=1` 时，一个 700ms 的长任务会让同池里 200ms 周期的短任务从 `+100ms` 推到 `+710ms`：
 
@@ -52,9 +52,9 @@ poolSize=1（max 设 4 也没用，DelayedWorkQueue 无界）
 [长任务] 开始 +1412ms
 ```
 
-所以"把不同的定时任务塞进一个池"是有代价的：池子小、任务重的时候，短周期任务会被长任务推着走。要么按任务性质分池（快任务一个池、慢任务一个池），要么把重活扔给业务线程池，定时器只负责"到点了提交一次"。
+所以「把不同的定时任务塞进一个池」是有代价的：池子小、任务重的时候，短周期任务会被长任务推着走。要么按任务性质分池（快任务一个池、慢任务一个池），要么把重活扔给业务线程池，定时器只负责「到点了提交一次」。
 
-周期任务不是"再 schedule 一次"，是同一个 `ScheduledFutureTask` 对象改 `time` 之后重新进堆：
+周期任务没有「再 schedule 一次」，是同一个 `ScheduledFutureTask` 对象改 `time` 之后重新进堆：
 
 ```java
 // ScheduledFutureTask.run 里（简化）
@@ -92,7 +92,7 @@ else            time = triggerTime(-period);         // fixedDelay：现在 + de
  804ms 开始 → 1105ms 结束
 ```
 
-`fixedRate` 是背靠背：结束的下一毫秒就开始下一轮。`fixedDelay` 是每轮之间真的空 100ms。**`fixedRate` 不等于"每秒跑 10 次"，它等于"按 100ms 的节拍排队，跑不完就顺延"**。
+`fixedRate` 是背靠背：结束的下一毫秒就开始下一轮。`fixedDelay` 是每轮之间真的空 100ms。`fixedRate` 并不等于「每秒跑 10 次」，它是「按 100ms 的节拍排队，跑不完就顺延」。
 
 顺延这件事有个容易忽略的后果：错过的触发点会被补跑，而且是连着的。把池子堵住 500ms 看看（同一个单线程池里塞一个 500ms 的阻塞任务）：
 
@@ -105,11 +105,11 @@ run #9 @+806ms   run #10 @+906ms   ...
 总执行次数=15，理想值≈14
 ```
 
-阻塞期间错过了 5 个触发点（+306、406、506、606、706），恢复后 #4 到 #8 在同一毫秒里连续跑完，然后重新按 100ms 走。总次数没丢。所以 `fixedRate` 在"被长时间阻塞"之后会出现一个突刺，紧接着恢复节拍——如果你的任务里有"发一批数据"这种副作用，这个突刺就是重复发送的来源。
+阻塞期间错过了 5 个触发点（+306、406、506、606、706），恢复后 #4 到 #8 在同一毫秒里连续跑完，然后重新按 100ms 走。总次数没丢。所以 `fixedRate` 在被长时间阻塞之后会出现一个突刺，紧接着恢复节拍。如果你的任务里有「发一批数据」这种副作用，这个突刺就是重复发送的来源。
 
-选型上：需要固定节拍（整点采样、按时间窗口聚合）用 `fixedRate`；需要"两次之间至少隔 N 秒"（比如调用有配额的第三方接口）用 `fixedDelay`。前者保证次数，后者保证间隔，两个都保证不了时长。
+选型上：需要固定节拍（整点采样、按时间窗口聚合）用 `fixedRate`；需要「两次之间至少隔 N 秒」（比如调用有配额的第三方接口）用 `fixedDelay`。前者保证次数，后者保证间隔，两个都保证不了时长。
 
-还有一个容易忽略的细节：`ScheduledFutureTask` 的 `time` 字段存的是 `System.nanoTime()` 的量级，`triggerTime()` 里换算的也是 `nanoTime() + delay`。所以改系统时钟（NTP 校时、手工 `date -s`）不会让已排好的任务提前或延后触发——它按的是单调时钟。反过来说，如果你的业务需要"每天凌晨 3 点"，这个能力它不提供：`nanoTime` 跟墙上时间没有固定关系，跨重启也不保留，这类需求只能靠 cron 表达式加一个定时检查（框架做的事），或者在任务里自己比较 `LocalDateTime`。
+还有一个容易忽略的细节：`ScheduledFutureTask` 的 `time` 字段存的是 `System.nanoTime()` 的量级，`triggerTime()` 里换算的也是 `nanoTime() + delay`。所以改系统时钟（NTP 校时、手工 `date -s`）不会让已排好的任务提前或延后触发，它按的是单调时钟。反过来说，如果你的业务需要「每天凌晨 3 点」，这个能力它不提供：`nanoTime` 跟墙上时间没有固定关系，跨重启也不保留，这类需求只能靠 cron 表达式加一个定时检查（框架做的事），或者在任务里自己比较 `LocalDateTime`。
 
 ## 四、任务抛异常：调度静默停止
 
@@ -127,9 +127,9 @@ future.get() 抛出 ExecutionException: java.lang.IllegalStateException: 模拟�
 
 三个细节：
 
-1. **后续调度彻底停止**。到 1.2 秒为止本该再跑 3 次（+603、+803、+1003），一次都没有。
-2. **池子毫发无伤**。`isShutdown=false`，`poolSize=1`，其他定时任务照常跑。所以从监控上看"线程池正常"，只有这个任务悄悄没了。
-3. **没有日志**。异常被存进了 `ScheduledFuture` 的结果位，默认的 `UncaughtExceptionHandler` 不会被调用（线程是正常结束的，不是异常退出）。你不 `get()` 就永远看不到它。
+1. 后续调度彻底停止。到 1.2 秒为止本该再跑 3 次（+603、+803、+1003），一次都没有。
+2. 池子毫发无伤。`isShutdown=false`，`poolSize=1`，其他定时任务照常跑。所以从监控上看「线程池正常」，只有这个任务悄悄没了。
+3. 没有日志。异常被存进了 `ScheduledFuture` 的结果位，默认的 `UncaughtExceptionHandler` 不会被调用（线程是正常结束的，不是异常退出）。你不 `get()` 就永远看不到它。
 
 同一个任务，只要把任务体包一层就正常了：
 
@@ -151,9 +151,9 @@ scheduler.scheduleAtFixedRate(() -> {
 }, 0, 200, TimeUnit.MILLISECONDS);
 ```
 
-两点补充：`catch` 要抓 `Throwable`——某个依赖的 `NoClassDefFoundError` 这类 `Error` 同样会让 `runAndReset` 返回 false，只 catch `Exception` 会漏掉；心跳比 `future.isDone()` 好用，因为"任务卡住不返回"和"任务停了"是两种故障，前者 `isDone` 是 false，只有心跳时间戳能看出来。
+`catch` 要抓 `Throwable`：某个依赖的 `NoClassDefFoundError` 这类 `Error` 同样会让 `runAndReset` 返回 false，只 catch `Exception` 会漏掉。心跳比 `future.isDone()` 好用，因为「任务卡住不返回」和「任务停了」是两种故障，前者 `isDone` 是 false，只有心跳时间戳能看出来。
 
-一次性 `schedule()` 也一样，异常只在 `get()` 里出现，池子继续工作。区别是一次性任务本来就该结束，所以它不会给你"停止"的错觉。
+一次性 `schedule()` 也一样，异常只在 `get()` 里出现，池子继续工作。区别是一次性任务本来就该结束，所以它不会给你「停止」的错觉。
 
 ## 五、取消之后，任务还留在堆里
 
@@ -166,7 +166,7 @@ scheduler.scheduleAtFixedRate(() -> {
 取消后 queue=2
 ```
 
-默认 `removeOnCancelPolicy=false` 是为了兼容老行为。这个设计在"偶尔取消几个任务"时无所谓，但如果是"配置变更就取消旧任务、建新任务"这种模式，堆里会积累大量已取消的 `ScheduledFutureTask`：内存涨、每次 `siftDown` 都要带着它们、`getQueue().size()` 也不可信。定时任务池的线程数少、队列又无界，这类泄漏能持续很久。
+默认 `removeOnCancelPolicy=false` 是为了兼容老行为。这个设计在「偶尔取消几个任务」时无所谓，但如果是「配置变更就取消旧任务、建新任务」这种模式，堆里会积累大量已取消的 `ScheduledFutureTask`：内存涨、每次 `siftDown` 都要带着它们、`getQueue().size()` 也不可信。定时任务池的线程数少、队列又无界，这类泄漏能持续很久。
 
 ```java
 scheduler.setRemoveOnCancelPolicy(true);   // 高频取消的场景应该打开
@@ -176,7 +176,7 @@ scheduler.setRemoveOnCancelPolicy(true);   // 高频取消的场景应该打开
 
 ## 六、shutdown 之后，谁还活着
 
-关池的语义在 `ScheduledThreadPoolExecutor` 上比普通池多两个开关，默认值决定了一次"优雅关闭"到底做了什么。实测：排一个 300ms 后执行的一次性任务，再排一个 100ms 周期的任务，150ms 时 `shutdown()`：
+关池的语义在 `ScheduledThreadPoolExecutor` 上比普通池多两个开关，默认值决定了一次「优雅关闭」到底做了什么。实测：排一个 300ms 后执行的一次性任务，再排一个 100ms 周期的任务，150ms 时 `shutdown()`：
 
 ```
 shutdown() 后：一次性延时任务执行=1，周期任务执行=1（shutdown 前已经跑过 1 次）
@@ -189,13 +189,13 @@ shutdown() 后：一次性延时任务执行=1，周期任务执行=1（shutdown
 打开 continueExistingPeriodicTasks 后：周期任务执行=6，池已终止=false
 ```
 
-周期任务继续跑，池子也就永远不会终止——`awaitTermination` 会一直等下去，直到你 `shutdownNow()`。这两个开关的组合直接影响"发布时能不能干净退出"：如果服务里有一个每秒跑一次的任务，而你在关闭钩子里只调 `shutdown()`，那它会在第一次检查之后停下，正在跑的那次跑完就结束，这是对的；反过来如果你为了"跑完最后一批"打开了 continue 开关，就得自己安排一个 `shutdownNow()` 兜底。
+周期任务继续跑，池子也就永远不会终止，`awaitTermination` 会一直等下去，直到你 `shutdownNow()`。这两个开关的组合直接影响「发布时能不能干净退出」：如果服务里有一个每秒跑一次的任务，而你在关闭钩子里只调 `shutdown()`，那它会在第一次检查之后停下，正在跑的那次跑完就结束，这是对的；反过来如果你为了「跑完最后一批」打开了 continue 开关，就得自己安排一个 `shutdownNow()` 兜底。
 
 ## 七、ForkJoinPool：双端队列和工作窃取
 
 ![工作窃取](assets/juc-14-work-stealing.svg)
 
-`ForkJoinPool` 和普通池最大的区别是**每个 worker 有自己的双端队列**，而不是共享一个阻塞队列。`fork()` 把子任务压到自己队列的头部，`join()` 先看自己队列里有没有，没有就去别的 worker 的队尾偷。
+`ForkJoinPool` 和普通池最大的区别在于每个 worker 有自己的双端队列，不用共享一个阻塞队列。`fork()` 把子任务压到自己队列的头部，`join()` 先看自己队列里有没有，没有就去别的 worker 的队尾偷。
 
 压头、偷尾，这个不对称是有讲究的：自己取走头部（LIFO），拿到的是刚刚 fork 出来的子任务，数据大概率还在 CPU 缓存里；别人从尾部偷（FIFO），拿到的是最老的、最不可能被原主人马上需要的任务，冲突最小。
 
@@ -224,7 +224,7 @@ static final class SumTask extends RecursiveTask<Long> {
 
 一行 `l.fork()` 加一行 `r.compute()` 而不是两次 `fork()` 再两次 `join()`，是这类代码的标准形状：少一次调度、少一次可能的阻塞。实测 400 万个元素的求和，`parallelism=4` 的池子里结果正确。
 
-`threshold` 是唯一需要调的参数，它决定"切到多小就不再切"。太小，调度开销盖过计算收益；太大，并行度上不去。判据是单次计算的耗时和一次窃取调度的开销之比——没有通用数字，只能压测。经验上让它切到"每个子任务几微秒到几十微秒"比较稳。
+`threshold` 是唯一需要调的参数，它决定「切到多小就不再切」。太小，调度开销盖过计算收益；太大，并行度上不去。判据是单次计算的耗时和一次窃取调度的开销之比，没有通用数字，只能压测。经验上让它切到「每个子任务几微秒到几十微秒」比较稳。
 
 异常处理上它比 `Future` 直接：
 
@@ -234,7 +234,7 @@ class=java.lang.IllegalStateException message=java.lang.IllegalStateException: c
 
 `invoke()` 直接把异常抛给调用方，不包 `ExecutionException`，但 `message` 被拼成了原始异常的 `toString()`，`getCause()` 也指向它。写日志时打 `getCause()`，别只打 `getMessage()`，否则会看到两遍类名。
 
-最后说清楚它不适合什么。`ForkJoinPool` 的 worker 数量是固定的（`parallelism`），一个 worker 阻塞在 IO 上，整个池的有效并行度就少一个——它没有普通线程池那种"忙就扩容"的机制。池里确实提供了一个补丁：`ForkJoinPool.managedBlock(ManagedBlocker)`，它告诉池子"我要阻塞了"，池子会在阻塞期间临时补一个线程，阻塞结束再退掉。代价是每用一次就多一次线程创建，而且必须把阻塞调用包进 `ManagedBlocker` 的两个方法里（`block()` 和 `isReleasable()`），代码立刻变丑。所以结论还是那句：**分治用 ForkJoin，阻塞用普通池**，别在 `compute()` 里调 RPC。
+最后说清楚它不适合什么。`ForkJoinPool` 的 worker 数量是固定的（`parallelism`），一个 worker 阻塞在 IO 上，整个池的有效并行度就少一个，它没有普通线程池那种忙就扩容的机制。池里确实提供了一个补丁：`ForkJoinPool.managedBlock(ManagedBlocker)`，它告诉池子「我要阻塞了」，池子会在阻塞期间临时补一个线程，阻塞结束再退掉。代价是每用一次就多一次线程创建，而且必须把阻塞调用包进 `ManagedBlocker` 的两个方法里（`block()` 和 `isReleasable()`），代码立刻变丑。所以分治归 ForkJoin，阻塞归普通池，别在 `compute()` 里调 RPC。
 
 ## 八、parallelStream 和公共池
 
@@ -244,7 +244,7 @@ class=java.lang.IllegalStateException message=java.lang.IllegalStateException: c
 核数=16 公共池 parallelism=15
 ```
 
-减掉的那个核留给调用线程——提交任务的线程也会参与计算。这一点很容易被忽略：一个 16 核机器上，`IntStream.range(0,16).parallel()` 能一次性跑完 16 个任务，不是因为并行度是 16，是因为 15 个 worker 加一个调用者。
+减掉的那个核留给调用线程，提交任务的线程也会参与计算。这一点很容易被忽略：一个 16 核机器上，`IntStream.range(0,16).parallel()` 能一次性跑完 16 个任务，靠的是 15 个 worker 加一个调用者，并行度并不是 16。
 
 阻塞型任务在公共池里就是排队。每个任务睡 300ms：
 
@@ -254,11 +254,11 @@ class=java.lang.IllegalStateException message=java.lang.IllegalStateException: c
 | 32 | 604ms |
 | 64 | 1201ms |
 
-32 个要两波（604ms ≈ 2×300），64 个要四波。同样 16 个任务放到 `parallelism=4` 的独立池里，1206ms——四波，和预期一致。
+32 个要两波（604ms ≈ 2×300），64 个要四波。同样 16 个任务放到 `parallelism=4` 的独立池里，1206ms，四波，和预期一致。
 
-公共池的问题是它是**进程级共享**的。你的服务里任何一处 `parallelStream()`、任何一处 `CompletableFuture` 的默认 `Async`，用的都是这一个池。一段代码在里面阻塞，影响的不只是它自己，是所有用公共池的地方。库代码里写 `parallelStream()` 尤其危险：调用方完全不知道自己的池被谁占了。
+公共池的问题是它是**进程级共享**的。你的服务里任何一处 `parallelStream()`、任何一处 `CompletableFuture` 的默认 `Async`，用的都是这一个池。一段代码在里面阻塞，影响范围会扩散到所有用公共池的地方。库代码里写 `parallelStream()` 尤其危险：调用方完全不知道自己的池被谁占了。
 
-要隔离只有一条路——自己建池，在里面跑：
+要隔离只有一条路：自己建池，在里面跑：
 
 ```java
 ForkJoinPool isolated = new ForkJoinPool(16);
@@ -270,7 +270,7 @@ isolated.shutdown();
 
 `submit` 里跑的那段 `parallelStream` 会用 `isolated` 而不是公共池（当前线程在某个 ForkJoinPool 里时，`parallel()` 沿用这个池）。
 
-另外两个坑跟并行度无关：一是并行流里抛异常，异常类型会原样抛出来（实测 `IllegalStateException`，`getCause()` 也指向它），但"哪一个元素导致的"信息丢了；二是 `findFirst()`、`limit()` 这类依赖顺序的操作在并行下要么退化、要么语义变化，`forEach` 的顺序也不保证。流式代码写成"不依赖顺序"的样子，才能安全地加 `parallel()`。
+另外两个坑跟并行度无关：一是并行流里抛异常，异常类型会原样抛出来（实测 `IllegalStateException`，`getCause()` 也指向它），但「哪一个元素导致的」信息丢了；二是 `findFirst()`、`limit()` 这类依赖顺序的操作在并行下要么退化、要么语义变化，`forEach` 的顺序也不保证。流式代码写成「不依赖顺序」的样子，才能安全地加 `parallel()`。
 
 ## 九、什么时候用哪个
 
@@ -284,9 +284,9 @@ isolated.shutdown();
 
 `java.util.Timer` 不在这张表里：它一个线程跑所有任务，一个任务抛异常整个 Timer 死掉，而且基于绝对时间，改系统时钟会影响触发。JDK 5 之后没有理由再用它。
 
-还有一条不属于 API 的约束：单机的 `ScheduledThreadPoolExecutor` 不知道有几个副本。服务部署三份，同一个对账任务就在三台机器上各跑一遍；加上重试和滚动发布，实际执行次数还会更多。要"只跑一次"，得在任务里自己抢锁（Redis / 数据库行锁 / 选主），或者交给 Quartz 的集群模式。这件事和线程池参数无关，但它是"定时任务重复执行"最常见的根因——排查时先看副本数，再看调度器。
+还有一条不属于 API 的约束：单机的 `ScheduledThreadPoolExecutor` 不知道有几个副本。服务部署三份，同一个对账任务就在三台机器上各跑一遍；加上重试和滚动发布，实际执行次数还会更多。要「只跑一次」，得在任务里自己抢锁（Redis / 数据库行锁 / 选主），或者交给 Quartz 的集群模式。这件事和线程池参数无关，但它是「定时任务重复执行」最常见的根因，排查时先看副本数，再看调度器。
 
-回到开头那两种失败：定时任务的停摆靠"任务体包住异常 + 心跳"防，公共池的争抢靠"自己建池"防。两者都不是配置问题，是代码结构问题——所以不能指望调参数解决。
+回到开头那两种失败：定时任务的停摆靠「任务体包住异常 + 心跳」防，公共池的争抢靠「自己建池」防。这两件事都落在代码结构上，调参数解决不了。
 
 ---
 

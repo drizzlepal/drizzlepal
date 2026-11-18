@@ -2,17 +2,17 @@
 
 > 标签：JUC、ReentrantLock、Condition
 
-`ReentrantLock` 常被当成"更高级的 synchronized"，于是有人全项目替换，也有人坚持只用关键字。两种都不太对：它多出来的能力是有具体用途的，多出来的责任也是真的——`unlock` 漏一次，整条链路就卡死，而且卡死的地方看起来毫无关联。
+`ReentrantLock` 常被当成"更高级的 synchronized"，于是有人全项目替换，也有人坚持只用关键字。两种都不太对。它多出来的能力有具体用途，多出来的责任也是真的：`unlock` 漏一次，整条链路就卡死，而且卡死的地方看起来毫无关联。
 
-这篇按"要不要用 → 两种实现 → 可重入 → 中断与超时 → Condition → 常见错误"走。所有输出都是在这台机器上跑出来的（8u462、17.0.16、21.0.9），源码结论对着 `javap` 和 `src.zip` 核过。
+下面按要不要用、两种实现、可重入、中断与超时、Condition、常见错误这个顺序走。文中所有输出都是在这台机器上跑出来的（8u462、17.0.16、21.0.9），源码结论对着 `javap` 和 `src.zip` 核过。
 
 ## 一、先决定要不要用它
 
 `synchronized` 的能力边界很清楚：拿不到就等，等到天荒地老；不能超时，不能中断，不能"试一下就走"；一个对象只有一条等待队列，没法按条件分开唤醒。
 
-`ReentrantLock` 补的正是这四件事：`tryLock()`、`tryLock(timeout)`、`lockInterruptibly()`、`newCondition()`。如果你的场景一条都不需要，`synchronized` 更省事——它不用 `finally`，也不会因为少写一行 `unlock` 把线程永久挂住。
+`ReentrantLock` 补的正是这四件事：`tryLock()`、`tryLock(timeout)`、`lockInterruptibly()`、`newCondition()`。如果你的场景一条都不需要，`synchronized` 更省事，它不用 `finally`，也不会因为少写一行 `unlock` 把线程永久挂住。
 
-现在还有一个更硬的理由：**虚拟线程**。JDK 21 上，虚拟线程在 `synchronized` 块里阻塞会 pin 住载体线程，我用 `-Djdk.tracePinnedThreads=full` 抓到了现场：
+现在还有一个更硬的理由：虚拟线程。JDK 21 上，虚拟线程在 `synchronized` 块里阻塞会 pin 住载体线程，我用 `-Djdk.tracePinnedThreads=full` 抓到了现场：
 
 ```text
 VirtualThread[#28,vt-monitor]/runnable@ForkJoinPool-1-worker-1 reason:MONITOR
@@ -21,7 +21,7 @@ VirtualThread[#28,vt-monitor]/runnable@ForkJoinPool-1-worker-1 reason:MONITOR
     T10$1.run(T10.java:13) <== monitors:1
 ```
 
-同一份程序里，另一个虚拟线程用 `ReentrantLock` 做同样的事（持锁后 `sleep`），没有任何 pin 报告。原因很直接：`ReentrantLock` 阻塞在 `LockSupport.park` 上，虚拟线程可以被卸载；`synchronized` 的 monitor 记在载体线程的栈帧里，卸载不了。更新的 JDK（JEP 491）已经在移除这个限制，但只要你跑在 21 上，这就是选 `ReentrantLock` 的实在理由，而不是"性能更好"。
+同一份程序里，另一个虚拟线程用 `ReentrantLock` 做同样的事（持锁后 `sleep`），没有任何 pin 报告。原因很直接：`ReentrantLock` 阻塞在 `LockSupport.park` 上，虚拟线程可以被卸载；`synchronized` 的 monitor 记在载体线程的栈帧里，卸载不了。更新的 JDK（JEP 491）已经在移除这个限制，但只要你跑在 21 上，这就是选 `ReentrantLock` 的实在理由，跟"性能更好"没什么关系。
 
 ## 二、结构：一个 state，两个 Sync
 
@@ -95,7 +95,7 @@ protected final boolean tryAcquire(int acquires) {
 
 `hasQueuedPredecessors()` 在"队列非空且队首不是当前线程"时返回 true。就这一个判断，决定了"锁空出来的瞬间，是排队最久的那个先进，还是刚好跑到这行代码的那个先进"。
 
-它贵在哪也值得说清：这个方法要读 `head`、读 `h.next`、再读队首节点的 `thread`，三个 `volatile` 读，而且每次 `lock()` 尝试都会走一遍——包括那些注定失败的尝试。非公平版在同样的位置只做一次 CAS。所以公平锁的开销不是"多了一个 if"，是"每次抢锁都多三次跨核可见性读取"。
+它贵在哪值得说清：这个方法要读 `head`、读 `h.next`、再读队首节点的 `thread`，三个 `volatile` 读，而且每次 `lock()` 尝试都会走一遍，包括那些注定失败的尝试。非公平版在同样的位置只做一次 CAS。公平锁多出来的开销落在每次抢锁那三次跨核可见性读取上，跟多写一个 if 无关。
 
 顺带记一个版本差异：JDK 17/21 的源码把首次尝试抽成了 `initialTryLock()`，`lock()` 变成 `if (!initialTryLock()) acquire(1);`，公平版在 `initialTryLock` 里查的是 `hasQueuedThreads()`。语义一致，方法名不同（05 篇第十节）。
 
@@ -110,20 +110,20 @@ protected final boolean tryAcquire(int acquires) {
 公平锁的获取顺序 = 0 1 2 3 4 5
 ```
 
-原因是这个场景里没有"新来的竞争者"：锁释放时队列已经排好，被唤醒的队首 CAS 必然成功，非公平和公平走的是同一条路。我另外试过让一个新线程卡在 `lock()` 上、在主线程 `unlock()` 前 5ms 启动，50 轮里一次也没抓到插队窗口——这个窗口本来就很窄，抓不到不代表不存在，只说明**"非公平"不等于"一定乱序"**，它只是不保证。
+原因是这个场景里没有"新来的竞争者"：锁释放时队列已经排好，被唤醒的队首 CAS 必然成功，非公平和公平走的是同一条路。我另外试过让一个新线程卡在 `lock()` 上、在主线程 `unlock()` 前 5ms 启动，50 轮里一次也没抓到插队窗口。这个窗口本来就很窄，抓不到不代表不存在，只说明"非公平"不等于"一定乱序"，它只是不保证。
 
 真正能确定的行为差异在 `tryLock()` 上，而且有点反直觉：
 
 - `tryLock()` 调的是 `sync.tryLock()`（JDK 8 里是 `nonfairTryAcquire(1)`），**公平锁也一样**。它在锁空出来的瞬间可以插队，这是设计上允许的：你明确说了"试一下，不排队"。
 - `tryLock(timeout, unit)` 走 `tryAcquireNanos` → `tryAcquire`，**会**按公平性排队。实测在公平锁上：主线程持锁、三个线程排队（`getQueueLength=3`），第四个线程调 `tryLock(500ms)` 后队列长度变成 4，直到主线程 `unlock()` 它才成功。
 
-所以"我用了公平锁，所以没有人能插队"是错的。要严格 FIFO，只能用 `lock()`，并且不能有 `tryLock()`。
+所以"我用了公平锁，就没人能插队"这个说法站不住。要严格 FIFO，只能用 `lock()`，而且不能有 `tryLock()`。
 
-取舍上我的看法是：默认用非公平，只有在"排队时长本身是 SLA"（比如按请求计费的后台任务，不能让某个大任务无限延后）时才开公平。公平锁的吞吐损失在高竞争下是实打实的，但更难量化的是它带来的方差下降——这个我没法给你一个数字，只能说它把"最坏等待时间"从无界变成了可估。
+取舍上我的看法是：默认用非公平，只在"排队时长本身就是 SLA"的时候才开公平，比如按请求计费的后台任务，不能让某个大任务无限延后。公平锁的吞吐损失在高竞争下是实打实的。更难量化的是它带来的方差下降，这个我给不出数字，只能说它把最坏等待时间从无界变成了可估。
 
 ## 四、可重入：账本要对得上
 
-可重入不是锦上添花，是刚需：父方法持锁调用子方法，子方法也要锁；回调、递归、模板方法都会碰到。`ReentrantLock` 用 `state` 记账：
+可重入在这里是刚需：父方法持锁调用子方法，子方法也要锁；回调、递归、模板方法都会碰到。`ReentrantLock` 用 `state` 记账：
 
 ```text
 第 1 次 lock holdCount=1
@@ -153,18 +153,18 @@ lockInterruptibly 结果=InterruptedException catch 里 isInterrupted=false 打�
 tryLock(300ms) 结果=false 实际等了约 300ms
 ```
 
-两行输出说明两件事。第一，`lockInterruptibly` 被打断时，AQS 的 `doAcquireInterruptibly` 会在 `finally` 里 `cancelAcquire(node)`，然后异常才抛给调用方，所以队列长度归零——节点没有留在链表里当垃圾。第二，`tryLock(300ms)` 不是"立刻返回 false"，它真的用 `LockSupport.parkNanos` 等了 300ms，等不到才返回。
+两行输出说明两件事。第一，`lockInterruptibly` 被打断时，AQS 的 `doAcquireInterruptibly` 会在 `finally` 里 `cancelAcquire(node)`，然后异常才抛给调用方，所以队列长度归零，节点没有留在链表里当垃圾。第二，`tryLock(300ms)` 并没有立刻返回 false，它真的用 `LockSupport.parkNanos` 等了 300ms，等不到才返回。
 
 `catch` 里 `isInterrupted=false` 是 `InterruptedException` 的通用语义：抛出时清标志。要继续跑就自己 `Thread.currentThread().interrupt()` 补回去（04 篇）。
 
-`lock()` 那条"不响应"也要说清：它不是"忽略中断"，而是"先把锁拿到，再把中断还给你"。实测：
+`lock()` 那条"不响应"要说清：它没有忽略中断，只是先把锁拿到，再把中断还给你。实测：
 
 ```text
 被打断后仍在排队：WAITING 队列长度=1
 拿到锁之后 isInterrupted=true
 ```
 
-线程在队列里被 `interrupt()` 之后状态还是 `WAITING`，队列长度也没变——它没有被摘出去。等主线程 `unlock()`，它拿到锁，`isInterrupted()` 是 true。这个"补标志"的动作就是 `acquire` 最后那句 `selfInterrupt()`：`parkAndCheckInterrupt` 把标志清掉记下来，`acquireQueued` 返回 true，`acquire` 再补回去。所以用 `lock()` 时，中断要自己在临界区里检查，别指望它抛异常。
+线程在队列里被 `interrupt()` 之后状态还是 `WAITING`，队列长度也没变，说明它没有被摘出去。等主线程 `unlock()`，它拿到锁，`isInterrupted()` 是 true。这个补标志的动作就是 `acquire` 最后那句 `selfInterrupt()`：`parkAndCheckInterrupt` 把标志清掉记下来，`acquireQueued` 返回 true，`acquire` 再补回去。所以用 `lock()` 时，中断要自己在临界区里检查，别指望它抛异常。
 
 ## 六、Condition：一把锁上的多条队列
 
@@ -188,8 +188,8 @@ await 被中断 -> InterruptedException，catch 中 isInterrupted=false
 逐条对应：
 
 - 第一行：`await` 会 `fullyRelease`，把**全部重入计数**一次放掉（测试里 awaiter 故意 `lock()` 了两次），所以锁真的空了，`isLocked` 是 false。
-- 第二行：另一根线程随即拿到了锁（`holdCount=1`），说明 `await` 放开的不是"一层"，是全部。
-- 第三行：`signal` 之后被唤醒的线程状态还是 `WAITING`，`hasQueuedThreads()` 是 true——它被搬进了同步队列，正在排队抢锁，还没从 `await` 返回。
+- 第二行：另一根线程随即拿到了锁（`holdCount=1`），说明 `await` 一次放开了全部重入计数，不只是最外面那一层。
+- 第三行：`signal` 之后被唤醒的线程状态还是 `WAITING`，`hasQueuedThreads()` 是 true。它被搬进了同步队列，正在排队抢锁，还没从 `await` 返回。
 - 第四行：醒来后 `holdCount` 恢复成 2，`acquireQueued(node, savedState)` 把保存的 `state` 还回去了。
 - 最后两行：`ca` 和 `cb` 是两条独立队列，`signal` 只搬自己那条。
 
@@ -238,7 +238,7 @@ int take() throws InterruptedException {
 2. 用同一个 `Condition` 等不同条件时（比如生产者和消费者共用一个），`signal` 可能叫醒的是"条件不满足"的那一方。
 3. `await` 允许虚假唤醒（JVM 层面），虽然实践中很少见，但规范允许。
 
-`signal` 和 `signalAll` 的选择：一条 `Condition` 上如果有多个线程在等同一种条件，`signal` 只搬队首那个，够用；如果多个条件混在一条队列里（比如上面第 2 条的情况），就只能 `signalAll`，代价是"惊群"——全叫醒，大部分再睡回去。
+`signal` 和 `signalAll` 的选择：一条 `Condition` 上如果有多个线程在等同一种条件，`signal` 只搬队首那个，够用；如果多个条件混在一条队列里（比如上面第 2 条的情况），就只能 `signalAll`，代价是惊群，全叫醒，大部分再睡回去。
 
 `Condition` 还有几个不常用但值得知道的接口：`awaitUninterruptibly()` 忽略中断（醒来后再补标志），适合"这一步必须等完"的收尾逻辑；`awaitNanos(n)` 返回剩余时间，可以放进循环里做总预算；`hasWaiters()` / `getWaitQueueLength()` 是 `protected` 的，只有 `ConditionObject` 的子类能调——想拿它做监控（"有多少线程卡在 notEmpty 上"）得自己包一层，或者干脆用 `getQueueLength()` 加线程栈判断。
 
@@ -246,9 +246,9 @@ int take() throws InterruptedException {
 
 ## 七、几个反复出现的错
 
-**1. 忘了 `unlock`。** 只在成功路径上解锁，异常路径就漏了。必须 `try/finally`。
+1. 忘了 `unlock`。只在成功路径上解锁，异常路径就漏了。必须 `try/finally`。
 
-**2. `finally` 的位置写错。** 这个比第 1 条更隐蔽：
+2. `finally` 的位置写错。这个比第 1 条更隐蔽：
 
 ```java
 try {
@@ -277,7 +277,7 @@ try {
 }
 ```
 
-**3. 锁对象选错。** 两个最常见的：
+3. 锁对象选错。两个最常见的：
 
 ```text
 两个 "lock" 字面量是同一个对象=true
@@ -289,7 +289,7 @@ Integer.valueOf(1000) == Integer.valueOf(1000) -> false
 
 用 `private static final Object LOCK = new Object();`，并且别把它暴露成 `public`。
 
-**4. 锁的是字段，字段被重新赋值。** `synchronized (this.lock)` 锁的是"当时那个对象"。如果 `this.lock` 中途被换成新对象，后来的线程锁的是新对象，和之前的线程互不相干：
+4. 锁的是字段，字段被重新赋值。`synchronized (this.lock)` 锁的是"当时那个对象"。如果 `this.lock` 中途被换成新对象，后来的线程锁的是新对象，和之前的线程互不相干：
 
 ```text
 锁新对象没被旧锁挡住，等了 0ms
@@ -297,13 +297,13 @@ Integer.valueOf(1000) == Integer.valueOf(1000) -> false
 
 `ReentrantLock` 用 `final` 字段就没这个问题（`private final ReentrantLock lock = new ReentrantLock();`），因为锁对象永远不变。
 
-**5. 在锁里做 IO 或远程调用。** 锁的粒度是"临界区"，一次 200ms 的 RPC 会把所有等锁的线程一起拖住。这类代码应该先算好数据、再进锁更新状态。
+5. 在锁里做 IO 或远程调用。锁的粒度是"临界区"，一次 200ms 的 RPC 会把所有等锁的线程一起拖住。这类代码应该先算好数据、再进锁更新状态。
 
-**6. 锁顺序不一致。** 线程 A 先锁 `x` 再锁 `y`，线程 B 先 `y` 再 `x`，高并发下必然死锁。`tryLock(timeout)` 是唯一能自己走出来的办法：拿不到第二把就放弃并释放第一把。
+6. 锁顺序不一致。线程 A 先锁 `x` 再锁 `y`，线程 B 先 `y` 再 `x`，高并发下必然死锁。`tryLock(timeout)` 是唯一能自己走出来的办法：拿不到第二把就放弃并释放第一把。
 
-**7. `Condition` 和锁不匹配。** `Condition` 只能配创建它的那把锁。拿 `lockA.newCondition()` 在 `lockB` 保护下 `await`，抛 `IllegalMonitorStateException`——因为它检查的是创建它的那个 AQS 的 `isHeldExclusively()`。
+7. `Condition` 和锁不匹配。`Condition` 只能配创建它的那把锁。拿 `lockA.newCondition()` 在 `lockB` 保护下 `await`，抛 `IllegalMonitorStateException`，因为它检查的是创建它的那个 AQS 的 `isHeldExclusively()`。
 
-**8. `tryLock()` 成功后忘了 `unlock`。**
+8. `tryLock()` 成功后忘了 `unlock`。
 
 ```java
 if (lock.tryLock()) {
@@ -311,13 +311,13 @@ if (lock.tryLock()) {
 }
 ```
 
-**9. 以为它更快。** 现代 JDK 上两者的吞吐在同一量级，`synchronized` 还有偏向锁/锁消除（JDK 8/17）这类优化。选 `ReentrantLock` 的理由是**功能**（超时、中断、多条件队列、公平），不是速度。反过来，在 JDK 21 的虚拟线程里，`synchronized` 的 pin 问题反而是个实在的性能理由，这属于"版本相关"的取舍，不是永恒结论。
+9. 以为它更快。现代 JDK 上两者的吞吐在同一量级，`synchronized` 还有偏向锁/锁消除（JDK 8/17）这类优化。选 `ReentrantLock` 的理由是**功能**（超时、中断、多条件队列、公平），不是速度。反过来，在 JDK 21 的虚拟线程里，`synchronized` 的 pin 问题反而是个实在的性能理由，这属于"版本相关"的取舍，不是永恒结论。
 
-**10. 同一份数据用两种锁保护。** 一半代码 `synchronized (this)`，另一半 `lock.lock()`，两把锁互不相干，等于没有互斥。这种错误在重构中途最常见——老方法没改完，新方法已经上线。改的时候要按"这份状态由谁保护"整体替换，不能逐个方法改。
+10. 同一份数据用两种锁保护。一半代码 `synchronized (this)`，另一半 `lock.lock()`，两把锁互不相干，等于没有互斥。这种错误在重构中途最常见，老方法没改完，新方法已经上线。改的时候要按"这份状态由谁保护"整体替换，不能逐个方法改。
 
 ## 八、收束
 
-`ReentrantLock` 的复杂度不在锁本身，在"账要记清"：重入几次就解几次，`lock` 在 `try` 之外，锁对象用 `final` 且不暴露，`Condition` 只用自己那把锁的，`await` 一律配 `while`。
+`ReentrantLock` 的复杂度落在记账上：重入几次就解几次，`lock` 在 `try` 之外，锁对象用 `final` 且不暴露，`Condition` 只用自己那把锁的，`await` 一律配 `while`。
 
 公平与非公平只差一行 `hasQueuedPredecessors`，代价是每次加锁多一次队列读取，收益是把最坏等待时间从无界变成可估。默认不开，需要时再开。
 

@@ -75,7 +75,7 @@ protected void doDispatch(HttpServletRequest request, HttpServletResponse respon
 }
 ```
 
-**关键节点**：
+每一步对应哪个实现类，摊开看：
 
 | 步骤 | 组件 | 实现类（常用） | 作用 |
 |------|------|----------------|------|
@@ -155,7 +155,7 @@ private List<HttpMessageConverter<?>> messageConverters;
 | `DefaultHandlerExceptionResolver` | 低 | Spring MVC 内部异常：`HttpRequestMethodNotSupportedException`、`MissingServletRequestParameterException`、`TypeMismatchException`、`HttpMessageNotReadableException` 等 → 映射成 4xx/5xx |
 | `SimpleMappingExceptionResolver` | 最低（可选） | 配置式异常→视图名映射，传统 Spring MVC 遗留 |
 
-**坑点**：`@ExceptionHandler` 方法的参数解析**复用** `HandlerMethodArgumentResolver`，但返回值处理**只用** `ExceptionHandlerExceptionResolver` 内部的 `HandlerMethodReturnValueHandler` 子集（不支持 `DeferredResult`/`Callable`）。如果要在 `@ExceptionHandler` 里返回 `ResponseEntity` 异步，得自己包 `CompletableFuture`。
+这里有个坑。`@ExceptionHandler` 方法的参数解析**复用** `HandlerMethodArgumentResolver`，但返回值处理**只用** `ExceptionHandlerExceptionResolver` 内部的 `HandlerMethodReturnValueHandler` 子集（不支持 `DeferredResult`/`Callable`）。如果要在 `@ExceptionHandler` 里返回 `ResponseEntity` 异步，得自己包 `CompletableFuture`。
 
 ---
 
@@ -206,7 +206,7 @@ HttpHandler
        → ExceptionHandler (对标 HandlerExceptionResolver)
 ```
 
-**DispatcherHandler.handle** 简化流程：
+`DispatcherHandler.handle` 的简化流程，和 `doDispatch` 一步一步对得上：
 
 ```java
 public Mono<Void> handle(ServerHttpExchange exchange) {
@@ -220,7 +220,7 @@ public Mono<Void> handle(ServerHttpExchange exchange) {
 }
 ```
 
-所有步骤返回 `Mono/Flux`，**全程非阻塞**，线程模型：Netty EventLoop（或 Servlet 3.1+ Async Servlet）驱动，**不再一个请求一条线程**。
+所有步骤返回 `Mono/Flux`，全程非阻塞。EventLoop 的线程数默认跟 CPU 核数绑定（Reactor Netty 取 `max(核数, 4)`），一条 EventLoop 要服务很多条连接，不再一个请求一条线程；Servlet 3.1+ 的 Async Servlet 走的是同一思路。省下来的线程数也是代价所在：谁在 EventLoop 里阻塞，挂在这条线程上的其余连接就一起等。`jdbcTemplate.query(...)`、`Thread.sleep`、`Mono.block()` 都算，一次慢查询能拖住整批请求；MVC 那边线程池打满只是排队变长，这里没有多余的线程可以顶上来。要在响应式栈里访问关系库，得用 `subscribeOn(Schedulers.boundedElastic())` 把阻塞调用挪出去，或者按第十二节的判断留在 MVC。
 
 ---
 
@@ -269,7 +269,7 @@ public class UserHandler {
 }
 ```
 
-**对比 `@RequestMapping`**：
+跟注解路由比，差别落在发现方式、组合性和迁移成本上：
 
 | 维度 | `@RequestMapping` + `RequestMappingHandlerMapping` | `RouterFunction` |
 |------|---------------------------------------------------|------------------|
@@ -320,7 +320,7 @@ Flux<DataBuffer> stream = client.get()
         .bodyToFlux(DataBuffer.class);
 ```
 
-**关键差异**：
+两边的差别集中在下面几项，背压和流式上传下载是最难在 MVC 侧补上的两项：
 
 | 特性 | RestTemplate | WebClient |
 |------|--------------|-----------|
@@ -344,7 +344,7 @@ public interface Subscription {
 }
 ```
 
-**背压在 WebFlux 里的流向**：
+背压在 WebFlux 里的流向是这样：
 
 ```
 Netty EventLoop (接收字节)
@@ -362,7 +362,7 @@ Netty 写回 socket
 - **入站背压**：Netty `ChannelOption.AUTO_READ` 默认关闭，`HttpServerCodec` 解码出 `HttpContent` 后，**只有下游 `request(n)` 才会继续读取下一个 chunk**。如果 Handler 处理慢，Netty 缓冲区积压，最终对端 TCP 窗口关闭，自然限流。
 - **出站背压**：`ServerResponse` 写 `Flux<DataBuffer>`，Netty `Channel` 是 `Writable` 时才 `flush`，否则缓冲在 `ChannelOutboundBuffer`，触发 `ChannelHandlerContext.write()` 返回的 `ChannelFuture` 可监听可写性。
 
-**WebClient 端**同理：`response.bodyToFlux(DataBuffer.class)` 返回的 `Flux` 只有订阅者 `request(n)` 时才向服务端发 `Window Update`（HTTP/2）或继续读取 HTTP/1.1 chunk。
+WebClient 端同理，`response.bodyToFlux(DataBuffer.class)` 返回的 `Flux` 只有订阅者 `request(n)` 时才向服务端发 `Window Update`（HTTP/2）或继续读取 HTTP/1.1 chunk。
 
 > **实测**：用 `WebClient` 下载 10GB 文件，堆内存稳定在 200MB 左右（Netty 池化 `ByteBuf` + 背压），`RestTemplate` 则会 OOM。
 
@@ -372,7 +372,7 @@ Netty 写回 socket
 
 `Server-Sent Events` 是基于 HTTP/1.1 长连接的轻量推送，**单向**（服务端→客户端），浏览器原生 `EventSource` 支持，自动重连、最后事件 ID 续传。
 
-**服务端（WebFlux）**：
+服务端在 WebFlux 里就是一个返回 `Flux` 的普通处理方法：
 
 ```java
 @GetMapping(value = "/events", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
@@ -386,7 +386,7 @@ public Flux<ServerSentEvent<String>> events(@RequestParam String userId) {
 }
 ```
 
-**客户端（浏览器）**：
+浏览器侧只需要一个 `EventSource`：
 
 ```js
 const es = new EventSource('/events?userId=123');
@@ -395,7 +395,7 @@ es.addEventListener('message', e => console.log('心跳:', e.data));
 es.onerror = () => console.log('重连中...');
 ```
 
-**WebFlux 实现细节**：
+几个实现细节决定了它在生产环境里的行为：
 
 - `ServerSentEventHttpMessageWriter` 将 `Flux<ServerSentEvent<T>>` 编码为 `data: ...\n\n` 格式
 - 响应头：`Content-Type: text/event-stream`、`Cache-Control: no-cache`、`Connection: keep-alive`、`X-Accel-Buffering: no`（禁用 Nginx 缓冲）
@@ -405,7 +405,7 @@ es.onerror = () => console.log('重连中...');
 
 ## 十一、RSocket：双向、多路复用、应用层协议
 
-RSocket 不是 HTTP 扩展，是**二进制应用层协议**，四种交互模型：
+RSocket 是自己的一套**二进制应用层协议**，不从 HTTP 扩展而来，四种交互模型：
 
 | 模型 | 语义 | 适用场景 |
 |------|------|----------|
@@ -414,7 +414,7 @@ RSocket 不是 HTTP 扩展，是**二进制应用层协议**，四种交互模�
 | Fire-and-Forget | 单向无响应 | 事件上报、指标上传 |
 | Channel | 双向流 | 实时协作、游戏状态同步 |
 
-**Spring RSocket 服务端**：
+Spring RSocket 的服务端用 `@MessageMapping` 标注，写法和 `@Controller` 几乎一样：
 
 ```java
 @Controller
@@ -437,7 +437,7 @@ public class ChatController {
 }
 ```
 
-**客户端**：
+客户端拿 `RSocketRequester` 按路由发起请求：
 
 ```java
 RSocketRequester requester = RSocketRequester.builder()
@@ -465,7 +465,7 @@ requester.route("chat.channel")
         .subscribe(incoming -> log.info("收到: {}", incoming));
 ```
 
-**关键点**：
+协议层还有几件事值得单独记：
 
 - 传输层可跑在 TCP、WebSocket、Aeron 上；Spring Boot 默认 TCP（端口 7000）+ WebSocket（`/rsocket`）
 - **多路复用**：单连接上并发多个流，靠 `Stream ID` 区分，头部仅 24 字节
