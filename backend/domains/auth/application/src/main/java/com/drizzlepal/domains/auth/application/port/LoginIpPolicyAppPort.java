@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.application.port;
 
+import com.drizzlepal.domains.common.application.port.ApplicationPort;
+
 /**
  * 登录 IP 准入策略端口。
  *
@@ -8,7 +10,7 @@ package com.drizzlepal.domains.auth.application.port;
  * 端口只负责解析与匹配，不持有任何启动期配置。
  * </p>
  */
-public interface LoginIpPolicyAppPort {
+public interface LoginIpPolicyAppPort extends ApplicationPort {
 
     /**
      * 判断客户端 IP 是否命中给定白名单。

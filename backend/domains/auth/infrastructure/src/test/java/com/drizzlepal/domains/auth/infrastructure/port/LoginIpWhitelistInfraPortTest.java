@@ -20,6 +20,7 @@ class LoginIpWhitelistInfraPortTest implements InfrastructurePort {
         assertTrue(port.isAllowed("203.0.113.9", null));
         assertFalse(port.isConfigured(""));
         assertFalse(port.isConfigured("  "));
+        assertFalse(port.isConfigured(null));
     }
 
     @Test
