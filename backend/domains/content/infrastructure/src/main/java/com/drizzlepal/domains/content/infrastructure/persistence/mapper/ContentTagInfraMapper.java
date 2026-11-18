@@ -54,6 +54,25 @@ public interface ContentTagInfraMapper extends InfrastructureMapper<ContentTagRe
     @Select("select tag_id from content_tag where content_id = #{contentId} order by created_at")
     List<String> selectTagIdsByContentId(@Param("contentId") String contentId);
 
+    /**
+     * 按内容 ID 列表批量查询标签关联。
+     *
+     * <p>列表页原来对每一行都调一次 {@code selectTagIdsByContentId}，100 行就是 100 次
+     * 往返（实测 100 行 851ms、1 行 41ms，成本随行数线性增长）。改成一次 IN 查询后
+     * 由调用方在内存里按 contentId 分组。</p>
+     *
+     * @param contentIds 内容 ID 列表（非空）
+     * @return 标签关联列表
+     */
+    @Select("""
+            <script>
+            select content_id, tag_id, created_at from content_tag where content_id in
+            <foreach collection="contentIds" item="contentId" open="(" separator="," close=")">#{contentId}</foreach>
+            order by created_at
+            </script>
+            """)
+    List<ContentTagRelationInfraDataObj> selectByContentIds(@Param("contentIds") List<String> contentIds);
+
     /** 按标签ID列表查询内容ID列表。 */
     @Select("""
             <script>

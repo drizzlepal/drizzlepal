@@ -84,7 +84,8 @@ public class ContentInfraController implements InfrastructureController {
     @PostMapping
     public ResponseEntity<ContentInfraResult> create(@Valid @RequestBody ContentCreateInfraRequest request) {
 
-        return ResponseEntity.ok(toContentResponse(contentService.create(toCreateCommand(request), currentUserId())));
+        return ResponseEntity
+                .ok(toContentResponse(contentService.create(toCreateCommand(request), currentUserId()), true));
     }
 
     /**
@@ -101,7 +102,7 @@ public class ContentInfraController implements InfrastructureController {
             @Valid @RequestBody ContentUpdateInfraRequest request) {
 
         return ResponseEntity
-                .ok(toContentResponse(contentService.update(toUpdateCommand(id, request), currentUserId())));
+                .ok(toContentResponse(contentService.update(toUpdateCommand(id, request), currentUserId()), true));
     }
 
     /**
@@ -115,19 +116,20 @@ public class ContentInfraController implements InfrastructureController {
     @GetMapping("/{id}")
     public ResponseEntity<ContentInfraResult> findById(@PathVariable String id) {
 
-        return ResponseEntity.ok(toContentResponse(contentService.findById(id, currentReaderId())));
+        return ResponseEntity.ok(toContentResponse(contentService.findById(id, currentReaderId()), true));
     }
 
     /**
      * 分页或模糊查询个人内容。
      *
-     * @param page    页码
-     * @param size    每页大小
-     * @param keyword 关键字
-     * @param type    内容类型
-     * @param tagIds  标签 ID 列表
-     * @param search  是否使用全文检索
-     * @param scope   数据范围（public 表示全站公开口径 PUBLISHED+PUBLIC，缺省为个人内容）
+     * @param page     页码
+     * @param size     每页大小
+     * @param keyword  关键字
+     * @param type     内容类型
+     * @param tagIds   标签 ID 列表
+     * @param search   是否使用全文检索
+     * @param scope    数据范围（public 表示全站公开口径 PUBLISHED+PUBLIC，缺省为个人内容）
+     * @param withBody 是否返回正文；首页/列表类只需要标签与摘要，关掉可省掉成兆的 JSON
      * @return 内容分页结果
      */
     @Operation(summary = "分页/模糊查询个人内容")
@@ -136,7 +138,8 @@ public class ContentInfraController implements InfrastructureController {
     public ResponseEntity<ContentPageInfraResult> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String type, @RequestParam(required = false) List<String> tagIds,
-            @RequestParam(defaultValue = "false") boolean search, @RequestParam(required = false) String scope) {
+            @RequestParam(defaultValue = "false") boolean search, @RequestParam(required = false) String scope,
+            @RequestParam(defaultValue = "true") boolean withBody) {
         boolean publicScope = "public".equalsIgnoreCase(scope);
         PageResult<ContentAppDto> result;
         if (publicScope) {
@@ -147,7 +150,8 @@ public class ContentInfraController implements InfrastructureController {
                     : contentService.page(page, size, keyword, type, tagIds, currentReaderId());
         }
         return ResponseEntity
-                .ok(new ContentPageInfraResult(result.getRecords().stream().map(this::toContentResponse).toList(),
+                .ok(new ContentPageInfraResult(
+                        result.getRecords().stream().map(record -> toContentResponse(record, withBody)).toList(),
                         result.getTotal(), result.getPage(), result.getSize()));
     }
 
@@ -177,7 +181,7 @@ public class ContentInfraController implements InfrastructureController {
     @PostMapping("/{id}/publish")
     public ResponseEntity<ContentInfraResult> publish(@PathVariable String id) {
 
-        return ResponseEntity.ok(toContentResponse(contentService.publish(id, currentUserId())));
+        return ResponseEntity.ok(toContentResponse(contentService.publish(id, currentUserId()), true));
     }
 
     /**
@@ -191,7 +195,7 @@ public class ContentInfraController implements InfrastructureController {
     @PostMapping("/{id}/unpublish")
     public ResponseEntity<ContentInfraResult> unpublish(@PathVariable String id) {
 
-        return ResponseEntity.ok(toContentResponse(contentService.unpublish(id, currentUserId())));
+        return ResponseEntity.ok(toContentResponse(contentService.unpublish(id, currentUserId()), true));
     }
 
     /**
@@ -205,7 +209,7 @@ public class ContentInfraController implements InfrastructureController {
     @PostMapping("/{id}/archive")
     public ResponseEntity<ContentInfraResult> archive(@PathVariable String id) {
 
-        return ResponseEntity.ok(toContentResponse(contentService.archive(id, currentUserId())));
+        return ResponseEntity.ok(toContentResponse(contentService.archive(id, currentUserId()), true));
     }
 
     /**
@@ -219,7 +223,7 @@ public class ContentInfraController implements InfrastructureController {
     @PostMapping("/{id}/unarchive")
     public ResponseEntity<ContentInfraResult> unarchive(@PathVariable String id) {
 
-        return ResponseEntity.ok(toContentResponse(contentService.unarchive(id, currentUserId())));
+        return ResponseEntity.ok(toContentResponse(contentService.unarchive(id, currentUserId()), true));
     }
 
     /**
@@ -408,7 +412,7 @@ public class ContentInfraController implements InfrastructureController {
     @TraceLog
     @PostMapping("/{id}/revisions/{revNo}/revert")
     public ResponseEntity<ContentInfraResult> revert(@PathVariable String id, @PathVariable int revNo) {
-        return ResponseEntity.ok(toContentResponse(contentService.revert(id, revNo, currentUserId())));
+        return ResponseEntity.ok(toContentResponse(contentService.revert(id, revNo, currentUserId()), true));
     }
 
     /**
@@ -474,16 +478,25 @@ public class ContentInfraController implements InfrastructureController {
                 request.getTagIds(), request.getChangeNote());
     }
 
-    private ContentInfraResult toContentResponse(ContentAppDto result) {
+    /**
+     * 内容领域对象 → 出参。
+     *
+     * @param result   内容对象
+     * @param withBody 是否携带正文；列表/聚合场景传 false，正文与高亮正文一并置空
+     * @return 出参
+     */
+    private ContentInfraResult toContentResponse(ContentAppDto result, boolean withBody) {
         List<ContentTagInfraResult> tags = result.getTags().stream().map(tag -> new ContentTagInfraResult(tag.getId(),
                 tag.getName(), tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
         List<AttachmentInfraResult> attachments = result.getAttachments().stream().map(this::toAttachmentResponse)
                 .toList();
         ContentHighlightInfraResult highlight = result.getHighlight() == null ? null
                 : new ContentHighlightInfraResult(result.getHighlight().getTitle(), result.getHighlight().getSummary(),
-                        result.getHighlight().getBody(), result.getHighlight().getAttachmentText());
+                        withBody ? result.getHighlight().getBody() : null,
+                        result.getHighlight().getAttachmentText());
         return new ContentInfraResult(result.getId(), result.getOwnerId(), result.getAuthorName(), result.getType(),
-                result.getTitle(), result.getSummary(), result.getBodyFormat(), result.getBody(), result.getStatus(),
+                result.getTitle(), result.getSummary(), result.getBodyFormat(), withBody ? result.getBody() : null,
+                result.getStatus(),
                 result.getVisibility(), result.getCoverObjectKey(), result.getHeatScore(), tags, attachments, highlight,
                 result.getCreatedBy(), result.getUpdatedBy(), result.getCreatedAt(), result.getUpdatedAt());
     }

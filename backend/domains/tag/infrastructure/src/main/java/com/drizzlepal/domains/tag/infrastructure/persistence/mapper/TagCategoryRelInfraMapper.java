@@ -20,6 +20,23 @@ public interface TagCategoryRelInfraMapper extends InfrastructureMapper<TagCateg
     @Select("SELECT category_id FROM tag_category_rel WHERE tag_id = #{tagId} ORDER BY created_at")
     List<String> selectCategoryIdsByTagId(@Param("tagId") String tagId);
 
+    /**
+     * 按标签 ID 列表批量查询分类关联。
+     *
+     * <p>逐标签调用 {@code selectCategoryIdsByTagId} 是 N+1：100 个标签就是 100 次往返。</p>
+     *
+     * @param tagIds 标签 ID 列表（非空）
+     * @return 分类关联列表
+     */
+    @Select("""
+            <script>
+            SELECT tag_id, category_id, created_at FROM tag_category_rel WHERE tag_id IN
+            <foreach collection="tagIds" item="tagId" open="(" separator="," close=")">#{tagId}</foreach>
+            ORDER BY created_at
+            </script>
+            """)
+    List<TagCategoryRelInfraDataObj> selectByTagIds(@Param("tagIds") List<String> tagIds);
+
     /** 插入记录（忽略冲突）。 */
     @Insert("""
             INSERT INTO tag_category_rel (tag_id, category_id, created_at)

@@ -150,7 +150,7 @@ class ContentInfraRepositoryTest {
         pageResult.setRecords(List.of(dataObject));
         pageResult.setTotal(1L);
         when(contentMapper.selectPage(any(Page.class), any())).thenReturn(pageResult);
-        when(contentTagMapper.selectTagIdsByContentId(ID)).thenReturn(List.of());
+        when(contentTagMapper.selectByContentIds(any())).thenReturn(List.of());
 
         TestIo.input("page", 1);
         TestIo.input("size", 10);
@@ -180,7 +180,7 @@ class ContentInfraRepositoryTest {
         pageResult.setRecords(List.of(dataObject));
         pageResult.setTotal(1L);
         when(contentMapper.selectPage(any(Page.class), any())).thenReturn(pageResult);
-        when(contentTagMapper.selectContentIdsByTagIds(any())).thenReturn(List.of(ID));
+        when(contentTagMapper.selectByContentIds(any())).thenReturn(List.of());
 
         TestIo.input("page", 1);
         TestIo.input("size", 10);

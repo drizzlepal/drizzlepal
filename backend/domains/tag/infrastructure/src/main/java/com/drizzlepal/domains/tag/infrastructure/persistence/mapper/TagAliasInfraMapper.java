@@ -20,6 +20,21 @@ public interface TagAliasInfraMapper extends InfrastructureMapper<TagAliasInfraD
     @Select("SELECT alias FROM tag_alias WHERE tag_id = #{tagId} ORDER BY created_at")
     List<String> selectAliasesByTagId(@Param("tagId") String tagId);
 
+    /**
+     * 按标签 ID 列表批量查询别名关联。
+     *
+     * @param tagIds 标签 ID 列表（非空）
+     * @return 别名关联列表
+     */
+    @Select("""
+            <script>
+            SELECT tag_id, alias, created_at FROM tag_alias WHERE tag_id IN
+            <foreach collection="tagIds" item="tagId" open="(" separator="," close=")">#{tagId}</foreach>
+            ORDER BY created_at
+            </script>
+            """)
+    List<TagAliasInfraDataObj> selectByTagIds(@Param("tagIds") List<String> tagIds);
+
     /** 插入记录（忽略冲突）。 */
     @Insert("""
             INSERT INTO tag_alias (tag_id, alias, created_at)
