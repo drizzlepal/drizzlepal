@@ -37,6 +37,14 @@ export async function updateCurrentUserSetting(key: string, value: unknown) {
   return result;
 }
 
+export async function fetchUserSettingForUser(userId: string, key: string) {
+  return api.fetchUserSetting(userId, key);
+}
+
+export async function updateUserSettingForUser(userId: string, key: string, value: unknown) {
+  return api.updateUserSetting(userId, key, value);
+}
+
 export async function updateSystemSetting(key: string, value: unknown) {
   const result = await api.updateSystemSetting(key, value);
   await syncAppearanceCookieIfNeeded(key);

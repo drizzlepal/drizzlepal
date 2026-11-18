@@ -2,7 +2,7 @@
 // calls the backend gateway directly (mirrors next.config.mjs rewrites).
 
 import { cookies } from "next/headers";
-import { getAccessToken } from "./session";
+import { getAccessToken, getAnonymousToken } from "./session";
 import { ApiError } from "@workspace/commons/errors";
 import { randomUUID } from "node:crypto";
 
@@ -64,7 +64,10 @@ export async function serverFetch<T>(
   options: ServerFetchOptions = {},
 ): Promise<T> {
   const { token, timeoutMs = 15000, allowUnauthorized = false, ...init } = options;
-  const resolvedToken = token === undefined ? await getAccessToken() : token;
+  const sessionToken = token === undefined ? await getAccessToken() : token;
+  // 未登录时带上匿名访客令牌，让请求以 anonymous.user 主体参与鉴权
+  //（后端签发，权限按「匿名访客」角色实时解析）
+  const resolvedToken = sessionToken ?? (await getAnonymousToken());
   const deviceIdCookie = (await cookies()).get("drizzlepal_device_id")?.value;
   const deviceFingerprintCookie = (await cookies()).get("drizzlepal_device_fingerprint")?.value;
   // 从前端透传的 traceId 中读取，缺省则生成新的，确保追踪日志能按链路关联

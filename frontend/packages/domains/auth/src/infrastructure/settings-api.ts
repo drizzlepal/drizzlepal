@@ -64,6 +64,16 @@ export function createSettingsApi(request: ApiRequest) {
         body: JSON.stringify({ value }),
       }),
 
+    // 指定用户的个人级设置（用户管理页维护，如登录 IP 白名单）
+    fetchUserSetting: (userId: string, key: string) =>
+      request<SettingValueEntry>(`/admin/user-settings/${userId}/${key}`),
+
+    updateUserSetting: (userId: string, key: string, value: unknown) =>
+      request<SettingValueEntry>(`/admin/user-settings/${userId}/${key}`, {
+        method: "PUT",
+        body: JSON.stringify({ value }),
+      }),
+
     // Effective settings (merged)
     fetchEffectiveSetting: (key: string) =>
       request<EffectiveSettingEntry>(`/api/settings/${key}/effective`),

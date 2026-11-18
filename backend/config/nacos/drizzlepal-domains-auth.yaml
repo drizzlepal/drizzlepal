@@ -1,6 +1,8 @@
 # auth 域专属（令牌有效期/权限缓存收敛窗口，均可动态调整）
 drizzlepal:
   auth:
+    # 登录 IP 白名单不再走启动配置：统一在「用户管理 › 系统设置」维护
+    # （设置项 auth.security.loginIpWhitelist），用户级白名单走用户设置同名键。
     token:
       accessTokenTtl: 15m
       refreshTokenTtl: 30d

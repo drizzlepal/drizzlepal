@@ -23,6 +23,11 @@ public final class AnonymousPrincipal {
      */
     public static final String USERNAME = "anonymous";
 
+    /**
+     * 匿名访客令牌的会话标识（不落会话表，仅用于区分「未登录」与真实会话）。
+     */
+    public static final String SESSION_ID = "anonymous-session";
+
     private AnonymousPrincipal() {
     }
 

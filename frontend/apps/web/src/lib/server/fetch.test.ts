@@ -13,6 +13,8 @@ vi.mock("next/headers", () => ({
 
 vi.mock("@/lib/server/session", () => ({
   getAccessToken: getAccessTokenMock,
+  // 单元测试里不申领匿名令牌：无登录令牌即视为无身份
+  getAnonymousToken: vi.fn(async () => null),
 }));
 
 import { serverFetch } from "@/lib/server/fetch";

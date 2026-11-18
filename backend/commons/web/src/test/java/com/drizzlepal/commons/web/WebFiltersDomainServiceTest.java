@@ -119,16 +119,19 @@ class WebFiltersDomainServiceTest {
     }
 
     @Test
-    void anonymousPrincipal_shouldNotBindOnWriteRequest() throws Exception {
+    void anonymousPrincipal_shouldBindOnWriteRequestToo() throws Exception {
+        // 读/写由 RBAC 资源码决定，不按请求方法区别对待：POST 同样注入匿名主体，
+        // 未授权的写会在 ensureResourceGranted 处 403，而不是报「当前用户不存在」。
         AnonymousPrincipalFilter filter = new AnonymousPrincipalFilter();
-        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/contents");
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/tools/execute");
         String[] captured = new String[1];
         FilterChain chain = (req, res) -> captured[0] = TokenContext.get() == null ? null
                 : TokenContext.get().getUserId();
         TestIo.input("method", "POST");
+        TestIo.input("path", "/api/tools/execute");
         filter.doFilter(request, new MockHttpServletResponse(), chain);
         TestIo.output("userId", captured[0]);
-        assertNull(captured[0]);
+        assertEquals(AnonymousPrincipal.USER_ID, captured[0]);
     }
 
     @Test
@@ -144,5 +147,6 @@ class WebFiltersDomainServiceTest {
         TestIo.output("userId", captured[0]);
         assertEquals("null", captured[0]);
     }
+
 
 }

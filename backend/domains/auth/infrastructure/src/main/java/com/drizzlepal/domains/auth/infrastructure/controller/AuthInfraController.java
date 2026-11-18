@@ -76,6 +76,19 @@ public class AuthInfraController implements InfrastructureController {
     }
 
     /**
+     * 获取匿名访客令牌：未登录访问者可直接调用，令牌主体为 anonymous.user，
+     * 权限按「匿名访客」角色实时解析 —— 给该角色加资源码即刻对游客生效。
+     *
+     * @return 匿名访客访问令牌（无刷新令牌）
+     */
+    @Operation(summary = "获取匿名访客令牌", description = "无需登录；返回 anonymous.user 主体的短期访问令牌，权限由匿名访客角色决定")
+    @TraceLog
+    @PostMapping("/anonymous")
+    public ResponseEntity<AuthTokenInfraResult> anonymousToken() {
+        return ResponseEntity.ok(toResponse(authApplicationService.issueAnonymousToken()));
+    }
+
+    /**
      * 获取当前用户认证信息。
      *
      * @param servletRequest Servlet 请求

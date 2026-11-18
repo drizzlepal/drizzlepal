@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Inbox, Lock, LockOpen, Pencil, Power, Trash2 } from "lucide-react";
+import { Inbox, Lock, LockOpen, Pencil, Power, ShieldCheck, Trash2 } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -25,6 +25,8 @@ interface UsersTableProps {
   onEdit: (user: AdminUser) => void;
   onDelete: (user: AdminUser) => void;
   onTransition?: (user: AdminUser, action: UserTransition) => void;
+  /** 打开「登录 IP 白名单」配置（用户级限制）。 */
+  onLoginIp?: (user: AdminUser) => void;
 }
 
 export function UsersTable({
@@ -34,6 +36,7 @@ export function UsersTable({
   onEdit,
   onDelete,
   onTransition,
+  onLoginIp,
 }: UsersTableProps) {
   const canDeleteBuiltIn = useHasResource("button.admin.builtin.delete");
   const [rolesUser, setRolesUser] = useState<AdminUser | null>(null);
@@ -169,6 +172,16 @@ export function UsersTable({
                         onClick={() => onEdit(user)}
                       />
                     </Permission>
+                    {onLoginIp && (
+                      <Permission resource="button.admin.users.update">
+                        <TableRowAction
+                          icon={<ShieldCheck />}
+                          label="登录 IP"
+                          tooltip="登录 IP 白名单"
+                          onClick={() => onLoginIp(user)}
+                        />
+                      </Permission>
+                    )}
                     {(!user.builtIn || canDeleteBuiltIn) && (
                       <Permission resource="button.admin.users.delete">
                         <TableRowAction

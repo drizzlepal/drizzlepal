@@ -12,6 +12,7 @@ import java.util.Set;
 import com.drizzlepal.commons.security.AccessToken;
 import com.drizzlepal.commons.security.TokenCodec;
 import com.drizzlepal.domains.auth.application.model.AuthTokenPolicyAppModel;
+import com.drizzlepal.domains.auth.application.port.LoginIpPolicyAppPort;
 import com.drizzlepal.domains.auth.application.port.RefreshTokenGeneratorAppPort;
 import com.drizzlepal.domains.auth.application.port.RefreshTokenHasherAppPort;
 import com.drizzlepal.domains.auth.application.dto.AuthTokenAppDto;
@@ -41,6 +42,7 @@ import com.drizzlepal.domains.auth.domain.port.PasswordEncoderDomainPort;
 import com.drizzlepal.domains.auth.domain.repository.AuthQueryRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.domain.repository.RefreshTokenRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.domain.repository.SessionRepositoryDomainRepository;
+import com.drizzlepal.domains.auth.domain.exception.LoginIpNotAllowedExceptionDomainException;
 import com.drizzlepal.domains.auth.domain.repository.UserRepositoryDomainRepository;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -66,6 +68,7 @@ class AuthApplicationServiceImplDomainServiceTest implements DomainService {
     private AuthTokenPolicyAppModel authTokenPolicy;
     private AuthDomainAppService authDomainService;
     private SettingValueAppService settingValueService;
+    private LoginIpPolicyAppPort loginIpPolicy;
     private DomainLogger domainLogger;
     private AuthAppServiceImpl service;
 
@@ -83,10 +86,44 @@ class AuthApplicationServiceImplDomainServiceTest implements DomainService {
         authTokenPolicy = mock(AuthTokenPolicyAppModel.class);
         authDomainService = mock(AuthDomainAppService.class);
         settingValueService = mock(SettingValueAppService.class);
+        loginIpPolicy = mock(LoginIpPolicyAppPort.class);
+        when(loginIpPolicy.isAllowed(any(), any())).thenReturn(true);
         domainLogger = mock(DomainLogger.class);
         service = new AuthAppServiceImpl(userRepository, sessionRepository, refreshTokenRepository, authQueryRepository,
                 passwordEncoder, identifierGenerator, refreshTokenGenerator, refreshTokenHasher, tokenCodec,
-                authTokenPolicy, authDomainService, settingValueService, domainLogger);
+                authTokenPolicy, authDomainService, settingValueService, loginIpPolicy, domainLogger);
+    }
+
+    @Test
+    void login_shouldPassDbWhitelistSettingToPolicy() {
+        SettingAppDto setting = new SettingAppDto("sett-auth-login-ip-whitelist",
+                "auth.security.loginIpWhitelist", "登录 IP 白名单", "白名单", SettingTypeDomainEnum.STRING, null, null,
+                false, 4, List.of(), "SYSTEM", "SYSTEM", LocalDateTime.now(), LocalDateTime.now(), "10.0.0.0/8");
+        when(settingValueService.getSystemSetting("auth.security.loginIpWhitelist")).thenReturn(setting);
+        LoginAppDto command = new LoginAppDto("testuser", "password", "mobile", "d1", "10.1.2.3", "Mozilla/5.0");
+
+        try {
+            service.login(command);
+        } catch (RuntimeException ignored) {
+            // 后续认证流程的桩不完整，这里只关心 IP 策略收到的参数
+        }
+
+        verify(loginIpPolicy).isAllowed("10.1.2.3", "10.0.0.0/8");
+    }
+
+    @Test
+    void login_shouldRejectWhenIpNotInWhitelist() {
+        when(loginIpPolicy.isAllowed(eq("203.0.113.9"), any())).thenReturn(false);
+        LoginAppDto command = new LoginAppDto("testuser", "password", "mobile", "d1", "203.0.113.9",
+                "Mozilla/5.0");
+
+        LoginIpNotAllowedExceptionDomainException error = assertThrows(LoginIpNotAllowedExceptionDomainException.class,
+                () -> service.login(command));
+
+        assertTrue(error.getMessage().contains("203.0.113.9"));
+        // 白名单外必须在查库前拦截，避免通过错误信息探测账号是否存在
+        verify(userRepository, never()).findByUsernameOrId(anyString());
+        verify(domainLogger).auditEvent(eq(DomainLogger.EVENT_LOGIN_FAIL), anyMap());
     }
 
     @Test
@@ -109,6 +146,72 @@ class AuthApplicationServiceImplDomainServiceTest implements DomainService {
         assertEquals(Set.of("anonymous", "guest"), info.getRoleIds());
         assertEquals(Set.of("anonymous.permission"), info.getPermissionIds());
         assertEquals(Set.of("api.content.public.read", "menu.contents"), info.getResourceIds());
+    }
+
+    @Test
+    void issueAnonymousToken_shouldCarryAnonymousPrincipal() {
+        when(authTokenPolicy.getAccessTokenTtl()).thenReturn(Duration.ofMinutes(30));
+        when(tokenCodec.issue(any())).thenReturn("anonymous-access-token");
+
+        AuthTokenAppDto token = service.issueAnonymousToken();
+
+        TestIo.input("userId", "anonymous.user");
+        TestIo.output("accessToken", token.getAccessToken());
+        assertEquals("anonymous.user", token.getUserId());
+        assertEquals("anonymous-session", token.getSessionId());
+        assertEquals("anonymous-access-token", token.getAccessToken());
+        assertNull(token.getRefreshToken());
+    }
+
+    @Test
+    void getAuthenticationInfo_shouldShortCircuitForAnonymousToken() {
+        AccessToken payload = new AccessToken("anonymous.user", "anonymous-session", "anonymous",
+                LocalDateTime.now().minusMinutes(1), LocalDateTime.now().plusMinutes(10));
+        when(tokenCodec.decode("anonymous-access-token")).thenReturn(payload);
+        UserIdDomainValueObj anonymous = new UserIdDomainValueObj("anonymous.user");
+        when(authQueryRepository.findRoleIdsByUserId(anonymous))
+                .thenReturn(Set.of(new RoleIdDomainValueObj("anonymous")));
+        when(authQueryRepository.findPermissionIdsByUserId(anonymous))
+                .thenReturn(Set.of(new PermissionIdDomainValueObj("anonymous.permission")));
+        when(authQueryRepository.findResourceIdsByUserId(anonymous))
+                .thenReturn(Set.of(new ResourceIdDomainValueObj("menu.contents")));
+
+        AuthenticationInfoAppDto info = service
+                .getAuthenticationInfo(new GetAuthenticationInfoAppDto("anonymous-access-token"));
+
+        TestIo.input("accessToken", "anonymous-access-token");
+        TestIo.output("roleIds", info.getRoleIds());
+        assertEquals("anonymous.user", info.getUserId());
+        assertEquals(Set.of("anonymous"), info.getRoleIds());
+        assertEquals(Set.of("menu.contents"), info.getResourceIds());
+        // 匿名令牌没有真实会话，sessionId 应为空串（不查会话表）
+        assertEquals("", info.getSessionId());
+    }
+
+    @Test
+    void login_shouldRejectWhenUserWhitelistBlocksIp() {
+        LoginAppDto command = new LoginAppDto("testuser", "password", "mobile", "d1", "203.0.113.9",
+                "Mozilla/5.0");
+        UserIdDomainValueObj userId = new UserIdDomainValueObj("u1");
+        UserDomainAggregate user = new UserDomainAggregate(userId, "testuser", mock(PasswordDomainValueObj.class),
+                "t@t.com", "123", new LinkedHashSet<>(), UserStatusDomainEnum.ACTIVE);
+        when(userRepository.findByUsernameOrId("testuser")).thenReturn(Optional.of(user));
+        when(authDomainService.authenticate(any(), anyString(), any(), anyInt(), any(Duration.class),
+                any(LocalDateTime.class), anyString(), anyString())).thenReturn(user);
+        SettingAppDto userSetting = new SettingAppDto("sv-u1-login-ip", "auth.security.loginIpWhitelist",
+                "登录 IP 白名单", "白名单", SettingTypeDomainEnum.STRING, null, null, false, 4, List.of(), "SYSTEM",
+                "SYSTEM", LocalDateTime.now(), LocalDateTime.now(), "10.0.0.0/8");
+        when(settingValueService.getUserSetting("auth.security.loginIpWhitelist", "u1")).thenReturn(userSetting);
+        when(loginIpPolicy.isAllowed("203.0.113.9", "10.0.0.0/8")).thenReturn(false);
+
+        LoginIpNotAllowedExceptionDomainException error = assertThrows(LoginIpNotAllowedExceptionDomainException.class,
+                () -> service.login(command));
+
+        TestIo.input("clientIp", "203.0.113.9");
+        TestIo.output("message", error.getMessage());
+        assertTrue(error.getMessage().contains("用户白名单"));
+        // 用户级白名单拦下后不应签发任何令牌
+        verify(sessionRepository, never()).save(any(SessionDomainAggregate.class));
     }
 
     @Test

@@ -15,6 +15,14 @@ public interface AuthAppService extends ApplicationService {
     AuthenticationInfoAppDto getAuthenticationInfo(GetAuthenticationInfoAppDto command);
 
     /**
+     * 签发匿名访客令牌：未登录访问者可直接获取，令牌主体为 {@code anonymous.user}，
+     * 权限按「匿名访客」角色实时解析（令牌本身只承载身份）。
+     *
+     * @return 匿名访客访问令牌（无刷新令牌）
+     */
+    AuthTokenAppDto issueAnonymousToken();
+
+    /**
      * 查询匿名访客的认证信息：未携带令牌的请求按「匿名访客」角色解析角色/权限/资源码。
      *
      * @return 匿名访客认证信息（sessionId 为空串）

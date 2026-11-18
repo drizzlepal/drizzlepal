@@ -9,6 +9,7 @@ import org.springframework.context.annotation.Primary;
 import com.drizzlepal.commons.cache.api.CacheManager;
 import com.drizzlepal.commons.security.TokenCodec;
 import com.drizzlepal.domains.auth.application.model.AuthTokenPolicyAppModel;
+import com.drizzlepal.domains.auth.application.port.LoginIpPolicyAppPort;
 import com.drizzlepal.domains.auth.application.port.RefreshTokenGeneratorAppPort;
 import com.drizzlepal.domains.auth.application.port.RefreshTokenHasherAppPort;
 import com.drizzlepal.domains.auth.application.service.AuthAppService;
@@ -75,10 +76,11 @@ public class AuthAppInfraConfig implements InfrastructureConfig {
             IdentifierGeneratorDomainPort identifierGenerator, RefreshTokenGeneratorAppPort refreshTokenGenerator,
             RefreshTokenHasherAppPort refreshTokenHasher, TokenCodec tokenCodec,
             AuthTokenPolicyAppModel authTokenPolicy, AuthDomainAppService authDomainService,
-            SettingValueAppService settingValueService, DomainLogger domainLogger) {
+            SettingValueAppService settingValueService, LoginIpPolicyAppPort loginIpPolicy,
+            DomainLogger domainLogger) {
         return new AuthAppServiceImpl(userRepository, sessionRepository, refreshTokenRepository, authQueryRepository,
                 passwordEncoder, identifierGenerator, refreshTokenGenerator, refreshTokenHasher, tokenCodec,
-                authTokenPolicy, authDomainService, settingValueService, domainLogger);
+                authTokenPolicy, authDomainService, settingValueService, loginIpPolicy, domainLogger);
     }
 
     /**

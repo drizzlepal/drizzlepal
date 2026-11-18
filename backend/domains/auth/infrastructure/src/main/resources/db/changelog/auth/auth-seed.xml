@@ -1036,4 +1036,28 @@
             </sql>
         </rollback>
     </changeSet>
+    <!-- 登录 IP 白名单设置项：用户管理 › 系统设置 可在线维护，优先于启动配置 -->
+    <changeSet id="auth-0007-login-ip-whitelist-setting" author="songyu">
+        <sql dbms="postgresql">
+            INSERT INTO setting (id, code, name, description, setting_type, placeholder, required, sort,
+                deleted, created_by, updated_by, created_at, updated_at)
+            VALUES ('sett-auth-login-ip-whitelist', 'auth.security.loginIpWhitelist', '登录 IP 白名单',
+                '逗号分隔的白名单；支持精确 IP、CIDR 网段（10.0.0.0/8）与 IPv4 闭区间（172.16.0.1-172.16.0.9）。留空表示沿用程序启动配置 drizzlepal.auth.login.ip-whitelist；两处都为空则不限制登录 IP',
+                'STRING', '如 10.0.0.0/8,192.168.1.10', false, 4,
+                false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+
+            INSERT INTO setting_value (id, setting_id, scope_type, scope_id, value,
+                deleted, created_by, updated_by, created_at, updated_at)
+            VALUES ('sv-auth-login-ip-whitelist', 'sett-auth-login-ip-whitelist', 'SYSTEM', NULL, '',
+                false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (id) DO NOTHING;
+        </sql>
+        <rollback>
+            <sql dbms="postgresql">
+                DELETE FROM setting_value WHERE id = 'sv-auth-login-ip-whitelist';
+                DELETE FROM setting WHERE id = 'sett-auth-login-ip-whitelist';
+            </sql>
+        </rollback>
+    </changeSet>
 </databaseChangeLog>

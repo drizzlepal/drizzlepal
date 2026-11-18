@@ -20,6 +20,7 @@ import type { AdminRole, AdminUser } from "@workspace/domains-auth/domain";
 import { useHasResource } from "@/components/permission";
 import { UsersTable } from "./users-table";
 import { UserFormDialog } from "./user-form-dialog";
+import { UserLoginIpDialog } from "./user-login-ip-dialog";
 import { EMPTY_FORM, toFormState, type UserFormState } from "./user-form";
 
 interface UsersClientProps {
@@ -51,6 +52,7 @@ export function UsersClient({
 
   const [keywordInput, setKeywordInput] = React.useState(initialKeyword);
   const [dialogOpen, setDialogOpen] = React.useState(false);
+  const [loginIpUser, setLoginIpUser] = React.useState<AdminUser | null>(null);
   const [editing, setEditing] = React.useState<AdminUser | null>(null);
   const [saving, setSaving] = React.useState(false);
   const [form, setForm] = React.useState<UserFormState>(EMPTY_FORM);
@@ -211,6 +213,7 @@ export function UsersClient({
           loading={isPending}
           roleName={roleName}
           onEdit={openEdit}
+          onLoginIp={setLoginIpUser}
           onDelete={(user) => {
             handleDelete(user).catch(() => undefined);
           }}
@@ -239,6 +242,14 @@ export function UsersClient({
             })
             .finally(() => setSaving(false));
         }}
+      />
+
+      <UserLoginIpDialog
+        open={loginIpUser !== null}
+        onOpenChange={(open) => {
+          if (!open) setLoginIpUser(null);
+        }}
+        user={loginIpUser}
       />
 
       <ConfirmDialog />

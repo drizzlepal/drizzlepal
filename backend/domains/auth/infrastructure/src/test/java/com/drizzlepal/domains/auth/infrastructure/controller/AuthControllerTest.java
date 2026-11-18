@@ -91,6 +91,21 @@ class AuthControllerTest {
     }
 
     @Test
+    void anonymousToken_shouldReturnAccessToken() throws Exception {
+        when(authApplicationService.issueAnonymousToken()).thenReturn(new AuthTokenAppDto("anonymous.user",
+                "anonymous-session", "anon-token", LocalDateTime.now().plusMinutes(15), null, null));
+
+        TestIo.input("endpoint", "/api/auth/anonymous");
+        TestIo.output("userId", "anonymous.user");
+        mockMvc.perform(post("/api/auth/anonymous")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.userId").value("anonymous.user"))
+                .andExpect(jsonPath("$.accessToken").value("anon-token"))
+                .andExpect(jsonPath("$.refreshToken").doesNotExist());
+
+        verify(authApplicationService).issueAnonymousToken();
+    }
+
+    @Test
     void info_withoutToken_shouldReturnAnonymousGrants() throws Exception {
         when(authApplicationService.getAnonymousAuthenticationInfo()).thenReturn(new AuthenticationInfoAppDto(
                 "anonymous.user", "anonymous", "", Set.of("anonymous"), Set.of("anonymous.permission"),

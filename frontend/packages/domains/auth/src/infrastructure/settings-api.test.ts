@@ -71,4 +71,18 @@ describe("createSettingsApi", () => {
       body: JSON.stringify({ value: { density: "comfortable" } }),
     });
   });
+
+  it("builds per-user setting requests for admin user management", async () => {
+    const request = vi.fn(async () => ({}));
+    const api = createSettingsApi(request as ApiRequest);
+
+    await api.fetchUserSetting("u1", "auth.security.loginIpWhitelist");
+    await api.updateUserSetting("u1", "auth.security.loginIpWhitelist", "10.0.0.0/8");
+
+    expect(request).toHaveBeenNthCalledWith(1, "/admin/user-settings/u1/auth.security.loginIpWhitelist");
+    expect(request).toHaveBeenNthCalledWith(2, "/admin/user-settings/u1/auth.security.loginIpWhitelist", {
+      method: "PUT",
+      body: JSON.stringify({ value: "10.0.0.0/8" }),
+    });
+  });
 });

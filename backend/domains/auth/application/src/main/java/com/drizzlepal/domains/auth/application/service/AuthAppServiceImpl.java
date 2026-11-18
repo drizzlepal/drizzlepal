@@ -12,6 +12,7 @@ import com.drizzlepal.commons.security.AccessToken;
 import com.drizzlepal.commons.security.AnonymousPrincipal;
 import com.drizzlepal.commons.security.TokenCodec;
 import com.drizzlepal.domains.auth.application.model.AuthTokenPolicyAppModel;
+import com.drizzlepal.domains.auth.application.port.LoginIpPolicyAppPort;
 import com.drizzlepal.domains.auth.application.port.RefreshTokenGeneratorAppPort;
 import com.drizzlepal.domains.auth.application.port.RefreshTokenHasherAppPort;
 import com.drizzlepal.domains.auth.application.dto.AuthTokenAppDto;
@@ -27,6 +28,7 @@ import com.drizzlepal.domains.auth.domain.exception.AuthenticationFailedExceptio
 import com.drizzlepal.domains.auth.domain.exception.InactiveUserExceptionDomainException;
 import com.drizzlepal.domains.auth.domain.exception.InvalidRefreshTokenExceptionDomainException;
 import com.drizzlepal.domains.auth.domain.exception.InvalidSessionExceptionDomainException;
+import com.drizzlepal.domains.auth.domain.exception.LoginIpNotAllowedExceptionDomainException;
 import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionIdDomainValueObj;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RefreshTokenIdDomainValueObj;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceIdDomainValueObj;
@@ -56,6 +58,9 @@ public class AuthAppServiceImpl implements AuthAppService {
      * 最大登录尝试次数系统设置编码
      */
     private static final String CODE_MAX_LOGIN_ATTEMPTS = "auth.security.maxLoginAttempts";
+
+    /** 系统设置项：登录 IP 白名单（全局）；同名键在用户级设置中存在时对该用户单独生效。 */
+    private static final String CODE_LOGIN_IP_WHITELIST = "auth.security.loginIpWhitelist";
 
     /**
      * 账号锁定分钟数系统设置编码
@@ -133,6 +138,11 @@ public class AuthAppServiceImpl implements AuthAppService {
     private final SettingValueAppService settingValueService;
 
     /**
+     * 登录 IP 准入策略（未配置白名单时放行所有 IP）
+     */
+    private final LoginIpPolicyAppPort loginIpPolicy;
+
+    /**
      * 领域日志
      */
     private final DomainLogger domainLogger;
@@ -161,7 +171,8 @@ public class AuthAppServiceImpl implements AuthAppService {
             IdentifierGeneratorDomainPort identifierGenerator, RefreshTokenGeneratorAppPort refreshTokenGenerator,
             RefreshTokenHasherAppPort refreshTokenHasher, TokenCodec tokenCodec,
             AuthTokenPolicyAppModel authTokenPolicy, AuthDomainAppService authDomainService,
-            SettingValueAppService settingValueService, DomainLogger domainLogger) {
+            SettingValueAppService settingValueService, LoginIpPolicyAppPort loginIpPolicy,
+            DomainLogger domainLogger) {
         this.userRepository = userRepository;
         this.sessionRepository = sessionRepository;
         this.refreshTokenRepository = refreshTokenRepository;
@@ -174,12 +185,17 @@ public class AuthAppServiceImpl implements AuthAppService {
         this.authTokenPolicy = authTokenPolicy;
         this.authDomainService = authDomainService;
         this.settingValueService = settingValueService;
+        this.loginIpPolicy = loginIpPolicy;
         this.domainLogger = domainLogger;
     }
 
     @Override
     public AuthenticationInfoAppDto getAuthenticationInfo(GetAuthenticationInfoAppDto command) {
         AccessToken payload = tokenCodec.decode(command.getAccessToken());
+        // 匿名访客令牌没有真实会话与用户状态，直接按「匿名访客」角色解析权限
+        if (AnonymousPrincipal.USER_ID.equals(payload.getUserId())) {
+            return getAnonymousAuthenticationInfo();
+        }
         SessionIdDomainValueObj sessionId = new SessionIdDomainValueObj(payload.getSessionId());
         UserIdDomainValueObj userId = new UserIdDomainValueObj(payload.getUserId());
         SessionDomainAggregate session = loadSession(sessionId, LocalDateTime.now());
@@ -191,6 +207,18 @@ public class AuthAppServiceImpl implements AuthAppService {
         domainLogger.info("获取认证信息 userId={} sessionId={}", user.getId().getValue(), session.getId().getValue());
         return new AuthenticationInfoAppDto(user.getId().getValue(), user.getUsername(), session.getId().getValue(),
                 roleIds, permissionIds, resourceIds);
+    }
+
+    @Override
+    public AuthTokenAppDto issueAnonymousToken() {
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime expiresAt = now.plus(authTokenPolicy.getAccessTokenTtl());
+        AccessToken payload = new AccessToken(AnonymousPrincipal.USER_ID, AnonymousPrincipal.SESSION_ID,
+                AnonymousPrincipal.USERNAME, now, expiresAt);
+        String accessToken = tokenCodec.issue(payload);
+        domainLogger.info("签发匿名访客令牌 expiresAt={}", expiresAt);
+        return new AuthTokenAppDto(AnonymousPrincipal.USER_ID, AnonymousPrincipal.SESSION_ID, accessToken, expiresAt,
+                null, null);
     }
 
     @Override
@@ -211,6 +239,7 @@ public class AuthAppServiceImpl implements AuthAppService {
     @Override
     public AuthTokenAppDto login(LoginAppDto command) {
         long start = System.currentTimeMillis();
+        ensureLoginIpAllowed(command);
         LocalDateTime now = LocalDateTime.now();
         int maxLoginAttempts = (int) readLongSystemSetting(CODE_MAX_LOGIN_ATTEMPTS, DEFAULT_MAX_LOGIN_ATTEMPTS);
         Duration lockoutDuration = Duration
@@ -233,6 +262,7 @@ public class AuthAppServiceImpl implements AuthAppService {
             throw e;
         }
         userRepository.save(user);
+        ensureUserLoginIpAllowed(command, user);
         SessionDomainAggregate session = buildSession(user, command, now, resolveSessionTtl());
         String rawRefreshToken = refreshTokenGenerator.generate();
         RefreshTokenDomainAggregate refreshToken = buildRefreshToken(session.getId(), rawRefreshToken, null, now,
@@ -245,6 +275,50 @@ public class AuthAppServiceImpl implements AuthAppService {
                 Map.of("userId", user.getId().getValue(), "sessionId", session.getId().getValue(), "username",
                         user.getUsername(), "deviceType", command.getDeviceType(), "clientIp", command.getClientIp()));
         return buildTokenResult(user, session, rawRefreshToken, refreshToken.getExpiresAt(), now);
+    }
+
+    /**
+     * 登录 IP 准入校验：白名单未配置时直接放行。
+     *
+     * <p>
+     * 在用户查找之前就拦截，避免「白名单外的 IP 也能通过错误信息探测账号是否存在」，
+     * 同时把拒绝事件写进审计日志，便于安全排查。
+     * </p>
+     *
+     * @param command 登录命令
+     * @throws LoginIpNotAllowedExceptionDomainException 客户端 IP 不在白名单内
+     */
+    private void ensureLoginIpAllowed(LoginAppDto command) {
+        String clientIp = command.getClientIp();
+        // 第一层：系统设置里的全局白名单（用户管理 › 系统设置维护）
+        String systemSpec = readStringSystemSetting(CODE_LOGIN_IP_WHITELIST);
+        if (!loginIpPolicy.isAllowed(clientIp, systemSpec)) {
+            rejectLoginIp(command, "登录 IP 不在系统白名单内", clientIp);
+        }
+    }
+
+    /**
+     * 用户级登录 IP 白名单校验（第二层）：系统白名单通过后，再看该用户自己是否配置了更严格的列表。
+     *
+     * <p>
+     * 放在密码校验之后执行，避免白名单外的请求通过报错差异探测账号是否存在。
+     * </p>
+     *
+     * @param command 登录命令
+     * @param user    已通过密码校验的用户
+     */
+    private void ensureUserLoginIpAllowed(LoginAppDto command, UserDomainAggregate user) {
+        String clientIp = command.getClientIp();
+        String userSpec = readUserSetting(CODE_LOGIN_IP_WHITELIST, user.getId().getValue());
+        if (!loginIpPolicy.isAllowed(clientIp, userSpec)) {
+            rejectLoginIp(command, "登录 IP 不在用户白名单内", clientIp);
+        }
+    }
+
+    private void rejectLoginIp(LoginAppDto command, String reason, String clientIp) {
+        domainLogger.auditEvent(DomainLogger.EVENT_LOGIN_FAIL,
+                buildLoginAuditPayload(command.getIdentifier(), clientIp, reason));
+        throw new LoginIpNotAllowedExceptionDomainException(reason + ": " + clientIp);
     }
 
     /**
@@ -454,6 +528,44 @@ public class AuthAppServiceImpl implements AuthAppService {
             return authTokenPolicy.getSessionTtl();
         }
         return Duration.ofMinutes(minutes);
+    }
+
+    /**
+     * 读取系统级设置项的数值，未设置、设置缺失或解析失败时返回 fallback。
+     */
+    private String readUserSetting(String code, String userId) {
+        if (settingValueService == null || userId == null || userId.isBlank()) {
+            return "";
+        }
+        try {
+            return unwrapJsonString(settingValueService.getUserSetting(code, userId));
+        } catch (RuntimeException e) {
+            domainLogger.warn("读取用户设置失败 code={} userId={}", code, userId);
+            return "";
+        }
+    }
+
+    private String unwrapJsonString(SettingAppDto setting) {
+        if (setting == null || setting.getValueJson() == null || setting.getValueJson().isBlank()) {
+            return "";
+        }
+        String raw = setting.getValueJson().trim();
+        if ((raw.startsWith("\"") && raw.endsWith("\"")) || (raw.startsWith("'") && raw.endsWith("'"))) {
+            raw = raw.substring(1, raw.length() - 1).trim();
+        }
+        return raw;
+    }
+
+    private String readStringSystemSetting(String code) {
+        if (settingValueService == null) {
+            return "";
+        }
+        try {
+            return unwrapJsonString(settingValueService.getSystemSetting(code));
+        } catch (RuntimeException e) {
+            domainLogger.warn("读取系统设置失败 code={}", code);
+            return "";
+        }
     }
 
     /**
