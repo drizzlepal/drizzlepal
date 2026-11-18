@@ -126,12 +126,7 @@ export function AppTopNav() {
                       <LogIn className="size-4" />
                       登录
                     </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onSelect={() => setAppearanceDrawerOpen(true)}
-                    >
-                      <Palette className="size-4" />
-                      外观设置
-                    </DropdownMenuItem>
+                    {/* 匿名访客不提供外观设置：外观保存到账号设置（后端），访客没有可持久化的账号 */}
                   </>
                 ) : (
                   <>

@@ -3235,3 +3235,49 @@
   max-height: 100dvh;
   overflow: hidden;
 }
+
+/* ===== 首页标签云：横向循环滚动 =====
+   每个区块内是两份等宽副本首尾相接，动画位移 -50% 即为一个无缝循环；
+   滚一圈的时长由组件按区块热度写入内联 animation-duration（越热越慢）。 */
+@keyframes dp-tag-marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.dp-tag-marquee {
+  animation-name: dp-tag-marquee-scroll;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+/* 悬停或键盘聚焦时暂停，避免「想点标签它跑了」 */
+.dp-tag-marquee-row:hover .dp-tag-marquee,
+.dp-tag-marquee-row:focus-within .dp-tag-marquee {
+  animation-play-state: paused;
+}
+
+/* 系统开启「减少动态效果」时不做完全静止：改成极慢滚动，既照顾晕动症用户
+   又不至于在手机上"看起来没动"。同时行容器本身可横向滑动，静止态也能看到全部标签。 */
+@media (prefers-reduced-motion: reduce) {
+  .dp-tag-marquee {
+    animation-duration: 120s !important;
+  }
+}
+
+/* 行容器：即使动画被浏览器禁用（省电模式 / 减少动态效果），也能用手指横向滑动查看 */
+.dp-tag-marquee-row {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.dp-tag-marquee-row::-webkit-scrollbar {
+  display: none;
+}

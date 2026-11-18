@@ -102,22 +102,101 @@ export interface TagPill {
   id: string;
   name: string;
   color?: string | null;
+  /** 标签下的公开文章数。 */
   count: number;
+  /** 这些文章的阅读热度合计（heat_score 求和）。 */
+  views?: number;
+  /** 综合热度分（0~1），越高越热。 */
+  score?: number;
 }
 
+/**
+ * 标签热度权重：阅读量占 6 成、文章数占 4 成。
+ *
+ * <p>
+ * 两项都先做 log1p 归一化再线性加权：阅读量长尾极重（一篇爆款能把标签顶到天上去），
+ * 取对数后「10 次 vs 1000 次」不会直接压死「3 篇 vs 30 篇」这种文章数维度，
+ * 同时仍保留「更热者更前」的单调性。
+ * </p>
+ */
+const TAG_HEAT_VIEW_WEIGHT = 0.6;
+const TAG_HEAT_COUNT_WEIGHT = 0.4;
+
+/**
+ * 从公开内容聚合标签，并计算综合热度分。
+ *
+ * @param contents 公开口径内容（含 tags 与 heatScore）
+ * @returns 按热度降序的标签列表；同分时按文章数、名称排序，保证 SSR 稳定
+ */
 export function toTagPills(contents: Content[]): TagPill[] {
   const pills = new Map<string, TagPill>();
   for (const content of contents) {
+    const views = content.heatScore ?? 0;
     for (const tag of content.tags ?? []) {
       const existing = pills.get(tag.id);
       if (existing) {
         existing.count += 1;
+        existing.views = (existing.views ?? 0) + views;
       } else {
-        pills.set(tag.id, { id: tag.id, name: tag.name, color: tag.color, count: 1 });
+        pills.set(tag.id, {
+          id: tag.id,
+          name: tag.name,
+          color: tag.color,
+          count: 1,
+          views,
+        });
       }
     }
   }
-  return [...pills.values()].sort(
-    (a, b) => b.count - a.count || a.name.localeCompare(b.name, "zh-Hans-CN"),
+
+  const list = [...pills.values()];
+  const maxViews = Math.max(1, ...list.map((pill) => pill.views ?? 0));
+  const maxCount = Math.max(1, ...list.map((pill) => pill.count));
+  for (const pill of list) {
+    const viewScore = Math.log1p(pill.views ?? 0) / Math.log1p(maxViews);
+    const countScore = Math.log1p(pill.count) / Math.log1p(maxCount);
+    pill.score =
+      TAG_HEAT_VIEW_WEIGHT * viewScore + TAG_HEAT_COUNT_WEIGHT * countScore;
+  }
+
+  return list.sort(
+    (a, b) =>
+      (b.score ?? 0) - (a.score ?? 0) ||
+      b.count - a.count ||
+      (b.views ?? 0) - (a.views ?? 0) ||
+      a.name.localeCompare(b.name, "zh-Hans-CN"),
   );
+}
+
+/** 标签云最多展示的行数（区块数）。 */
+export const TAG_CLOUD_MAX_BLOCKS = 5;
+
+/** 每行最多展示的标签数（超出部分横向滚动循环）。 */
+export const TAG_CLOUD_PER_BLOCK = 10;
+
+/**
+ * 把热度降序的标签切成若干区块：第 0 块最热，越靠后越冷。
+ *
+ * <p>
+ * 采用「按排名连续切块」而不是「按分数区间分桶」：后者在只有少数标签够热时会
+ * 产生空行，前者能保证前 N 名稳定出现在前几行，且行内顺序也是从热到冷。
+ * </p>
+ *
+ * @param pills      toTagPills 的结果（已按热度降序）
+ * @param maxBlocks  最多几行，默认 {@link TAG_CLOUD_MAX_BLOCKS}
+ * @param perBlock   每行最多几个标签，默认 {@link TAG_CLOUD_PER_BLOCK}
+ * @returns 区块数组，按热度从高到低
+ */
+export function buildTagCloudBlocks(
+  pills: TagPill[],
+  maxBlocks: number = TAG_CLOUD_MAX_BLOCKS,
+  perBlock: number = TAG_CLOUD_PER_BLOCK,
+): TagPill[][] {
+  const capacity = maxBlocks * perBlock;
+  const visible = pills.slice(0, capacity);
+  const blocks: TagPill[][] = [];
+  for (let index = 0; index < visible.length; index += perBlock) {
+    blocks.push(visible.slice(index, index + perBlock));
+  }
+  return blocks;
 }
