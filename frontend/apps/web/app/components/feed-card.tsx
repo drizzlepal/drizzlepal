@@ -13,7 +13,15 @@ import { parseHighlight } from "@/lib/article-card";
  * 命中词文本：把 ES 高亮串按 <em> 标记拆段渲染。
  * 不用 dangerouslySetInnerHTML——其余 HTML 会被当作字面文本由 React 转义。
  */
-export function HitText({ text, bold = false, plain = false }: { text: string; bold?: boolean; plain?: boolean }) {
+export function HitText({
+  text,
+  bold = false,
+  plain = false,
+}: {
+  text: string;
+  bold?: boolean;
+  plain?: boolean;
+}) {
   return parseHighlight(text).map((segment, index) =>
     segment.em ? (
       <em
@@ -33,18 +41,25 @@ export function HitText({ text, bold = false, plain = false }: { text: string; b
 }
 
 /** 文章卡片公共形态：信息流（含头条 featured 变体）与检索结果共用同一 markup。 */
-export function FeedCard({ post, featured = false }: { post: ArticleCard; featured?: boolean }) {
+export function FeedCard({
+  post,
+  featured = false,
+}: {
+  post: ArticleCard;
+  featured?: boolean;
+}) {
   const hi = post.highlight;
   const hasHighlightTitle = Boolean(hi?.title);
   const hasHighlightSummary = Boolean(hi?.summary);
   // 标题/摘要都未命中而正文命中时，展示正文命中片段，解释「为什么命中」
-  const bodySnippet = !hasHighlightTitle && !hasHighlightSummary && hi?.body ? hi.body : null;
+  const bodySnippet =
+    !hasHighlightTitle && !hasHighlightSummary && hi?.body ? hi.body : null;
   return (
     <Link
       href={`/article/${post.slug}`}
       data-feed-item
       className={cn(
-        "group -mx-3 flex flex-col gap-2.5 rounded-2xl border px-3 py-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-sm",
+        "group flex flex-col gap-2.5 rounded-2xl border px-3 py-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-sm",
         featured
           ? "border-primary/25 bg-muted/40 gap-3 px-4 py-6 hover:border-primary/40"
           : "border-transparent hover:border-primary/15 hover:bg-muted/60",
@@ -97,7 +112,9 @@ export function FeedCard({ post, featured = false }: { post: ArticleCard; featur
       <p
         className={cn(
           "text-muted-foreground",
-          featured ? "text-[0.9375rem] leading-7 line-clamp-3" : "text-sm leading-6 line-clamp-2",
+          featured
+            ? "text-[0.9375rem] leading-7 line-clamp-3"
+            : "text-sm leading-6 line-clamp-2",
         )}
       >
         {hi?.summary ? <HitText text={hi.summary} /> : post.summary}
