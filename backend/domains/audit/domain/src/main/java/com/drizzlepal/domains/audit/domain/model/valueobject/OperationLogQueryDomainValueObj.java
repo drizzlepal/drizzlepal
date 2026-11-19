@@ -3,6 +3,7 @@ package com.drizzlepal.domains.audit.domain.model.valueobject;
 import com.drizzlepal.domains.common.domain.model.valueobject.DomainValueObject;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 /**
  * 操作日志分页查询条件：全字段可空，为空即不过滤。
@@ -156,27 +157,15 @@ public class OperationLogQueryDomainValueObj implements DomainValueObject {
             return false;
         }
         OperationLogQueryDomainValueObj that = (OperationLogQueryDomainValueObj) o;
-        return page == that.page && size == that.size && timeFrom.equals(that.timeFrom)
-                && timeTo.equals(that.timeTo) && userId.equals(that.userId) && module.equals(that.module)
-                && action.equals(that.action) && result.equals(that.result) && traceId.equals(that.traceId)
-                && keyword.equals(that.keyword) && province.equals(that.province) && city.equals(that.city);
+        return page == that.page && size == that.size && Objects.equals(timeFrom, that.timeFrom)
+                && Objects.equals(timeTo, that.timeTo) && Objects.equals(userId, that.userId) && Objects.equals(module, that.module)
+                && Objects.equals(action, that.action) && Objects.equals(result, that.result) && Objects.equals(traceId, that.traceId)
+                && Objects.equals(keyword, that.keyword) && Objects.equals(province, that.province) && Objects.equals(city, that.city);
     }
 
     @Override
     public int hashCode() {
-        int result = Integer.hashCode(page);
-        result = 31 * result + Integer.hashCode(size);
-        result = 31 * result + timeFrom.hashCode();
-        result = 31 * result + timeTo.hashCode();
-        result = 31 * result + userId.hashCode();
-        result = 31 * result + module.hashCode();
-        result = 31 * result + action.hashCode();
-        result = 31 * result + Integer.hashCode(result);
-        result = 31 * result + traceId.hashCode();
-        result = 31 * result + keyword.hashCode();
-        result = 31 * result + province.hashCode();
-        result = 31 * result + city.hashCode();
-        return result;
+        return Objects.hash(page, size, timeFrom, timeTo, userId, module, action, result, traceId, keyword, province, city);
     }
 
     @Override

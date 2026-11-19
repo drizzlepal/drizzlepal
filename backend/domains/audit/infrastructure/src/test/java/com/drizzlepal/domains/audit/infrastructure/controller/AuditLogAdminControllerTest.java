@@ -15,6 +15,7 @@ import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.audit.application.dto.AuditStatsAppDto;
 import com.drizzlepal.domains.audit.application.dto.AuditTraceViewAppDto;
+import com.drizzlepal.domains.audit.application.dto.RegionIpStatAppDto;
 import com.drizzlepal.domains.audit.application.dto.RegionStatAppDto;
 import com.drizzlepal.domains.audit.application.service.TraceLogAppService;
 import com.drizzlepal.domains.audit.domain.model.valueobject.AuthAuditRecordDomainValueObj;
@@ -175,6 +176,114 @@ class TraceLogAdminControllerTest {
         TestIo.output("stats.size", 0);
         mockMvc.perform(get("/api/admin/logs/stats/region").param("days", "0")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.stats").isEmpty());
+    }
+
+    @Test
+    void regionIpStats_shouldReturnPagedIpStats() throws Exception {
+        when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
+        when(traceLogAdminService.regionIpStats(eq("广东省"), eq("广州市"), eq(7), eq(null), eq(1), eq(20), eq("user-1")))
+                .thenReturn(new PageResult<>(List.of(
+                        new RegionIpStatAppDto("192.168.1.10", "广东省", "广州市", 10, 5, 2, "2026-11-19T10:00:00"),
+                        new RegionIpStatAppDto("10.0.0.5", "广东省", "广州市", 3, 1, 0, "2026-11-19T09:30:00")), 2L, 1, 20));
+
+        TestIo.input("province", "广东省");
+        TestIo.input("city", "广州市");
+        TestIo.input("days", 7);
+        TestIo.output("status", 200);
+        TestIo.output("total", 2);
+        mockMvc.perform(get("/api/admin/logs/stats/region/ips")
+                        .param("province", "广东省")
+                        .param("city", "广州市")
+                        .param("days", "7"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(2))
+                .andExpect(jsonPath("$.records[0].ip").value("192.168.1.10"))
+                .andExpect(jsonPath("$.records[0].operationCount").value(10))
+                .andExpect(jsonPath("$.records[0].auditCount").value(5))
+                .andExpect(jsonPath("$.records[0].errorCount").value(2))
+                .andExpect(jsonPath("$.records[1].ip").value("10.0.0.5"))
+                .andExpect(jsonPath("$.records[1].operationCount").value(3));
+    }
+
+    @Test
+    void regionIpStats_withKeywordFilter_shouldReturnFiltered() throws Exception {
+        when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
+        when(traceLogAdminService.regionIpStats(eq("广东省"), eq(null), eq(7), eq("192.168"), eq(1), eq(20), eq("user-1")))
+                .thenReturn(new PageResult<>(List.of(
+                        new RegionIpStatAppDto("192.168.1.10", "广东省", "广州市", 10, 5, 2, "2026-11-19T10:00:00")), 1L, 1, 20));
+
+        TestIo.input("province", "广东省");
+        TestIo.input("keyword", "192.168");
+        TestIo.output("status", 200);
+        TestIo.output("total", 1);
+        mockMvc.perform(get("/api/admin/logs/stats/region/ips")
+                        .param("province", "广东省")
+                        .param("keyword", "192.168"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.records[0].ip").value("192.168.1.10"));
+    }
+
+    @Test
+    void regionIpStats_withoutProvince_shouldReturn400() throws Exception {
+        when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
+
+        TestIo.input("province", null);
+        TestIo.output("status", 400);
+        mockMvc.perform(get("/api/admin/logs/stats/region/ips")
+                        .param("city", "广州市"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void regionIpStats_daysOver90_shouldBeTruncatedTo90() throws Exception {
+        when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
+        when(traceLogAdminService.regionIpStats(eq("广东省"), eq(null), eq(90), eq(null), eq(1), eq(20), eq("user-1")))
+                .thenReturn(new PageResult<>(List.of(), 0L, 1, 20));
+
+        TestIo.input("province", "广东省");
+        TestIo.input("days", 100);
+        TestIo.output("status", 200);
+        TestIo.output("total", 0);
+        mockMvc.perform(get("/api/admin/logs/stats/region/ips")
+                        .param("province", "广东省")
+                        .param("days", "100"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(0));
+    }
+
+    @Test
+    void regionIpStats_daysUnder1_shouldBeTruncatedTo1() throws Exception {
+        when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
+        when(traceLogAdminService.regionIpStats(eq("广东省"), eq(null), eq(1), eq(null), eq(1), eq(20), eq("user-1")))
+                .thenReturn(new PageResult<>(List.of(), 0L, 1, 20));
+
+        TestIo.input("province", "广东省");
+        TestIo.input("days", 0);
+        TestIo.output("status", 200);
+        TestIo.output("total", 0);
+        mockMvc.perform(get("/api/admin/logs/stats/region/ips")
+                        .param("province", "广东省")
+                        .param("days", "0"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(0));
+    }
+
+    @Test
+    void regionIpStats_pageSizeOver100_shouldBeCappedAt100() throws Exception {
+        when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
+        when(traceLogAdminService.regionIpStats(eq("广东省"), eq(null), eq(7), eq(null), eq(1), eq(100), eq("user-1")))
+                .thenReturn(new PageResult<>(List.of(), 0L, 1, 100));
+
+        TestIo.input("province", "广东省");
+        TestIo.input("size", 200);
+        TestIo.output("status", 200);
+        TestIo.output("size", 100);
+        mockMvc.perform(get("/api/admin/logs/stats/region/ips")
+                        .param("province", "广东省")
+                        .param("size", "200"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.size").value(100));
     }
 
 }

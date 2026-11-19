@@ -5,9 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -23,6 +26,7 @@ import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.audit.application.dto.AuditStatsAppDto;
 import com.drizzlepal.domains.audit.application.dto.AuditTraceEntryAppDto;
 import com.drizzlepal.domains.audit.application.dto.AuditTraceViewAppDto;
+import com.drizzlepal.domains.audit.application.dto.RegionIpStatAppDto;
 import com.drizzlepal.domains.audit.application.dto.RegionStatAppDto;
 import com.drizzlepal.domains.audit.application.exception.EntityNotFoundAppException;
 import com.drizzlepal.domains.audit.application.port.AuditAuthorizationAppPort;
@@ -43,7 +47,7 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.service.DomainService;
 
 /**
- * TraceLogAppServiceImpl 测试：分页查询、详情、链路追踪、统计、地域统计，含动作级权限校验。
+ * TraceLogAppServiceImpl 测试：分页查询、详情、链路追踪、统计、地域统计、地域 IP 统计，含动作级权限校验。
  */
 @ExtendWith(MockitoExtension.class)
 class TraceLogAppServiceImplDomainServiceTest implements DomainService {
@@ -472,5 +476,207 @@ class TraceLogAppServiceImplDomainServiceTest implements DomainService {
         assertNotNull(result);
         assertEquals("trace-y", result.getTraceId());
         assertEquals(3, result.getEntries().size());
+    }
+
+    @Test
+    void testRegionIpStatsAuthorized() {
+        OperationAuditRecordRepositoryDomainRepository opRepo =
+                mock(OperationAuditRecordRepositoryDomainRepository.class, RETURNS_DEEP_STUBS);
+        AuthAuditRecordRepositoryDomainRepository auRepo =
+                mock(AuthAuditRecordRepositoryDomainRepository.class, RETURNS_DEEP_STUBS);
+        RuntimeLogRecordRepositoryDomainRepository rtRepo =
+                mock(RuntimeLogRecordRepositoryDomainRepository.class, RETURNS_DEEP_STUBS);
+        AuditAuthorizationAppPort authz = mock(AuditAuthorizationAppPort.class, RETURNS_DEEP_STUBS);
+
+        TraceLogAppServiceImpl service =
+                new TraceLogAppServiceImpl(opRepo, auRepo, rtRepo, authz);
+
+        // 操作日志记录：同一 IP 出现 2 次操作
+        OperationAuditRecordDomainValueObj op1 = new OperationAuditRecordDomainValueObj(
+                "op-1", "trace-1", LocalDateTime.now(), "user-1", "user1", "admin", "login",
+                "POST", "/api/auth/login", "digest", "SUCCESS", null, "192.168.1.10", "UA", "dev-1", 10);
+        OperationAuditRecordDomainValueObj op2 = new OperationAuditRecordDomainValueObj(
+                "op-2", "trace-2", LocalDateTime.now(), "user-2", "user2", "admin", "query",
+                "GET", "/api/data", "digest", "SUCCESS", null, "192.168.1.10", "UA", "dev-2", 5);
+        // 另一个 IP：1 次操作
+        OperationAuditRecordDomainValueObj op3 = new OperationAuditRecordDomainValueObj(
+                "op-3", "trace-3", LocalDateTime.now(), "user-3", "user3", "admin", "query",
+                "GET", "/api/data", "digest", "FAIL", null, "10.0.0.5", "UA", "dev-3", 20);
+
+        // 审计日志记录：192.168.1.10 再出现 1 次审计
+        AuthAuditRecordDomainValueObj au1 = new AuthAuditRecordDomainValueObj(
+                "au-1", "trace-4", LocalDateTime.now(), "LOGIN_SUCCESS", "id-1", "user-1", "user1",
+                "session-1", "WEB", "dev-1", "192.168.1.10", "UA", null, "res-1", "granted", "detail");
+        // 10.0.0.5 出现 1 次审计
+        AuthAuditRecordDomainValueObj au2 = new AuthAuditRecordDomainValueObj(
+                "au-2", "trace-5", LocalDateTime.now(), "LOGIN_SUCCESS", "id-2", "user-3", "user3",
+                "session-2", "WEB", "dev-3", "10.0.0.5", "UA", null, "res-2", "granted", "detail");
+
+        PageResult<OperationAuditRecordDomainValueObj> opPage =
+                new PageResult<>(List.of(op1, op2, op3), 3L, 1, 20);
+        PageResult<AuthAuditRecordDomainValueObj> auditPage =
+                new PageResult<>(List.of(au1, au2), 2L, 1, 20);
+        // 错误操作记录：192.168.1.10 有 1 条 FAIL（op3 是 FAIL）
+        PageResult<OperationAuditRecordDomainValueObj> errorPage =
+                new PageResult<>(List.of(op3), 1L, 1, 20);
+
+        doNothing().when(authz).ensureResourceGranted(eq(USER_ID), eq(RESOURCE_STATS));
+        // 根据查询参数返回不同结果
+        lenient().when(opRepo.page(argThat(q -> q != null && (q.getResult() == null || !"FAIL".equals(q.getResult())))))
+                .thenReturn(opPage);
+        lenient().when(opRepo.page(argThat(q -> q != null && "FAIL".equals(q.getResult()))))
+                .thenReturn(errorPage);
+        lenient().when(auRepo.page(any(AuditQueryDomainValueObj.class)))
+                .thenReturn(auditPage);
+
+        TestIo.input("province", "广东省");
+        TestIo.input("city", "广州市");
+        TestIo.input("days", 7);
+        TestIo.input("keyword", null);
+        TestIo.input("page", 1);
+        TestIo.input("size", 20);
+        TestIo.input("userId", USER_ID);
+        PageResult<RegionIpStatAppDto> result = service.regionIpStats("广东省", "广州市", 7, null, 1, 20, USER_ID);
+
+        TestIo.output("total", result.getTotal());
+        TestIo.output("records", result.getRecords().size());
+
+        // 合并去重后：192.168.1.10 (op:2, audit:1, error:0), 10.0.0.5 (op:1, audit:1, error:1)
+        assertEquals(2L, result.getTotal());
+        assertEquals(2, result.getRecords().size());
+
+        // 按总次数倒序：192.168.1.10 (3) > 10.0.0.5 (2)
+        RegionIpStatAppDto first = result.getRecords().get(0);
+        assertEquals("192.168.1.10", first.getIp());
+        assertEquals(2L, first.getOperationCount());
+        assertEquals(1L, first.getAuditCount());
+        assertEquals(0L, first.getErrorCount());
+
+        RegionIpStatAppDto second = result.getRecords().get(1);
+        assertEquals("10.0.0.5", second.getIp());
+        assertEquals(1L, second.getOperationCount());
+        assertEquals(1L, second.getAuditCount());
+        assertEquals(1L, second.getErrorCount());
+    }
+
+    @Test
+    void testRegionIpStatsWithKeywordFilter() {
+        OperationAuditRecordRepositoryDomainRepository opRepo =
+                mock(OperationAuditRecordRepositoryDomainRepository.class, RETURNS_DEEP_STUBS);
+        AuthAuditRecordRepositoryDomainRepository auRepo =
+                mock(AuthAuditRecordRepositoryDomainRepository.class, RETURNS_DEEP_STUBS);
+        RuntimeLogRecordRepositoryDomainRepository rtRepo =
+                mock(RuntimeLogRecordRepositoryDomainRepository.class, RETURNS_DEEP_STUBS);
+        AuditAuthorizationAppPort authz = mock(AuditAuthorizationAppPort.class, RETURNS_DEEP_STUBS);
+
+        TraceLogAppServiceImpl service =
+                new TraceLogAppServiceImpl(opRepo, auRepo, rtRepo, authz);
+
+        OperationAuditRecordDomainValueObj op1 = new OperationAuditRecordDomainValueObj(
+                "op-1", "trace-1", LocalDateTime.now(), "user-1", "user1", "admin", "login",
+                "POST", "/api/auth/login", "digest", "SUCCESS", null, "192.168.1.10", "UA", "dev-1", 10);
+        OperationAuditRecordDomainValueObj op2 = new OperationAuditRecordDomainValueObj(
+                "op-2", "trace-2", LocalDateTime.now(), "user-2", "user2", "admin", "query",
+                "GET", "/api/data", "digest", "SUCCESS", null, "10.0.0.5", "UA", "dev-2", 5);
+
+        PageResult<OperationAuditRecordDomainValueObj> opPageAll =
+                new PageResult<>(List.of(op1, op2), 2L, 1, 20);
+        PageResult<OperationAuditRecordDomainValueObj> opPageFiltered =
+                new PageResult<>(List.of(op1), 1L, 1, 20);
+        PageResult<AuthAuditRecordDomainValueObj> auditPage =
+                new PageResult<>(List.of(), 0L, 1, 20);
+        PageResult<OperationAuditRecordDomainValueObj> errorPage =
+                new PageResult<>(List.of(), 0L, 1, 20);
+
+        doNothing().when(authz).ensureResourceGranted(eq(USER_ID), eq(RESOURCE_STATS));
+        // 无 keyword 时返回全部
+        lenient().when(opRepo.page(argThat(q -> q != null && (q.getResult() == null || !"FAIL".equals(q.getResult())) && (q.getKeyword() == null || q.getKeyword().isEmpty()))))
+                .thenReturn(opPageAll);
+        // 有 keyword "192.168" 时只返回匹配的
+        lenient().when(opRepo.page(argThat(q -> q != null && (q.getResult() == null || !"FAIL".equals(q.getResult())) && "192.168".equals(q.getKeyword()))))
+                .thenReturn(opPageFiltered);
+        lenient().when(opRepo.page(argThat(q -> q != null && "FAIL".equals(q.getResult()))))
+                .thenReturn(errorPage);
+        lenient().when(auRepo.page(any(AuditQueryDomainValueObj.class)))
+                .thenReturn(auditPage);
+
+        TestIo.input("province", "广东省");
+        TestIo.input("city", null);
+        TestIo.input("days", 7);
+        TestIo.input("keyword", "192.168");
+        TestIo.input("page", 1);
+        TestIo.input("size", 20);
+        TestIo.input("userId", USER_ID);
+        PageResult<RegionIpStatAppDto> result = service.regionIpStats("广东省", null, 7, "192.168", 1, 20, USER_ID);
+
+        TestIo.output("total", result.getTotal());
+        // keyword "192.168" 应匹配 192.168.1.10
+        assertEquals(1L, result.getTotal());
+        assertEquals("192.168.1.10", result.getRecords().get(0).getIp());
+    }
+
+    @Test
+    void testRegionIpStatsAccessDenied() {
+        OperationAuditRecordRepositoryDomainRepository opRepo =
+                mock(OperationAuditRecordRepositoryDomainRepository.class, RETURNS_DEEP_STUBS);
+        AuthAuditRecordRepositoryDomainRepository auRepo =
+                mock(AuthAuditRecordRepositoryDomainRepository.class, RETURNS_DEEP_STUBS);
+        RuntimeLogRecordRepositoryDomainRepository rtRepo =
+                mock(RuntimeLogRecordRepositoryDomainRepository.class, RETURNS_DEEP_STUBS);
+        AuditAuthorizationAppPort authz = mock(AuditAuthorizationAppPort.class, RETURNS_DEEP_STUBS);
+
+        TraceLogAppServiceImpl service =
+                new TraceLogAppServiceImpl(opRepo, auRepo, rtRepo, authz);
+
+        doThrow(new AccessDeniedException("无权限")).when(authz)
+                .ensureResourceGranted(eq(USER_ID), eq(RESOURCE_STATS));
+
+        TestIo.input("province", "广东省");
+        TestIo.input("userId", USER_ID);
+        TestIo.output("exception", AccessDeniedException.class.getSimpleName());
+        assertThrows(AccessDeniedException.class,
+                () -> service.regionIpStats("广东省", "广州市", 7, null, 1, 20, USER_ID));
+    }
+
+    @Test
+    void testRegionIpStatsEmptyResult() {
+        OperationAuditRecordRepositoryDomainRepository opRepo =
+                mock(OperationAuditRecordRepositoryDomainRepository.class, RETURNS_DEEP_STUBS);
+        AuthAuditRecordRepositoryDomainRepository auRepo =
+                mock(AuthAuditRecordRepositoryDomainRepository.class, RETURNS_DEEP_STUBS);
+        RuntimeLogRecordRepositoryDomainRepository rtRepo =
+                mock(RuntimeLogRecordRepositoryDomainRepository.class, RETURNS_DEEP_STUBS);
+        AuditAuthorizationAppPort authz = mock(AuditAuthorizationAppPort.class, RETURNS_DEEP_STUBS);
+
+        TraceLogAppServiceImpl service =
+                new TraceLogAppServiceImpl(opRepo, auRepo, rtRepo, authz);
+
+        PageResult<OperationAuditRecordDomainValueObj> opPage =
+                new PageResult<>(List.of(), 0L, 1, 20);
+        PageResult<AuthAuditRecordDomainValueObj> auditPage =
+                new PageResult<>(List.of(), 0L, 1, 20);
+        PageResult<OperationAuditRecordDomainValueObj> errorPage =
+                new PageResult<>(List.of(), 0L, 1, 20);
+
+        doNothing().when(authz).ensureResourceGranted(eq(USER_ID), eq(RESOURCE_STATS));
+        lenient().when(opRepo.page(argThat(q -> q != null && (q.getResult() == null || !"FAIL".equals(q.getResult())))))
+                .thenReturn(opPage);
+        lenient().when(opRepo.page(argThat(q -> q != null && "FAIL".equals(q.getResult()))))
+                .thenReturn(errorPage);
+        lenient().when(auRepo.page(any(AuditQueryDomainValueObj.class)))
+                .thenReturn(auditPage);
+
+        TestIo.input("province", "西藏自治区");
+        TestIo.input("city", null);
+        TestIo.input("days", 7);
+        TestIo.input("keyword", null);
+        TestIo.input("page", 1);
+        TestIo.input("size", 20);
+        TestIo.input("userId", USER_ID);
+        PageResult<RegionIpStatAppDto> result = service.regionIpStats("西藏自治区", null, 7, null, 1, 20, USER_ID);
+
+        TestIo.output("total", result.getTotal());
+        assertEquals(0L, result.getTotal());
+        assertEquals(0, result.getRecords().size());
     }
 }

@@ -16,6 +16,7 @@ import com.drizzlepal.commons.logging.sink.RecordPolicy;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.audit.application.dto.AuditStatsAppDto;
 import com.drizzlepal.domains.audit.application.dto.AuditTraceViewAppDto;
+import com.drizzlepal.domains.audit.application.dto.RegionIpStatAppDto;
 import com.drizzlepal.domains.audit.application.dto.RegionStatAppDto;
 import com.drizzlepal.domains.audit.application.service.TraceLogAppService;
 import com.drizzlepal.domains.audit.domain.model.valueobject.AuditQueryDomainValueObj;

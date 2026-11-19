@@ -3,6 +3,7 @@ package com.drizzlepal.domains.audit.domain.model.valueobject;
 import com.drizzlepal.domains.common.domain.model.valueobject.DomainValueObject;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 /**
  * 审计日志分页查询条件：全字段可空，为空即不过滤。
@@ -146,27 +147,16 @@ public class AuditQueryDomainValueObj implements DomainValueObject {
             return false;
         }
         AuditQueryDomainValueObj that = (AuditQueryDomainValueObj) o;
-        return page == that.page && size == that.size && timeFrom.equals(that.timeFrom)
-                && timeTo.equals(that.timeTo) && eventType.equals(that.eventType)
-                && identifier.equals(that.identifier) && terminal.equals(that.terminal)
-                && traceId.equals(that.traceId) && keyword.equals(that.keyword)
-                && province.equals(that.province) && city.equals(that.city);
+        return page == that.page && size == that.size && Objects.equals(timeFrom, that.timeFrom)
+                && Objects.equals(timeTo, that.timeTo) && Objects.equals(eventType, that.eventType)
+                && Objects.equals(identifier, that.identifier) && Objects.equals(terminal, that.terminal)
+                && Objects.equals(traceId, that.traceId) && Objects.equals(keyword, that.keyword)
+                && Objects.equals(province, that.province) && Objects.equals(city, that.city);
     }
 
     @Override
     public int hashCode() {
-        int result = Integer.hashCode(page);
-        result = 31 * result + Integer.hashCode(size);
-        result = 31 * result + timeFrom.hashCode();
-        result = 31 * result + timeTo.hashCode();
-        result = 31 * result + eventType.hashCode();
-        result = 31 * result + identifier.hashCode();
-        result = 31 * result + terminal.hashCode();
-        result = 31 * result + traceId.hashCode();
-        result = 31 * result + keyword.hashCode();
-        result = 31 * result + province.hashCode();
-        result = 31 * result + city.hashCode();
-        return result;
+        return Objects.hash(page, size, timeFrom, timeTo, eventType, identifier, terminal, traceId, keyword, province, city);
     }
 
     @Override

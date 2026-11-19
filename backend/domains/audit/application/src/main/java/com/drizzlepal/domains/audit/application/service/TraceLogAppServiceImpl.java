@@ -238,7 +238,7 @@ public class TraceLogAppServiceImpl implements TraceLogAppService {
         // 按总次数（操作+审计）倒序排序
         List<RegionIpStatAppDto> sorted = merged.values().stream()
                 .sorted(Comparator.comparingLong((RegionIpStatAppDto dto) -> dto.getOperationCount() + dto.getAuditCount()).reversed()
-                        .thenComparing(Comparator.nullsLast(Comparator.naturalOrder()), RegionIpStatAppDto::getLastOccurredAt))
+                        .thenComparing(Comparator.comparing(RegionIpStatAppDto::getLastOccurredAt, Comparator.nullsLast(Comparator.naturalOrder()))))
                 .limit(size)
                 .collect(Collectors.toList());
 
