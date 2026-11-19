@@ -53,14 +53,29 @@ export default async function HomePage({
   const searching = keyword.length > 0;
 
   // 标签云按全站公开口径聚合：withBody=false 只做投影，不序列化正文（100 条约 108KB）。
-  const tagSourcePromise = fetchContentPage({ page: 1, size: 100, scope: "public", withBody: false }).catch(
-    () => null,
-  );
+  const tagSourcePromise = fetchContentPage({
+    page: 1,
+    size: 100,
+    scope: "public",
+    withBody: false,
+  }).catch(() => null);
 
   const result = await fetchContentPage(
     searching
-      ? { page: 1, size: SEARCH_SIZE, keyword, search: true, scope: "public", ...(tagIds.length ? { tagIds } : {}) }
-      : { page: 1, size: PAGE_SIZE, scope: "public", ...(tagIds.length ? { tagIds } : {}) },
+      ? {
+          page: 1,
+          size: SEARCH_SIZE,
+          keyword,
+          search: true,
+          scope: "public",
+          ...(tagIds.length ? { tagIds } : {}),
+        }
+      : {
+          page: 1,
+          size: PAGE_SIZE,
+          scope: "public",
+          ...(tagIds.length ? { tagIds } : {}),
+        },
   );
   const articles = mapArticles(result.records);
   const [featuredPost, ...restPosts] = articles;
@@ -72,8 +87,12 @@ export default async function HomePage({
         <div className="mx-auto w-full max-w-7xl px-6 pb-24">
           <section className="flex flex-col gap-3 border-b border-border/70 py-8">
             <div className="flex flex-col gap-1.5 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-500">
-              <span className="text-xs font-medium uppercase tracking-[0.18em] text-primary">内容中心</span>
-              <h1 className="text-3xl font-semibold tracking-[-0.03em] text-foreground sm:text-4xl">精选文章</h1>
+              <span className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
+                内容中心
+              </span>
+              <h1 className="text-3xl font-semibold tracking-[-0.03em] text-foreground sm:text-4xl">
+                精选文章
+              </h1>
             </div>
             <p className="max-w-xl text-base leading-7 text-muted-foreground motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-4 motion-safe:duration-700 motion-safe:delay-150">
               查看系统内容，了解最新动态与实践。
@@ -81,16 +100,21 @@ export default async function HomePage({
           </section>
 
           {/* 天气卡片：放在标题下方、内容流上方 */}
-          <WeatherWidget defaultCity="北京" />
+          {/* 移至侧边栏标签云下方 */}
 
           <div className="grid grid-cols-1 items-start gap-x-8 gap-y-10 py-12 lg:grid-cols-12">
             <section
               className={
-                searching || tagIds.length > 0 ? "order-2 flex flex-col gap-1 lg:order-none lg:col-span-8"
+                searching || tagIds.length > 0
+                  ? "order-2 flex flex-col gap-1 lg:order-none lg:col-span-8"
                   : "order-2 flex flex-col gap-1 lg:order-none lg:col-span-8"
               }
             >
-              <HomeSearchBar keyword={keyword} tagIds={tagIds} searching={searching} />
+              <HomeSearchBar
+                keyword={keyword}
+                tagIds={tagIds}
+                searching={searching}
+              />
 
               {searching ? (
                 articles.length === 0 ? (
@@ -113,7 +137,9 @@ export default async function HomePage({
               ) : articles.length === 0 ? (
                 <div className="py-12 text-center">
                   <p className="text-muted-foreground">
-                    {tagIds.length > 0 ? "该标签下暂无已发布文章。" : "暂无已发布文章。"}
+                    {tagIds.length > 0
+                      ? "该标签下暂无已发布文章。"
+                      : "暂无已发布文章。"}
                   </p>
                 </div>
               ) : (
@@ -140,10 +166,19 @@ export default async function HomePage({
             </section>
 
             {/* 标签云单独流式：它要等全站公开口径聚合，但绝不能拖住上面的信息流（LCP） */}
-            <aside aria-label="首页侧边栏" className="order-1 lg:order-none lg:col-span-4 lg:sticky lg:top-24 z-20">
+            <aside
+              aria-label="首页侧边栏"
+              className="order-1 lg:order-none lg:col-span-4 lg:sticky lg:top-24 z-20"
+            >
               <Suspense fallback={<TagCloudSkeleton />}>
-                <TagCloudAside tagSourcePromise={tagSourcePromise} tagIds={tagIds} keyword={keyword} />
+                <TagCloudAside
+                  tagSourcePromise={tagSourcePromise}
+                  tagIds={tagIds}
+                  keyword={keyword}
+                />
               </Suspense>
+              {/* 天气卡片：标签云下方 */}
+              <WeatherWidget defaultCity="北京" className="mt-4" />
             </aside>
           </div>
         </div>
@@ -179,7 +214,9 @@ function HomeSearchBar({
         placeholder="搜索文章标题、摘要与正文…"
         className="w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
       />
-      {tagIds.length > 0 && <input type="hidden" name="tags" value={tagIds.join(",")} />}
+      {tagIds.length > 0 && (
+        <input type="hidden" name="tags" value={tagIds.join(",")} />
+      )}
       <button
         type="submit"
         className="rounded-full px-2 py-0.5 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
