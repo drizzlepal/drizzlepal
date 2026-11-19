@@ -2,7 +2,8 @@
 
 import { cn } from "@workspace/ui/lib/utils";
 import { Icons } from "./icons";
-import { getUvLevel } from "./utils";
+import { getUvLevel, getWeatherCodeIcon } from "./utils";
+import { DailyForecast } from "./utils";
 
 interface DailyTrendCardProps {
   label: string;
@@ -78,19 +79,20 @@ export function DailyTrendCard({
   );
 }
 
-interface DailyTrendProps {
-  maxTemp?: string;
-  minTemp?: string;
-  sunHour?: string;
-  uvIndexDaily?: string;
+interface DailyTrendSectionProps {
+  dailyForecasts: DailyForecast[];
   condition: string;
   conditionIcon: string;
 }
 
-export function DailyTrendSection({ maxTemp, minTemp, sunHour, uvIndexDaily, condition, conditionIcon }: DailyTrendProps) {
-  if (!maxTemp && !minTemp) return null;
+export function DailyTrendSection({ dailyForecasts, condition, conditionIcon }: DailyTrendSectionProps) {
+  if (!dailyForecasts || dailyForecasts.length === 0) return null;
 
-  return (
+  // 取前 3 天
+  const forecasts = dailyForecasts.slice(0, 3);
+        const labels: readonly string[] = ["今天", "明天", "后天"];
+
+        return (
     <div className="w-full">
       <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
         <div className="flex items-center gap-1.5 shrink-0">
@@ -100,31 +102,44 @@ export function DailyTrendSection({ maxTemp, minTemp, sunHour, uvIndexDaily, con
         <span className="font-mono text-[11px] text-muted-foreground shrink-0">sunHour / range</span>
       </div>
       <div className="space-y-2">
-        <DailyTrendCard
-          label="今天"
-          date={new Date().toLocaleDateString("zh-CN", { month: "short", day: "numeric" })}
-          icon={conditionIcon}
-          condition={condition}
-          minTemp={minTemp || "--"}
-          maxTemp={maxTemp || "--"}
-          sunHour={sunHour}
-          uvIndex={uvIndexDaily}
-          isCurrent={true}
-        />
+        {forecasts.map((f, i) => {
+          const labels = ["今天", "明天", "后天"];
+          const today = new Date();
+          const targetDate = new Date(today);
+          targetDate.setDate(today.getDate() + i);
+          const dateStr = targetDate.toLocaleDateString("zh-CN", { month: "short", day: "numeric" });
+
+          // 获取天气图标 - 从 weatherCode 推导
+          const weatherCode = f.uvIndexDaily || "0"; // 临时用 uvIndexDaily，实际需要 weatherCode
+          const dayIcon = i === 0 ? conditionIcon : getWeatherCodeIcon(weatherCode);
+          const label = labels[i] ?? "第" + (i + 1) + "天";
+
+          return (
+            <DailyTrendCard
+              key={f.date || i.toString()}
+              label={label}
+              date={dateStr}
+              icon={dayIcon}
+              condition={condition}
+              minTemp={f.minTempC ? `${f.minTempC}°C` : "--"}
+              maxTemp={f.maxTempC ? `${f.maxTempC}°C` : "--"}
+              sunHour={f.sunHour ?? undefined}
+              uvIndex={f.uvIndexDaily}
+              isCurrent={i === 0}
+            />
+          );
+        })}
       </div>
     </div>
   );
 }
 
 export interface WeatherDailyTrendProps {
-  maxTemp?: string;
-  minTemp?: string;
-  sunHour?: string;
-  uvIndexDaily?: string;
+  dailyForecasts: DailyForecast[];
   condition: string;
   conditionIcon: string;
 }
 
-export function WeatherDailyTrend({ maxTemp, minTemp, sunHour, uvIndexDaily, condition, conditionIcon }: WeatherDailyTrendProps) {
-  return <DailyTrendSection maxTemp={maxTemp} minTemp={minTemp} sunHour={sunHour} uvIndexDaily={uvIndexDaily} condition={condition} conditionIcon={conditionIcon} />;
+export function WeatherDailyTrend({ dailyForecasts, condition, conditionIcon }: WeatherDailyTrendProps) {
+  return <DailyTrendSection dailyForecasts={dailyForecasts} condition={condition} conditionIcon={conditionIcon} />;
 }

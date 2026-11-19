@@ -158,3 +158,23 @@ export function parseHourlyForecast(hourlyRaw: string): HourlyForecast[] {
     return [];
   }
 }
+
+export interface DailyForecast {
+  date: string;
+  maxTempC: string;
+  minTempC: string;
+  maxTempF: string;
+  minTempF: string;
+  avgtempC: string;
+  avgtempF: string;
+  sunHour: string;
+  totalSnowCm: string;
+  uvIndexDaily: string;
+  moonIllumination: string;
+  moonPhase: string;
+  moonrise: string;
+  moonset: string;
+  sunrise: string;
+  sunset: string;
+  hourlyRaw: string;
+}

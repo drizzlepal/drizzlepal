@@ -8,7 +8,9 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 
@@ -270,6 +272,9 @@ public class WeatherToolExecutorAppInfraPort implements ToolExecutorAppPort, Inf
         String windGustKmph = extractJsonString(firstCurrent, "WindGustKmph");
         String windGustMiles = extractJsonString(firstCurrent, "WindGustMiles");
 
+        // 转换观测时间为中文格式
+        String observationTime = toChineseTimeFormat(localObsTime);
+
         result.put("temperature", tempC != null ? tempC + "°C" : "N/A");
         result.put("temperatureF", tempF != null ? tempF + "°F" : "N/A");
         result.put("description", weatherDesc != null ? weatherDesc : "未知");
@@ -284,7 +289,7 @@ public class WeatherToolExecutorAppInfraPort implements ToolExecutorAppPort, Inf
         result.put("pressure", pressure != null ? pressure + " hPa" : "N/A");
         result.put("pressureInches", pressureInches != null ? pressureInches + " inHg" : "N/A");
         result.put("cloudCover", cloudCover != null ? cloudCover + "%" : "N/A");
-        result.put("observationTime", localObsTime != null ? localObsTime : "N/A");
+        result.put("observationTime", observationTime);
         result.put("precipMM", precipMM != null ? precipMM + " mm" : "N/A");
         result.put("precipInches", precipInches != null ? precipInches + " in" : "N/A");
         result.put("weatherCode", weatherCode);
@@ -299,13 +304,198 @@ public class WeatherToolExecutorAppInfraPort implements ToolExecutorAppPort, Inf
     }
 
     private void parseWeatherDetails(String body, Map<String, Object> result) {
-        // 解析今日最高/最低温度（从 weather 数组第一个元素）
+        // 解析未来 3 天天气详情（从 weather 数组）
         String weatherArray = extractJsonArray(body, "weather");
         if (weatherArray != null) {
-            String firstWeather = extractFirstJsonObject(weatherArray);
-            if (firstWeather != null) {
-                parseWeatherElement(firstWeather, result);
+            // 解析所有天气元素（通常 3 天）
+            List<Map<String, String>> dailyForecasts = parseAllWeatherElements(weatherArray);
+            if (!dailyForecasts.isEmpty()) {
+                // 第一天作为当前天气的最高/最低温
+                Map<String, String> first = dailyForecasts.get(0);
+                parseWeatherElementFromMap(first, result);
             }
+            // 存储未来 3 天预报数组供前端使用
+            result.put("dailyForecasts", dailyForecasts);
+        }
+    }
+
+    /**
+     * 解析 weather 数组中的所有天气元素（未来 3 天）。
+     */
+    private List<Map<String, String>> parseAllWeatherElements(String weatherArray) {
+        List<Map<String, String>> forecasts = new ArrayList<>();
+        String remaining = weatherArray.trim();
+        // 简单按对象分割解析
+        int braceCount = 0;
+        int start = -1;
+        for (int i = 0; i < remaining.length(); i++) {
+            char c = remaining.charAt(i);
+            if (c == '{') {
+                if (braceCount == 0) {
+                    start = i;
+                }
+                braceCount++;
+            } else if (c == '}') {
+                braceCount--;
+                if (braceCount == 0 && start >= 0) {
+                    String obj = remaining.substring(start, i + 1);
+                    Map<String, String> forecast = parseWeatherElementToMap(obj);
+                    if (!forecast.isEmpty()) {
+                        forecasts.add(forecast);
+                    }
+                    start = -1;
+                }
+            }
+        }
+        return forecasts;
+    }
+
+    /**
+     * 解析单个天气对象为 Map。
+     */
+    private Map<String, String> parseWeatherElementToMap(String weatherObj) {
+        Map<String, String> forecast = new LinkedHashMap<>();
+        String date = extractJsonString(weatherObj, "date");
+        String maxTempC = extractJsonString(weatherObj, "maxtempC");
+        String minTempC = extractJsonString(weatherObj, "mintempC");
+        String maxTempF = extractJsonString(weatherObj, "maxtempF");
+        String minTempF = extractJsonString(weatherObj, "mintempF");
+        String avgtempC = extractJsonString(weatherObj, "avgtempC");
+        String avgtempF = extractJsonString(weatherObj, "avgtempF");
+        String sunHour = extractJsonString(weatherObj, "sunHour");
+        String totalSnowCm = extractJsonString(weatherObj, "totalSnow_cm");
+        String uvIndexDaily = extractJsonString(weatherObj, "uvIndex");
+
+        // 解析 astronomy (天文数据)
+        String astronomyArray = extractJsonArray(weatherObj, "astronomy");
+        String moonIllumination = null, moonPhase = null, moonrise = null, moonset = null, sunrise = null, sunset = null;
+        if (astronomyArray != null) {
+            String firstAstronomy = extractFirstJsonObject(astronomyArray);
+            if (firstAstronomy != null) {
+                moonIllumination = extractJsonString(firstAstronomy, "moon_illumination");
+                moonPhase = extractJsonString(firstAstronomy, "moon_phase");
+                moonrise = extractJsonString(firstAstronomy, "moonrise");
+                moonset = extractJsonString(firstAstronomy, "moonset");
+                sunrise = extractJsonString(firstAstronomy, "sunrise");
+                sunset = extractJsonString(firstAstronomy, "sunset");
+            }
+        }
+
+        // 解析 hourly (逐小时预报)
+        String hourlyArray = extractJsonArray(weatherObj, "hourly");
+        String hourlyRaw = hourlyArray != null ? hourlyArray : null;
+
+        if (date != null) {
+            forecast.put("date", date);
+        }
+        if (maxTempC != null) {
+            forecast.put("maxTempC", maxTempC);
+        }
+        if (minTempC != null) {
+            forecast.put("minTempC", minTempC);
+        }
+        if (maxTempF != null) {
+            forecast.put("maxTempF", maxTempF);
+        }
+        if (minTempF != null) {
+            forecast.put("minTempF", minTempF);
+        }
+        if (avgtempC != null) {
+            forecast.put("avgtempC", avgtempC);
+        }
+        if (avgtempF != null) {
+            forecast.put("avgtempF", avgtempF);
+        }
+        if (sunHour != null) {
+            forecast.put("sunHour", sunHour);
+        }
+        if (totalSnowCm != null) {
+            forecast.put("totalSnowCm", totalSnowCm);
+        }
+        if (uvIndexDaily != null) {
+            forecast.put("uvIndexDaily", uvIndexDaily);
+        }
+        if (moonIllumination != null) {
+            forecast.put("moonIllumination", moonIllumination);
+        }
+        if (moonPhase != null) {
+            forecast.put("moonPhase", moonPhase);
+        }
+        if (moonrise != null) {
+            forecast.put("moonrise", moonrise);
+        }
+        if (moonset != null) {
+            forecast.put("moonset", moonset);
+        }
+        if (sunrise != null) {
+            forecast.put("sunrise", sunrise);
+        }
+        if (sunset != null) {
+            forecast.put("sunset", sunset);
+        }
+        if (hourlyRaw != null) {
+            forecast.put("hourlyRaw", hourlyRaw);
+        }
+
+        return forecast;
+    }
+
+    /**
+     * 将解析好的每日预报 Map 转换为结果格式。
+     */
+    private void parseWeatherElementFromMap(Map<String, String> forecast, Map<String, Object> result) {
+        String maxTempC = forecast.get("maxTempC");
+        String minTempC = forecast.get("minTempC");
+        String maxTempF = forecast.get("maxTempF");
+        String minTempF = forecast.get("minTempF");
+        String sunHour = forecast.get("sunHour");
+        String uvIndexDaily = forecast.get("uvIndexDaily");
+
+        if (maxTempC != null && minTempC != null) {
+            result.put("maxTempC", maxTempC + "°C");
+            result.put("minTempC", minTempC + "°C");
+            result.put("maxTempF", maxTempF != null ? maxTempF + "°F" : "N/A");
+            result.put("minTempF", minTempF != null ? minTempF + "°F" : "N/A");
+        }
+        if (forecast.get("avgtempC") != null) {
+            result.put("avgTempC", forecast.get("avgtempC") + "°C");
+            result.put("avgTempF", forecast.get("avgtempF") != null ? forecast.get("avgtempF") + "°F" : "N/A");
+        }
+        if (sunHour != null) {
+            result.put("sunHour", sunHour + "h");
+        }
+        if (forecast.get("totalSnowCm") != null) {
+            result.put("totalSnowCm", forecast.get("totalSnowCm") + " cm");
+        }
+        if (uvIndexDaily != null) {
+            result.put("uvIndexDaily", uvIndexDaily);
+        }
+
+        // astronomy 数据直接透传
+        String moonIllumination = forecast.get("moonIllumination");
+        String moonPhase = forecast.get("moonPhase");
+        String moonrise = forecast.get("moonrise");
+        String moonset = forecast.get("moonset");
+        String sunrise = forecast.get("sunrise");
+        String sunset = forecast.get("sunset");
+
+        if (moonIllumination != null) {
+            result.put("moonIllumination", moonIllumination + "%");
+        }
+        if (moonPhase != null) {
+            result.put("moonPhase", moonPhase);
+        }
+        if (moonrise != null) {
+            result.put("moonrise", moonrise);
+        }
+        if (moonset != null) {
+            result.put("moonset", moonset);
+        }
+        if (sunrise != null) {
+            result.put("sunrise", sunrise);
+        }
+        if (sunset != null) {
+            result.put("sunset", sunset);
         }
     }
 
@@ -514,5 +704,30 @@ public class WeatherToolExecutorAppInfraPort implements ToolExecutorAppPort, Inf
             return null;
         }
         return extractJsonString(firstObj, valueKey);
+    }
+
+    /**
+     * 将 wttr.in 返回的观测时间转为中文格式。
+     * 输入示例："01: 14 PM" 或 "01:14 PM"
+     * 输出示例："下午 01:14" 或 "上午 09:30"
+     */
+    private String toChineseTimeFormat(String time) {
+        if (time == null || time.isBlank()) {
+            return "N/A";
+        }
+        try {
+            String clean = time.trim().replace(" ", "");
+            // 解析 12 小时制，如 "01:14PM"
+            java.time.format.DateTimeFormatter formatter = java.time.format.DateTimeFormatter.ofPattern("hh:mma", java.util.Locale.ENGLISH);
+            java.time.LocalTime localTime = java.time.LocalTime.parse(clean, formatter);
+            int hour = localTime.getHour();
+            int minute = localTime.getMinute();
+            String ampm = hour >= 12 ? "下午" : "上午";
+            int displayHour = hour == 0 || hour == 12 ? 12 : hour % 12;
+            return String.format("%s %02d:%02d", ampm, displayHour, minute);
+        } catch (Exception ex) {
+            // 解析失败返回原始值
+            return time;
+        }
     }
 }

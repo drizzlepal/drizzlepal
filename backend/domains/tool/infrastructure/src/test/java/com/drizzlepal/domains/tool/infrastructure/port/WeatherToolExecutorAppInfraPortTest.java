@@ -73,7 +73,7 @@ class WeatherToolExecutorAppInfraPortTest {
         assertEquals("3 km", result.get("visibility"));
         assertEquals("1027 hPa", result.get("pressure"));
         assertEquals("3%", result.get("cloudCover"));
-        assertEquals("01: 14 PM", result.get("observationTime"));  // 注意：原始数据有空格
+        assertEquals("下午 01:14", result.get("observationTime"));  // 转为中文格式
         
         // 地区信息
         assertEquals("Beijing", result.get("areaName"));

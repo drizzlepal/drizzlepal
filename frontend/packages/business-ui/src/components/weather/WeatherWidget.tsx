@@ -67,6 +67,25 @@ interface WeatherData {
   longitude?: string;
   population?: string;
   hourlyRaw?: string;
+  dailyForecasts?: Array<{
+    date: string;
+    maxTempC: string;
+    minTempC: string;
+    maxTempF: string;
+    minTempF: string;
+    avgtempC: string;
+    avgtempF: string;
+    sunHour: string;
+    totalSnowCm: string;
+    uvIndexDaily: string;
+    moonIllumination: string;
+    moonPhase: string;
+    moonrise: string;
+    moonset: string;
+    sunrise: string;
+    sunset: string;
+    hourlyRaw: string;
+  }>;
   error?: string;
   cached?: boolean;
 }
@@ -293,10 +312,7 @@ export function WeatherWidget({ defaultCity = "北京", className }: WeatherWidg
               />
 
               <WeatherDailyTrendSection
-                maxTemp={weather.maxTempC}
-                minTemp={weather.minTempC}
-                sunHour={weather.sunHour}
-                uvIndexDaily={weather.uvIndexDaily}
+                dailyForecasts={weather.dailyForecasts || []}
                 condition={translatedDesc}
                 conditionIcon={mainIcon}
               />
