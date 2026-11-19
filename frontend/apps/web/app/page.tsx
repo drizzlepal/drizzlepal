@@ -201,7 +201,7 @@ function HomeSearchBar({
     <form
       action="/"
       method="get"
-      className="mb-2 flex items-center gap-2.5 rounded-2xl border border-border/70 bg-muted/40 px-4 py-3 transition-colors focus-within:border-primary/40 focus-within:bg-background"
+      className="mb-2 flex items-center gap-2.5 rounded-2xl border border-border/70 bg-muted/40 px-6 py-3 transition-colors focus-within:border-primary/40 focus-within:bg-background"
     >
       <Search className="size-4 shrink-0 text-muted-foreground" />
       <label htmlFor="home-article-search" className="sr-only">
