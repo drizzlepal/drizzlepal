@@ -8,10 +8,23 @@ import type { RegionIpStat } from "@workspace/domains-audit/application";
 
 import { GeoRadar } from "./geo-radar";
 import { FilterChip } from "./filter-chip";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@workspace/ui/components/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@workspace/ui/components/dialog";
 import { Input } from "@workspace/ui/components/input";
 import { Button } from "@workspace/ui/components/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@workspace/ui/components/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@workspace/ui/components/table";
 import { Badge } from "@workspace/ui/components/badge";
 
 interface RegionStat extends AuditRegionStat {}
@@ -44,7 +57,12 @@ export function GeoChart({
   const [selectedCity, setSelectedCity] = useState("");
   const [ipKeyword, setIpKeyword] = useState("");
   const [ipPage, setIpPage] = useState(1);
-  const [ipStats, setIpStats] = useState<{ records: RegionIpStat[]; total: number; page: number; size: number }>({
+  const [ipStats, setIpStats] = useState<{
+    records: RegionIpStat[];
+    total: number;
+    page: number;
+    size: number;
+  }>({
     records: [],
     total: 0,
     page: 1,
@@ -132,7 +150,9 @@ export function GeoChart({
               <div className="h-3 flex-1 overflow-hidden rounded-sm bg-white/5">
                 <div
                   className="h-full rounded-sm bg-gradient-to-r from-tel-cyan/70 to-tel-cyan/20"
-                  style={{ width: `${Math.max(3, (item.operationCount / maxProvinceCount) * 100)}%` }}
+                  style={{
+                    width: `${Math.max(3, (item.operationCount / maxProvinceCount) * 100)}%`,
+                  }}
                 />
               </div>
               <span className="tel-metric w-20 text-right text-sm text-tel-cyan">
@@ -150,21 +170,30 @@ export function GeoChart({
             <tr className="border-b border-tel-border">
               <th className="tel-label px-3 py-2 font-medium">省份</th>
               <th className="tel-label px-3 py-2 font-medium">城市</th>
-              <th className="tel-label px-3 py-2 text-right font-medium">操作</th>
-              <th className="tel-label px-3 py-2 text-right font-medium">审计</th>
+              <th className="tel-label px-3 py-2 text-right font-medium">
+                操作
+              </th>
+              <th className="tel-label px-3 py-2 text-right font-medium">
+                审计
+              </th>
               <th className="tel-label px-3 py-2 text-right font-medium cursor-pointer group">
                 <div className="flex items-center justify-end gap-1">
                   IP
                   <ChevronDown className="size-3 text-tel-faint group-hover:text-tel-cyan transition-colors" />
                 </div>
               </th>
-              <th className="tel-label px-3 py-2 text-right font-medium">失败</th>
+              <th className="tel-label px-3 py-2 text-right font-medium">
+                失败
+              </th>
             </tr>
           </thead>
           <tbody>
             {filteredRegions.length === 0 ? (
               <tr>
-                <td colSpan={6} className="tel-mono px-3 py-4 text-center text-tel-faint">
+                <td
+                  colSpan={6}
+                  className="tel-mono px-3 py-4 text-center text-tel-faint"
+                >
                   暂无地域数据
                 </td>
               </tr>
@@ -173,16 +202,28 @@ export function GeoChart({
               <tr
                 key={`${stat.province}-${stat.city ?? ""}`}
                 className="border-b border-white/5 last:border-0 hover:bg-white/5 cursor-pointer"
-                onClick={() => handleIpClick(stat.province, stat.city || undefined)}
+                onClick={() =>
+                  handleIpClick(stat.province, stat.city || undefined)
+                }
               >
-                <td className="tel-mono px-3 py-1.5 text-tel-text">{stat.province}</td>
-                <td className="tel-mono px-3 py-1.5 text-tel-text">{stat.city ?? "—"}</td>
-                <td className="tel-mono px-3 py-1.5 text-right tabular-nums text-tel-cyan">{stat.operationCount}</td>
-                <td className="tel-mono px-3 py-1.5 text-right tabular-nums text-tel-violet">{stat.auditCount}</td>
+                <td className="tel-mono px-3 py-1.5 text-tel-text">
+                  {stat.province}
+                </td>
+                <td className="tel-mono px-3 py-1.5 text-tel-text">
+                  {stat.city ?? "—"}
+                </td>
+                <td className="tel-mono px-3 py-1.5 text-right tabular-nums text-tel-cyan">
+                  {stat.operationCount}
+                </td>
+                <td className="tel-mono px-3 py-1.5 text-right tabular-nums text-tel-violet">
+                  {stat.auditCount}
+                </td>
                 <td className="tel-mono px-3 py-1.5 text-right tabular-nums text-tel-text-muted underline decoration-dotted decoration-tel-cyan hover:decoration-solid">
                   {stat.uniqueIpCount}
                 </td>
-                <td className="tel-mono px-3 py-1.5 text-right tabular-nums text-tel-coral">{stat.errorCount}</td>
+                <td className="tel-mono px-3 py-1.5 text-right tabular-nums text-tel-coral">
+                  {stat.errorCount}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -192,7 +233,11 @@ export function GeoChart({
       {/* 省份筛选 */}
       <div className="mt-auto flex flex-wrap items-center gap-1.5">
         <span className="tel-label mr-1">PROVINCE_FILTER</span>
-        <FilterChip active={provinceFilter === "all"} label="全部" onClick={() => setProvinceFilter("all")} />
+        <FilterChip
+          active={provinceFilter === "all"}
+          label="全部"
+          onClick={() => setProvinceFilter("all")}
+        />
         {topProvinces.map((p) => (
           <FilterChip
             key={p.province}
@@ -205,10 +250,11 @@ export function GeoChart({
 
       {/* IP 列表弹窗 */}
       <Dialog open={ipDialogOpen} onOpenChange={setIpDialogOpen}>
-        <DialogContent className="max-w-3xl max-h-[80vh]">
+        <DialogContent className="max-w-6xl max-h-[90vh] sm:max-w-xl">
           <DialogHeader>
             <DialogTitle>
-              {selectedProvince} {selectedCity ? `· ${selectedCity}` : ""} · IP 列表 (Top 20)
+              {selectedProvince} {selectedCity ? `· ${selectedCity}` : ""} · IP
+              列表 (Top 20)
             </DialogTitle>
           </DialogHeader>
           <div className="flex flex-col gap-4 p-4">
@@ -232,23 +278,39 @@ export function GeoChart({
               <Table>
                 <TableHeader>
                   <TableRow className="border-b border-tel-border">
-                    <TableHead className="tel-label px-3 py-2 font-medium">IP 地址</TableHead>
-                    <TableHead className="tel-label px-3 py-2 text-right font-medium">操作</TableHead>
-                    <TableHead className="tel-label px-3 py-2 text-right font-medium">审计</TableHead>
-                    <TableHead className="tel-label px-3 py-2 text-right font-medium">失败</TableHead>
-                    <TableHead className="tel-label px-3 py-2 text-right font-medium">最后活动</TableHead>
+                    <TableHead className="tel-label px-3 py-2 font-medium">
+                      IP 地址
+                    </TableHead>
+                    <TableHead className="tel-label px-3 py-2 text-right font-medium">
+                      操作
+                    </TableHead>
+                    <TableHead className="tel-label px-3 py-2 text-right font-medium">
+                      审计
+                    </TableHead>
+                    <TableHead className="tel-label px-3 py-2 text-right font-medium">
+                      失败
+                    </TableHead>
+                    <TableHead className="tel-label px-3 py-2 text-right font-medium">
+                      最后活动
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {ipStats.records.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={5} className="tel-mono px-3 py-4 text-center text-tel-faint">
+                      <TableCell
+                        colSpan={5}
+                        className="tel-mono px-3 py-4 text-center text-tel-faint"
+                      >
                         {ipLoading ? "加载中..." : "暂无 IP 数据"}
                       </TableCell>
                     </TableRow>
                   ) : (
                     ipStats.records.map((ipStat) => (
-                      <TableRow key={ipStat.ip} className="border-b border-white/5 last:border-0">
+                      <TableRow
+                        key={ipStat.ip}
+                        className="border-b border-white/5 last:border-0"
+                      >
                         <TableCell className="tel-mono px-3 py-2 text-tel-text font-mono">
                           {ipStat.ip}
                         </TableCell>
@@ -262,7 +324,9 @@ export function GeoChart({
                           {ipStat.errorCount}
                         </TableCell>
                         <TableCell className="tel-mono px-3 py-2 text-right tabular-nums text-tel-faint text-xs">
-                          {ipStat.lastOccurredAt ? new Date(ipStat.lastOccurredAt).toLocaleString() : "—"}
+                          {ipStat.lastOccurredAt
+                            ? new Date(ipStat.lastOccurredAt).toLocaleString()
+                            : "—"}
                         </TableCell>
                       </TableRow>
                     ))
@@ -275,7 +339,8 @@ export function GeoChart({
             {ipStats.total > 0 && (
               <div className="flex items-center justify-between">
                 <span className="tel-mono text-xs text-tel-faint">
-                  共 {ipStats.total} 个 IP，第 {ipStats.page} 页 / 共 {Math.ceil(ipStats.total / ipStats.size)} 页
+                  共 {ipStats.total} 个 IP，第 {ipStats.page} 页 / 共{" "}
+                  {Math.ceil(ipStats.total / ipStats.size)} 页
                 </span>
                 <div className="flex items-center gap-1">
                   <Button
@@ -290,7 +355,10 @@ export function GeoChart({
                     variant="ghost"
                     size="icon"
                     onClick={() => handlePageChange(ipStats.page + 1)}
-                    disabled={ipStats.page >= Math.ceil(ipStats.total / ipStats.size) || ipLoading}
+                    disabled={
+                      ipStats.page >= Math.ceil(ipStats.total / ipStats.size) ||
+                      ipLoading
+                    }
                   >
                     <ChevronDown className="size-4" />
                   </Button>
