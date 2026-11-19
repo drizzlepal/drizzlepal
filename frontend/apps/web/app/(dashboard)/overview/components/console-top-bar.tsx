@@ -1,6 +1,7 @@
 "use client";
 
-import { Maximize2, Minimize2, RefreshCw } from "lucide-react";
+import { Maximize2, Minimize2, RefreshCw, Sun, Moon } from "lucide-react";
+import { useTheme } from "next-themes";
 import { toast } from "@workspace/ui/lib/sonner";
 
 export type Period = "1d" | "7d" | "30d";
@@ -42,6 +43,7 @@ export function ConsoleTopBar({
   isFullscreen,
   onToggleFullscreen,
 }: ConsoleTopBarProps) {
+  const { theme, setTheme } = useTheme();
   return (
     <div className="tel-panel flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5">
       <span className="tel-mono text-sm font-bold tracking-[0.08em] text-tel-cyan">
@@ -98,6 +100,18 @@ export function ConsoleTopBar({
             <Minimize2 className="size-3" />
           ) : (
             <Maximize2 className="size-3" />
+          )}
+        </button>
+        <button
+          type="button"
+          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+          className="tel-mono border border-tel-border-tinted px-2.5 py-1 text-xs text-tel-cyan transition-colors hover:bg-tel-cyan/10"
+          title={theme === "dark" ? "切换到亮色模式" : "切换到暗色模式"}
+        >
+          {theme === "dark" ? (
+            <Sun className="size-3" />
+          ) : (
+            <Moon className="size-3" />
           )}
         </button>
       </div>
