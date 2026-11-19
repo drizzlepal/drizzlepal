@@ -1,11 +1,9 @@
-"use client";
-
-import { DashboardThemeWrapper } from "./dashboard-theme-wrapper";
+import { DashboardShell } from "./dashboard-shell";
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <DashboardThemeWrapper>{children}</DashboardThemeWrapper>;
+  return <DashboardShell>{children}</DashboardShell>;
 }
