@@ -219,11 +219,11 @@ function HomeSearchBar({
       )}
       <button
         type="submit"
-        className="rounded-full px-2 py-0.5 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
+        className="rounded-full p-2 text-primary transition-colors hover:bg-primary/10"
         title="搜索文章"
         aria-label="搜索文章"
       >
-        搜索
+        <Search className="size-4" />
       </button>
       {searching && (
         <button
