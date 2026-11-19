@@ -10,11 +10,11 @@ import org.junit.jupiter.api.Test;
 class ToolCategoryDomainEnumTest implements DomainEnum {
 
     @Test
-    void shouldHaveEightCategories() {
+    void shouldHaveNineCategories() {
         TestIo.input("enum", ToolCategoryDomainEnum.class.getSimpleName());
         ToolCategoryDomainEnum[] values = ToolCategoryDomainEnum.values();
         TestIo.output("count", values.length);
-        assertEquals(8, values.length);
+        assertEquals(9, values.length);
         assertEquals(ToolCategoryDomainEnum.ENCODING, ToolCategoryDomainEnum.valueOf("ENCODING"));
         assertEquals(ToolCategoryDomainEnum.CRYPTO, ToolCategoryDomainEnum.valueOf("CRYPTO"));
         assertEquals(ToolCategoryDomainEnum.FORMAT, ToolCategoryDomainEnum.valueOf("FORMAT"));
@@ -23,6 +23,7 @@ class ToolCategoryDomainEnumTest implements DomainEnum {
         assertEquals(ToolCategoryDomainEnum.IMAGE, ToolCategoryDomainEnum.valueOf("IMAGE"));
         assertEquals(ToolCategoryDomainEnum.ID_PHOTO, ToolCategoryDomainEnum.valueOf("ID_PHOTO"));
         assertEquals(ToolCategoryDomainEnum.NETWORK, ToolCategoryDomainEnum.valueOf("NETWORK"));
+        assertEquals(ToolCategoryDomainEnum.LIFE, ToolCategoryDomainEnum.valueOf("LIFE"));
     }
 
     @Test

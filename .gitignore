@@ -36,3 +36,6 @@ nohup-frontend-web.out
 /scripts/*.py
 !/scripts/import-content-items.py
 /gen_spring_*.py
+
+
+deploy/*
