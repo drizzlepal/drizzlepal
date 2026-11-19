@@ -223,11 +223,13 @@ export function WeatherWidget({ defaultCity = "北京", className }: WeatherWidg
       <section
         aria-label="天气卡片"
         className={cn(
-          "w-full max-w-[440px] flex flex-col rounded-2xl border border-border/60 bg-card/95 backdrop-blur-2xl shadow-2xl overflow-hidden transition-all duration-300",
-          "hover:border-border/80 hover:shadow-[0_0_40px_rgba(0,0,0,0.3)]"
+          "w-full max-w-[440px] flex flex-col rounded-2xl border border-border/60 bg-muted/60 p-4 sm:backdrop-blur-md overflow-hidden transition-all duration-300",
+          "hover:border-border/80"
         )}
       >
-        <div className="absolute top-0 inset-x-0 h-36 bg-gradient-to-b from-primary/15 via-primary/5 to-transparent pointer-events-none" />
+        {/* 玻璃面板环境辉光 */}
+        <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 hidden size-36 rounded-full bg-primary/10 blur-2xl sm:block" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-8 -left-8 hidden size-28 rounded-full bg-secondary/10 blur-2xl sm:block" />
 
         <WeatherHeader
           city={displayCity}
@@ -239,7 +241,7 @@ export function WeatherWidget({ defaultCity = "北京", className }: WeatherWidg
           cached={weather.cached === true}
         />
 
-        <div className="relative z-10 flex-1 overflow-y-auto px-4 py-4 space-y-4">
+        <div className="relative z-10 flex-1 overflow-y-auto space-y-4">
           <WeatherCurrent
             temperature={weather.temperature}
             feelsLike={weather.feelsLike}
