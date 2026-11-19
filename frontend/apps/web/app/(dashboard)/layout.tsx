@@ -1,16 +1,11 @@
 "use client";
 
-import { ThemeProvider } from "next-themes";
-import { DashboardShell } from "./dashboard-shell";
+import { DashboardThemeWrapper } from "./dashboard-theme-wrapper";
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return (
-    <ThemeProvider attribute="data-theme" defaultTheme="dark" enableSystem>
-      <DashboardShell>{children}</DashboardShell>
-    </ThemeProvider>
-  );
+  return <DashboardThemeWrapper>{children}</DashboardThemeWrapper>;
 }
