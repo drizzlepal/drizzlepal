@@ -1,7 +1,7 @@
 "use client";
 
 import { Maximize2, Minimize2, RefreshCw, Sun, Moon } from "lucide-react";
-import { useTheme } from "next-themes";
+import { useTheme } from "@workspace/ui/components/theme-provider";
 import { toast } from "@workspace/ui/lib/sonner";
 
 export type Period = "1d" | "7d" | "30d";

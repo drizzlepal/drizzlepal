@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { ThemeProvider } from "next-themes";
+import { ThemeProvider, useTheme } from "@workspace/ui/components/theme-provider";
 import {
   Bell,
   Boxes,
@@ -186,7 +186,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const sidebarTitle = "认证管理后台";
 
   return (
-    <ThemeProvider attribute="data-theme" defaultTheme="dark" enableSystem>
+    <ThemeProvider defaultTheme="dark" enableSystem>
       <div className="flex-1">
         {isStandaloneSection ? (
           <main className="h-full overflow-auto">
