@@ -220,17 +220,24 @@ function HomeSearchBar({
       <button
         type="submit"
         className="rounded-full px-2 py-0.5 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
+        title="搜索文章"
+        aria-label="搜索文章"
       >
         搜索
       </button>
       {searching && (
-        <Link
-          href={tagIds.length ? `/?tags=${tagIds.join(",")}` : "/"}
+        <button
+          type="button"
+          onClick={() => {
+            const url = tagIds.length ? `/?tags=${tagIds.join(",")}` : "/";
+            window.location.href = url;
+          }}
           aria-label="清空检索输入"
+          title="清空检索输入"
           className="rounded-full p-0.5 text-muted-foreground transition-colors hover:bg-muted/80 hover:text-foreground"
         >
           <X className="size-4" />
-        </Link>
+        </button>
       )}
     </form>
   );
