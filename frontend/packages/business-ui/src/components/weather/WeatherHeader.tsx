@@ -10,6 +10,7 @@ interface WeatherHeaderProps {
   latitude?: string;
   longitude?: string;
   onRefresh: () => void;
+  cached?: boolean;
 }
 
 export function WeatherHeader({
@@ -19,6 +20,7 @@ export function WeatherHeader({
   latitude,
   longitude,
   onRefresh,
+  cached,
 }: WeatherHeaderProps) {
   return (
     <header className="relative z-10 px-4 pt-4 pb-2 border-b border-border/30">
@@ -64,6 +66,12 @@ export function WeatherHeader({
           <span className="font-mono">wttr.in</span>
           <span className="w-1 h-1 rounded-full bg-border shrink-0" />
           <span className="font-mono">观测时段: {city}</span>
+          {cached && (
+            <span className="ml-1.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[9px] font-medium text-emerald-600 bg-emerald-50 rounded-full border border-emerald-200 dark:text-emerald-400 dark:bg-emerald-900/30 dark:border-emerald-800">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              缓存
+            </span>
+          )}
         </div>
       </div>
     </header>

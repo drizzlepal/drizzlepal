@@ -68,6 +68,7 @@ interface WeatherData {
   population?: string;
   hourlyRaw?: string;
   error?: string;
+  cached?: boolean;
 }
 
 interface HourlyForecast {
@@ -216,6 +217,7 @@ export function WeatherWidget({ defaultCity = "北京", className }: WeatherWidg
           latitude={weather.latitude}
           longitude={weather.longitude}
           onRefresh={() => window.location.reload()}
+          cached={weather.cached === true}
         />
 
         <div className="relative z-10 flex-1 overflow-y-auto px-4 py-4 space-y-4">
