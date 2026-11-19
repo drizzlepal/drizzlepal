@@ -37,8 +37,8 @@
   --tel-layout-footer-height: 3rem;
 }
 
-/* 亮色主题变量 */
-[data-theme="light"] {
+/* 亮色主题变量 - 使用 .dark class 体系与根布局一致 */
+html:not(.dark) {
   /* ---- 底色与表面（亮色） ---- */
   --tel-canvas: #f8fafc;
   --tel-surface: rgba(255, 255, 255, 0.85);
@@ -58,26 +58,6 @@
   --tel-text: #1e293b;
   --tel-text-muted: #64748b;
   --tel-text-faint: #94a3b8;
-}
-
-/* 深色主题显式（可选，便于显式切换） */
-[data-theme="dark"] {
-  --tel-canvas: #0a0d14;
-  --tel-surface: rgba(15, 23, 42, 0.65);
-  --tel-surface-hover: rgba(30, 41, 59, 0.8);
-  --tel-surface-inset: rgba(0, 0, 0, 0.45);
-  --tel-border: rgba(148, 163, 184, 0.14);
-  --tel-border-tinted: rgba(0, 242, 254, 0.16);
-
-  --tel-cyan: #00f2fe;
-  --tel-violet: #8b5cf6;
-  --tel-emerald: #10b981;
-  --tel-coral: #f43f5e;
-  --tel-amber: #f59e0b;
-
-  --tel-text: #e1e2ec;
-  --tel-text-muted: #94a3b8;
-  --tel-text-faint: #64748b;
 }
 
 @theme inline {
