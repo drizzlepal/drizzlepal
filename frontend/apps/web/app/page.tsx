@@ -170,6 +170,8 @@ export default async function HomePage({
               aria-label="首页侧边栏"
               className="order-1 lg:order-none lg:col-span-4 lg:sticky lg:top-24 z-20"
             >
+              {/* 天气卡片：标签云上方 */}
+              <WeatherWidget defaultCity="北京" className="mb-4" />
               <Suspense fallback={<TagCloudSkeleton />}>
                 <TagCloudAside
                   tagSourcePromise={tagSourcePromise}
@@ -177,8 +179,6 @@ export default async function HomePage({
                   keyword={keyword}
                 />
               </Suspense>
-              {/* 天气卡片：标签云下方 */}
-              <WeatherWidget defaultCity="北京" className="mt-4" />
             </aside>
           </div>
         </div>
