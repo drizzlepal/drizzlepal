@@ -66,6 +66,15 @@ springdoc:
 drizzlepal:
   security:
     token-secret: ${TOOL_ACCESS_TOKEN_SECRET:${AUTH_ACCESS_TOKEN_SECRET:change-me-tool-access-token-secret}}
+  cache:
+    default-spec:
+      expireAfterWrite: 10m
+    specs:
+      # 天气数据缓存：每城市 30 分钟 TTL、LRU 淘汰、容量 1024
+      weather:
+        capacity: 1024
+        expireAfterWrite: 30m
+        evictionPolicy: LRU
 
 dubbo:
   application:

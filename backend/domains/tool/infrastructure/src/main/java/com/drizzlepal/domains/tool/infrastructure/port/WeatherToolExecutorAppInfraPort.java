@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.tool.infrastructure.port;
 
+import com.drizzlepal.commons.cache.api.Cache;
+import com.drizzlepal.commons.cache.api.CacheManager;
 import com.drizzlepal.domains.common.infrastructure.port.InfrastructurePort;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -14,6 +16,9 @@ import org.springframework.stereotype.Component;
 
 import com.drizzlepal.domains.tool.application.port.ToolExecutorAppPort;
 import com.drizzlepal.domains.tool.domain.exception.ToolExecutionExceptionDomainException;
+
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.Resource;
 
 /**
  * 天气查询工具执行器。
@@ -50,6 +55,19 @@ public class WeatherToolExecutorAppInfraPort implements ToolExecutorAppPort, Inf
             .connectTimeout(Duration.ofSeconds(8))
             .build();
 
+    /** 天气数据缓存（每城市 30 分钟 TTL）。 */
+    private Cache weatherCache;
+
+    /** 缓存管理器（由 Spring 注入）。 */
+    @Resource
+    private CacheManager cacheManager;
+
+    @PostConstruct
+    void initCache() {
+        // 获取 weather 缓存区域（已在 CacheAutoConfiguration 中按配置创建，30 分钟 TTL、LRU）
+        this.weatherCache = cacheManager.getCache("weather");
+    }
+
     @Override
     public String code() {
         return CODE;
@@ -78,7 +96,7 @@ public class WeatherToolExecutorAppInfraPort implements ToolExecutorAppPort, Inf
             if (!CITY_PATTERN.matcher(city).matches()) {
                 throw new ToolExecutionExceptionDomainException("无效的城市名称: " + city);
             }
-            return queryWeather(city);
+            return queryWeatherWithCache(city);
         }
 
         // 如果有具体 IP，先解析归属地再查天气
@@ -91,7 +109,7 @@ public class WeatherToolExecutorAppInfraPort implements ToolExecutorAppPort, Inf
             if (resolvedCity == null) {
                 throw new ToolExecutionExceptionDomainException("无法从 IP 解析城市: " + ip);
             }
-            return queryWeather(resolvedCity);
+            return queryWeatherWithCache(resolvedCity);
         }
 
         throw new ToolExecutionExceptionDomainException("请提供城市参数（city）或 IP 参数（ip）");
@@ -151,6 +169,27 @@ public class WeatherToolExecutorAppInfraPort implements ToolExecutorAppPort, Inf
             throw ex;
         } catch (Exception ex) {
             throw new ToolExecutionExceptionDomainException("天气查询失败: " + ex.getMessage(), ex);
+        }
+    }
+
+    /**
+     * 带缓存的天气查询：每城市缓存 30 分钟。
+     */
+    private Map<String, Object> queryWeatherWithCache(String city) {
+        if (weatherCache == null) {
+            // 缓存未初始化（极少见），直接查询
+            return queryWeather(city);
+        }
+        try {
+            @SuppressWarnings("unchecked")
+            Map<String, Object> cached = weatherCache.get(city, Map.class, () -> queryWeather(city))
+                    .orElseGet(() -> queryWeather(city));
+            // 标记是否来自缓存，便于前端展示
+            cached.put("cached", true);
+            return cached;
+        } catch (Exception ex) {
+            // 缓存异常时回源查询
+            return queryWeather(city);
         }
     }
 
