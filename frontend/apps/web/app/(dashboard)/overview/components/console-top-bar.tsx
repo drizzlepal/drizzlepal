@@ -43,7 +43,7 @@ export function ConsoleTopBar({
   isFullscreen,
   onToggleFullscreen,
 }: ConsoleTopBarProps) {
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, resolvedTheme } = useTheme();
   return (
     <div className="tel-panel flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5">
       <span className="tel-mono text-sm font-bold tracking-[0.08em] text-tel-cyan">
@@ -104,11 +104,11 @@ export function ConsoleTopBar({
         </button>
         <button
           type="button"
-          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+          onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
           className="tel-mono border border-tel-border-tinted px-2.5 py-1 text-xs text-tel-cyan transition-colors hover:bg-tel-cyan/10"
-          title={theme === "dark" ? "切换到亮色模式" : "切换到暗色模式"}
+          title={resolvedTheme === "dark" ? "切换到亮色模式" : "切换到暗色模式"}
         >
-          {theme === "dark" ? (
+          {resolvedTheme === "dark" ? (
             <Sun className="size-3" />
           ) : (
             <Moon className="size-3" />
