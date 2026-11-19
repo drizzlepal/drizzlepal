@@ -1,6 +1,6 @@
 // Audit infrastructure - HTTP request definitions for the audit log admin
 // endpoints. Transport-agnostic: the concrete transport is injected by the app
-// shell. Backend: domains/audit controller/admin/*.
+// shell. Backend: domains/audit controller/admin/*.`;
 
 import type { ApiRequest } from "@workspace/commons/transport";
 import { toQueryString } from "@workspace/commons/utils/query";
@@ -15,6 +15,7 @@ import type {
   AuthAuditLogQuery,
   OperationLogPageResponse,
   OperationLogQuery,
+  RegionIpStatsResponse,
   RuntimeLogPageResponse,
   RuntimeLogQuery,
 } from "../application";
@@ -77,6 +78,19 @@ export function createAuditApi(request: ApiRequest) {
     fetchAuditRegionStats: (days: number) =>
       request<AuditRegionStatsResponse>(
         `/admin/logs/stats/region${toQueryString({ days })}`,
+      ),
+
+    /** 获取指定省份/城市的 IP 列表（操作日志 + 审计日志合并去重，按出现频次倒序）。 */
+    fetchRegionIpStats: (params: {
+      province: string;
+      city?: string;
+      days?: number;
+      keyword?: string;
+      page?: number;
+      size?: number;
+    }) =>
+      request<RegionIpStatsResponse>(
+        `/admin/logs/stats/region/ips${toQueryString(toParams(params))}`,
       ),
   };
 }

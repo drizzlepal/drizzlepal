@@ -21,6 +21,10 @@ export interface OperationLogQuery extends DateRangeQuery {
   traceId?: string;
   /** 路径/操作人/模块/动作模糊匹配。 */
   keyword?: string;
+  /** 省份过滤。 */
+  province?: string;
+  /** 城市过滤。 */
+  city?: string;
   // detail 查询使用
   operationId?: string;
 }
@@ -41,6 +45,10 @@ export interface AuthAuditLogQuery extends DateRangeQuery {
   traceId?: string;
   /** 标识/用户名/失败原因模糊匹配。 */
   keyword?: string;
+  /** 省份过滤。 */
+  province?: string;
+  /** 城市过滤。 */
+  city?: string;
 }
 
 export interface AuthAuditLogPageResponse {
@@ -71,4 +79,22 @@ export interface RuntimeLogPageResponse {
 /** 地域统计响应（近 N 天，按操作次数倒序）。 */
 export interface AuditRegionStatsResponse {
   stats: import("../domain").AuditRegionStat[];
+}
+
+/** 地域 IP 统计响应（指定省份/城市下的 IP 列表）。 */
+export interface RegionIpStatsResponse {
+  records: RegionIpStat[];
+  total: number;
+  page: number;
+  size: number;
+}
+
+export interface RegionIpStat {
+  ip: string;
+  province: string;
+  city: string;
+  operationCount: number;
+  auditCount: number;
+  errorCount: number;
+  lastOccurredAt: string | null;
 }

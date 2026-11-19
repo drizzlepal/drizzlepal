@@ -149,6 +149,8 @@ public class AuditRecordInfraRepository
         wrapper.eq(hasText(query.getEventType()), AuditInfraDataObj::getEvent, query.getEventType());
         wrapper.eq(hasText(query.getTerminal()), AuditInfraDataObj::getTerminal, query.getTerminal());
         wrapper.eq(hasText(query.getTraceId()), AuditInfraDataObj::getTraceId, query.getTraceId());
+        wrapper.eq(hasText(query.getProvince()), AuditInfraDataObj::getProvince, query.getProvince());
+        wrapper.eq(hasText(query.getCity()), AuditInfraDataObj::getCity, query.getCity());
         if (hasText(query.getIdentifier())) {
             wrapper.like(AuditInfraDataObj::getIdentifier, query.getIdentifier());
         }

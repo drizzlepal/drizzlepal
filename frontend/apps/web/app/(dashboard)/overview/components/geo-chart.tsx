@@ -1,11 +1,18 @@
 "use client";
 
-import { Signal } from "lucide-react";
+import { useState } from "react";
+import { Signal, Search, X, ChevronDown, ChevronUp } from "lucide-react";
 
 import type { AuditRegionStat } from "@workspace/domains-audit/infrastructure";
+import type { RegionIpStat } from "@workspace/domains-audit/application";
 
 import { GeoRadar } from "./geo-radar";
 import { FilterChip } from "./filter-chip";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@workspace/ui/components/dialog";
+import { Input } from "@workspace/ui/components/input";
+import { Button } from "@workspace/ui/components/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@workspace/ui/components/table";
+import { Badge } from "@workspace/ui/components/badge";
 
 interface RegionStat extends AuditRegionStat {}
 
@@ -32,6 +39,67 @@ export function GeoChart({
   provinceFilter,
   setProvinceFilter,
 }: GeoChartProps) {
+  const [ipDialogOpen, setIpDialogOpen] = useState(false);
+  const [selectedProvince, setSelectedProvince] = useState("");
+  const [selectedCity, setSelectedCity] = useState("");
+  const [ipKeyword, setIpKeyword] = useState("");
+  const [ipPage, setIpPage] = useState(1);
+  const [ipStats, setIpStats] = useState<{ records: RegionIpStat[]; total: number; page: number; size: number }>({
+    records: [],
+    total: 0,
+    page: 1,
+    size: 20,
+  });
+  const [ipLoading, setIpLoading] = useState(false);
+
+  const handleIpClick = async (province: string, city?: string) => {
+    setSelectedProvince(province);
+    setSelectedCity(city ?? "");
+    setIpKeyword("");
+    setIpPage(1);
+    setIpDialogOpen(true);
+    await fetchIpStats(province, city);
+  };
+
+  const fetchIpStats = async (province: string, city?: string) => {
+    setIpLoading(true);
+    try {
+      const { fetchRegionIpStats } = await import("@/lib/audit-api");
+      const result = await fetchRegionIpStats({
+        province,
+        city: city || undefined,
+        days: 7,
+        keyword: ipKeyword || undefined,
+        page: ipPage,
+        size: 20,
+      });
+      setIpStats({
+        records: result.records,
+        total: result.total,
+        page: result.page,
+        size: result.size,
+      });
+    } catch (error) {
+      console.error("Failed to fetch IP stats:", error);
+    } finally {
+      setIpLoading(false);
+    }
+  };
+
+  const handleSearchChange = (value: string) => {
+    setIpKeyword(value);
+    setIpPage(1);
+  };
+
+  const handleSearch = async () => {
+    await fetchIpStats(selectedProvince, selectedCity || undefined);
+  };
+
+  const handlePageChange = async (page: number) => {
+    setIpPage(page);
+    await fetchIpStats(selectedProvince, selectedCity || undefined);
+  };
+
   return (
     <div
       className="tel-panel grid h-full min-h-0 gap-4 overflow-hidden p-4"
@@ -84,7 +152,12 @@ export function GeoChart({
               <th className="tel-label px-3 py-2 font-medium">城市</th>
               <th className="tel-label px-3 py-2 text-right font-medium">操作</th>
               <th className="tel-label px-3 py-2 text-right font-medium">审计</th>
-              <th className="tel-label px-3 py-2 text-right font-medium">IP</th>
+              <th className="tel-label px-3 py-2 text-right font-medium cursor-pointer group">
+                <div className="flex items-center justify-end gap-1">
+                  IP
+                  <ChevronDown className="size-3 text-tel-faint group-hover:text-tel-cyan transition-colors" />
+                </div>
+              </th>
               <th className="tel-label px-3 py-2 text-right font-medium">失败</th>
             </tr>
           </thead>
@@ -99,13 +172,16 @@ export function GeoChart({
             {filteredRegions.slice(0, 12).map((stat) => (
               <tr
                 key={`${stat.province}-${stat.city ?? ""}`}
-                className="border-b border-white/5 last:border-0"
+                className="border-b border-white/5 last:border-0 hover:bg-white/5 cursor-pointer"
+                onClick={() => handleIpClick(stat.province, stat.city || undefined)}
               >
                 <td className="tel-mono px-3 py-1.5 text-tel-text">{stat.province}</td>
                 <td className="tel-mono px-3 py-1.5 text-tel-text">{stat.city ?? "—"}</td>
                 <td className="tel-mono px-3 py-1.5 text-right tabular-nums text-tel-cyan">{stat.operationCount}</td>
                 <td className="tel-mono px-3 py-1.5 text-right tabular-nums text-tel-violet">{stat.auditCount}</td>
-                <td className="tel-mono px-3 py-1.5 text-right tabular-nums text-tel-text-muted">{stat.uniqueIpCount}</td>
+                <td className="tel-mono px-3 py-1.5 text-right tabular-nums text-tel-text-muted underline decoration-dotted decoration-tel-cyan hover:decoration-solid">
+                  {stat.uniqueIpCount}
+                </td>
                 <td className="tel-mono px-3 py-1.5 text-right tabular-nums text-tel-coral">{stat.errorCount}</td>
               </tr>
             ))}
@@ -126,6 +202,104 @@ export function GeoChart({
           />
         ))}
       </div>
+
+      {/* IP 列表弹窗 */}
+      <Dialog open={ipDialogOpen} onOpenChange={setIpDialogOpen}>
+        <DialogContent className="max-w-3xl max-h-[80vh]">
+          <DialogHeader>
+            <DialogTitle>
+              {selectedProvince} {selectedCity ? `· ${selectedCity}` : ""} · IP 列表 (Top 20)
+            </DialogTitle>
+          </DialogHeader>
+          <div className="flex flex-col gap-4 p-4">
+            {/* 搜索栏 */}
+            <div className="flex gap-2">
+              <Input
+                placeholder="搜索 IP..."
+                value={ipKeyword}
+                onChange={(e) => handleSearchChange(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+                className="flex-1"
+              />
+              <Button onClick={handleSearch} disabled={ipLoading}>
+                <Search className="size-4" />
+                搜索
+              </Button>
+            </div>
+
+            {/* IP 表格 */}
+            <div className="overflow-auto max-h-[60vh]">
+              <Table>
+                <TableHeader>
+                  <TableRow className="border-b border-tel-border">
+                    <TableHead className="tel-label px-3 py-2 font-medium">IP 地址</TableHead>
+                    <TableHead className="tel-label px-3 py-2 text-right font-medium">操作</TableHead>
+                    <TableHead className="tel-label px-3 py-2 text-right font-medium">审计</TableHead>
+                    <TableHead className="tel-label px-3 py-2 text-right font-medium">失败</TableHead>
+                    <TableHead className="tel-label px-3 py-2 text-right font-medium">最后活动</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {ipStats.records.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={5} className="tel-mono px-3 py-4 text-center text-tel-faint">
+                        {ipLoading ? "加载中..." : "暂无 IP 数据"}
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    ipStats.records.map((ipStat) => (
+                      <TableRow key={ipStat.ip} className="border-b border-white/5 last:border-0">
+                        <TableCell className="tel-mono px-3 py-2 text-tel-text font-mono">
+                          {ipStat.ip}
+                        </TableCell>
+                        <TableCell className="tel-mono px-3 py-2 text-right tabular-nums text-tel-cyan">
+                          {ipStat.operationCount}
+                        </TableCell>
+                        <TableCell className="tel-mono px-3 py-2 text-right tabular-nums text-tel-violet">
+                          {ipStat.auditCount}
+                        </TableCell>
+                        <TableCell className="tel-mono px-3 py-2 text-right tabular-nums text-tel-coral">
+                          {ipStat.errorCount}
+                        </TableCell>
+                        <TableCell className="tel-mono px-3 py-2 text-right tabular-nums text-tel-faint text-xs">
+                          {ipStat.lastOccurredAt ? new Date(ipStat.lastOccurredAt).toLocaleString() : "—"}
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+
+            {/* 分页 */}
+            {ipStats.total > 0 && (
+              <div className="flex items-center justify-between">
+                <span className="tel-mono text-xs text-tel-faint">
+                  共 {ipStats.total} 个 IP，第 {ipStats.page} 页 / 共 {Math.ceil(ipStats.total / ipStats.size)} 页
+                </span>
+                <div className="flex items-center gap-1">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => handlePageChange(ipStats.page - 1)}
+                    disabled={ipStats.page <= 1 || ipLoading}
+                  >
+                    <ChevronUp className="size-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => handlePageChange(ipStats.page + 1)}
+                    disabled={ipStats.page >= Math.ceil(ipStats.total / ipStats.size) || ipLoading}
+                  >
+                    <ChevronDown className="size-4" />
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

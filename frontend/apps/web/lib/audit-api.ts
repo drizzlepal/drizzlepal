@@ -17,3 +17,4 @@ export const fetchRuntimeLogs = api.fetchRuntimeLogs;
 export const fetchAuditTrace = api.fetchAuditTrace;
 export const fetchAuditStats = api.fetchAuditStats;
 export const fetchAuditRegionStats = api.fetchAuditRegionStats;
+export const fetchRegionIpStats = api.fetchRegionIpStats;

@@ -157,6 +157,8 @@ public class OperationAuditRecordInfraRepository
         wrapper.eq(hasText(query.getAction()), OperationLogInfraDataObj::getAction, query.getAction());
         wrapper.eq(hasText(query.getResult()), OperationLogInfraDataObj::getResult, query.getResult());
         wrapper.eq(hasText(query.getTraceId()), OperationLogInfraDataObj::getTraceId, query.getTraceId());
+        wrapper.eq(hasText(query.getProvince()), OperationLogInfraDataObj::getProvince, query.getProvince());
+        wrapper.eq(hasText(query.getCity()), OperationLogInfraDataObj::getCity, query.getCity());
         if (hasText(query.getKeyword())) {
             String keyword = query.getKeyword();
             wrapper.and(likeAny(keyword));

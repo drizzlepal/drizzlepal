@@ -32,6 +32,8 @@ import com.drizzlepal.domains.audit.infrastructure.controller.response.AuditInfr
 import com.drizzlepal.domains.audit.infrastructure.controller.response.OperationLogPageInfraResult;
 import com.drizzlepal.domains.audit.infrastructure.controller.response.OperationLogInfraResult;
 import com.drizzlepal.domains.audit.infrastructure.controller.response.RegionStatInfraResult;
+import com.drizzlepal.domains.audit.infrastructure.controller.response.RegionIpStatInfraResult;
+import com.drizzlepal.domains.audit.infrastructure.controller.response.RegionIpStatPageInfraResult;
 import com.drizzlepal.domains.audit.infrastructure.controller.response.RuntimeLogPageInfraResult;
 import com.drizzlepal.domains.audit.infrastructure.controller.response.RuntimeLogInfraResult;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
@@ -236,6 +238,39 @@ public class TraceLogAdminInfraController implements InfrastructureController {
                 .stream().map(dto -> new RegionStatInfraResult(dto.getProvince(), dto.getCity(),
                         dto.getOperationCount(), dto.getAuditCount(), dto.getUniqueIpCount(), dto.getErrorCount()))
                 .toList()));
+    }
+
+    /**
+     * 获取指定省份/城市的 IP 列表（操作日志 + 审计日志合并去重，按出现频次倒序）。
+     *
+     * @param province 省份（必填）
+     * @param city     城市（可选）
+     * @param days     天数窗口（1~90）
+     * @param keyword  IP 关键字搜索（可选）
+     * @param page     页码（默认 1）
+     * @param size     每页数量（默认 20，最大 100）
+     * @return IP 统计分页响应
+     */
+    @Operation(summary = "获取指定省份/城市的 IP 列表")
+    @TraceLog(recordPolicy = RecordPolicy.NEVER)
+    @GetMapping("/stats/region/ips")
+    public ResponseEntity<RegionIpStatPageInfraResult> regionIpStats(
+            @RequestParam String province,
+            @RequestParam(required = false) String city,
+            @RequestParam(defaultValue = "7") int days,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size) {
+
+        int boundedDays = Math.max(1, Math.min(days, 90));
+        int boundedPage = Math.max(1, page);
+        int boundedSize = Math.min(Math.max(1, size), 100);
+        PageResult<RegionIpStatAppDto> ipStats = traceLogAdminService.regionIpStats(province, city, boundedDays, keyword,
+                boundedPage, boundedSize, currentUserId());
+        return ResponseEntity.ok(new RegionIpStatPageInfraResult(ipStats.getRecords().stream()
+                .map(dto -> new RegionIpStatInfraResult(dto.getIp(), dto.getProvince(), dto.getCity(),
+                        dto.getOperationCount(), dto.getAuditCount(), dto.getErrorCount(), dto.getLastOccurredAt()))
+                .toList(), ipStats.getTotal(), ipStats.getPage(), ipStats.getSize()));
     }
 
     /**

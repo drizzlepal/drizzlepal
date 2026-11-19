@@ -7,10 +7,12 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import com.drizzlepal.domains.audit.application.dto.AuditStatsAppDto;
 import com.drizzlepal.domains.audit.application.dto.AuditTraceEntryAppDto;
 import com.drizzlepal.domains.audit.application.dto.AuditTraceViewAppDto;
+import com.drizzlepal.domains.audit.application.dto.RegionIpStatAppDto;
 import com.drizzlepal.domains.audit.application.dto.RegionStatAppDto;
 import com.drizzlepal.domains.audit.application.exception.EntityNotFoundAppException;
 import com.drizzlepal.domains.audit.application.port.AuditAuthorizationAppPort;
@@ -161,6 +163,88 @@ public class TraceLogAppServiceImpl implements TraceLogAppService {
                         .thenComparing(RegionStatAppDto::getProvince)
                         .thenComparing(RegionStatAppDto::getCity, Comparator.nullsLast(Comparator.naturalOrder())))
                 .toList();
+    }
+
+    @Override
+    public PageResult<RegionIpStatAppDto> regionIpStats(String province, String city, int days, String keyword,
+            int page, int size, String userId) {
+        authorizationPort.ensureResourceGranted(userId, RESOURCE_STATS);
+        LocalDateTime since = LocalDate.now().minusDays(days - 1L).atStartOfDay();
+
+        // 查询操作日志中的 IP 统计
+        OperationLogQueryDomainValueObj opQuery = new OperationLogQueryDomainValueObj(page, size, since, null, null,
+                null, null, null, null, keyword, province, city);
+        PageResult<OperationAuditRecordDomainValueObj> opPage = operationRepository.page(opQuery);
+
+        // 查询审计日志中的 IP 统计
+        AuditQueryDomainValueObj auditQuery = new AuditQueryDomainValueObj(page, size, since, null, null,
+                null, null, null, keyword, province, city);
+        PageResult<AuthAuditRecordDomainValueObj> auditPage = authAuditRepository.page(auditQuery);
+
+        // 合并去重并按出现频次排序
+        Map<String, RegionIpStatAppDto> merged = new LinkedHashMap<>();
+
+        // 处理操作日志
+        for (OperationAuditRecordDomainValueObj record : opPage.getRecords()) {
+            String ip = record.getClientIp();
+            if (ip == null) continue;
+            RegionIpStatAppDto existing = merged.get(ip);
+            if (existing == null) {
+                merged.put(ip, new RegionIpStatAppDto(ip, province, city, 1, 0, 0,
+                        record.getOccurredAt() != null ? record.getOccurredAt().toString() : null));
+            } else {
+                long newOpCount = existing.getOperationCount() + 1;
+                merged.put(ip, new RegionIpStatAppDto(ip, province, city, newOpCount,
+                        existing.getAuditCount(), existing.getErrorCount(),
+                        record.getOccurredAt() != null ? record.getOccurredAt().toString() : existing.getLastOccurredAt()));
+            }
+        }
+
+        // 处理审计日志
+        for (AuthAuditRecordDomainValueObj record : auditPage.getRecords()) {
+            String ip = record.getClientIp();
+            if (ip == null) continue;
+            RegionIpStatAppDto existing = merged.get(ip);
+            if (existing == null) {
+                merged.put(ip, new RegionIpStatAppDto(ip, province, city, 0, 1, 0,
+                        record.getOccurredAt() != null ? record.getOccurredAt().toString() : null));
+            } else {
+                long newAuditCount = existing.getAuditCount() + 1;
+                merged.put(ip, new RegionIpStatAppDto(ip, province, city, existing.getOperationCount(),
+                        newAuditCount, existing.getErrorCount(),
+                        record.getOccurredAt() != null ? record.getOccurredAt().toString() : existing.getLastOccurredAt()));
+            }
+        }
+
+        // 统计错误次数（操作日志中 result=FAIL）
+        OperationLogQueryDomainValueObj errorQuery = new OperationLogQueryDomainValueObj(page, size, since, null, null,
+                null, null, "FAIL", null, keyword, province, city);
+        PageResult<OperationAuditRecordDomainValueObj> errorPage = operationRepository.page(errorQuery);
+        for (OperationAuditRecordDomainValueObj record : errorPage.getRecords()) {
+            String ip = record.getClientIp();
+            if (ip == null) continue;
+            RegionIpStatAppDto existing = merged.get(ip);
+            if (existing == null) {
+                merged.put(ip, new RegionIpStatAppDto(ip, province, city, 0, 0, 1,
+                        record.getOccurredAt() != null ? record.getOccurredAt().toString() : null));
+            } else {
+                long newErrorCount = existing.getErrorCount() + 1;
+                merged.put(ip, new RegionIpStatAppDto(ip, province, city, existing.getOperationCount(),
+                        existing.getAuditCount(), newErrorCount,
+                        record.getOccurredAt() != null ? record.getOccurredAt().toString() : existing.getLastOccurredAt()));
+            }
+        }
+
+        // 按总次数（操作+审计）倒序排序
+        List<RegionIpStatAppDto> sorted = merged.values().stream()
+                .sorted(Comparator.comparingLong((RegionIpStatAppDto dto) -> dto.getOperationCount() + dto.getAuditCount()).reversed()
+                        .thenComparing(Comparator.nullsLast(Comparator.naturalOrder()), RegionIpStatAppDto::getLastOccurredAt))
+                .limit(size)
+                .collect(Collectors.toList());
+
+        // 返回总数（合并去重后的总数）
+        long total = merged.size();
+        return new PageResult<>(sorted, total, page, size);
     }
 
     private void mergeOperationRegionStats(LocalDateTime since, Map<String, RegionStatAppDto> merged) {

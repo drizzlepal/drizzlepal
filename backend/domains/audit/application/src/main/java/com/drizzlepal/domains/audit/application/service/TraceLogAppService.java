@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.drizzlepal.domains.audit.application.dto.AuditStatsAppDto;
 import com.drizzlepal.domains.audit.application.dto.AuditTraceViewAppDto;
+import com.drizzlepal.domains.audit.application.dto.RegionIpStatAppDto;
 import com.drizzlepal.domains.audit.application.dto.RegionStatAppDto;
 import com.drizzlepal.domains.audit.domain.model.valueobject.AuthAuditRecordDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.AuditQueryDomainValueObj;
@@ -84,4 +85,20 @@ public interface TraceLogAppService extends ApplicationService {
      * @return 地域统计行列表
      */
     List<RegionStatAppDto> regionStats(int days, String userId);
+
+    /**
+     * 获取指定省份/城市的 IP 列表（操作日志 + 审计日志合并去重，按出现频次倒序）。
+     *
+     * @param province 省份（必填）
+     * @param city     城市（可选）
+     * @param days     天数窗口（1~90）
+     * @param keyword  IP 关键字搜索（可选）
+     * @param page     页码
+     * @param size     每页数量
+     * @param userId   当前用户编码
+     * @return IP 统计分页结果
+     */
+    PageResult<RegionIpStatAppDto> regionIpStats(String province, String city, int days, String keyword,
+            int page, int size, String userId);
+
 }
