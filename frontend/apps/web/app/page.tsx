@@ -226,18 +226,14 @@ function HomeSearchBar({
         <Search className="size-4" />
       </button>
       {searching && (
-        <button
-          type="button"
-          onClick={() => {
-            const url = tagIds.length ? `/?tags=${tagIds.join(",")}` : "/";
-            window.location.href = url;
-          }}
+        <a
+          href={tagIds.length ? `/?tags=${tagIds.join(",")}` : "/"}
           aria-label="清空检索输入"
           title="清空检索输入"
           className="rounded-full p-0.5 text-muted-foreground transition-colors hover:bg-muted/80 hover:text-foreground"
         >
           <X className="size-4" />
-        </button>
+        </a>
       )}
     </form>
   );
