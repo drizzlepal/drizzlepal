@@ -38,6 +38,12 @@ export function hasAuthCenterAccess(user: AuthUser | null) {
   return Boolean((user.permissionIds?.length ?? 0) > 0 || (user.roleIds?.length ?? 0) > 0);
 }
 
+/** 判断用户是否拥有某资源码（菜单/按钮/接口权限） */
+export function hasResourceAccess(user: AuthUser | null, resourceId: string): boolean {
+  if (!user || !resourceId) return false;
+  return user.resourceIds?.includes(resourceId) ?? false;
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = React.useState<AuthUser | null>(null);
   const [hydrated, setHydrated] = React.useState(false);

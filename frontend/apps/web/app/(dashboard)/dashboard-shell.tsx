@@ -14,10 +14,10 @@ import {
 } from "lucide-react";
 import { SidebarNav, type NavItem } from "@workspace/ui/components/SidebarNav";
 import { Badge } from "@workspace/ui/components/badge";
-import { hasAuthCenterAccess, useAuth } from "@/components/auth-context";
-import { hasResourceAccess } from "@/components/permission";
+import { hasAuthCenterAccess, hasResourceAccess, useAuth } from "@/components/auth-context";
 import { PageTransition } from "@/components/page-transition";
 import { fetchUnreadCount } from "@/lib/message-api";
+import { AuthGuard } from "@/components/auth-guard";
 
 const AUTH_NAV_ITEMS: NavItem[] = [
   { key: "users", label: "用户管理", icon: Users, href: "/auth/users" },
@@ -138,38 +138,23 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     ...(isGuest ? [] : PERSONAL_NAV_ITEMS),
   ];
 
-  React.useEffect(() => {
-    if (hydrated && !canAccessAuth && !isContentDetail) {
-      router.replace("/");
-    }
-  }, [canAccessAuth, hydrated, isContentDetail, router]);
-
-  if (!hydrated || (!canAccessAuth && !isContentDetail)) {
-    return null;
-  }
-
   const isTagSection =
     pathname === "/tag-categories" ||
     pathname.startsWith("/tag-categories/") ||
     pathname === "/tags" ||
     pathname.startsWith("/tags/");
 
-  const isScheduleSection =
-    pathname === "/schedules" || pathname.startsWith("/schedules/");
+  const isScheduleSection = pathname === "/schedules" || pathname.startsWith("/schedules/");
 
-  const isContentSection =
-    pathname === "/contents" || pathname.startsWith("/contents/");
+  const isContentSection = pathname === "/contents" || pathname.startsWith("/contents/");
 
-  const isMedgoSection =
-    pathname === "/medgo" || pathname.startsWith("/medgo/");
+  const isMedgoSection = pathname === "/medgo" || pathname.startsWith("/medgo/");
 
-  const isAgenticSection =
-    pathname === "/agentic" || pathname.startsWith("/agentic/");
+  const isAgenticSection = pathname === "/agentic" || pathname.startsWith("/agentic/");
 
   const isToolSection = pathname === "/tools" || pathname.startsWith("/tools/");
 
-  const isResumeSection =
-    pathname === "/resumes" || pathname.startsWith("/resumes/");
+  const isResumeSection = pathname === "/resumes" || pathname.startsWith("/resumes/");
 
   const isStandaloneSection =
     isTagSection ||
@@ -181,39 +166,40 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     isResumeSection;
 
   const selectedKey =
-    visibleNavItems.find((item) => item.href === pathname)?.key ??
-    visibleNavItems[0]?.key;
+    visibleNavItems.find((item) => item.href === pathname)?.key ?? visibleNavItems[0]?.key;
   const sidebarTitle = "认证管理后台";
 
   return (
-    <ThemeProvider defaultTheme="dark" enableSystem>
-      <div className="flex-1">
-        {isStandaloneSection ? (
-          <main className="h-full overflow-auto">
-            <PageTransition>{children}</PageTransition>
-          </main>
-        ) : (
-          <SidebarNav
-            items={visibleNavItems}
-            selectedKey={selectedKey}
-            onSelect={(item) => item.href && router.push(item.href)}
-            brand={(collapsed) =>
-              collapsed ? (
-                <Shield className="size-4 shrink-0 text-primary" />
-              ) : (
-                <div className="flex min-w-0 items-center gap-2 text-sm font-medium tracking-[-0.01em]">
-                  <Shield className="size-4 shrink-0 text-primary" />
-                  <span className="truncate">{sidebarTitle}</span>
-                </div>
-              )
-            }
-          >
+    <AuthGuard>
+      <ThemeProvider defaultTheme="dark" enableSystem>
+        <div className="flex-1">
+          {isStandaloneSection ? (
             <main className="h-full overflow-auto">
               <PageTransition>{children}</PageTransition>
             </main>
-          </SidebarNav>
-        )}
-      </div>
-    </ThemeProvider>
+          ) : (
+            <SidebarNav
+              items={visibleNavItems}
+              selectedKey={selectedKey}
+              onSelect={(item) => item.href && router.push(item.href)}
+              brand={(collapsed) =>
+                collapsed ? (
+                  <Shield className="size-4 shrink-0 text-primary" />
+                ) : (
+                  <div className="flex min-w-0 items-center gap-2 text-sm font-medium tracking-[-0.01em]">
+                    <Shield className="size-4 shrink-0 text-primary" />
+                    <span className="truncate">{sidebarTitle}</span>
+                  </div>
+                )
+              }
+            >
+              <main className="h-full overflow-auto">
+                <PageTransition>{children}</PageTransition>
+              </main>
+            </SidebarNav>
+          )}
+        </div>
+      </ThemeProvider>
+    </AuthGuard>
   );
 }
