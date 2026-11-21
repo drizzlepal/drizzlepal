@@ -8,7 +8,7 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
-    include: ['src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
+    include: ['src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}', 'app/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
     alias: {
       '@': path.resolve(__dirname, './'),
       '@workspace/commons': path.resolve(__dirname, '../../packages/commons/src'),
@@ -19,6 +19,7 @@ export default defineConfig({
       '@workspace/domains-content': path.resolve(__dirname, '../../packages/domains/content/src'),
       '@workspace/domains-resume': path.resolve(__dirname, '../../packages/domains/resume/src'),
       '@workspace/ui': path.resolve(__dirname, '../../packages/ui/src'),
+      '@workspace/business-ui': path.resolve(__dirname, '../../packages/business-ui/src'),
     },
   },
   resolve: {
@@ -32,6 +33,7 @@ export default defineConfig({
       '@workspace/domains-content': path.resolve(__dirname, '../../packages/domains/content/src'),
       '@workspace/domains-resume': path.resolve(__dirname, '../../packages/domains/resume/src'),
       '@workspace/ui': path.resolve(__dirname, '../../packages/ui/src'),
+      '@workspace/business-ui': path.resolve(__dirname, '../../packages/business-ui/src'),
     },
   },
 })

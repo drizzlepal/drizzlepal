@@ -19,9 +19,11 @@ import {
   HmacToolUI,
   IdPhotoToolUI,
   ImageToolUI,
+  IpLocationToolUI,
   PathToolUI,
   RsaToolUI,
   SymmetricCryptoToolUI,
+  WeatherToolUI,
 } from "./tool-uis";
 
 interface ToolPanelProps {
@@ -58,6 +60,10 @@ function resolveToolUI(code: string) {
       return <ImageToolUI code={code} />;
     case "id-photo":
       return <IdPhotoToolUI code={code} />;
+    case "ip-location":
+      return <IpLocationToolUI code={code} />;
+    case "weather":
+      return <WeatherToolUI code={code} />;
     default:
       return (
         <p className="py-8 text-center text-muted-foreground text-dp-sm">

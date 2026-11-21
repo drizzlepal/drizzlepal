@@ -14,7 +14,9 @@ export type ToolCategory =
   | "COLOR"
   | "PATH"
   | "IMAGE"
-  | "ID_PHOTO";
+  | "ID_PHOTO"
+  | "NETWORK"
+  | "LIFE";
 
 export const TOOL_CATEGORIES: ToolCategory[] = [
   "ENCODING",
@@ -24,6 +26,8 @@ export const TOOL_CATEGORIES: ToolCategory[] = [
   "PATH",
   "IMAGE",
   "ID_PHOTO",
+  "NETWORK",
+  "LIFE",
 ];
 
 export const TOOL_CATEGORY_LABELS: Record<ToolCategory, string> = {
@@ -34,6 +38,8 @@ export const TOOL_CATEGORY_LABELS: Record<ToolCategory, string> = {
   PATH: "路径",
   IMAGE: "图片",
   ID_PHOTO: "证件照",
+  NETWORK: "网络",
+  LIFE: "生活",
 };
 
 /** 工具标签（跨域标签读模型：多类别 List，与 schedule 的 categoryIds 对齐）。 */

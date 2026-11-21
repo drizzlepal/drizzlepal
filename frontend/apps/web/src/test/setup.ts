@@ -36,3 +36,34 @@ class ResizeObserver {
   disconnect = vi.fn()
 }
 vi.stubGlobal('ResizeObserver', ResizeObserver)
+
+// Mock window.matchMedia (jsdom 环境缺少此 API，ThemeProvider 使用它)
+const mockMatchMedia = vi.fn().mockImplementation(query => ({
+  matches: false,
+  media: query,
+  onchange: null,
+  addListener: vi.fn(),
+  removeListener: vi.fn(),
+  addEventListener: vi.fn(),
+  removeEventListener: vi.fn(),
+  dispatchEvent: vi.fn(),
+}))
+Object.defineProperty(window, 'matchMedia', {
+  writable: true,
+  value: mockMatchMedia,
+})
+
+// Ensure matches property is accessible
+mockMatchMedia("(prefers-color-scheme: dark)").matches = false
+
+// Mock window.localStorage (jsdom 环境需要，ThemeProvider 使用它)
+const localStorageMock = {
+  getItem: vi.fn(),
+  setItem: vi.fn(),
+  removeItem: vi.fn(),
+  clear: vi.fn(),
+}
+Object.defineProperty(window, 'localStorage', {
+  writable: true,
+  value: localStorageMock,
+})
