@@ -885,64 +885,167 @@ export function IdPhotoToolUI({ code }: { code: string }) {
 // ============ IP 归属地查询（ip-location） ============
 
 export function IpLocationToolUI({ code }: { code: string }) {
-  const [action, setAction] = React.useState("ip-location");
+  const [mode, setMode] = React.useState<"specified" | "current">("specified");
   const [ip, setIp] = React.useState("");
   const { loading, result, error, run } = useToolExecute();
 
-  const onRun = () => run(code, { action, ip: ip || undefined });
+  const onRun = () => {
+    if (mode === "current") {
+      run(code, {});
+    } else {
+      const trimmed = ip.trim();
+      if (!trimmed) return;
+      // Basic IP validation
+      if (!isValidIp(trimmed)) {
+        toast.error("无效的 IP 地址格式");
+        return;
+      }
+      if (isPrivateIp(trimmed)) {
+        toast.error("内网地址无法查询归属地");
+        return;
+      }
+      run(code, { ip: trimmed });
+    }
+  };
 
-  const location = result?.location as Record<string, string> | undefined;
-  const isp = result?.isp as string | undefined;
+  // Parse result - API returns fields at root level
+  const data = result as Record<string, unknown> | undefined;
+  const status = (data?.status as string) ?? "";
+  const found = data?.found === true;
+  const country = (data?.country as string) ?? "";
+  const countryCode = (data?.countryCode as string) ?? "";
+  const regionName = (data?.regionName as string) ?? "";
+  const city = (data?.city as string) ?? "";
+  const lat = (data?.lat as number) ?? 0;
+  const lon = (data?.lon as number) ?? 0;
+  const timezone = (data?.timezone as string) ?? "";
+  const queryIp = (data?.query as string) ?? "";
+  const message = (data?.message as string) ?? "";
+
+  // Initial state: no result, no error, not loading
+  const isInitial = !loading && !result && !error;
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2">
-        <Label className="w-16">动作</Label>
-        <Select value={action} onValueChange={setAction}>
-          <SelectTrigger className="w-36">
+      <div className="flex flex-wrap items-center gap-2">
+        <Label className="w-16 shrink-0">查询方式</Label>
+        <Select value={mode} onValueChange={setMode as (v: "specified" | "current") => void}>
+          <SelectTrigger className="w-[160px]">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="ip-location">查询 IP 归属地</SelectItem>
-            <SelectItem value="ip-location">查询当前 IP</SelectItem>
+            <SelectItem value="specified">查询指定 IP</SelectItem>
+            <SelectItem value="current">查询我的 IP</SelectItem>
           </SelectContent>
         </Select>
-        <Input
-          value={ip}
-          onChange={(e) => setIp(e.target.value)}
-          className="w-56"
-          placeholder="留空则查询当前 IP"
-        />
-        <Button onClick={onRun} disabled={loading}>
+        {mode === "specified" ? (
+          <Input
+            value={ip}
+            onChange={(e) => setIp(e.target.value)}
+            className="w-56"
+            placeholder="如：8.8.8.8 或 111.74.1.37"
+            disabled={loading}
+          />
+        ) : null}
+        <Button onClick={onRun} disabled={loading || (mode === "specified" && !ip.trim())}>
           {loading ? "查询中…" : "查询"}
         </Button>
       </div>
-      {result ? (
-        <div className="space-y-3">
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            {[
-              { label: "IP", key: "ip" },
-              { label: "国家", key: "country" },
-              { label: "省份", key: "province" },
-              { label: "城市", key: "city" },
-              { label: "地区", key: "district" },
-              { label: "运营商", key: "isp" },
-              { label: "经度", key: "longitude" },
-              { label: "纬度", key: "latitude" },
-            ].map((f) => (
-              <div key={f.key} className="rounded border p-3">
-                <p className="text-muted-foreground text-xs">{f.label}</p>
-                <p className="truncate font-mono text-sm">
-                  {location?.[f.key] ?? isp ?? "—"}
-                </p>
-              </div>
-            ))}
-          </div>
+
+      {/* Initial state */}
+      {isInitial && (
+        <p className="text-muted-foreground text-sm text-center py-4">
+          {mode === "specified"
+            ? "请输入 IP 地址后点击查询"
+            : "点击查询获取您的公网 IP 归属地"}
+        </p>
+      )}
+
+      {/* Loading state */}
+      {loading && (
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <span className="animate-spin">⏳</span>
+          正在查询...
         </div>
-      ) : null}
-      {error ? <p className="text-destructive text-sm">{error}</p> : null}
+      )}
+
+      {/* Error state */}
+      {error && (
+        <div className="rounded border p-3 bg-destructive/10 text-destructive text-sm">
+          {error}
+        </div>
+      )}
+
+      {/* Result state */}
+      {result && !loading && !error && (
+        <div className="space-y-3">
+          {status === "fail" || !found ? (
+            <div className="rounded border p-3 bg-yellow/10 text-yellow-800 text-sm">
+              {message || "未找到该 IP 的归属地信息"}
+            </div>
+          ) : (
+            <>
+              <p className="text-muted-foreground text-xs">
+                IP 归属地仅精确到城市级别，经纬度为大致位置，非精确定位。
+              </p>
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
+                {[
+                  { label: "查询 IP", value: queryIp || ip || "—" },
+                  { label: "国家", value: countryCode ? `${country} (${countryCode})` : (country || "—") },
+                  { label: "省份", value: regionName || "—" },
+                  { label: "城市", value: city || "—" },
+                  { label: "时区", value: timezone || "—" },
+                  { label: "经度", value: lon !== 0 ? String(lon) : "—" },
+                  { label: "纬度", value: lat !== 0 ? String(lat) : "—" },
+                ].map((f, idx) => (
+                  <div key={idx} className="rounded border p-3">
+                    <p className="text-muted-foreground text-xs">{f.label}</p>
+                    <p className="font-mono text-sm truncate select-all">
+                      {f.value}
+                    </p>
+                  </div>
+                ))}
+              </div>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" onClick={() => copyToClipboard(queryIp || ip)}>
+                  复制 IP
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => copyToClipboard(JSON.stringify(data, null, 2))}>
+                  复制完整结果
+                </Button>
+              </div>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
+}
+
+// IP validation
+function isValidIp(ip: string): boolean {
+  const ipv4Regex = /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
+  const ipv6Regex = /^(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}$|^::1$|^::$/;
+  return ipv4Regex.test(ip) || ipv6Regex.test(ip);
+}
+
+// Check if IP is private/internal
+function isPrivateIp(ip: string): boolean {
+  if (ip === "127.0.0.1" || ip === "::1") return true;
+  if (ip.startsWith("10.")) return true;
+  if (ip.startsWith("192.168.")) return true;
+  if (ip.startsWith("172.") && /^172\.(1[6-9]|2[0-9]|3[0-1])\./.test(ip)) return true;
+  if (ip.startsWith("169.254.")) return true; // link-local
+  if (ip.startsWith("fc00:") || ip.startsWith("fd00:")) return true; // IPv6 ULA
+  return false;
+}
+
+function copyToClipboard(text: string) {
+  navigator.clipboard.writeText(text).then(() => {
+    toast.success("已复制到剪贴板");
+  }).catch(() => {
+    toast.error("复制失败");
+  });
 }
 
 // ============ 天气查询（weather） ============
