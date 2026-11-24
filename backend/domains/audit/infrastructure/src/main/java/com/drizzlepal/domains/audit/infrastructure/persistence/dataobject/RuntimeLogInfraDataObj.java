@@ -11,7 +11,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 /**
  * 运行日志持久化对象（不可变事件，主键数据库自增）。
  */
-@TableName("runtime_logs")
+@TableName("audit.runtime_logs")
 public class RuntimeLogInfraDataObj implements InfrastructureDataObject {
 
     /**

@@ -7,7 +7,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
-@TableName("users")
+@TableName("auth.users")
 public class UserInfraDataObj extends BaseAuditDO {
 
     /** 用户名。 */

@@ -1,0 +1,416 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
+
+    <!-- =====================================================================
+         audit 域分区表（PostgreSQL 原生范围分区，按 occurred_at 月度分区）
+         
+         适用场景：全新数据库直接创建分区表，无需迁移历史数据。
+         若有历史数据需迁移，请使用 audit-partitioning-migration.xml（需先创建普通表再跑迁移）。
+         
+         设计说明：
+         1. 三类日志表均按 occurred_at 做 RANGE 分区，粒度为月
+         2. 每个分区独立存储、独立索引，查询可直接 partition pruning
+         3. 历史分区可归档/压缩/删除，不影响新数据写入性能
+         4. 使用 DEFAULT 分区捕获边界外数据，防止插入失败
+         5. 分区表主键必须包含分区键 occurred_at，改为复合主键 (id, occurred_at)
+         ===================================================================== -->
+
+    <!-- operation_logs 分区表 -->
+    <changeSet id="audit-0010-operation-logs-partition" author="songyu">
+        <comment>创建 operation_logs 分区表（按 occurred_at 月度范围分区）</comment>
+        
+        <!-- 1. 创建分区表结构（复合主键包含分区键） -->
+        <sql><![CDATA[
+            CREATE TABLE audit.operation_logs (
+                id VARCHAR(64) NOT NULL,
+                trace_id VARCHAR(64),
+                occurred_at TIMESTAMP WITHOUT TIME ZONE NOT NULL,
+                user_id VARCHAR(64),
+                username VARCHAR(64),
+                module VARCHAR(64) NOT NULL,
+                action VARCHAR(64) NOT NULL,
+                method VARCHAR(1000) NOT NULL,
+                path VARCHAR(512),
+                params_digest TEXT,
+                result TEXT,
+                error_code VARCHAR(128),
+                client_ip VARCHAR(64),
+                user_agent VARCHAR(512),
+                cost_ms INT NOT NULL,
+                device_id VARCHAR(128),
+                country VARCHAR(32),
+                province VARCHAR(64),
+                city VARCHAR(64),
+                created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL,
+                CONSTRAINT operation_logs_pkey PRIMARY KEY (id, occurred_at)
+            ) PARTITION BY RANGE (occurred_at);
+        ]]></sql>
+
+        <!-- 2. 创建 DEFAULT 分区（捕获边界外数据） -->
+        <sql><![CDATA[
+            CREATE TABLE audit.operation_logs_default PARTITION OF audit.operation_logs DEFAULT;
+        ]]></sql>
+
+        <!-- 3. 仅创建当前年份分区（其余由维护函数自动创建） -->
+        <sql><![CDATA[
+            CREATE TABLE audit.operation_logs_2024_01 PARTITION OF audit.operation_logs
+                FOR VALUES FROM ('2024-01-01 00:00:00') TO ('2024-02-01 00:00:00');
+            CREATE TABLE audit.operation_logs_2024_02 PARTITION OF audit.operation_logs
+                FOR VALUES FROM ('2024-02-01 00:00:00') TO ('2024-03-01 00:00:00');
+            CREATE TABLE audit.operation_logs_2024_03 PARTITION OF audit.operation_logs
+                FOR VALUES FROM ('2024-03-01 00:00:00') TO ('2024-04-01 00:00:00');
+            CREATE TABLE audit.operation_logs_2024_04 PARTITION OF audit.operation_logs
+                FOR VALUES FROM ('2024-04-01 00:00:00') TO ('2024-05-01 00:00:00');
+            CREATE TABLE audit.operation_logs_2024_05 PARTITION OF audit.operation_logs
+                FOR VALUES FROM ('2024-05-01 00:00:00') TO ('2024-06-01 00:00:00');
+            CREATE TABLE audit.operation_logs_2024_06 PARTITION OF audit.operation_logs
+                FOR VALUES FROM ('2024-06-01 00:00:00') TO ('2024-07-01 00:00:00');
+            CREATE TABLE audit.operation_logs_2024_07 PARTITION OF audit.operation_logs
+                FOR VALUES FROM ('2024-07-01 00:00:00') TO ('2024-08-01 00:00:00');
+            CREATE TABLE audit.operation_logs_2024_08 PARTITION OF audit.operation_logs
+                FOR VALUES FROM ('2024-08-01 00:00:00') TO ('2024-09-01 00:00:00');
+            CREATE TABLE audit.operation_logs_2024_09 PARTITION OF audit.operation_logs
+                FOR VALUES FROM ('2024-09-01 00:00:00') TO ('2024-10-01 00:00:00');
+            CREATE TABLE audit.operation_logs_2024_10 PARTITION OF audit.operation_logs
+                FOR VALUES FROM ('2024-10-01 00:00:00') TO ('2024-11-01 00:00:00');
+            CREATE TABLE audit.operation_logs_2024_11 PARTITION OF audit.operation_logs
+                FOR VALUES FROM ('2024-11-01 00:00:00') TO ('2024-12-01 00:00:00');
+            CREATE TABLE audit.operation_logs_2024_12 PARTITION OF audit.operation_logs
+                FOR VALUES FROM ('2024-12-01 00:00:00') TO ('2025-01-01 00:00:00');
+            CREATE TABLE audit.operation_logs_2025_01 PARTITION OF audit.operation_logs
+                FOR VALUES FROM ('2025-01-01 00:00:00') TO ('2025-02-01 00:00:00');
+            CREATE TABLE audit.operation_logs_2025_02 PARTITION OF audit.operation_logs
+                FOR VALUES FROM ('2025-02-01 00:00:00') TO ('2025-03-01 00:00:00');
+            CREATE TABLE audit.operation_logs_2025_03 PARTITION OF audit.operation_logs
+                FOR VALUES FROM ('2025-03-01 00:00:00') TO ('2025-04-01 00:00:00');
+            CREATE TABLE audit.operation_logs_2025_04 PARTITION OF audit.operation_logs
+                FOR VALUES FROM ('2025-04-01 00:00:00') TO ('2025-05-01 00:00:00');
+            CREATE TABLE audit.operation_logs_2025_05 PARTITION OF audit.operation_logs
+                FOR VALUES FROM ('2025-05-01 00:00:00') TO ('2025-06-01 00:00:00');
+            CREATE TABLE audit.operation_logs_2025_06 PARTITION OF audit.operation_logs
+                FOR VALUES FROM ('2025-06-01 00:00:00') TO ('2025-07-01 00:00:00');
+            CREATE TABLE audit.operation_logs_2025_07 PARTITION OF audit.operation_logs
+                FOR VALUES FROM ('2025-07-01 00:00:00') TO ('2025-08-01 00:00:00');
+            CREATE TABLE audit.operation_logs_2025_08 PARTITION OF audit.operation_logs
+                FOR VALUES FROM ('2025-08-01 00:00:00') TO ('2025-09-01 00:00:00');
+            CREATE TABLE audit.operation_logs_2025_09 PARTITION OF audit.operation_logs
+                FOR VALUES FROM ('2025-09-01 00:00:00') TO ('2025-10-01 00:00:00');
+            CREATE TABLE audit.operation_logs_2025_10 PARTITION OF audit.operation_logs
+                FOR VALUES FROM ('2025-10-01 00:00:00') TO ('2025-11-01 00:00:00');
+            CREATE TABLE audit.operation_logs_2025_11 PARTITION OF audit.operation_logs
+                FOR VALUES FROM ('2025-11-01 00:00:00') TO ('2025-12-01 00:00:00');
+            CREATE TABLE audit.operation_logs_2025_12 PARTITION OF audit.operation_logs
+                FOR VALUES FROM ('2025-12-01 00:00:00') TO ('2026-01-01 00:00:00');
+        ]]></sql>
+
+        <!-- 4. 创建索引（分区表上自动创建本地索引） -->
+        <createIndex schemaName="audit" tableName="operation_logs" indexName="idx_operation_logs_occurred_at">
+            <column name="occurred_at" />
+        </createIndex>
+        <createIndex schemaName="audit" tableName="operation_logs" indexName="idx_operation_logs_user_id">
+            <column name="user_id" />
+        </createIndex>
+        <createIndex schemaName="audit" tableName="operation_logs" indexName="idx_operation_logs_trace_id">
+            <column name="trace_id" />
+        </createIndex>
+        <createIndex schemaName="audit" tableName="operation_logs" indexName="idx_operation_logs_module_action">
+            <column name="module" />
+            <column name="action" />
+        </createIndex>
+        <createIndex schemaName="audit" tableName="operation_logs" indexName="idx_operation_logs_region">
+            <column name="province" />
+            <column name="city" />
+        </createIndex>
+    </changeSet>
+
+    <!-- audit_logs 分区表 -->
+    <changeSet id="audit-0011-audit-logs-partition" author="songyu">
+        <comment>创建 audit_logs 分区表（按 occurred_at 月度范围分区）</comment>
+        
+        <sql><![CDATA[
+            CREATE TABLE audit.audit_logs (
+                id VARCHAR(64) NOT NULL,
+                trace_id VARCHAR(64),
+                occurred_at TIMESTAMP WITHOUT TIME ZONE NOT NULL,
+                event VARCHAR(32) NOT NULL,
+                identifier VARCHAR(128),
+                user_id VARCHAR(64),
+                username VARCHAR(64),
+                session_id VARCHAR(64),
+                terminal VARCHAR(32),
+                device_id VARCHAR(128),
+                client_ip VARCHAR(64),
+                user_agent VARCHAR(512),
+                fail_reason VARCHAR(512),
+                resource_id VARCHAR(128),
+                result VARCHAR(32),
+                detail VARCHAR(512),
+                country VARCHAR(32),
+                province VARCHAR(64),
+                city VARCHAR(64),
+                created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL,
+                CONSTRAINT audit_logs_pkey PRIMARY KEY (id, occurred_at)
+            ) PARTITION BY RANGE (occurred_at);
+        ]]></sql>
+
+        <sql><![CDATA[
+            CREATE TABLE audit.audit_logs_default PARTITION OF audit.audit_logs DEFAULT;
+        ]]></sql>
+
+        <sql><![CDATA[
+            CREATE TABLE audit.audit_logs_2024_01 PARTITION OF audit.audit_logs
+                FOR VALUES FROM ('2024-01-01 00:00:00') TO ('2024-02-01 00:00:00');
+            CREATE TABLE audit.audit_logs_2024_02 PARTITION OF audit.audit_logs
+                FOR VALUES FROM ('2024-02-01 00:00:00') TO ('2024-03-01 00:00:00');
+            CREATE TABLE audit.audit_logs_2024_03 PARTITION OF audit.audit_logs
+                FOR VALUES FROM ('2024-03-01 00:00:00') TO ('2024-04-01 00:00:00');
+            CREATE TABLE audit.audit_logs_2024_04 PARTITION OF audit.audit_logs
+                FOR VALUES FROM ('2024-04-01 00:00:00') TO ('2024-05-01 00:00:00');
+            CREATE TABLE audit.audit_logs_2024_05 PARTITION OF audit.audit_logs
+                FOR VALUES FROM ('2024-05-01 00:00:00') TO ('2024-06-01 00:00:00');
+            CREATE TABLE audit.audit_logs_2024_06 PARTITION OF audit.audit_logs
+                FOR VALUES FROM ('2024-06-01 00:00:00') TO ('2024-07-01 00:00:00');
+            CREATE TABLE audit.audit_logs_2024_07 PARTITION OF audit.audit_logs
+                FOR VALUES FROM ('2024-07-01 00:00:00') TO ('2024-08-01 00:00:00');
+            CREATE TABLE audit.audit_logs_2024_08 PARTITION OF audit.audit_logs
+                FOR VALUES FROM ('2024-08-01 00:00:00') TO ('2024-09-01 00:00:00');
+            CREATE TABLE audit.audit_logs_2024_09 PARTITION OF audit.audit_logs
+                FOR VALUES FROM ('2024-09-01 00:00:00') TO ('2024-10-01 00:00:00');
+            CREATE TABLE audit.audit_logs_2024_10 PARTITION OF audit.audit_logs
+                FOR VALUES FROM ('2024-10-01 00:00:00') TO ('2024-11-01 00:00:00');
+            CREATE TABLE audit.audit_logs_2024_11 PARTITION OF audit.audit_logs
+                FOR VALUES FROM ('2024-11-01 00:00:00') TO ('2024-12-01 00:00:00');
+            CREATE TABLE audit.audit_logs_2024_12 PARTITION OF audit.audit_logs
+                FOR VALUES FROM ('2024-12-01 00:00:00') TO ('2025-01-01 00:00:00');
+            CREATE TABLE audit.audit_logs_2025_01 PARTITION OF audit.audit_logs
+                FOR VALUES FROM ('2025-01-01 00:00:00') TO ('2025-02-01 00:00:00');
+            CREATE TABLE audit.audit_logs_2025_02 PARTITION OF audit.audit_logs
+                FOR VALUES FROM ('2025-02-01 00:00:00') TO ('2025-03-01 00:00:00');
+            CREATE TABLE audit.audit_logs_2025_03 PARTITION OF audit.audit_logs
+                FOR VALUES FROM ('2025-03-01 00:00:00') TO ('2025-04-01 00:00:00');
+            CREATE TABLE audit.audit_logs_2025_04 PARTITION OF audit.audit_logs
+                FOR VALUES FROM ('2025-04-01 00:00:00') TO ('2025-05-01 00:00:00');
+            CREATE TABLE audit.audit_logs_2025_05 PARTITION OF audit.audit_logs
+                FOR VALUES FROM ('2025-05-01 00:00:00') TO ('2025-06-01 00:00:00');
+            CREATE TABLE audit.audit_logs_2025_06 PARTITION OF audit.audit_logs
+                FOR VALUES FROM ('2025-06-01 00:00:00') TO ('2025-07-01 00:00:00');
+            CREATE TABLE audit.audit_logs_2025_07 PARTITION OF audit.audit_logs
+                FOR VALUES FROM ('2025-07-01 00:00:00') TO ('2025-08-01 00:00:00');
+            CREATE TABLE audit.audit_logs_2025_08 PARTITION OF audit.audit_logs
+                FOR VALUES FROM ('2025-08-01 00:00:00') TO ('2025-09-01 00:00:00');
+            CREATE TABLE audit.audit_logs_2025_09 PARTITION OF audit.audit_logs
+                FOR VALUES FROM ('2025-09-01 00:00:00') TO ('2025-10-01 00:00:00');
+            CREATE TABLE audit.audit_logs_2025_10 PARTITION OF audit.audit_logs
+                FOR VALUES FROM ('2025-10-01 00:00:00') TO ('2025-11-01 00:00:00');
+            CREATE TABLE audit.audit_logs_2025_11 PARTITION OF audit.audit_logs
+                FOR VALUES FROM ('2025-11-01 00:00:00') TO ('2025-12-01 00:00:00');
+            CREATE TABLE audit.audit_logs_2025_12 PARTITION OF audit.audit_logs
+                FOR VALUES FROM ('2025-12-01 00:00:00') TO ('2026-01-01 00:00:00');
+        ]]></sql>
+
+        <createIndex schemaName="audit" tableName="audit_logs" indexName="idx_audit_logs_occurred_at">
+            <column name="occurred_at" />
+        </createIndex>
+        <createIndex schemaName="audit" tableName="audit_logs" indexName="idx_audit_logs_event">
+            <column name="event" />
+        </createIndex>
+        <createIndex schemaName="audit" tableName="audit_logs" indexName="idx_audit_logs_trace_id">
+            <column name="trace_id" />
+        </createIndex>
+        <createIndex schemaName="audit" tableName="audit_logs" indexName="idx_audit_logs_region">
+            <column name="province" />
+            <column name="city" />
+        </createIndex>
+        <createIndex schemaName="audit" tableName="audit_logs" indexName="idx_audit_logs_resource_id">
+            <column name="resource_id" />
+        </createIndex>
+    </changeSet>
+
+    <!-- runtime_logs 分区表 -->
+    <changeSet id="audit-0012-runtime-logs-partition" author="songyu">
+        <comment>创建 runtime_logs 分区表（按 occurred_at 月度范围分区）</comment>
+        
+        <sql><![CDATA[
+            CREATE TABLE audit.runtime_logs (
+                id BIGINT GENERATED BY DEFAULT AS IDENTITY NOT NULL,
+                occurred_at TIMESTAMP WITHOUT TIME ZONE NOT NULL,
+                level VARCHAR(16) NOT NULL,
+                trace_id VARCHAR(64),
+                service VARCHAR(64),
+                logger VARCHAR(256),
+                thread VARCHAR(128),
+                message TEXT,
+                exception TEXT,
+                device_id VARCHAR(128),
+                created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL,
+                CONSTRAINT runtime_logs_pkey PRIMARY KEY (id, occurred_at)
+            ) PARTITION BY RANGE (occurred_at);
+        ]]></sql>
+
+        <sql><![CDATA[
+            CREATE TABLE audit.runtime_logs_default PARTITION OF audit.runtime_logs DEFAULT;
+        ]]></sql>
+
+        <sql><![CDATA[
+            CREATE TABLE audit.runtime_logs_2024_01 PARTITION OF audit.runtime_logs
+                FOR VALUES FROM ('2024-01-01 00:00:00') TO ('2024-02-01 00:00:00');
+            CREATE TABLE audit.runtime_logs_2024_02 PARTITION OF audit.runtime_logs
+                FOR VALUES FROM ('2024-02-01 00:00:00') TO ('2024-03-01 00:00:00');
+            CREATE TABLE audit.runtime_logs_2024_03 PARTITION OF audit.runtime_logs
+                FOR VALUES FROM ('2024-03-01 00:00:00') TO ('2024-04-01 00:00:00');
+            CREATE TABLE audit.runtime_logs_2024_04 PARTITION OF audit.runtime_logs
+                FOR VALUES FROM ('2024-04-01 00:00:00') TO ('2024-05-01 00:00:00');
+            CREATE TABLE audit.runtime_logs_2024_05 PARTITION OF audit.runtime_logs
+                FOR VALUES FROM ('2024-05-01 00:00:00') TO ('2024-06-01 00:00:00');
+            CREATE TABLE audit.runtime_logs_2024_06 PARTITION OF audit.runtime_logs
+                FOR VALUES FROM ('2024-06-01 00:00:00') TO ('2024-07-01 00:00:00');
+            CREATE TABLE audit.runtime_logs_2024_07 PARTITION OF audit.runtime_logs
+                FOR VALUES FROM ('2024-07-01 00:00:00') TO ('2024-08-01 00:00:00');
+            CREATE TABLE audit.runtime_logs_2024_08 PARTITION OF audit.runtime_logs
+                FOR VALUES FROM ('2024-08-01 00:00:00') TO ('2024-09-01 00:00:00');
+            CREATE TABLE audit.runtime_logs_2024_09 PARTITION OF audit.runtime_logs
+                FOR VALUES FROM ('2024-09-01 00:00:00') TO ('2024-10-01 00:00:00');
+            CREATE TABLE audit.runtime_logs_2024_10 PARTITION OF audit.runtime_logs
+                FOR VALUES FROM ('2024-10-01 00:00:00') TO ('2024-11-01 00:00:00');
+            CREATE TABLE audit.runtime_logs_2024_11 PARTITION OF audit.runtime_logs
+                FOR VALUES FROM ('2024-11-01 00:00:00') TO ('2024-12-01 00:00:00');
+            CREATE TABLE audit.runtime_logs_2024_12 PARTITION OF audit.runtime_logs
+                FOR VALUES FROM ('2024-12-01 00:00:00') TO ('2025-01-01 00:00:00');
+            CREATE TABLE audit.runtime_logs_2025_01 PARTITION OF audit.runtime_logs
+                FOR VALUES FROM ('2025-01-01 00:00:00') TO ('2025-02-01 00:00:00');
+            CREATE TABLE audit.runtime_logs_2025_02 PARTITION OF audit.runtime_logs
+                FOR VALUES FROM ('2025-02-01 00:00:00') TO ('2025-03-01 00:00:00');
+            CREATE TABLE audit.runtime_logs_2025_03 PARTITION OF audit.runtime_logs
+                FOR VALUES FROM ('2025-03-01 00:00:00') TO ('2025-04-01 00:00:00');
+            CREATE TABLE audit.runtime_logs_2025_04 PARTITION OF audit.runtime_logs
+                FOR VALUES FROM ('2025-04-01 00:00:00') TO ('2025-05-01 00:00:00');
+            CREATE TABLE audit.runtime_logs_2025_05 PARTITION OF audit.runtime_logs
+                FOR VALUES FROM ('2025-05-01 00:00:00') TO ('2025-06-01 00:00:00');
+            CREATE TABLE audit.runtime_logs_2025_06 PARTITION OF audit.runtime_logs
+                FOR VALUES FROM ('2025-06-01 00:00:00') TO ('2025-07-01 00:00:00');
+            CREATE TABLE audit.runtime_logs_2025_07 PARTITION OF audit.runtime_logs
+                FOR VALUES FROM ('2025-07-01 00:00:00') TO ('2025-08-01 00:00:00');
+            CREATE TABLE audit.runtime_logs_2025_08 PARTITION OF audit.runtime_logs
+                FOR VALUES FROM ('2025-08-01 00:00:00') TO ('2025-09-01 00:00:00');
+            CREATE TABLE audit.runtime_logs_2025_09 PARTITION OF audit.runtime_logs
+                FOR VALUES FROM ('2025-09-01 00:00:00') TO ('2025-10-01 00:00:00');
+            CREATE TABLE audit.runtime_logs_2025_10 PARTITION OF audit.runtime_logs
+                FOR VALUES FROM ('2025-10-01 00:00:00') TO ('2025-11-01 00:00:00');
+            CREATE TABLE audit.runtime_logs_2025_11 PARTITION OF audit.runtime_logs
+                FOR VALUES FROM ('2025-11-01 00:00:00') TO ('2025-12-01 00:00:00');
+            CREATE TABLE audit.runtime_logs_2025_12 PARTITION OF audit.runtime_logs
+                FOR VALUES FROM ('2025-12-01 00:00:00') TO ('2026-01-01 00:00:00');
+        ]]></sql>
+
+        <createIndex schemaName="audit" tableName="runtime_logs" indexName="idx_runtime_logs_occurred_at">
+            <column name="occurred_at" />
+        </createIndex>
+        <createIndex schemaName="audit" tableName="runtime_logs" indexName="idx_runtime_logs_level">
+            <column name="level" />
+        </createIndex>
+        <createIndex schemaName="audit" tableName="runtime_logs" indexName="idx_runtime_logs_trace_id">
+            <column name="trace_id" />
+        </createIndex>
+    </changeSet>
+
+    <!-- 创建 audit schema（用于存放分区维护函数） -->
+    <changeSet id="audit-0012-create-schema" author="songyu">
+        <comment>创建 audit schema（用于存放分区维护函数）</comment>
+        <sql><![CDATA[
+            CREATE SCHEMA IF NOT EXISTS audit;
+        ]]></sql>
+    </changeSet>
+
+    <!-- 自动分区维护函数（建议配合 pg_cron 每月执行） -->
+    <changeSet id="audit-0013-partition-maintenance" author="songyu">
+        <comment>创建自动分区维护函数：创建未来分区、归档历史分区</comment>
+        <sql splitStatements="false" stripComments="false"><![CDATA[
+            CREATE OR REPLACE FUNCTION audit.create_future_partitions(months_ahead INTEGER DEFAULT 3)
+            RETURNS VOID LANGUAGE plpgsql AS $audit$
+            DECLARE
+                target_month TIMESTAMP;
+                partition_name TEXT;
+                start_boundary TIMESTAMP;
+                end_boundary TIMESTAMP;
+            BEGIN
+                -- Ensure DEFAULT partitions exist for all three tables
+                IF NOT EXISTS (SELECT 1 FROM pg_inherits WHERE inhrelid = 'audit.operation_logs_default'::regclass) THEN
+                    EXECUTE 'CREATE TABLE audit.operation_logs_default PARTITION OF audit.operation_logs DEFAULT';
+                END IF;
+                IF NOT EXISTS (SELECT 1 FROM pg_inherits WHERE inhrelid = 'audit.audit_logs_default'::regclass) THEN
+                    EXECUTE 'CREATE TABLE audit.audit_logs_default PARTITION OF audit.audit_logs DEFAULT';
+                END IF;
+                IF NOT EXISTS (SELECT 1 FROM pg_inherits WHERE inhrelid = 'audit.runtime_logs_default'::regclass) THEN
+                    EXECUTE 'CREATE TABLE audit.runtime_logs_default PARTITION OF audit.runtime_logs DEFAULT';
+                END IF;
+
+                FOR i IN 0..months_ahead LOOP
+                    target_month := date_trunc('month', CURRENT_DATE + (i || ' months')::INTERVAL);
+                    start_boundary := target_month;
+                    end_boundary := target_month + INTERVAL '1 month';
+                    partition_name := 'operation_logs_' || to_char(target_month, 'YYYY_MM');
+                    
+                    IF NOT EXISTS (SELECT 1 FROM pg_class WHERE relname = partition_name) THEN
+                        EXECUTE format('CREATE TABLE %I PARTITION OF audit.operation_logs FOR VALUES FROM (%L) TO (%L)', 
+                            partition_name, start_boundary, end_boundary);
+                    END IF;
+
+                    partition_name := 'audit_logs_' || to_char(target_month, 'YYYY_MM');
+                    IF NOT EXISTS (SELECT 1 FROM pg_class WHERE relname = partition_name) THEN
+                        EXECUTE format('CREATE TABLE %I PARTITION OF audit.audit_logs FOR VALUES FROM (%L) TO (%L)', 
+                            partition_name, start_boundary, end_boundary);
+                    END IF;
+
+                    partition_name := 'runtime_logs_' || to_char(target_month, 'YYYY_MM');
+                    IF NOT EXISTS (SELECT 1 FROM pg_class WHERE relname = partition_name) THEN
+                        EXECUTE format('CREATE TABLE %I PARTITION OF audit.runtime_logs FOR VALUES FROM (%L) TO (%L)', 
+                            partition_name, start_boundary, end_boundary);
+                    END IF;
+                END LOOP;
+            END;
+            $audit$;
+            
+            CREATE OR REPLACE FUNCTION audit.detach_old_partitions(retention_months INTEGER DEFAULT 24)
+            RETURNS VOID LANGUAGE plpgsql AS $audit$
+            DECLARE
+                partition_record RECORD;
+                cutoff_date TIMESTAMP := date_trunc('month', CURRENT_DATE - (retention_months || ' months')::INTERVAL);
+            BEGIN
+                FOR partition_record IN 
+                    SELECT schemaname, tablename 
+                    FROM pg_tables 
+                    WHERE schemaname = 'audit'
+                      AND (tablename LIKE 'operation_logs_%' 
+                       OR tablename LIKE 'audit_logs_%'
+                       OR tablename LIKE 'runtime_logs_%')
+                LOOP
+                    DECLARE
+                        part_year INT;
+                        part_month INT;
+                        part_start TIMESTAMP;
+                    BEGIN
+                        part_year := substring(partition_record.tablename FROM '(\d{4})_\d{2}$')::INT;
+                        part_month := substring(partition_record.tablename FROM '\d{4}_(\d{2})$')::INT;
+                        part_start := make_timestamp(part_year, part_month, 1, 0, 0, 0);
+                        
+                        IF part_start < cutoff_date THEN
+                            EXECUTE format('ALTER TABLE audit.%I DETACH PARTITION audit.%I', 
+                                CASE 
+                                    WHEN partition_record.tablename LIKE 'operation_logs_%' THEN 'operation_logs'
+                                    WHEN partition_record.tablename LIKE 'audit_logs_%' THEN 'audit_logs'
+                                    ELSE 'runtime_logs'
+                                END,
+                                partition_record.tablename
+                            );
+                            RAISE NOTICE 'Detached old partition: %', partition_record.tablename;
+                        END IF;
+                    END;
+                END LOOP;
+            END;
+            $audit$;
+        ]]></sql>
+    </changeSet>
+
+</databaseChangeLog>

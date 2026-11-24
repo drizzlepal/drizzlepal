@@ -2,6 +2,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
 import { OverviewClient } from "./overview-client";
 import type { AuditRegionStat, AuditStats, OperationLog, RuntimeLog } from "@workspace/domains-audit/infrastructure";
+import type { AuditPollingApi } from "@workspace/domains-audit/infrastructure";
 
 // Mock Next.js router
 const mockPush = vi.fn();
@@ -28,6 +29,14 @@ vi.mock("@workspace/ui/lib/sonner", () => ({
     error: vi.fn(),
   },
 }));
+
+// Mock polling API
+const mockPollingApi: AuditPollingApi = {
+  fetchAuditStats: vi.fn().mockResolvedValue(null),
+  fetchAuditRegionStats: vi.fn().mockResolvedValue(null),
+  fetchOperationLogs: vi.fn().mockResolvedValue(null),
+  fetchRuntimeLogs: vi.fn().mockResolvedValue(null),
+};
 
 const mockInitialStats: AuditStats = {
   operationTotal: 1000,
@@ -125,6 +134,7 @@ describe("OverviewClient", () => {
         initialOperations={mockOperations}
         initialRuntimeLogs={mockRuntimeLogs}
         initialPeriod="7d"
+        pollingApi={mockPollingApi}
         {...overrides}
       />
     );
@@ -257,6 +267,7 @@ describe("OverviewClient", () => {
         initialOperations={mockOperations}
         initialRuntimeLogs={mockRuntimeLogs}
         initialPeriod="7d"
+        pollingApi={mockPollingApi}
       />
     );
     // Should still render but with empty GeoChart

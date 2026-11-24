@@ -2,10 +2,12 @@ spring:
   application:
     name: drizzlepal-domains-message
   datasource:
-    url: ${MESSAGE_JDBC_URL:jdbc:postgresql://127.0.0.1:15450/message?currentSchema=message}
+    url: ${MESSAGE_JDBC_URL:jdbc:postgresql://127.0.0.1:15440/message?currentSchema=message}
     username: ${MESSAGE_DB_USERNAME:postgres}
     password: ${MESSAGE_DB_PASSWORD:postgres}
     driver-class-name: org.postgresql.Driver
+    hikari:
+      connection-init-sql: CREATE SCHEMA IF NOT EXISTS message
   liquibase:
     change-log: classpath:/db/changelog/message/db.changelog-master.xml
     enabled: true

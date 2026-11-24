@@ -7,7 +7,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
 /** 号源排班表数据对象。 */
-@TableName("medgo_doctor_shift")
+@TableName("medgo.medgo_doctor_shift")
 public class DoctorShiftInfraDataObj extends BaseAuditDO {
 
     /**

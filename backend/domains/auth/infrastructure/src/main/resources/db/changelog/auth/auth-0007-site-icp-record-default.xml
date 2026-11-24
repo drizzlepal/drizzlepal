@@ -7,8 +7,7 @@
     <!-- 将网站备案号默认值设为 赣ICP备2026027739号 -->
     <changeSet id="auth-0007-site-icp-record-default" author="songyu">
         <sql dbms="postgresql">
-            UPDATE setting_value
-            SET value = '赣ICP备2026027739号',
+                                                            UPDATE auth.setting_value SET value = '赣ICP备2026027739号',
                 updated_by = 'system',
                 updated_at = CURRENT_TIMESTAMP
             WHERE setting_id = 'sett-site-icp-record'
@@ -16,13 +15,12 @@
         </sql>
         <rollback>
             <sql dbms="postgresql">
-                UPDATE setting_value
-                SET value = '',
+                                                                UPDATE auth.setting_value SET value = '',
                     updated_by = 'system',
                     updated_at = CURRENT_TIMESTAMP
                 WHERE setting_id = 'sett-site-icp-record'
                   AND scope_type = 'SYSTEM';
-            </sql>
+        </sql>
         </rollback>
     </changeSet>
 

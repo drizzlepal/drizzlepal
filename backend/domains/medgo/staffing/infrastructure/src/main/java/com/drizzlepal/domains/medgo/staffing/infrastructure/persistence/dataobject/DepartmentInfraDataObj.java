@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
 /** 科室表数据对象。 */
-@TableName("medgo_department")
+@TableName("medgo.medgo_department")
 public class DepartmentInfraDataObj extends BaseAuditDO {
 
     /**

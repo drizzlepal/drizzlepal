@@ -4,7 +4,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.Infra
 
 import com.baomidou.mybatisplus.annotation.TableName;
 
-@TableName("data_permission_policy_scope_values")
+@TableName("auth.data_permission_policy_scope_values")
 public class DataPermissionPolicyScopeValueInfraDataObj implements InfrastructureDataObject {
 
     /** 主键 ID。 */

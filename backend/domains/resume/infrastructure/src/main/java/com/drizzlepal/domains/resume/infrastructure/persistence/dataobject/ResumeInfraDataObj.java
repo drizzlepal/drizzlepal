@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
 /** 简历主档数据对象。 */
-@TableName("resume")
+@TableName("resume.resume")
 public class ResumeInfraDataObj extends BaseAuditDO {
 
     /**

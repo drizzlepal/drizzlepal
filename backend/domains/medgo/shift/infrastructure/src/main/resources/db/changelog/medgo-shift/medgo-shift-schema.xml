@@ -7,7 +7,7 @@
     <!-- medgo-shift 域 schema（合并历史演进，仅新增类变更）。 -->
 
     <changeSet id="medgo-shift-0001-schema" author="codex">
-        <createTable tableName="medgo_doctor_shift">
+        <createTable schemaName="medgo" tableName="medgo_doctor_shift">
             <column name="id" type="varchar(36)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="doctor_id" type="varchar(36)"><constraints nullable="false"/></column>
             <column name="dept_id" type="varchar(36)"/>
@@ -29,14 +29,14 @@
             <column name="deleted_by" type="varchar(128)"/>
             <column name="deleted_at" type="timestamp"/>
         </createTable>
-        <createIndex tableName="medgo_doctor_shift" indexName="idx_medgo_shift_date">
+        <createIndex schemaName="medgo" tableName="medgo_doctor_shift" indexName="idx_medgo_shift_date">
             <column name="shift_date"/>
         </createIndex>
-        <createIndex tableName="medgo_doctor_shift" indexName="idx_medgo_shift_dept_id">
+        <createIndex schemaName="medgo" tableName="medgo_doctor_shift" indexName="idx_medgo_shift_dept_id">
             <column name="dept_id"/>
         </createIndex>
         <sql dbms="postgresql">
-            CREATE UNIQUE INDEX uk_medgo_shift_doctor ON medgo_doctor_shift (doctor_id, shift_date, period)
+                                                CREATE UNIQUE INDEX uk_medgo_shift_doctor ON medgo.medgo_doctor_shift(doctor_id, shift_date, period)
                 WHERE deleted = false;
         </sql>
     </changeSet>

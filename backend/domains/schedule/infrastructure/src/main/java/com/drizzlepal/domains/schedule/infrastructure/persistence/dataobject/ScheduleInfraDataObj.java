@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
-@TableName("schedule")
+@TableName("schedule.schedule")
 public class ScheduleInfraDataObj extends BaseAuditDO {
 
     /**

@@ -3,7 +3,7 @@ package com.drizzlepal.domains.tag.infrastructure.persistence.dataobject;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
-@TableName("tag_category")
+@TableName("tag.tag_category")
 public class TagCategoryInfraDataObj extends BaseAuditDO {
 
     /**

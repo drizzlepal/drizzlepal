@@ -26,6 +26,8 @@ import com.drizzlepal.domains.audit.infrastructure.port.IpLocationResultInfraPor
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 
 import org.springframework.stereotype.Repository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * 审计记录仓储实现：MyBatis-Plus 直查，查询结果按 occurred_at 倒序。
@@ -43,6 +45,11 @@ public class AuditRecordInfraRepository
      * 审计日志 Mapper
      */
     private final AuditInfraMapper mapper;
+
+    /**
+     * 日志记录器
+     */
+    private static final Logger log = LoggerFactory.getLogger(AuditRecordInfraRepository.class);
 
     /**
      * IP 归属地解析端口（落库前按 clientIp 补齐地域字段）
@@ -180,5 +187,27 @@ public class AuditRecordInfraRepository
     private static long countOf(Map<String, Object> row, String key) {
         Object value = row.get(key);
         return value instanceof Number number ? number.longValue() : 0L;
+    }
+
+    @Override
+    public long createFuturePartitions(int monthsAhead) {
+        try {
+            mapper.createFuturePartitions(monthsAhead);
+            return monthsAhead;
+        } catch (Exception e) {
+            log.warn("创建审计日志分区失败: {}", e.getMessage());
+            return 0L;
+        }
+    }
+
+    @Override
+    public long detachOldPartitions(int retentionMonths) {
+        try {
+            mapper.detachOldPartitions(retentionMonths);
+            return retentionMonths;
+        } catch (Exception e) {
+            log.warn("分离旧审计日志分区失败: {}", e.getMessage());
+            return 0L;
+        }
     }
 }

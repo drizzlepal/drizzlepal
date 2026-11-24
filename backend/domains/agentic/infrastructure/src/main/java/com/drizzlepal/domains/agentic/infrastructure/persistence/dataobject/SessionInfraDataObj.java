@@ -8,7 +8,7 @@ import lombok.EqualsAndHashCode;
 /** 会话持久化对象。 */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@TableName("agentic_sessions")
+@TableName("agentic.agentic_sessions")
 public class SessionInfraDataObj extends BaseAuditDO {
 
     /** 会话标题。 */

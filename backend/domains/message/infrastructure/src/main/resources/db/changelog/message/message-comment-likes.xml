@@ -39,7 +39,7 @@
             <column name="user_id"/>
         </createIndex>
         <sql dbms="postgresql">
-            COMMENT ON COLUMN message.comment_likes.comment_id IS '评论 ID';
+                                                            COMMENT ON COLUMN message.comment_likes.comment_id IS '评论 ID';
             COMMENT ON COLUMN message.comment_likes.user_id IS '点赞用户 ID';
             COMMENT ON COLUMN message.comment_likes.created_at IS '点赞时间';
         </sql>
@@ -52,7 +52,7 @@
             <column name="updated_at" type="timestamp"/>
         </addColumn>
         <sql dbms="postgresql">
-            COMMENT ON COLUMN message.comment_likes.updated_at IS '更新时间';
+                                                            COMMENT ON COLUMN message.comment_likes.updated_at IS '更新时间';
         </sql>
     </changeSet>
 

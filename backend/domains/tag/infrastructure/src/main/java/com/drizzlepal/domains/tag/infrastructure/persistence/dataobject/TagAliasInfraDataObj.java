@@ -15,7 +15,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
  * insertIgnore/删除重插保证。
  * </p>
  */
-@TableName("tag_alias")
+@TableName("tag.tag_alias")
 public class TagAliasInfraDataObj implements InfrastructureDataObject {
 
     /**

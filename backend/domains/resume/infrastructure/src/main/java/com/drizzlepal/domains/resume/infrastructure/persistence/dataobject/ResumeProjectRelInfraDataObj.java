@@ -7,7 +7,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.InfrastructureDataObject;
 
 /** 简历-项目经历关联数据对象（无主键/无审计列）。 */
-@TableName("resume_project_rel")
+@TableName("resume.resume_project_rel")
 public class ResumeProjectRelInfraDataObj implements InfrastructureDataObject {
 
     /**

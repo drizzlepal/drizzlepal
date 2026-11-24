@@ -7,7 +7,7 @@
     <!-- agentic 域 schema（合并历史演进，仅新增类变更）。 -->
 
     <changeSet id="agentic-0001-schema" author="codex">
-        <createTable tableName="agentic_providers">
+        <createTable schemaName="agentic" tableName="agentic_providers">
             <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="name" type="varchar(255)"><constraints nullable="false"/></column>
             <column name="base_url" type="varchar(255)"><constraints nullable="false"/></column>
@@ -23,7 +23,7 @@
             <column name="deleted_at" type="timestamp"/>
         </createTable>
 
-        <createTable tableName="agentic_sessions">
+        <createTable schemaName="agentic" tableName="agentic_sessions">
             <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="title" type="varchar(255)"><constraints nullable="false"/></column>
             <column name="provider_id" type="varchar(64)"><constraints nullable="false"/></column>
@@ -39,20 +39,20 @@
             <column name="deleted_by" type="varchar(64)"/>
             <column name="deleted_at" type="timestamp"/>
         </createTable>
-        <createIndex tableName="agentic_sessions" indexName="idx_agentic_sessions_user_id">
+        <createIndex schemaName="agentic" tableName="agentic_sessions" indexName="idx_agentic_sessions_user_id">
             <column name="user_id"/>
         </createIndex>
-        <createIndex tableName="agentic_sessions" indexName="idx_agentic_sessions_provider_id">
+        <createIndex schemaName="agentic" tableName="agentic_sessions" indexName="idx_agentic_sessions_provider_id">
             <column name="provider_id"/>
         </createIndex>
-        <createIndex tableName="agentic_sessions" indexName="idx_agentic_sessions_status">
+        <createIndex schemaName="agentic" tableName="agentic_sessions" indexName="idx_agentic_sessions_status">
             <column name="status"/>
         </createIndex>
-        <createIndex tableName="agentic_sessions" indexName="idx_agentic_sessions_created_at">
+        <createIndex schemaName="agentic" tableName="agentic_sessions" indexName="idx_agentic_sessions_created_at">
             <column name="created_at"/>
         </createIndex>
 
-        <createTable tableName="agentic_messages">
+        <createTable schemaName="agentic" tableName="agentic_messages">
             <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="session_id" type="varchar(64)"><constraints nullable="false"/></column>
             <column name="role" type="varchar(20)"><constraints nullable="false"/></column>
@@ -67,10 +67,10 @@
             <column name="deleted_by" type="varchar(64)"/>
             <column name="deleted_at" type="timestamp"/>
         </createTable>
-        <createIndex tableName="agentic_messages" indexName="idx_agentic_messages_session_id">
+        <createIndex schemaName="agentic" tableName="agentic_messages" indexName="idx_agentic_messages_session_id">
             <column name="session_id"/>
         </createIndex>
-        <createIndex tableName="agentic_messages" indexName="idx_agentic_messages_created_at">
+        <createIndex schemaName="agentic" tableName="agentic_messages" indexName="idx_agentic_messages_created_at">
             <column name="created_at"/>
         </createIndex>
     </changeSet>

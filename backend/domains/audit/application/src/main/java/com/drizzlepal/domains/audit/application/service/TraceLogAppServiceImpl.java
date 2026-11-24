@@ -187,7 +187,9 @@ public class TraceLogAppServiceImpl implements TraceLogAppService {
         // 处理操作日志
         for (OperationAuditRecordDomainValueObj record : opPage.getRecords()) {
             String ip = record.getClientIp();
-            if (ip == null) continue;
+            if (ip == null) {
+                continue;
+            }
             RegionIpStatAppDto existing = merged.get(ip);
             if (existing == null) {
                 merged.put(ip, new RegionIpStatAppDto(ip, province, city, 1, 0, 0,
@@ -203,7 +205,9 @@ public class TraceLogAppServiceImpl implements TraceLogAppService {
         // 处理审计日志
         for (AuthAuditRecordDomainValueObj record : auditPage.getRecords()) {
             String ip = record.getClientIp();
-            if (ip == null) continue;
+            if (ip == null) {
+                continue;
+            }
             RegionIpStatAppDto existing = merged.get(ip);
             if (existing == null) {
                 merged.put(ip, new RegionIpStatAppDto(ip, province, city, 0, 1, 0,
@@ -222,7 +226,9 @@ public class TraceLogAppServiceImpl implements TraceLogAppService {
         PageResult<OperationAuditRecordDomainValueObj> errorPage = operationRepository.page(errorQuery);
         for (OperationAuditRecordDomainValueObj record : errorPage.getRecords()) {
             String ip = record.getClientIp();
-            if (ip == null) continue;
+            if (ip == null) {
+                continue;
+            }
             RegionIpStatAppDto existing = merged.get(ip);
             if (existing == null) {
                 merged.put(ip, new RegionIpStatAppDto(ip, province, city, 0, 0, 1,

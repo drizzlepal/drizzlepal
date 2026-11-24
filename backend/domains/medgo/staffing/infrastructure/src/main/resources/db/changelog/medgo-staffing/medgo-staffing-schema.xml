@@ -7,7 +7,7 @@
     <!-- medgo-staffing 域 schema（合并历史演进，仅新增类变更）。 -->
 
     <changeSet id="medgo-staffing-0001-schema" author="codex">
-        <createTable tableName="medgo_department">
+        <createTable schemaName="medgo" tableName="medgo_department">
             <column name="id" type="varchar(36)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="name" type="varchar(64)"><constraints nullable="false"/></column>
             <column name="description" type="varchar(500)"/>
@@ -22,10 +22,10 @@
             <column name="deleted_at" type="timestamp"/>
         </createTable>
         <sql dbms="postgresql">
-            CREATE UNIQUE INDEX uk_medgo_department_name ON medgo_department (name) WHERE deleted = false;
+                                                CREATE UNIQUE INDEX uk_medgo_department_name ON medgo.medgo_department(name) WHERE deleted = false;
         </sql>
 
-        <createTable tableName="medgo_doctor">
+        <createTable schemaName="medgo" tableName="medgo_doctor">
             <column name="id" type="varchar(36)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="dept_id" type="varchar(36)"><constraints nullable="false"/></column>
             <column name="name" type="varchar(64)"><constraints nullable="false"/></column>
@@ -45,11 +45,11 @@
             <column name="deleted_by" type="varchar(128)"/>
             <column name="deleted_at" type="timestamp"/>
         </createTable>
-        <createIndex tableName="medgo_doctor" indexName="idx_medgo_doctor_dept_id">
+        <createIndex schemaName="medgo" tableName="medgo_doctor" indexName="idx_medgo_doctor_dept_id">
             <column name="dept_id"/>
         </createIndex>
         <sql dbms="postgresql">
-            CREATE UNIQUE INDEX uk_medgo_doctor_name ON medgo_doctor (dept_id, name) WHERE deleted = false;
+                                                CREATE UNIQUE INDEX uk_medgo_doctor_name ON medgo.medgo_doctor(dept_id, name) WHERE deleted = false;
         </sql>
     </changeSet>
 

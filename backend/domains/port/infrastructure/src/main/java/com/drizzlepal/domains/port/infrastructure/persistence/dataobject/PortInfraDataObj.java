@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
 /** 端口数据对象。 */
-@TableName("port")
+@TableName("port.port")
 public class PortInfraDataObj extends BaseAuditDO {
 
     /**

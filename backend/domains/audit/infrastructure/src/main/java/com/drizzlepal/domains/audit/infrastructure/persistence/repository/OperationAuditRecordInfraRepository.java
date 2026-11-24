@@ -11,6 +11,8 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Repository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -45,6 +47,11 @@ public class OperationAuditRecordInfraRepository
      * 操作日志 Mapper
      */
     private final OperationLogInfraMapper mapper;
+
+    /**
+     * 日志记录器
+     */
+    private static final Logger log = LoggerFactory.getLogger(OperationAuditRecordInfraRepository.class);
 
     /**
      * IP 归属地解析端口（落库前按 clientIp 补齐地域字段）
@@ -185,5 +192,29 @@ public class OperationAuditRecordInfraRepository
                 .like(OperationLogInfraDataObj::getUsername, keyword).or()
                 .like(OperationLogInfraDataObj::getModule, keyword).or()
                 .like(OperationLogInfraDataObj::getAction, keyword);
+    }
+
+    @Override
+    public long createFuturePartitions(int monthsAhead) {
+        try {
+            // 调用数据库函数创建未来分区
+            mapper.createFuturePartitions(monthsAhead);
+            return monthsAhead;
+        } catch (Exception e) {
+            log.warn("创建操作日志分区失败: {}", e.getMessage());
+            return 0L;
+        }
+    }
+
+    @Override
+    public long detachOldPartitions(int retentionMonths) {
+        try {
+            // 调用数据库函数分离旧分区
+            mapper.detachOldPartitions(retentionMonths);
+            return retentionMonths;
+        } catch (Exception e) {
+            log.warn("分离旧操作日志分区失败: {}", e.getMessage());
+            return 0L;
+        }
     }
 }

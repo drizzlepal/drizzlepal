@@ -7,7 +7,7 @@
     <!-- schedule 域 schema（合并历史演进，仅新增类变更）。 -->
 
     <changeSet id="schedule-0001-schema" author="codex">
-        <createTable tableName="schedule">
+        <createTable schemaName="schedule" tableName="schedule">
             <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="owner_id" type="varchar(64)"><constraints nullable="false"/></column>
             <column name="title" type="varchar(128)"><constraints nullable="false"/></column>
@@ -26,22 +26,22 @@
             <column name="deleted_by" type="varchar(64)"/>
             <column name="deleted_at" type="timestamp"/>
         </createTable>
-        <createIndex tableName="schedule" indexName="idx_schedule_owner_id">
+        <createIndex schemaName="schedule" tableName="schedule" indexName="idx_schedule_owner_id">
             <column name="owner_id"/>
         </createIndex>
-        <createIndex tableName="schedule" indexName="idx_schedule_start_time">
+        <createIndex schemaName="schedule" tableName="schedule" indexName="idx_schedule_start_time">
             <column name="start_time"/>
         </createIndex>
-        <createIndex tableName="schedule" indexName="idx_schedule_end_time">
+        <createIndex schemaName="schedule" tableName="schedule" indexName="idx_schedule_end_time">
             <column name="end_time"/>
         </createIndex>
 
-        <createTable tableName="schedule_tag">
+        <createTable schemaName="schedule" tableName="schedule_tag">
             <column name="schedule_id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="tag_id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="created_at" type="timestamp"><constraints nullable="false"/></column>
         </createTable>
-        <createIndex tableName="schedule_tag" indexName="idx_schedule_tag_tag_id">
+        <createIndex schemaName="schedule" tableName="schedule_tag" indexName="idx_schedule_tag_tag_id">
             <column name="tag_id"/>
         </createIndex>
     </changeSet>

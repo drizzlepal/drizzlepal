@@ -5,6 +5,7 @@ import {
   fetchOperationLogs,
   fetchRuntimeLogs,
 } from "@/lib/audit-api";
+import { auditPollingApi } from "@workspace/domains-audit/infrastructure";
 
 // Cache Components：本页读取运行时/未缓存数据，显式声明允许阻塞。
 // 页面状态保持（类似 keep-alive）由 React <Activity> 提供，不依赖静态外壳。
@@ -46,6 +47,8 @@ export default async function OverviewPage({
       initialOperations={operations?.records ?? []}
       initialRuntimeLogs={runtimeLogs?.records ?? []}
       initialPeriod={period}
+      // Pass polling API for client-side refresh
+      pollingApi={auditPollingApi}
     />
   );
 }

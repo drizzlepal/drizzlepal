@@ -6,7 +6,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
 /** 医生表数据对象。 */
-@TableName("medgo_doctor")
+@TableName("medgo.medgo_doctor")
 public class DoctorInfraDataObj extends BaseAuditDO {
 
     /**

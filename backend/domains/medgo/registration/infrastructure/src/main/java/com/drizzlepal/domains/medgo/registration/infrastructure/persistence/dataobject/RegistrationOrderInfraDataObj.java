@@ -8,7 +8,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
 /** 挂号单表数据对象。 */
-@TableName("medgo_registration_order")
+@TableName("medgo.medgo_registration_order")
 public class RegistrationOrderInfraDataObj extends BaseAuditDO {
 
     /**

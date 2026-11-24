@@ -19,6 +19,8 @@ import com.drizzlepal.domains.audit.infrastructure.persistence.mapper.RuntimeLog
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 
 import org.springframework.stereotype.Repository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * 运行日志记录仓储实现：MyBatis-Plus 直查，查询结果按 occurred_at 倒序。
@@ -38,6 +40,11 @@ public class RuntimeLogRecordInfraRepository
      * 运行日志 Mapper
      */
     private final RuntimeLogInfraMapper mapper;
+
+    /**
+     * 日志记录器
+     */
+    private static final Logger log = LoggerFactory.getLogger(RuntimeLogRecordInfraRepository.class);
 
     /**
      * 构造仓储实现。
@@ -118,5 +125,27 @@ public class RuntimeLogRecordInfraRepository
 
     private static boolean hasText(String value) {
         return value != null && !value.isBlank();
+    }
+
+    @Override
+    public long createFuturePartitions(int monthsAhead) {
+        try {
+            mapper.createFuturePartitions(monthsAhead);
+            return monthsAhead;
+        } catch (Exception e) {
+            log.warn("创建运行日志分区失败: {}", e.getMessage());
+            return 0L;
+        }
+    }
+
+    @Override
+    public long detachOldPartitions(int retentionMonths) {
+        try {
+            mapper.detachOldPartitions(retentionMonths);
+            return retentionMonths;
+        } catch (Exception e) {
+            log.warn("分离旧运行日志分区失败: {}", e.getMessage());
+            return 0L;
+        }
     }
 }

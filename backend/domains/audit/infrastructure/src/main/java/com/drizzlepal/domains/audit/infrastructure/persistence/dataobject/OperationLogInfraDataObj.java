@@ -11,7 +11,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 /**
  * 操作审核日志持久化对象（不可变事件，无软删除/审计列）。
  */
-@TableName("operation_logs")
+@TableName("audit.operation_logs")
 public class OperationLogInfraDataObj implements InfrastructureDataObject {
 
     /**

@@ -8,7 +8,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 
-@TableName("sessions")
+@TableName("auth.sessions")
 public class SessionInfraDataObj extends BaseDO {
 
     /** 主键 ID。 */

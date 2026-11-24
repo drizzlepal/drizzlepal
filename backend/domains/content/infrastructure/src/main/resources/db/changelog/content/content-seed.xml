@@ -5,7 +5,7 @@
 
     <!-- content 域种子数据：首页展示用的公开文章。 -->
     <changeSet id="content-0002-seed" author="codex">
-        <sql dbms="postgresql"> INSERT INTO content (id, owner_id, type, title, summary,
+        <sql dbms="postgresql"> INSERT INTO content.content (id, owner_id, type, title, summary,
             body_format, body, status, visibility, cover_object_key, deleted, created_by,
             created_at, updated_by, updated_at) VALUES ('content-001', 'super.admin.user',
             'ARTICLE', '系统日志体系落地实践', '审计域 P0 全部落地，三张日志表、三条采集链路、查询 API、清理任务，前端三 Tab 页全部验收通过。',
@@ -41,7 +41,7 @@
 
     <changeSet id="content-0003-enrich-seed" author="codex">
         <sql dbms="postgresql"><![CDATA[
-            UPDATE content SET
+            UPDATE content.content SET
                 summary = '审计域 P0 交付复盘：三张日志流水表、三条采集链路、查询 API 与保留期治理，RBAC 全链接入，含异步批量落库与 traceId 链路聚合的设计取舍。',
                 body = '# 系统日志体系落地实践
 
@@ -129,7 +129,7 @@ auth 域定义应用端口 `LoginAuditRecorder`，由 auth infrastructure 的 `L
                 updated_at = CURRENT_TIMESTAMP
             WHERE id = 'content-001' AND deleted = false;
 
-            UPDATE content SET
+            UPDATE content.content SET
                 summary = '风控域 api/domain/application/infrastructure/bootstrap 五层齐备：规则、黑白名单、风险事件、评分一体化判定，含接入 checklist 与集成测试实践。',
                 body = '# 风控域（risk）五层架构落地
 
@@ -197,7 +197,7 @@ api 层 command/result 与全仓统一：POJO 实现 `Serializable` 供 Dubbo �
                 updated_at = CURRENT_TIMESTAMP - interval '1 minute'
             WHERE id = 'content-002' AND deleted = false;
 
-            UPDATE content SET
+            UPDATE content.content SET
                 title = '内容中心：真实数据接入与匿名公开阅读链路',
                 summary = '首页从静态数据迁移为内容域 API 真实数据，并在此之上补齐匿名公开只读能力：列表与详情对游客可见，可见性由 auth 域 RBAC 控制，含方案对比与踩坑实录。',
                 body = '# 内容中心：真实数据接入与匿名公开阅读链路
@@ -255,7 +255,7 @@ api 层 command/result 与全仓统一：POJO 实现 `Serializable` 供 Dubbo �
         ]]></sql>
         <rollback>
             <sql dbms="postgresql"><![CDATA[
-                UPDATE content SET
+                UPDATE content.content SET
                     title = '前端首页真实数据接入',
                     summary = '首页从静态博客数据迁移为内容领域真实数据，通过内容 API 获取文章列表，实现真实数据展示。',
                     body = '# 前端首页真实数据接入
@@ -270,7 +270,7 @@ api 层 command/result 与全仓统一：POJO 实现 `Serializable` 供 Dubbo �
 如果内容域暂无文章，可在 content-seed.xml 中新增种子数据。'
                 WHERE id = 'content-003' AND deleted = false;
 
-                UPDATE content SET
+                UPDATE content.content SET
                     summary = '风控域 api/domain/application/infrastructure/bootstrap 五层齐备，包含风险规则、黑白名单、风险事件、风险评分，配套集成测试 11 个全部通过。',
                     body = '# 风控域（risk）五层架构落地
 
@@ -285,7 +285,7 @@ api 层 command/result 与全仓统一：POJO 实现 `Serializable` 供 Dubbo �
 集成测试 11 个全部通过，集成点（domains/pom.xml、bootstrap/pom.xml、db.changelog-master.xml）已全部补全。'
                 WHERE id = 'content-002' AND deleted = false;
 
-                UPDATE content SET
+                UPDATE content.content SET
                     summary = '审计域 P0 全部落地，三张日志表、三条采集链路、查询 API、清理任务，前端三 Tab 页全部验收通过。',
                     body = '# 系统日志体系落地实践
 
@@ -308,7 +308,7 @@ api 层 command/result 与全仓统一：POJO 实现 `Serializable` 供 Dubbo �
          正文用普通单引号 SQL 字符串；避免 ASCII 撇号与 ASCII 分号（PG JDBC 语句级联坑）。 -->
 
     <changeSet id="content-0004-tech-architecture-01" author="codex" failOnError="true">
-        <sql dbms="postgresql"><![CDATA[INSERT INTO content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
+        <sql dbms="postgresql"><![CDATA[INSERT INTO content.content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
             VALUES ('content-004', 'super.admin.user', 'ARTICLE', '平台架构全景：六边形架构与多域单体整合',
             '五层领域的六边形架构口径：api/domain/application/infrastructure/bootstrap 各层职责边界、跨域只经域 Api 门面、根 bootstrap 单体聚合与微服务形态的切换点。',
             'MARKDOWN',
@@ -362,7 +362,7 @@ Monorepo 内三个主仓库（子树一键同步）：
     </changeSet>
 
     <changeSet id="content-0004-tech-architecture-02" author="codex" failOnError="true">
-        <sql dbms="postgresql"><![CDATA[INSERT INTO content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
+        <sql dbms="postgresql"><![CDATA[INSERT INTO content.content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
             VALUES ('content-005', 'super.admin.user', 'ARTICLE', 'commons 公共组件体系：十个模块各自守什么边界',
             'commons/utils、jdbc、test、logging、security、cache、web、rpc、gateway、structure 的职责矩阵、依赖构建顺序、以及 import-control 收口规范。',
             'MARKDOWN',
@@ -407,7 +407,7 @@ utils → {jdbc,test,logging,security,cache} → domains/common/domain（commons
     </changeSet>
 
     <changeSet id="content-0004-tech-architecture-03" author="codex" failOnError="true">
-        <sql dbms="postgresql"><![CDATA[INSERT INTO content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
+        <sql dbms="postgresql"><![CDATA[INSERT INTO content.content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
             VALUES ('content-006', 'super.admin.user', 'ARTICLE', '认证与令牌上下文：JWT 无状态主体与线程级缓存的越权事故复盘',
             'JWT HS256 无状态主体、TokenContext 线程级懒加载、refresh token 轮换与 Redis 存储的设计，含 Tomcat 线程复用幽灵越权事故复盘。',
             'MARKDOWN',
@@ -463,7 +463,7 @@ utils → {jdbc,test,logging,security,cache} → domains/common/domain（commons
     </changeSet>
 
     <changeSet id="content-0004-tech-architecture-04" author="codex" failOnError="true">
-        <sql dbms="postgresql"><![CDATA[INSERT INTO content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
+        <sql dbms="postgresql"><![CDATA[INSERT INTO content.content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
             VALUES ('content-007', 'super.admin.user', 'ARTICLE', '缓存体系：策略化淘汰与本地/Redis 自适应降级',
             'LocalCacheManager 策略化淘汰（LRU/LFU/FIFO+TTL）、Redis optional 与无依赖自动回退、CacheWarmer 预热 SPI，以及 auth RBAC 缓存语义与失效教训。',
             'MARKDOWN',
@@ -506,7 +506,7 @@ Redis 子模块为 optional 依赖——**无 Redis classpath 时自动回退本
     </changeSet>
 
     <changeSet id="content-0004-tech-architecture-05" author="codex" failOnError="true">
-        <sql dbms="postgresql"><![CDATA[INSERT INTO content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
+        <sql dbms="postgresql"><![CDATA[INSERT INTO content.content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
             VALUES ('content-008', 'super.admin.user', 'ARTICLE', 'Web/RPC/网关横切：接口日志、流量统计与限流',
             '同一批能力在 MVC 与 WebFlux 双运行时自动装配；ZSet 滑动窗口限流 + Lua 原子计数；Nacos 服务发现与 dubbo group 隔离。',
             'MARKDOWN',
@@ -549,7 +549,7 @@ GlobalExceptionHandler（@RestControllerAdvice 自动装配）统一收口：三
     </changeSet>
 
     <changeSet id="content-0004-tech-architecture-06" author="codex" failOnError="true">
-        <sql dbms="postgresql"><![CDATA[INSERT INTO content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
+        <sql dbms="postgresql"><![CDATA[INSERT INTO content.content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
             VALUES ('content-009', 'super.admin.user', 'ARTICLE', '数据持久化规范：通用仓储基类与 Liquibase 追加式演进',
             'BaseDO/BaseAuditDO/BaseMybatisPlusRepository 的审计钩子口径、软删除部分唯一索引、乐观锁手工实现陷阱、MyBatis-Plus lambda 禁令与 Liquibase 追加规范。',
             'MARKDOWN',
@@ -591,7 +591,7 @@ GlobalExceptionHandler（@RestControllerAdvice 自动装配）统一收口：三
     </changeSet>
 
     <changeSet id="content-0004-tech-architecture-07" author="codex" failOnError="true">
-        <sql dbms="postgresql"><![CDATA[INSERT INTO content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
+        <sql dbms="postgresql"><![CDATA[INSERT INTO content.content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
             VALUES ('content-010', 'super.admin.user', 'ARTICLE', '前端工程实践：Next.js App Router 与 pnpm monorepo',
             'App Router 异步服务端组件 + serverFetch 直连后端的取数口径、proxy 鉴权链路、UI 共享包的传输无关设计，Playwright 实测口径。',
             'MARKDOWN',
@@ -636,7 +636,7 @@ pnpm workspace：
     </changeSet>
 
     <changeSet id="content-0004-tech-architecture-08" author="codex" failOnError="true">
-        <sql dbms="postgresql"><![CDATA[INSERT INTO content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
+        <sql dbms="postgresql"><![CDATA[INSERT INTO content.content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
             VALUES ('content-011', 'super.admin.user', 'ARTICLE', 'DevOps 工具链：Jenkins 三级流水线与制品治理',
             'ci → release → deploy 三级流水线、版本源与 git tag 幂等语义、镜像三 tag 与 OCI label、Trivy SCA 阻断口径。',
             'MARKDOWN',
@@ -686,7 +686,7 @@ Monorepo ↔ sibling 仓库的写路径只经 `scripts/subtree-push.sh`（backen
 
     <changeSet id="content-0005-interview-01" author="codex" failOnError="true">
         <sql dbms="postgresql"><![CDATA[
-            INSERT INTO content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
+            INSERT INTO content.content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
             VALUES ('content-012', 'super.admin.user', 'ARTICLE', 'Java 并发八股：ThreadLocal、线程池与上下文清理',
             'ThreadLocal 原理与内存泄漏、线程池参数顺序与拒绝策略、volatile 与 AQS 高频问答，全部配上本库真实事故锚点（403→200 幽灵越权、有界队列丢弃策略）。',
             'MARKDOWN',
@@ -729,7 +729,7 @@ Abort（快速失败）、CallerRuns（回压）、Discard / DiscardOldest。本
 
     <changeSet id="content-0005-interview-02" author="codex" failOnError="true">
         <sql dbms="postgresql"><![CDATA[
-            INSERT INTO content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
+            INSERT INTO content.content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
             VALUES ('content-013', 'super.admin.user', 'ARTICLE', 'JVM 八股速刷：内存区域、分代回收与类加载',
             '运行时数据区、GC Roots 与分代回收（G1/ZGC 一句话）、双亲委派与 shade 平替、Java 17 的 lambda 合成名实战坑。',
             'MARKDOWN',
@@ -772,7 +772,7 @@ JIT 逃逸分析后，未逃逸对象可标量替换/栈上分配——这是优
 
     <changeSet id="content-0005-interview-03" author="codex" failOnError="true">
         <sql dbms="postgresql"><![CDATA[
-            INSERT INTO content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
+            INSERT INTO content.content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
             VALUES ('content-014', 'super.admin.user', 'ARTICLE', 'Spring 八股：Bean 生命周期、循环依赖与事务失效场景',
             'Bean 生命周期全流程、三级缓存如何解循环依赖（构造器为何无解）、AOP 自调用失效、事务失效八场景、MVC 请求链路速答。',
             'MARKDOWN',
@@ -816,7 +816,7 @@ Filter（TraceId/TokenContext 清理点）→ DispatcherServlet → HandlerMappi
 
     <changeSet id="content-0005-interview-04" author="codex" failOnError="true">
         <sql dbms="postgresql"><![CDATA[
-            INSERT INTO content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
+            INSERT INTO content.content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
             VALUES ('content-015', 'super.admin.user', 'ARTICLE', '缓存与 Redis 八股：穿透/击穿/雪崩、一致性与分布式锁',
             '三大经典问题的解法矩阵、删缓存还是更新缓存的一致性取舍、过期与淘汰策略（对照本库 LocalCacheManager）、SET NX 分布式锁三件套与持久化。',
             'MARKDOWN',
@@ -863,7 +863,7 @@ RDB：fork + 写时复制快照，恢复快、可能丢尾段窗口数据；AOF�
 
     <changeSet id="content-0005-interview-05" author="codex" failOnError="true">
         <sql dbms="postgresql"><![CDATA[
-            INSERT INTO content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
+            INSERT INTO content.content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
             VALUES ('content-016', 'super.admin.user', 'ARTICLE', '数据库八股：B+ 树索引、MVCC 与隔离级别',
             'B+ 树为什么赢、回表/覆盖索引/最左前缀/失效场景、RC 与 RR 的 ReadView 差异、幻读解法、部分唯一索引与乐观锁的 PG 实践。',
             'MARKDOWN',
@@ -907,7 +907,7 @@ undo log 构成版本链，读时按 ReadView 判断可见性：**RC 每次读�
 
     <changeSet id="content-0005-interview-06" author="codex" failOnError="true">
         <sql dbms="postgresql"><![CDATA[
-            INSERT INTO content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
+            INSERT INTO content.content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
             VALUES ('content-017', 'super.admin.user', 'ARTICLE', '分布式八股：CAP、限流算法、幂等与链路追踪',
             'CAP 与注册中心选型、四种限流算法对比（对照本库 ZSet 滑动窗口 + Lua ）、幂等方案矩阵与锁的区别、traceId 从 MDC 到 Dubbo envelope 的跨进程透传。',
             'MARKDOWN',
@@ -948,7 +948,7 @@ undo log 构成版本链，读时按 ReadView 判断可见性：**RC 每次读�
 
     <changeSet id="content-0005-interview-07" author="codex" failOnError="true">
         <sql dbms="postgresql"><![CDATA[
-            INSERT INTO content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
+            INSERT INTO content.content (id, owner_id, type, title, summary, body_format, body, status, visibility, cover_object_key, deleted, created_by, created_at, updated_by, updated_at)
             VALUES ('content-018', 'super.admin.user', 'ARTICLE', '网络与安全八股：TCP/HTTPS/JWT 与状态码语义',
             '三次握手与 TIME_WAIT 的为什么、HTTPS 握手分工、cookie/session 与 JWT 取舍（对照本库 access+refresh 双令牌）、401/403/429/307/404 的真实语义差别。',
             'MARKDOWN',
@@ -1000,7 +1000,7 @@ httpOnly cookie（XSS 读不到）+ SameSite 兜 CSRF；放 localStorage 是把 
 
     <changeSet id="content-0006-essay-01" author="codex" failOnError="true">
         <sql dbms="postgresql"><![CDATA[
-            UPDATE content SET
+            UPDATE content.content SET
                 summary = '一篇关于审计的立场评述：日志要与业务分清生存权——不可变流水、异步缓冲与 RBAC 帘口，允许有界丢弃并自曝丢弃量。',
                 body = '# 系统日志体系落地实践
 
@@ -1063,7 +1063,7 @@ TokenContext 随请求清理、异步事件保留 traceId、拦截器防重复�
 
     <changeSet id="content-0006-essay-02" author="codex" failOnError="true">
         <sql dbms="postgresql"><![CDATA[
-            UPDATE content SET
+            UPDATE content.content SET
                 summary = '一篇关于分层的立场评述：五层架构的价值不在整齐，而在于让风险判定的每个部件都可替换——规则能运营而不用发版。',
                 body = '# 风控域（risk）五层架构落地
 
@@ -1126,7 +1126,7 @@ api 契约与其他域保持同一消费模式（单体本地 bean / 微服务 D
 
     <changeSet id="content-0006-essay-03" author="codex" failOnError="true">
         <sql dbms="postgresql"><![CDATA[
-            UPDATE content SET
+            UPDATE content.content SET
                 summary = '一篇关于可见性的立场评述：公开不该是代码里的一句条件，而应从代码语义升级为 RBAC 数据语义——运营可关闭，无需发版。',
                 body = '# 内容中心：真实数据接入与匿名公开阅读链路
 
@@ -1174,7 +1174,7 @@ RBAC 开关双向实测还沉淀了一条铁律：权限缓存的删改不随 SQ
 
     <changeSet id="content-0006-essay-04" author="codex" failOnError="true">
         <sql dbms="postgresql"><![CDATA[
-            UPDATE content SET
+            UPDATE content.content SET
                 summary = '一篇关于六边形架构的立论文：把「跨域只走 api 门面」从口头约定写成编译期不可逾越的结构——单体聚合与微服务双形态业务代码零改动。',
                 body = '# 平台架构全景：六边形架构与多域单体整合
 
@@ -1219,7 +1219,7 @@ Monorepo 三仓库（backend / frontend / infrastructure）经子树脚本同步
 
     <changeSet id="content-0006-essay-05" author="codex" failOnError="true">
         <sql dbms="postgresql"><![CDATA[
-            UPDATE content SET
+            UPDATE content.content SET
                 summary = '一篇关于公共组件的立论文：commons 的价值不在它有什么，而在它禁止什么——import-control 才是真正的产品。',
                 body = '# commons 公共组件体系：十个模块各自守什么边界
 
@@ -1266,7 +1266,7 @@ utils → {jdbc, test, logging, security, cache} → domains/common/domain（com
 
     <changeSet id="content-0006-essay-06" author="codex" failOnError="true">
         <sql dbms="postgresql"><![CDATA[
-            UPDATE content SET
+            UPDATE content.content SET
                 summary = '一篇关于身份的立论文：身份的难题不在认出谁，而在让每一行代码在同一时刻得到同一个答案——线程缓存与清理协议是同一回事的两面。',
                 body = '# 认证与令牌上下文：JWT 无状态主体与线程级缓存的越权事故复盘
 
@@ -1314,7 +1314,7 @@ JWT 的一切优点（自包含、无查询、天然分布式）伴随一个致�
 
     <changeSet id="content-0006-essay-07" author="codex" failOnError="true">
         <sql dbms="postgresql"><![CDATA[
-            UPDATE content SET
+            UPDATE content.content SET
                 summary = '一篇关于缓存的立论文：缓存的真功夫不是快，而是把「可丢弃」与「可缺席」当成两条必须兑现的承诺——失效是数据语义问题，不是 SQL 问题。',
                 body = '# 缓存体系：策略化淘汰与本地/Redis 自适应降级
 
@@ -1352,7 +1352,7 @@ Redis 在本体系里是 optional 依赖：classpath 没有时自动回退本地
 
     <changeSet id="content-0006-essay-08" author="codex" failOnError="true">
         <sql dbms="postgresql"><![CDATA[
-            UPDATE content SET
+            UPDATE content.content SET
                 summary = '一篇关于横切能力的立论文：横切最有价值的形态是一次实现、双运行时装配、零侵入——业务代码里没有它的痕迹。',
                 body = '# Web/RPC/网关横切：接口日志、流量统计与限流
 
@@ -1393,7 +1393,7 @@ Redis 在本体系里是 optional 依赖：classpath 没有时自动回退本地
 
     <changeSet id="content-0006-essay-09" author="codex" failOnError="true">
         <sql dbms="postgresql"><![CDATA[
-            UPDATE content SET
+            UPDATE content.content SET
                 summary = '一篇关于 schema 演进的立论文：schema 是法典，代码与迁移是判例——changeset 只追加不回写，让「重放历史」永远可能。',
                 body = '# 数据持久化规范：通用仓储基类与 Liquibase 追加式演进
 
@@ -1432,7 +1432,7 @@ MyBatis-Plus 的 lambda 表达式在 Java 17 下是运行时坑：合成方法�
 
     <changeSet id="content-0006-essay-10" author="codex" failOnError="true">
         <sql dbms="postgresql"><![CDATA[
-            UPDATE content SET
+            UPDATE content.content SET
                 summary = '一篇关于前端分层的立论文：前端的分层与后端同构——传输无关的领域层 + 单点组合根，鉴权闸门三分层谁也不越层。',
                 body = '# 前端工程实践：Next.js App Router 与 pnpm monorepo
 
@@ -1473,7 +1473,7 @@ MyBatis-Plus 的 lambda 表达式在 Java 17 下是运行时坑：合成方法�
 
     <changeSet id="content-0006-essay-11" author="codex" failOnError="true">
         <sql dbms="postgresql"><![CDATA[
-            UPDATE content SET
+            UPDATE content.content SET
                 summary = '一篇关于工具链的立论文：CI/CD 的价值不在能发版，而在把版本、tag、就绪变成可判定的确定性事实——语义确定，人才敢按。',
                 body = '# DevOps 工具链：Jenkins 三级流水线与制品治理
 
@@ -1511,7 +1511,7 @@ release 的制品治理四件套：版本直接从 pom / package.json 读（参�
 
     <changeSet id="content-0006-essay-12" author="codex" failOnError="true">
         <sql dbms="postgresql"><![CDATA[
-            UPDATE content SET
+            UPDATE content.content SET
                 summary = '八股的读法改造版：一切并发考点由两条公理推出——线程是复用的，内存是共享的；ThreadLocal 泄漏与线程池顺序都是推论而非巧合。',
                 body = '# Java 并发八股：ThreadLocal、线程池与上下文清理
 
@@ -1560,7 +1560,7 @@ wait / notify 必须持锁于 synchronized 内；LockSupport 的 park / unpark �
 
     <changeSet id="content-0006-essay-13" author="codex" failOnError="true">
         <sql dbms="postgresql"><![CDATA[
-            UPDATE content SET
+            UPDATE content.content SET
                 summary = '八股的读法改造版：JVM 的一切规则都可由一条公理推出——宿主是磁盘慢、内存贵而 CPU 快的资源折衷机器；分代是折衷的变现，类加载是折衷的边界。',
                 body = '# JVM 八股速刷：内存区域、分代回收与类加载
 
@@ -1608,7 +1608,7 @@ record / 密封类 / 文本块提升表达力；模块封印要求反射框架�
 
     <changeSet id="content-0006-essay-14" author="codex" failOnError="true">
         <sql dbms="postgresql"><![CDATA[
-            UPDATE content SET
+            UPDATE content.content SET
                 summary = '八股的读法改造版：注解背后是代理不是魔法——Spring 八成的事故源于绕开代理或误读代理，事务失效八场景只是样本库。',
                 body = '# Spring 八股：Bean 生命周期、循环依赖与事务失效场景
 
@@ -1650,7 +1650,7 @@ Filter（TraceId / TokenContext 清理点）→ DispatcherServlet → HandlerMap
 
     <changeSet id="content-0006-essay-15" author="codex" failOnError="true">
         <sql dbms="postgresql"><![CDATA[
-            UPDATE content SET
+            UPDATE content.content SET
                 summary = '八股的读法改造版：缓存、锁与一致性问题的共同根源是「读-改-写」跨多步而存储不保证原子——单飞、Lua、SET NX 三件套都是对它的回应。',
                 body = '# 缓存与 Redis 八股：穿透/击穿/雪崩、一致性与分布式锁
 
@@ -1699,7 +1699,7 @@ RDB：fork + 写时复制快照，恢复快、可能丢尾段窗口；AOF：追�
 
     <changeSet id="content-0006-essay-16" author="codex" failOnError="true">
         <sql dbms="postgresql"><![CDATA[
-            UPDATE content SET
+            UPDATE content.content SET
                 summary = '八股的读法改造版：索引与事务规则都可由两条公理推出——磁盘极慢、并发读写交错；B+ 树与 MVCC 都是为代价定向的工程。',
                 body = '# 数据库八股：B+ 树索引、MVCC 与隔离级别
 
@@ -1744,7 +1744,7 @@ B+ 树与 MVCC 并非永恒金科——**当存储结构把「随机读写」与
 
     <changeSet id="content-0006-essay-17" author="codex" failOnError="true">
         <sql dbms="postgresql"><![CDATA[
-            UPDATE content SET
+            UPDATE content.content SET
                 summary = '八股的读法改造版：分布式的第一性是「没有免费的选择」——CAP、限流、幂等、锁，都是把某种确定性换成概率承诺与校验闭环。',
                 body = '# 分布式八股：CAP、限流算法、幂等与链路追踪
 
@@ -1788,7 +1788,7 @@ traceId 从入口生成进 MDC、响应头回写，Dubbo 侧收口到单一 atta
 
     <changeSet id="content-0006-essay-18" author="codex" failOnError="true">
         <sql dbms="postgresql"><![CDATA[
-            UPDATE content SET
+            UPDATE content.content SET
                 summary = '八股的读法改造版：协议设计的共同母题是在不可靠信道上重建确定性——TCP 重建顺序，HTTPS 重建保密，JWT 与状态码重建「谁有资格知道什么」。',
                 body = '# 网络与安全八股：TCP/HTTPS/JWT 与状态码语义
 
@@ -1841,7 +1841,7 @@ session 状态在服务端、天然可撤销，代价是共享存储；JWT 自�
     <changeSet id="content-0045-tags-seed" author="songyu">
         <validCheckSum>ANY</validCheckSum>
         <sql dbms="postgresql"><![CDATA[
-            INSERT INTO content_tag (content_id, tag_id, created_at)
+            INSERT INTO content.content_tag (content_id, tag_id, created_at)
             VALUES
                 ('content-001', 'tag-doc-architecture', CURRENT_TIMESTAMP),
                 ('content-001', 'tag-doc-engineering', CURRENT_TIMESTAMP),

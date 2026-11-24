@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
 /** 简历模板数据对象（内置模板 owner_id 为空）。 */
-@TableName("resume_template")
+@TableName("resume.resume_template")
 public class ResumeTemplateInfraDataObj extends BaseAuditDO {
 
     /**

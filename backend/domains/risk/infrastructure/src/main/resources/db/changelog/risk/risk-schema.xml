@@ -7,7 +7,7 @@
     <!-- risk 域 schema：风控规则 / 风险事件 / 黑名单 / 白名单 / 风险评分档案。 -->
 
     <changeSet id="risk-0001-schema" author="songyu">
-        <createTable tableName="risk_rule">
+        <createTable schemaName="risk" tableName="risk_rule">
             <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="code" type="varchar(64)"><constraints nullable="false" unique="true" uniqueConstraintName="uk_risk_rule_code"/></column>
             <column name="name" type="varchar(128)"><constraints nullable="false"/></column>
@@ -20,11 +20,11 @@
             <column name="created_by" type="varchar(64)"/><column name="updated_by" type="varchar(64)"/>
             <column name="deleted" type="boolean"><constraints nullable="false"/></column>
         </createTable>
-        <createIndex tableName="risk_rule" indexName="idx_risk_rule_code"><column name="code"/></createIndex>
-        <createIndex tableName="risk_rule" indexName="idx_risk_rule_scene"><column name="scene"/></createIndex>
-        <createIndex tableName="risk_rule" indexName="idx_risk_rule_status"><column name="status"/></createIndex>
+        <createIndex schemaName="risk" tableName="risk_rule" indexName="idx_risk_rule_code"><column name="code"/></createIndex>
+        <createIndex schemaName="risk" tableName="risk_rule" indexName="idx_risk_rule_scene"><column name="scene"/></createIndex>
+        <createIndex schemaName="risk" tableName="risk_rule" indexName="idx_risk_rule_status"><column name="status"/></createIndex>
 
-        <createTable tableName="risk_event">
+        <createTable schemaName="risk" tableName="risk_event">
             <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="scene" type="varchar(32)"><constraints nullable="false"/></column>
             <column name="trace_id" type="varchar(64)"/><column name="user_id" type="varchar(64)"/>
@@ -37,14 +37,14 @@
             <column name="created_at" type="timestamp"><constraints nullable="false"/></column>
             <column name="created_by" type="varchar(64)"/>
         </createTable>
-        <createIndex tableName="risk_event" indexName="idx_risk_event_occurred_at"><column name="occurred_at"/></createIndex>
-        <createIndex tableName="risk_event" indexName="idx_risk_event_scene"><column name="scene"/></createIndex>
-        <createIndex tableName="risk_event" indexName="idx_risk_event_level"><column name="risk_level"/></createIndex>
-        <createIndex tableName="risk_event" indexName="idx_risk_event_decision"><column name="decision"/></createIndex>
-        <createIndex tableName="risk_event" indexName="idx_risk_event_trace_id"><column name="trace_id"/></createIndex>
-        <createIndex tableName="risk_event" indexName="idx_risk_event_user_id"><column name="user_id"/></createIndex>
+        <createIndex schemaName="risk" tableName="risk_event" indexName="idx_risk_event_occurred_at"><column name="occurred_at"/></createIndex>
+        <createIndex schemaName="risk" tableName="risk_event" indexName="idx_risk_event_scene"><column name="scene"/></createIndex>
+        <createIndex schemaName="risk" tableName="risk_event" indexName="idx_risk_event_level"><column name="risk_level"/></createIndex>
+        <createIndex schemaName="risk" tableName="risk_event" indexName="idx_risk_event_decision"><column name="decision"/></createIndex>
+        <createIndex schemaName="risk" tableName="risk_event" indexName="idx_risk_event_trace_id"><column name="trace_id"/></createIndex>
+        <createIndex schemaName="risk" tableName="risk_event" indexName="idx_risk_event_user_id"><column name="user_id"/></createIndex>
 
-        <createTable tableName="risk_blacklist">
+        <createTable schemaName="risk" tableName="risk_blacklist">
             <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="type" type="varchar(32)"><constraints nullable="false"/></column>
             <column name="value" type="varchar(128)"><constraints nullable="false"/></column>
@@ -52,10 +52,10 @@
             <column name="created_at" type="timestamp"><constraints nullable="false"/></column>
             <column name="created_by" type="varchar(64)"/><column name="deleted" type="boolean"><constraints nullable="false"/></column>
         </createTable>
-        <createIndex tableName="risk_blacklist" indexName="idx_risk_blacklist_type_value"><column name="type"/><column name="value"/></createIndex>
-        <createIndex tableName="risk_blacklist" indexName="idx_risk_blacklist_expired_at"><column name="expired_at"/></createIndex>
+        <createIndex schemaName="risk" tableName="risk_blacklist" indexName="idx_risk_blacklist_type_value"><column name="type"/><column name="value"/></createIndex>
+        <createIndex schemaName="risk" tableName="risk_blacklist" indexName="idx_risk_blacklist_expired_at"><column name="expired_at"/></createIndex>
 
-        <createTable tableName="risk_whitelist">
+        <createTable schemaName="risk" tableName="risk_whitelist">
             <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="type" type="varchar(32)"><constraints nullable="false"/></column>
             <column name="value" type="varchar(128)"><constraints nullable="false"/></column>
@@ -63,8 +63,8 @@
             <column name="created_at" type="timestamp"><constraints nullable="false"/></column>
             <column name="created_by" type="varchar(64)"/><column name="deleted" type="boolean"><constraints nullable="false"/></column>
         </createTable>
-        <createIndex tableName="risk_whitelist" indexName="idx_risk_whitelist_type_value"><column name="type"/><column name="value"/></createIndex>
-        <createIndex tableName="risk_whitelist" indexName="idx_risk_whitelist_expired_at"><column name="expired_at"/></createIndex>
+        <createIndex schemaName="risk" tableName="risk_whitelist" indexName="idx_risk_whitelist_type_value"><column name="type"/><column name="value"/></createIndex>
+        <createIndex schemaName="risk" tableName="risk_whitelist" indexName="idx_risk_whitelist_expired_at"><column name="expired_at"/></createIndex>
     </changeSet>
 
     <!-- ===== 由 risk-0002-schema-audit.xml 合并而来（changeset 原文未动）===== -->
@@ -74,15 +74,15 @@
 
     <changeSet id="risk-0002-schema-audit" author="songyu">
         <sql dbms="postgresql">
-            ALTER TABLE risk_rule
+                                                            ALTER TABLE risk.risk_rule
                 ADD COLUMN IF NOT EXISTS deleted_by varchar(64),
                 ADD COLUMN IF NOT EXISTS deleted_at timestamp;
-            ALTER TABLE risk_blacklist
+            ALTER TABLE risk.risk_blacklist
                 ADD COLUMN IF NOT EXISTS updated_at timestamp,
                 ADD COLUMN IF NOT EXISTS updated_by varchar(64),
                 ADD COLUMN IF NOT EXISTS deleted_by varchar(64),
                 ADD COLUMN IF NOT EXISTS deleted_at timestamp;
-            ALTER TABLE risk_whitelist
+            ALTER TABLE risk.risk_whitelist
                 ADD COLUMN IF NOT EXISTS updated_at timestamp,
                 ADD COLUMN IF NOT EXISTS updated_by varchar(64),
                 ADD COLUMN IF NOT EXISTS deleted_by varchar(64),

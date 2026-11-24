@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
 /** 设置值数据对象。 */
-@TableName("setting_value")
+@TableName("auth.setting_value")
 public class SettingValueInfraDataObj extends BaseAuditDO {
 
     /** 设置项 ID。 */

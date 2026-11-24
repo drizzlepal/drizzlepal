@@ -8,16 +8,16 @@
 
     <changeSet id="medgo-staffing-0002-seed" author="codex">
         <sql dbms="postgresql">
-            INSERT INTO medgo_department (id, name, description, sort) VALUES
+                                                INSERT INTO medgo.medgo_department (id, name, description, sort) VALUES
                 ('dept-001', '内科', '心脑血管、呼吸与消化系统常见病诊疗', 1),
                 ('dept-002', '外科', '普外科与创伤外科手术诊疗', 2),
                 ('dept-003', '儿科', '儿童常见病、多发病的诊断与治疗', 3),
                 ('dept-004', '妇产科', '妇产科常见疾病及孕期保健', 4),
                 ('dept-005', '骨科', '骨折、关节与脊柱疾病诊疗', 5),
                 ('dept-006', '皮肤科', '皮肤常见病与性传播疾病诊疗', 6)
-            ON CONFLICT (id) DO NOTHING;
+            ON CONFLICT(id) DO NOTHING;
 
-            INSERT INTO medgo_doctor (id, dept_id, name, title, intro) VALUES
+            INSERT INTO medgo.medgo_doctor (id, dept_id, name, title, intro) VALUES
                 ('doctor-001', 'dept-001', '张伟', 'CHIEF', '擅长高血压、冠心病的诊治'),
                 ('doctor-002', 'dept-001', '李娜', 'ASSOCIATE_CHIEF', '擅长慢阻肺、支气管哮喘的诊治'),
                 ('doctor-003', 'dept-002', '王强', 'ATTENDING', '擅长普外科常见手术'),
@@ -26,7 +26,7 @@
                 ('doctor-006', 'dept-004', '赵磊', 'ATTENDING', '擅长妇科常见病与孕期保健'),
                 ('doctor-007', 'dept-005', '孙丽', 'CHIEF', '擅长脊柱与关节疾病诊疗'),
                 ('doctor-008', 'dept-006', '周杰', 'ASSOCIATE_CHIEF', '擅长湿疹、银屑病诊疗')
-            ON CONFLICT (id) DO NOTHING;
+            ON CONFLICT(id) DO NOTHING;
         </sql>
     </changeSet>
 

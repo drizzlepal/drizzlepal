@@ -1,6 +1,6 @@
 // Audit domain - infrastructure port exposed to the app shell.
 
-export { createAuditApi } from "./audit-api";
+export { createAuditApi, auditPollingApi } from "./audit-api";
 export type {
   AuditRegionStat,
   AuditStats,
@@ -20,3 +20,4 @@ export type {
   RuntimeLogPageResponse,
   RuntimeLogQuery,
 } from "../application";
+export type { AuditPollingApi } from "./audit-api";

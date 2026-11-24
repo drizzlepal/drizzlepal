@@ -82,4 +82,20 @@ public interface AuthAuditRecordRepositoryDomainRepository extends DomainReposit
      * @return 删除行数
      */
     long deleteOccurredBefore(LocalDateTime threshold);
+
+    /**
+     * 创建未来分区（默认向前 3 个月）。
+     *
+     * @param monthsAhead 向前创建的月数
+     * @return 创建的分区数
+     */
+    long createFuturePartitions(int monthsAhead);
+
+    /**
+     * 分离过期分区（保留期之外的分区 DETACH，数据保留可后续归档/删除）。
+     *
+     * @param retentionMonths 保留月数
+     * @return 分离的分区数
+     */
+    long detachOldPartitions(int retentionMonths);
 }

@@ -11,7 +11,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 /**
  * 风险事件持久化对象（不可变流水，无软删除）。
  */
-@TableName("risk_event")
+@TableName("risk.risk_event")
 public class RiskEventInfraDataObj implements InfrastructureDataObject {
 
     /**

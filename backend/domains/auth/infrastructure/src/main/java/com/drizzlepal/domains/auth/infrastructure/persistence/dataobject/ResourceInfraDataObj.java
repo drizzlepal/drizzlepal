@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
-@TableName("resources")
+@TableName("auth.resources")
 public class ResourceInfraDataObj extends BaseAuditDO {
 
     /** 资源类型。 */

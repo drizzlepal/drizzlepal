@@ -94,3 +94,78 @@ export function createAuditApi(request: ApiRequest) {
       ),
   };
 }
+
+// Client-side fetch functions for polling (bypass server component re-render)
+// These use native fetch to avoid trace logging on polling endpoints
+export interface AuditPollingApi {
+  fetchAuditStats: () => Promise<AuditStats | null>;
+  fetchAuditRegionStats: (days: number) => Promise<AuditRegionStatsResponse | null>;
+  fetchOperationLogs: (query?: Omit<OperationLogQuery, "operationId">) => Promise<OperationLogPageResponse | null>;
+  fetchRuntimeLogs: (query?: RuntimeLogQuery) => Promise<RuntimeLogPageResponse | null>;
+}
+
+export const auditPollingApi: AuditPollingApi = {
+  /** 客户端轮询：获取概览统计 */
+  fetchAuditStats: async (): Promise<AuditStats | null> => {
+    try {
+      const res = await fetch("/api/admin/logs/stats", { credentials: "include" });
+      if (!res.ok) return null;
+      return res.json();
+    } catch {
+      return null;
+    }
+  },
+
+  /** 客户端轮询：获取地域统计 */
+  fetchAuditRegionStats: async (days: number): Promise<AuditRegionStatsResponse | null> => {
+    try {
+      const res = await fetch(`/api/admin/logs/stats/region?days=${days}`, { credentials: "include" });
+      if (!res.ok) return null;
+      return res.json();
+    } catch {
+      return null;
+    }
+  },
+
+  /** 客户端轮询：获取操作日志 */
+  fetchOperationLogs: async (query?: Omit<OperationLogQuery, "operationId">): Promise<OperationLogPageResponse | null> => {
+    try {
+      const params = new URLSearchParams();
+      if (query) {
+        Object.entries(query).forEach(([key, value]) => {
+          if (typeof value === "string" || typeof value === "number") {
+            params.set(key, String(value));
+          }
+        });
+      }
+      params.set("page", "1");
+      params.set("size", "100");
+      const res = await fetch(`/api/admin/logs/operations?${params.toString()}`, { credentials: "include" });
+      if (!res.ok) return null;
+      return res.json();
+    } catch {
+      return null;
+    }
+  },
+
+  /** 客户端轮询：获取运行日志 */
+  fetchRuntimeLogs: async (query?: RuntimeLogQuery): Promise<RuntimeLogPageResponse | null> => {
+    try {
+      const params = new URLSearchParams();
+      if (query) {
+        Object.entries(query).forEach(([key, value]) => {
+          if (typeof value === "string" || typeof value === "number") {
+            params.set(key, String(value));
+          }
+        });
+      }
+      params.set("page", "1");
+      params.set("size", "100");
+      const res = await fetch(`/api/admin/logs/runtime?${params.toString()}`, { credentials: "include" });
+      if (!res.ok) return null;
+      return res.json();
+    } catch {
+      return null;
+    }
+  },
+};

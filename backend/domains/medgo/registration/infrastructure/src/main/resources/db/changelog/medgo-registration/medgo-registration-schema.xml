@@ -7,7 +7,7 @@
     <!-- medgo-registration 域 schema（合并历史演进，仅新增类变更）。 -->
 
     <changeSet id="medgo-registration-0001-schema" author="codex">
-        <createTable tableName="medgo_registration_order">
+        <createTable schemaName="medgo" tableName="medgo_registration_order">
             <column name="id" type="varchar(36)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="serial_no" type="varchar(32)"><constraints nullable="false"/></column>
             <column name="session_id" type="varchar(64)"><constraints nullable="false"/></column>
@@ -37,16 +37,16 @@
             <column name="deleted_by" type="varchar(128)"/>
             <column name="deleted_at" type="timestamp"/>
         </createTable>
-        <createIndex tableName="medgo_registration_order" indexName="idx_medgo_order_serial_no">
+        <createIndex schemaName="medgo" tableName="medgo_registration_order" indexName="idx_medgo_order_serial_no">
             <column name="serial_no"/>
         </createIndex>
-        <createIndex tableName="medgo_registration_order" indexName="idx_medgo_order_session_id">
+        <createIndex schemaName="medgo" tableName="medgo_registration_order" indexName="idx_medgo_order_session_id">
             <column name="session_id"/>
         </createIndex>
-        <createIndex tableName="medgo_registration_order" indexName="idx_medgo_order_shift_id">
+        <createIndex schemaName="medgo" tableName="medgo_registration_order" indexName="idx_medgo_order_shift_id">
             <column name="shift_id"/>
         </createIndex>
-        <createIndex tableName="medgo_registration_order" indexName="idx_medgo_order_status">
+        <createIndex schemaName="medgo" tableName="medgo_registration_order" indexName="idx_medgo_order_status">
             <column name="status"/>
         </createIndex>
     </changeSet>

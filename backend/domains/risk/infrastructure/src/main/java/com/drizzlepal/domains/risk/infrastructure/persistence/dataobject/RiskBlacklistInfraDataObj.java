@@ -8,7 +8,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
 /**
  * 黑名单持久化对象。
  */
-@TableName("risk_blacklist")
+@TableName("risk.risk_blacklist")
 public class RiskBlacklistInfraDataObj extends BaseAuditDO {
 
     /**

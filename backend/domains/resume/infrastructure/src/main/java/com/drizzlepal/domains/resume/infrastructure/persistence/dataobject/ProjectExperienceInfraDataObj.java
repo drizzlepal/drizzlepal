@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
 /** 项目经历数据对象。 */
-@TableName("project_experience")
+@TableName("resume.project_experience")
 public class ProjectExperienceInfraDataObj extends BaseAuditDO {
 
     /**

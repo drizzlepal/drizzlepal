@@ -6,7 +6,7 @@ import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseA
 /**
  * 风控规则持久化对象。
  */
-@TableName("risk_rule")
+@TableName("risk.risk_rule")
 public class RiskRuleInfraDataObj extends BaseAuditDO {
 
     /**

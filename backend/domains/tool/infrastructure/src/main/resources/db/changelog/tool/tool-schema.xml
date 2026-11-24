@@ -7,7 +7,7 @@
     <!-- tool 域 schema：内置工具注册表 + 工具-标签关联。 -->
 
     <changeSet id="tool-0001-schema" author="codex">
-        <createTable tableName="tool">
+        <createTable schemaName="tool" tableName="tool">
             <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="code" type="varchar(64)"><constraints nullable="false" unique="true" uniqueConstraintName="uk_tool_code"/></column>
             <column name="name" type="varchar(128)"><constraints nullable="false"/></column>
@@ -25,22 +25,22 @@
             <column name="deleted_by" type="varchar(64)"/>
             <column name="deleted_at" type="timestamp"/>
         </createTable>
-        <createIndex tableName="tool" indexName="idx_tool_category">
+        <createIndex schemaName="tool" tableName="tool" indexName="idx_tool_category">
             <column name="category"/>
         </createIndex>
-        <createIndex tableName="tool" indexName="idx_tool_enabled">
+        <createIndex schemaName="tool" tableName="tool" indexName="idx_tool_enabled">
             <column name="enabled"/>
         </createIndex>
-        <createIndex tableName="tool" indexName="idx_tool_sort_order">
+        <createIndex schemaName="tool" tableName="tool" indexName="idx_tool_sort_order">
             <column name="sort_order"/>
         </createIndex>
 
-        <createTable tableName="tool_tag">
+        <createTable schemaName="tool" tableName="tool_tag">
             <column name="tool_id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="tag_id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="created_at" type="timestamp"><constraints nullable="false"/></column>
         </createTable>
-        <createIndex tableName="tool_tag" indexName="idx_tool_tag_tag_id">
+        <createIndex schemaName="tool" tableName="tool_tag" indexName="idx_tool_tag_tag_id">
             <column name="tag_id"/>
         </createIndex>
     </changeSet>

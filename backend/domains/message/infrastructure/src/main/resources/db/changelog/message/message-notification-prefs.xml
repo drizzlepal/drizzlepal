@@ -42,7 +42,7 @@
             <column name="pref_type"/>
         </createIndex>
         <sql dbms="postgresql">
-            COMMENT ON COLUMN message.notification_prefs.user_id IS '用户 ID';
+                                                            COMMENT ON COLUMN message.notification_prefs.user_id IS '用户 ID';
             COMMENT ON COLUMN message.notification_prefs.pref_type IS '偏好类型（system/notice/mention/like/comment_reply）';
             COMMENT ON COLUMN message.notification_prefs.enabled IS '是否启用，true=开启，false=关闭';
         </sql>

@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
 /** 系统备份记录数据对象。 */
-@TableName("system_backup")
+@TableName("auth.system_backup")
 public class SystemBackupInfraDataObj extends BaseAuditDO {
 
     /** 对象存储键。 */

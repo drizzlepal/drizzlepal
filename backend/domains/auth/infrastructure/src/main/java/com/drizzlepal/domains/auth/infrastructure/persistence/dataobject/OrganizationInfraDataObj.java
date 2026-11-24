@@ -3,7 +3,7 @@ package com.drizzlepal.domains.auth.infrastructure.persistence.dataobject;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
-@TableName("organizations")
+@TableName("auth.organizations")
 public class OrganizationInfraDataObj extends BaseAuditDO {
 
     /** 组织名称。 */

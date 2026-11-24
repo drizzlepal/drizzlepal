@@ -3,7 +3,7 @@ package com.drizzlepal.domains.tool.infrastructure.persistence.dataobject;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
-@TableName("tool")
+@TableName("tool.tool")
 public class ToolInfraDataObj extends BaseAuditDO {
 
     /** 工具编码。 */

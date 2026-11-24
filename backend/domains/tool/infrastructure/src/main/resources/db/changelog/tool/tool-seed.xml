@@ -8,7 +8,7 @@
 
     <changeSet id="tool-0002-seed" author="codex">
         <sql dbms="postgresql">
-            INSERT INTO tool (id, code, name, description, category, icon, enabled, sort_order, built_in,
+                                                            INSERT INTO tool.tool (id, code, name, description, category, icon, enabled, sort_order, built_in,
                 deleted, created_by, updated_by, created_at, updated_at)
             VALUES
                 ('tool-base64', 'base64', 'Base64 编解码', '文本与 Base64 互相转换', 'ENCODING', 'att:base64', true, 1, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
@@ -28,15 +28,14 @@
                 ('tool-path-search', 'path-search', '路径匹配搜索', '路径 glob 模式匹配与筛选', 'PATH', 'att:path', true, 40, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
                 ('tool-image-process', 'image-process', '图片处理', '图片缩放/裁剪/旋转/翻转/灰度/格式转换/压缩', 'IMAGE', 'att:image', true, 50, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
                 ('tool-id-photo', 'id-photo', '证件照制作', '证件照标准尺寸套版与背景色替换', 'ID_PHOTO', 'att:idphoto', true, 51, true, false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-            ON CONFLICT (id) DO NOTHING;
+            ON CONFLICT(id) DO NOTHING;
         </sql>
     </changeSet>
 
 
 <changeSet id="tool-0003-icon-placeholder-cleanup" author="codex" logicalFilePath="db/changelog/tool/tool-0003-icon-placeholder-cleanup.xml">
         <sql dbms="postgresql">
-            UPDATE tool
-            SET icon = NULL, updated_at = CURRENT_TIMESTAMP
+                                                            UPDATE tool.tool SET icon = NULL, updated_at = CURRENT_TIMESTAMP
             WHERE built_in = true
               AND icon IS NOT NULL
               AND icon LIKE 'att:%';
@@ -47,7 +46,7 @@
          logicalFilePath 保留原路径，避免已迁移环境重跑该 changeSet。 -->
     <changeSet id="tag-0005-tool-tag-seed" author="codex" logicalFilePath="db/changelog/tag/tag-0005-tool-tag-seed.xml">
         <sql dbms="postgresql">
-            INSERT INTO tag (id, name, slug, color, description, usage_count, built_in,
+                                                            INSERT INTO tag.tag (id, name, slug, color, description, usage_count, built_in,
                 deleted, created_by, updated_by, created_at, updated_at)
             VALUES
                 ('tag-tool-text', '文本处理', 'tool-text', '#3b82f6', '文本编解码与转换', 0, true,
@@ -66,19 +65,19 @@
                     false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
                 ('tag-tool-image', '图像处理', 'tool-image', '#ec4899', '图片变换与证件照制作', 0, true,
                     false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-            ON CONFLICT (id) DO NOTHING;
+            ON CONFLICT(id) DO NOTHING;
 
-            INSERT INTO tag_category_rel (tag_id, category_id, created_at)
+            INSERT INTO tag.tag_category_rel (tag_id, category_id, created_at)
             SELECT t.id, 'cat-tool', CURRENT_TIMESTAMP
-            FROM tag t
+            FROM tag.tag t
             WHERE t.id IN (
                 'tag-tool-text', 'tag-tool-crypto', 'tag-tool-digest', 'tag-tool-format',
                 'tag-tool-frontend', 'tag-tool-backend', 'tag-tool-devops', 'tag-tool-image'
             )
-            ON CONFLICT (tag_id, category_id) DO NOTHING;
+            ON CONFLICT(tag_id, category_id) DO NOTHING;
 
             -- 内置工具默认标签（可按需在管理对话框继续调整）。
-            INSERT INTO tool_tag (tool_id, tag_id, created_at)
+            INSERT INTO tool.tool_tag (tool_id, tag_id, created_at)
             VALUES
                 ('tool-base64', 'tag-tool-text', CURRENT_TIMESTAMP),
                 ('tool-base64', 'tag-tool-devops', CURRENT_TIMESTAMP),
@@ -109,12 +108,12 @@
                 ('tool-path-search', 'tag-tool-backend', CURRENT_TIMESTAMP),
                 ('tool-image-process', 'tag-tool-image', CURRENT_TIMESTAMP),
                 ('tool-id-photo', 'tag-tool-image', CURRENT_TIMESTAMP)
-            ON CONFLICT (tool_id, tag_id) DO NOTHING;
+            ON CONFLICT(tool_id, tag_id) DO NOTHING;
 
-            UPDATE tag SET usage_count = counts.cnt
+            UPDATE tag.tag SET usage_count = counts.cnt
             FROM (
                 SELECT tag_id, COUNT(*) AS cnt
-                FROM tool_tag
+                FROM tool.tool_tag
                 GROUP BY tag_id
             ) counts
             WHERE tag.id = counts.tag_id AND tag.usage_count != counts.cnt;

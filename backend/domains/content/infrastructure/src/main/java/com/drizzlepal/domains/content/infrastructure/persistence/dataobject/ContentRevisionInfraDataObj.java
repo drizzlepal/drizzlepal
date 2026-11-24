@@ -7,7 +7,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseDO;
 
-@TableName("content_revision")
+@TableName("content.content_revision")
 public class ContentRevisionInfraDataObj extends BaseDO {
 
     /** 主键 ID。 */

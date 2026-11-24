@@ -8,7 +8,7 @@
 
     <changeSet id="resume-0001-schema" author="codex">
 
-        <createTable tableName="resume">
+        <createTable schemaName="resume" tableName="resume">
             <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="owner_id" type="varchar(64)"><constraints nullable="false"/></column>
             <column name="name" type="varchar(128)"><constraints nullable="false"/></column>
@@ -24,17 +24,17 @@
             <column name="deleted_by" type="varchar(64)"/>
             <column name="deleted_at" type="timestamp"/>
         </createTable>
-        <createIndex tableName="resume" indexName="idx_resume_owner_id">
+        <createIndex schemaName="resume" tableName="resume" indexName="idx_resume_owner_id">
             <column name="owner_id"/>
         </createIndex>
-        <createIndex tableName="resume" indexName="idx_resume_status">
+        <createIndex schemaName="resume" tableName="resume" indexName="idx_resume_status">
             <column name="status"/>
         </createIndex>
-        <createIndex tableName="resume" indexName="idx_resume_updated_at">
+        <createIndex schemaName="resume" tableName="resume" indexName="idx_resume_updated_at">
             <column name="updated_at"/>
         </createIndex>
 
-        <createTable tableName="skill">
+        <createTable schemaName="resume" tableName="skill">
             <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="owner_id" type="varchar(64)"><constraints nullable="false"/></column>
             <column name="name" type="varchar(128)"><constraints nullable="false"/></column>
@@ -50,17 +50,17 @@
             <column name="deleted_by" type="varchar(64)"/>
             <column name="deleted_at" type="timestamp"/>
         </createTable>
-        <createIndex tableName="skill" indexName="idx_skill_owner_id">
+        <createIndex schemaName="resume" tableName="skill" indexName="idx_skill_owner_id">
             <column name="owner_id"/>
         </createIndex>
-        <createIndex tableName="skill" indexName="idx_skill_category">
+        <createIndex schemaName="resume" tableName="skill" indexName="idx_skill_category">
             <column name="category"/>
         </createIndex>
-        <createIndex tableName="skill" indexName="idx_skill_updated_at">
+        <createIndex schemaName="resume" tableName="skill" indexName="idx_skill_updated_at">
             <column name="updated_at"/>
         </createIndex>
 
-        <createTable tableName="knowledge_entry">
+        <createTable schemaName="resume" tableName="knowledge_entry">
             <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="owner_id" type="varchar(64)"><constraints nullable="false"/></column>
             <column name="title" type="varchar(128)"><constraints nullable="false"/></column>
@@ -75,14 +75,14 @@
             <column name="deleted_by" type="varchar(64)"/>
             <column name="deleted_at" type="timestamp"/>
         </createTable>
-        <createIndex tableName="knowledge_entry" indexName="idx_knowledge_entry_owner_id">
+        <createIndex schemaName="resume" tableName="knowledge_entry" indexName="idx_knowledge_entry_owner_id">
             <column name="owner_id"/>
         </createIndex>
-        <createIndex tableName="knowledge_entry" indexName="idx_knowledge_entry_updated_at">
+        <createIndex schemaName="resume" tableName="knowledge_entry" indexName="idx_knowledge_entry_updated_at">
             <column name="updated_at"/>
         </createIndex>
 
-        <createTable tableName="project_experience">
+        <createTable schemaName="resume" tableName="project_experience">
             <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="owner_id" type="varchar(64)"><constraints nullable="false"/></column>
             <column name="name" type="varchar(128)"><constraints nullable="false"/></column>
@@ -101,14 +101,14 @@
             <column name="deleted_by" type="varchar(64)"/>
             <column name="deleted_at" type="timestamp"/>
         </createTable>
-        <createIndex tableName="project_experience" indexName="idx_project_experience_owner_id">
+        <createIndex schemaName="resume" tableName="project_experience" indexName="idx_project_experience_owner_id">
             <column name="owner_id"/>
         </createIndex>
-        <createIndex tableName="project_experience" indexName="idx_project_experience_updated_at">
+        <createIndex schemaName="resume" tableName="project_experience" indexName="idx_project_experience_updated_at">
             <column name="updated_at"/>
         </createIndex>
 
-        <createTable tableName="resume_template">
+        <createTable schemaName="resume" tableName="resume_template">
             <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="owner_id" type="varchar(64)"/>
             <column name="name" type="varchar(128)"><constraints nullable="false"/></column>
@@ -123,36 +123,36 @@
             <column name="deleted_by" type="varchar(64)"/>
             <column name="deleted_at" type="timestamp"/>
         </createTable>
-        <createIndex tableName="resume_template" indexName="idx_resume_template_owner_id">
+        <createIndex schemaName="resume" tableName="resume_template" indexName="idx_resume_template_owner_id">
             <column name="owner_id"/>
         </createIndex>
 
-        <createTable tableName="resume_skill_rel">
+        <createTable schemaName="resume" tableName="resume_skill_rel">
             <column name="resume_id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="skill_id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="sort" type="integer"><constraints nullable="false"/></column>
             <column name="created_at" type="timestamp"><constraints nullable="false"/></column>
         </createTable>
-        <createIndex tableName="resume_skill_rel" indexName="idx_resume_skill_rel_skill_id">
+        <createIndex schemaName="resume" tableName="resume_skill_rel" indexName="idx_resume_skill_rel_skill_id">
             <column name="skill_id"/>
         </createIndex>
 
-        <createTable tableName="resume_project_rel">
+        <createTable schemaName="resume" tableName="resume_project_rel">
             <column name="resume_id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="project_id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="sort" type="integer"><constraints nullable="false"/></column>
             <column name="created_at" type="timestamp"><constraints nullable="false"/></column>
         </createTable>
-        <createIndex tableName="resume_project_rel" indexName="idx_resume_project_rel_project_id">
+        <createIndex schemaName="resume" tableName="resume_project_rel" indexName="idx_resume_project_rel_project_id">
             <column name="project_id"/>
         </createIndex>
 
-        <createTable tableName="skill_knowledge_rel">
+        <createTable schemaName="resume" tableName="skill_knowledge_rel">
             <column name="skill_id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="knowledge_id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
             <column name="created_at" type="timestamp"><constraints nullable="false"/></column>
         </createTable>
-        <createIndex tableName="skill_knowledge_rel" indexName="idx_skill_knowledge_rel_knowledge_id">
+        <createIndex schemaName="resume" tableName="skill_knowledge_rel" indexName="idx_skill_knowledge_rel_knowledge_id">
             <column name="knowledge_id"/>
         </createIndex>
 

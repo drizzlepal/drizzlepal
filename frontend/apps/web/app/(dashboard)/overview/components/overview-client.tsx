@@ -9,6 +9,7 @@ import type {
   AuditStats,
 } from "@workspace/domains-audit/infrastructure";
 import type { OperationLog, RuntimeLog } from "@workspace/domains-audit/domain";
+import type { AuditPollingApi } from "@workspace/domains-audit/infrastructure";
 
 import { ConsoleTopBar } from "./console-top-bar";
 import { KpiStrip, buildKpis } from "./kpi-strip";
@@ -58,12 +59,14 @@ export function OverviewClient({
   initialOperations,
   initialRuntimeLogs,
   initialPeriod,
+  pollingApi,
 }: {
   initialStats: AuditStats | null;
   initialRegionStats: AuditRegionStat[];
   initialOperations: OperationLog[];
   initialRuntimeLogs: RuntimeLog[];
   initialPeriod: string;
+  pollingApi: AuditPollingApi;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -78,6 +81,12 @@ export function OverviewClient({
   >("5s");
   const [isFullscreen, setIsFullscreen] = React.useState(false);
 
+  const [stats, setStats] = React.useState<AuditStats | null>(initialStats);
+  const [regionStats, setRegionStats] = React.useState<AuditRegionStat[]>(initialRegionStats);
+  const [operations, setOperations] = React.useState<OperationLog[]>(initialOperations);
+  const [runtimeLogs, setRuntimeLogs] = React.useState<RuntimeLog[]>(initialRuntimeLogs);
+
+  // Client-side polling for data refresh (no server component re-render, no trace logs)
   React.useEffect(() => {
     let timer: ReturnType<typeof setInterval>;
     const start = () => {
@@ -87,10 +96,29 @@ export function OverviewClient({
           autoRefreshInterval === "5s"
             ? 5000
             : autoRefreshInterval === "10s"
-              ? 10000
-              : 30000;
-        timer = setInterval(() => {
-          if (!refreshing) router.refresh();
+            ? 10000
+            : 30000;
+        timer = setInterval(async () => {
+          if (refreshing) return;
+          setRefreshing(true);
+          try {
+            const [newStats, newRegionStats, newOperations, newRuntimeLogs] = await Promise.all([
+              pollingApi.fetchAuditStats(),
+              pollingApi.fetchAuditRegionStats(
+                period === "1d" ? 1 : period === "7d" ? 7 : 30,
+              ),
+              pollingApi.fetchOperationLogs({ page: 1, size: 100 }),
+              pollingApi.fetchRuntimeLogs({ page: 1, size: 100 }),
+            ]);
+            if (newStats) setStats(newStats);
+            if (newRegionStats) setRegionStats(newRegionStats.stats ?? []);
+            if (newOperations) setOperations(newOperations.records ?? []);
+            if (newRuntimeLogs) setRuntimeLogs(newRuntimeLogs.records ?? []);
+          } catch {
+            // Silently ignore polling errors
+          } finally {
+            setRefreshing(false);
+          }
         }, ms);
       }
     };
@@ -98,7 +126,7 @@ export function OverviewClient({
     return () => {
       if (timer) clearInterval(timer);
     };
-  }, [autoRefreshInterval, refreshing, router]);
+  }, [autoRefreshInterval, refreshing, period, pollingApi]);
 
   const fullscreenRef = React.useRef<HTMLDivElement>(null);
 
@@ -122,7 +150,18 @@ export function OverviewClient({
   const handleRefresh = async () => {
     setRefreshing(true);
     try {
-      router.refresh();
+      const [newStats, newRegionStats, newOperations, newRuntimeLogs] = await Promise.all([
+        pollingApi.fetchAuditStats(),
+        pollingApi.fetchAuditRegionStats(
+          period === "1d" ? 1 : period === "7d" ? 7 : 30,
+        ),
+        pollingApi.fetchOperationLogs({ page: 1, size: 100 }),
+        pollingApi.fetchRuntimeLogs({ page: 1, size: 100 }),
+      ]);
+      if (newStats) setStats(newStats);
+      if (newRegionStats) setRegionStats(newRegionStats.stats ?? []);
+      if (newOperations) setOperations(newOperations.records ?? []);
+      if (newRuntimeLogs) setRuntimeLogs(newRuntimeLogs.records ?? []);
       toast.success("遥测数据已刷新");
     } catch {
       toast.error("刷新失败");
@@ -142,14 +181,6 @@ export function OverviewClient({
     setAutoRefreshInterval(next);
   };
 
-  const operations = React.useMemo(
-    () => [...initialOperations],
-    [initialOperations],
-  );
-  const runtimeLogs = React.useMemo(
-    () => [...initialRuntimeLogs],
-    [initialRuntimeLogs],
-  );
   const stream = React.useMemo(
     () => mergeStream(operations, runtimeLogs),
     [operations, runtimeLogs],
@@ -157,26 +188,26 @@ export function OverviewClient({
 
   const regionTotals = React.useMemo(
     () => ({
-      operationCount: initialRegionStats.reduce(
+      operationCount: regionStats.reduce(
         (s, r) => s + r.operationCount,
         0,
       ),
-      uniqueIpCount: initialRegionStats.reduce(
+      uniqueIpCount: regionStats.reduce(
         (s, r) => s + r.uniqueIpCount,
         0,
       ),
-      errorCount: initialRegionStats.reduce((s, r) => s + r.errorCount, 0),
-      provinces: new Set(initialRegionStats.map((r) => r.province)).size,
+      errorCount: regionStats.reduce((s, r) => s + r.errorCount, 0),
+      provinces: new Set(regionStats.map((r) => r.province)).size,
       cities: new Set(
-        initialRegionStats.map((r) => `${r.province}|${r.city ?? ""}`),
+        regionStats.map((r) => `${r.province}|${r.city ?? ""}`),
       ).size,
     }),
-    [initialRegionStats],
+    [regionStats],
   );
 
   const topProvinces = React.useMemo(() => {
     const totals = new Map<string, number>();
-    initialRegionStats.forEach((row) => {
+    regionStats.forEach((row) => {
       totals.set(
         row.province,
         (totals.get(row.province) ?? 0) + row.operationCount,
@@ -186,13 +217,13 @@ export function OverviewClient({
       .map(([province, operationCount]) => ({ province, operationCount }))
       .sort((a, b) => b.operationCount - a.operationCount)
       .slice(0, 6);
-  }, [initialRegionStats]);
+  }, [regionStats]);
   const maxProvinceCount = topProvinces[0]?.operationCount ?? 0;
 
   const filteredRegions =
     provinceFilter === "all"
-      ? initialRegionStats
-      : initialRegionStats.filter((s) => s.province === provinceFilter);
+      ? regionStats
+      : regionStats.filter((s) => s.province === provinceFilter);
 
   /* 24h 流量波形 */
   const hourly = React.useMemo(() => {
@@ -225,11 +256,11 @@ export function OverviewClient({
 
   const auditSuccessRate = React.useMemo(() => {
     const total =
-      (initialStats?.auditSuccessCount ?? 0) +
-      (initialStats?.auditFailCount ?? 0);
+      (stats?.auditSuccessCount ?? 0) +
+      (stats?.auditFailCount ?? 0);
     if (total === 0) return null;
-    return Math.round(((initialStats?.auditSuccessCount ?? 0) / total) * 100);
-  }, [initialStats]);
+    return Math.round(((stats?.auditSuccessCount ?? 0) / total) * 100);
+  }, [stats]);
 
   const windowSeconds = React.useMemo(() => {
     if (!operations.length) return 1;
@@ -261,7 +292,7 @@ export function OverviewClient({
   }, [operations]);
   const maxModuleCount = topModules[0]?.count ?? 0;
 
-  const kpis = buildKpis(initialStats, regionTotals);
+  const kpis = buildKpis(stats, regionTotals);
 
   const levelStats = React.useMemo(() => {
     const map = new Map<string, number>();

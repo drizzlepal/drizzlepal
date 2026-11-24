@@ -8,7 +8,7 @@ import lombok.EqualsAndHashCode;
 /** 提供商持久化对象。 */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@TableName("agentic_providers")
+@TableName("agentic.agentic_providers")
 public class ProviderInfraDataObj extends BaseAuditDO {
 
     /** 提供商名称。 */

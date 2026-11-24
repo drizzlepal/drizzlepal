@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
 /** 知识条目数据对象。 */
-@TableName("knowledge_entry")
+@TableName("resume.knowledge_entry")
 public class KnowledgeEntryInfraDataObj extends BaseAuditDO {
 
     /**

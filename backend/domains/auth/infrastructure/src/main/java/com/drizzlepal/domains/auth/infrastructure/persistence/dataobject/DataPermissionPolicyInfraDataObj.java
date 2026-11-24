@@ -3,7 +3,7 @@ package com.drizzlepal.domains.auth.infrastructure.persistence.dataobject;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseAuditDO;
 
-@TableName("data_permission_policies")
+@TableName("auth.data_permission_policies")
 public class DataPermissionPolicyInfraDataObj extends BaseAuditDO {
 
     /** 角色 ID。 */

@@ -1,16 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
-    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
 
     <!-- 附件归档：增加 archived / archived_at / purge_at 列，支持 30 天归档保留后彻底删除。 -->
     <changeSet id="content-attachment-archive" author="codex">
-        <addColumn tableName="content_attachment">
-            <column name="archived" type="boolean" defaultValueBoolean="false"><constraints nullable="false"/></column>
-            <column name="archived_at" type="timestamp"/>
-            <column name="purge_at" type="timestamp"/>
-        </addColumn>
+        <sql dbms="postgresql">
+            ALTER TABLE content.content_attachment ADD COLUMN archived BOOLEAN DEFAULT FALSE NOT NULL;
+            ALTER TABLE content.content_attachment ADD COLUMN archived_at TIMESTAMP;
+            ALTER TABLE content.content_attachment ADD COLUMN purge_at TIMESTAMP;
+        </sql>
     </changeSet>
 
 </databaseChangeLog>

@@ -7,7 +7,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.drizzlepal.domains.common.infrastructure.persistence.dataobject.BaseDO;
 
-@TableName("content_attachment")
+@TableName("content.content_attachment")
 public class ContentAttachmentInfraDataObj extends BaseDO {
 
     /** 主键 ID。 */

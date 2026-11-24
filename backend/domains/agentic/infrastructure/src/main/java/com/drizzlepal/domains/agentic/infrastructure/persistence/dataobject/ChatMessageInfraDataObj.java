@@ -8,7 +8,7 @@ import lombok.EqualsAndHashCode;
 /** 消息持久化对象。 */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@TableName("agentic_messages")
+@TableName("agentic.agentic_messages")
 public class ChatMessageInfraDataObj extends BaseAuditDO {
 
     /** 会话 ID。 */

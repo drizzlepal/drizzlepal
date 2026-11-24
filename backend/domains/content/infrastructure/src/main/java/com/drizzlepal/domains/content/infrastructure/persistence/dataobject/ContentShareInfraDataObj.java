@@ -8,7 +8,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 
-@TableName("content_share")
+@TableName("content.content_share")
 public class ContentShareInfraDataObj implements InfrastructureDataObject {
 
     /** 分享令牌。 */

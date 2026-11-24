@@ -16,7 +16,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
  * NOTHING）。
  * </p>
  */
-@TableName("tag_category_rel")
+@TableName("tag.tag_category_rel")
 public class TagCategoryRelInfraDataObj implements InfrastructureDataObject {
 
     /**

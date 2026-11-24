@@ -8,7 +8,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 
-@TableName("refresh_tokens")
+@TableName("auth.refresh_tokens")
 public class RefreshTokenInfraDataObj extends BaseDO {
 
     /** 主键 ID。 */
