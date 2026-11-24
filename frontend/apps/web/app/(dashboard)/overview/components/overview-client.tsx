@@ -78,7 +78,7 @@ export function OverviewClient({
   const [refreshing, setRefreshing] = React.useState(false);
   const [autoRefreshInterval, setAutoRefreshInterval] = React.useState<
     "off" | "5s" | "10s" | "30s"
-  >("5s");
+  >("off");
   const [isFullscreen, setIsFullscreen] = React.useState(false);
 
   const [stats, setStats] = React.useState<AuditStats | null>(initialStats);

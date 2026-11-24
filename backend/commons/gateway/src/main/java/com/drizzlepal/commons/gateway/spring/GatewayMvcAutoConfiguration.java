@@ -46,8 +46,8 @@ public class GatewayMvcAutoConfiguration {
     @ConditionalOnProperty(prefix = "drizzlepal.gateway", name = "access-log", havingValue = "true",
             matchIfMissing = true)
     @Order(Ordered.HIGHEST_PRECEDENCE + 10)
-    public AccessLogFilterOrder02 accessLogFilter() {
-        return new AccessLogFilterOrder02();
+    public AccessLogFilterOrder02 accessLogFilter(GatewayProperties gatewayProperties) {
+        return new AccessLogFilterOrder02(gatewayProperties);
     }
 
     @Bean

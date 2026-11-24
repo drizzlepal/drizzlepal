@@ -1878,9 +1878,9 @@ session 状态在服务端、天然可撤销，代价是共享存储；JWT 自�
         <sql dbms="postgresql" splitStatements="false"><![CDATA[
             DO $$
             BEGIN
-                IF to_regclass('public.tag') IS NOT NULL THEN
-                    UPDATE public.tag t
-                    SET usage_count = (SELECT count(*) FROM content_tag ct WHERE ct.tag_id = t.id),
+                IF to_regclass('tag.tag') IS NOT NULL THEN
+                    UPDATE tag.tag t
+                    SET usage_count = (SELECT count(*) FROM content.content_tag ct WHERE ct.tag_id = t.id),
                         updated_at = CURRENT_TIMESTAMP
                     WHERE t.id IN ('tag-doc-architecture', 'tag-doc-engineering', 'tag-doc-cache', 'tag-doc-database', 'tag-doc-distributed', 'tag-doc-network-security', 'tag-doc-review', 'tag-doc-interview', 'tag-tool-backend', 'tag-tool-frontend', 'tag-tool-devops');
                 END IF;
@@ -1898,10 +1898,10 @@ session 状态在服务端、天然可撤销，代价是共享存储；JWT 自�
         <sql dbms="postgresql" splitStatements="false"><![CDATA[
             DO $$
             BEGIN
-                IF to_regclass('public.resources') IS NULL THEN
+                IF to_regclass('auth.resources') IS NULL THEN
                     RETURN;
                 END IF;
-                INSERT INTO public.resources (id, type, name, built_in, deleted, created_by, created_at, updated_at)
+                INSERT INTO auth.resources (id, type, name, built_in, deleted, created_by, created_at, updated_at)
                 VALUES
                     ('api.contents.create', 'API', '新建内容', false, false, 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
                     ('api.contents.update', 'API', '编辑内容', false, false, 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
@@ -1911,10 +1911,10 @@ session 状态在服务端、天然可撤销，代价是共享存储；JWT 自�
                     ('api.contents.attachment.manage', 'API', '内容附件管理', false, false, 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
                 ON CONFLICT (id) DO NOTHING;
 
-                IF to_regclass('public.permission_resources') IS NOT NULL THEN
-                    INSERT INTO public.permission_resources (permission_id, resource_id, created_at)
+                IF to_regclass('auth.permission_resources') IS NOT NULL THEN
+                    INSERT INTO auth.permission_resources (permission_id, resource_id, created_at)
                     SELECT 'super.admin.permission', r.id, CURRENT_TIMESTAMP
-                    FROM public.resources r
+                    FROM auth.resources r
                     WHERE r.id IN ('api.contents.create', 'api.contents.update', 'api.contents.delete',
                                    'api.contents.publish', 'api.contents.archive', 'api.contents.attachment.manage')
                     ON CONFLICT DO NOTHING;
