@@ -19,7 +19,7 @@ public interface ContentInfraMapper extends InfrastructureMapper<ContentInfraDat
      * @return 受影响行数（活跃内容存在且未被删除时为 1）
      */
     @Update("""
-            update content set heat_score = heat_score + 1
+            update content.content set heat_score = heat_score + 1
             where id = #{id} and deleted = false
             """)
     int incrementHeatScore(@Param("id") String id);

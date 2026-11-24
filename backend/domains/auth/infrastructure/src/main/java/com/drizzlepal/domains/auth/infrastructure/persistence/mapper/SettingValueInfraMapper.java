@@ -16,7 +16,7 @@ public interface SettingValueInfraMapper extends InfrastructureMapper<SettingVal
 
     /** 插入记录。 */
     @Insert("""
-            insert into setting_value (id, setting_id, scope_type, scope_id, value, deleted,
+            insert into auth.setting_value (id, setting_id, scope_type, scope_id, value, deleted,
                 created_by, updated_by, created_at, updated_at)
             values (#{sv.id}, #{sv.settingId}, #{sv.scopeType}, #{sv.scopeId}, #{sv.value}, #{sv.deleted},
                 #{sv.createdBy}, #{sv.updatedBy}, #{sv.createdAt}, #{sv.updatedAt})
@@ -27,7 +27,7 @@ public interface SettingValueInfraMapper extends InfrastructureMapper<SettingVal
     @Select("""
             select id, setting_id, scope_type, scope_id, value, deleted,
                 created_by, updated_by, deleted_by, created_at, updated_at, deleted_at
-            from setting_value
+            from auth.setting_value
             where setting_id = #{settingId} and scope_type = #{scopeType}
                 and (scope_id = #{scopeId} or (scope_id is null and #{scopeId} is null))
                 and deleted = false
@@ -39,7 +39,7 @@ public interface SettingValueInfraMapper extends InfrastructureMapper<SettingVal
     @Select("""
             select id, setting_id, scope_type, scope_id, value, deleted,
                 created_by, updated_by, deleted_by, created_at, updated_at, deleted_at
-            from setting_value
+            from auth.setting_value
             where setting_id = #{settingId} and scope_type = 'SYSTEM' and deleted = false
             """)
     SettingValueInfraDataObj selectSystemValue(@Param("settingId") String settingId);
@@ -48,7 +48,7 @@ public interface SettingValueInfraMapper extends InfrastructureMapper<SettingVal
     @Select("""
             select id, setting_id, scope_type, scope_id, value, deleted,
                 created_by, updated_by, deleted_by, created_at, updated_at, deleted_at
-            from setting_value
+            from auth.setting_value
             where setting_id = #{settingId} and scope_type = 'USER' and scope_id = #{userId} and deleted = false
             """)
     SettingValueInfraDataObj selectUserValue(@Param("settingId") String settingId, @Param("userId") String userId);
@@ -57,7 +57,7 @@ public interface SettingValueInfraMapper extends InfrastructureMapper<SettingVal
     @Select("""
             select id, setting_id, scope_type, scope_id, value, deleted,
                 created_by, updated_by, deleted_by, created_at, updated_at, deleted_at
-            from setting_value
+            from auth.setting_value
             where scope_type = 'SYSTEM' and deleted = false
             """)
     List<SettingValueInfraDataObj> selectAllSystemValues();
@@ -66,7 +66,7 @@ public interface SettingValueInfraMapper extends InfrastructureMapper<SettingVal
     @Select("""
             select id, setting_id, scope_type, scope_id, value, deleted,
                 created_by, updated_by, deleted_by, created_at, updated_at, deleted_at
-            from setting_value
+            from auth.setting_value
             where scope_type = 'USER' and scope_id = #{userId} and deleted = false
             """)
     List<SettingValueInfraDataObj> selectAllByUserId(@Param("userId") String userId);

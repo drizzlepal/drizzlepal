@@ -17,7 +17,7 @@ public interface ContentTagInfraMapper extends InfrastructureMapper<ContentTagRe
 
     /** 插入记录。 */
     @Insert("""
-            insert into content_tag(content_id, tag_id, created_at)
+            insert into content.content_tag(content_id, tag_id, created_at)
             values (#{relation.contentId}, #{relation.tagId}, #{relation.createdAt})
             """)
     int insert(@Param("relation") ContentTagRelationInfraDataObj relation);
@@ -25,7 +25,7 @@ public interface ContentTagInfraMapper extends InfrastructureMapper<ContentTagRe
     /** 批量插入记录（忽略冲突）。 */
     @Insert("""
             <script>
-            insert into content_tag(content_id, tag_id, created_at) values
+            insert into content.content_tag(content_id, tag_id, created_at) values
             <foreach collection="relations" item="relation" separator=",">
                 (#{relation.contentId}, #{relation.tagId}, #{relation.createdAt})
             </foreach>
@@ -35,13 +35,13 @@ public interface ContentTagInfraMapper extends InfrastructureMapper<ContentTagRe
     int insertBatch(@Param("relations") List<ContentTagRelationInfraDataObj> relations);
     /** 按内容ID删除。 */
 
-    @Delete("delete from content_tag where content_id = #{contentId}")
+    @Delete("delete from content.content_tag where content_id = #{contentId}")
     int deleteByContentId(@Param("contentId") String contentId);
 
     /** 按内容ID删除不在指定标签ID列表内的关联。 */
     @Delete("""
             <script>
-            delete from content_tag where content_id = #{contentId}
+            delete from content.content_tag where content_id = #{contentId}
             <if test="tagIds != null and !tagIds.isEmpty()">
                 and tag_id not in
                 <foreach collection="tagIds" item="tagId" open="(" separator="," close=")">#{tagId}</foreach>
@@ -51,7 +51,7 @@ public interface ContentTagInfraMapper extends InfrastructureMapper<ContentTagRe
     int deleteByContentIdAndTagIdsNotIn(@Param("contentId") String contentId, @Param("tagIds") List<String> tagIds);
     /** 按内容ID查询标签ID列表。 */
 
-    @Select("select tag_id from content_tag where content_id = #{contentId} order by created_at")
+    @Select("select tag_id from content.content_tag where content_id = #{contentId} order by created_at")
     List<String> selectTagIdsByContentId(@Param("contentId") String contentId);
 
     /**
@@ -66,7 +66,7 @@ public interface ContentTagInfraMapper extends InfrastructureMapper<ContentTagRe
      */
     @Select("""
             <script>
-            select content_id, tag_id, created_at from content_tag where content_id in
+            select content_id, tag_id, created_at from content.content_tag where content_id in
             <foreach collection="contentIds" item="contentId" open="(" separator="," close=")">#{contentId}</foreach>
             order by created_at
             </script>
@@ -76,18 +76,18 @@ public interface ContentTagInfraMapper extends InfrastructureMapper<ContentTagRe
     /** 按标签ID列表查询内容ID列表。 */
     @Select("""
             <script>
-            select distinct content_id from content_tag where tag_id in
+            select distinct content_id from content.content_tag where tag_id in
             <foreach collection="tagIds" item="tagId" open="(" separator="," close=")">#{tagId}</foreach>
             </script>
             """)
     List<String> selectContentIdsByTagIds(@Param("tagIds") List<String> tagIds);
     /** 按标签ID统计数量。 */
 
-    @Select("select count(*) from content_tag where tag_id = #{tagId}")
+    @Select("select count(*) from content.content_tag where tag_id = #{tagId}")
     long countByTagId(@Param("tagId") String tagId);
     /** 重映射标签ID。 */
 
-    @Update("update content_tag set tag_id = #{toTagId} where tag_id = #{fromTagId}")
+    @Update("update content.content_tag set tag_id = #{toTagId} where tag_id = #{fromTagId}")
     int remapTagId(@Param("fromTagId") String fromTagId, @Param("toTagId") String toTagId);
 
 }

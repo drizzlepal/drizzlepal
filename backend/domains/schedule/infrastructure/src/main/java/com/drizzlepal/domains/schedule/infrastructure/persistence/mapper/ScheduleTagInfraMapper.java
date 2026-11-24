@@ -17,23 +17,23 @@ public interface ScheduleTagInfraMapper extends InfrastructureMapper<Object> {
 
     /** 插入记录。 */
     @Insert("""
-            insert into schedule_tag(schedule_id, tag_id, created_at)
+            insert into schedule.schedule_tag(schedule_id, tag_id, created_at)
             values (#{relation.scheduleId}, #{relation.tagId}, #{relation.createdAt})
             """)
     int insert(@Param("relation") ScheduleTagRelationInfraDataObj relation);
     /** 按排班ID删除。 */
 
-    @Delete("delete from schedule_tag where schedule_id = #{scheduleId}")
+    @Delete("delete from schedule.schedule_tag where schedule_id = #{scheduleId}")
     int deleteByScheduleId(@Param("scheduleId") String scheduleId);
     /** 按排班ID查询标签ID列表。 */
 
-    @Select("select tag_id from schedule_tag where schedule_id = #{scheduleId} order by created_at")
+    @Select("select tag_id from schedule.schedule_tag where schedule_id = #{scheduleId} order by created_at")
     List<String> selectTagIdsByScheduleId(@Param("scheduleId") String scheduleId);
 
     /** 按标签ID列表查询排班ID列表。 */
     @Select("""
             <script>
-            select distinct schedule_id from schedule_tag where tag_id in
+            select distinct schedule_id from schedule.schedule_tag where tag_id in
             <foreach collection="tagIds" item="tagId" open="(" separator="," close=")">#{tagId}</foreach>
             </script>
             """)
@@ -41,14 +41,14 @@ public interface ScheduleTagInfraMapper extends InfrastructureMapper<Object> {
 
     /** 按标签ID统计数量。 */
     @Select("""
-            select count(*) from schedule_tag st
+            select count(*) from schedule.schedule_tag st
             join schedule s on s.id = st.schedule_id and s.deleted = false
             where st.tag_id = #{tagId}
             """)
     long countByTagId(@Param("tagId") String tagId);
     /** 重映射标签ID。 */
 
-    @Update("update schedule_tag set tag_id = #{toTagId} where tag_id = #{fromTagId}")
+    @Update("update schedule.schedule_tag set tag_id = #{toTagId} where tag_id = #{fromTagId}")
     int remapTagId(@Param("fromTagId") String fromTagId, @Param("toTagId") String toTagId);
 
 }

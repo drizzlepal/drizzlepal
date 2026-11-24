@@ -17,31 +17,31 @@ public interface SkillKnowledgeRelInfraMapper extends InfrastructureMapper<Objec
 
     /** 插入记录。 */
     @Insert("""
-            insert into skill_knowledge_rel(skill_id, knowledge_id, created_at)
+            insert into resume.skill_knowledge_rel(skill_id, knowledge_id, created_at)
             values (#{relation.skillId}, #{relation.knowledgeId}, #{relation.createdAt})
             """)
     int insert(@Param("relation") SkillKnowledgeRelInfraDataObj relation);
     /** 按技能ID删除。 */
 
-    @Delete("delete from skill_knowledge_rel where skill_id = #{skillId}")
+    @Delete("delete from resume.skill_knowledge_rel where skill_id = #{skillId}")
     int deleteBySkillId(@Param("skillId") String skillId);
     /** 按知识ID删除。 */
 
-    @Delete("delete from skill_knowledge_rel where knowledge_id = #{knowledgeId}")
+    @Delete("delete from resume.skill_knowledge_rel where knowledge_id = #{knowledgeId}")
     int deleteByKnowledgeId(@Param("knowledgeId") String knowledgeId);
     /** 按技能ID查询知识ID列表。 */
 
-    @Select("select knowledge_id from skill_knowledge_rel where skill_id = #{skillId} order by created_at")
+    @Select("select knowledge_id from resume.skill_knowledge_rel where skill_id = #{skillId} order by created_at")
     List<String> selectKnowledgeIdsBySkillId(@Param("skillId") String skillId);
     /** 按知识ID查询技能ID列表。 */
 
-    @Select("select skill_id from skill_knowledge_rel where knowledge_id = #{knowledgeId} order by created_at")
+    @Select("select skill_id from resume.skill_knowledge_rel where knowledge_id = #{knowledgeId} order by created_at")
     List<String> selectSkillIdsByKnowledgeId(@Param("knowledgeId") String knowledgeId);
 
     /** 按技能ID列表查询。 */
     @Select("""
             <script>
-            select skill_id, knowledge_id from skill_knowledge_rel where skill_id in
+            select skill_id, knowledge_id from resume.skill_knowledge_rel where skill_id in
             <foreach collection="skillIds" item="skillId" open="(" separator="," close=")">#{skillId}</foreach>
             order by created_at
             </script>
@@ -51,7 +51,7 @@ public interface SkillKnowledgeRelInfraMapper extends InfrastructureMapper<Objec
     /** 按知识ID列表查询。 */
     @Select("""
             <script>
-            select skill_id, knowledge_id from skill_knowledge_rel where knowledge_id in
+            select skill_id, knowledge_id from resume.skill_knowledge_rel where knowledge_id in
             <foreach collection="knowledgeIds" item="knowledgeId"
                 open="(" separator="," close=")">#{knowledgeId}</foreach>
             order by created_at

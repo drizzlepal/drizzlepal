@@ -17,7 +17,7 @@ public interface DataPermissionPolicyScopeValueInfraMapper
     /** 按策略ID查询。 */
     @Select("""
             select id, policy_id as policyId, scope_type as scopeType, value
-            from data_permission_policy_scope_values
+            from auth.data_permission_policy_scope_values
             where policy_id = #{policyId}
             order by scope_type, value
             """)
@@ -27,7 +27,7 @@ public interface DataPermissionPolicyScopeValueInfraMapper
     @Select("""
             <script>
             select id, policy_id as policyId, scope_type as scopeType, value
-            from data_permission_policy_scope_values
+            from auth.data_permission_policy_scope_values
             where policy_id in
             <foreach item='policyId' collection='policyIds' open='(' separator=',' close=')'>
                 #{policyId}

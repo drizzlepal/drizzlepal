@@ -20,7 +20,7 @@ public interface DataPermissionPolicyInfraMapper extends InfrastructureMapper<Da
             select id, role_id as roleId, resource_id as resourceId, scope_type as scopeType,
                    deleted, created_by as createdBy, updated_by as updatedBy, deleted_by as deletedBy,
                    created_at as createdAt, updated_at as updatedAt, deleted_at as deletedAt
-            from data_permission_policies
+            from auth.data_permission_policies
             where deleted = false
               and resource_id = #{resourceId}
               and role_id in
@@ -33,8 +33,8 @@ public interface DataPermissionPolicyInfraMapper extends InfrastructureMapper<Da
 
     /** 按标签ID在范围值内统计数量。 */
     @Select("""
-            select count(*) from data_permission_policy_scope_values sv
-            join data_permission_policies p on p.id = sv.policy_id
+            select count(*) from auth.data_permission_policy_scope_values sv
+            join auth.data_permission_policies p on p.id = sv.policy_id
             where p.deleted = false and sv.value = #{tagId}
             """)
     long countByTagIdInScopeValues(@Param("tagId") String tagId);
@@ -44,15 +44,15 @@ public interface DataPermissionPolicyInfraMapper extends InfrastructureMapper<Da
             select p.id, p.role_id as roleId, p.resource_id as resourceId, p.scope_type as scopeType,
                    p.deleted, p.created_by as createdBy, p.updated_by as updatedBy, p.deleted_by as deletedBy,
                    p.created_at as createdAt, p.updated_at as updatedAt, p.deleted_at as deletedAt
-            from data_permission_policy_scope_values sv
-            join data_permission_policies p on p.id = sv.policy_id
+            from auth.data_permission_policy_scope_values sv
+            join auth.data_permission_policies p on p.id = sv.policy_id
             where p.deleted = false and sv.value = #{tagId}
             """)
     List<DataPermissionPolicyInfraDataObj> selectByTagIdInScopeValues(@Param("tagId") String tagId);
 
     /** 更新范围值。 */
     @Update("""
-            update data_permission_policy_scope_values
+            update auth.data_permission_policy_scope_values
             set value = #{toTagId}
             where value = #{fromTagId}
             and (scope_type = 'TAG_ID_WHITELIST' or scope_type = 'TAG_ID_BLACKLIST')
@@ -64,8 +64,8 @@ public interface DataPermissionPolicyInfraMapper extends InfrastructureMapper<Da
             select p.id, p.role_id as roleId, p.resource_id as resourceId, p.scope_type as scopeType,
                    p.deleted, p.created_by as createdBy, p.updated_by as updatedBy, p.deleted_by as deletedBy,
                    p.created_at as createdAt, p.updated_at as updatedAt, p.deleted_at as deletedAt
-            from data_permission_policy_scope_values sv
-            join data_permission_policies p on p.id = sv.policy_id
+            from auth.data_permission_policy_scope_values sv
+            join auth.data_permission_policies p on p.id = sv.policy_id
             where p.deleted = false and sv.scope_type = #{scopeType} and sv.value = #{scopeValue}
             """)
     List<DataPermissionPolicyInfraDataObj> selectByScopeTypeAndValue(@Param("scopeType") String scopeType,

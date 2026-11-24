@@ -18,7 +18,7 @@ public interface UserInfraMapper extends InfrastructureMapper<UserInfraDataObj> 
                    built_in as builtIn,
                    deleted, created_by as createdBy, updated_by as updatedBy, deleted_by as deletedBy,
                    created_at as createdAt, updated_at as updatedAt, deleted_at as deletedAt
-            from users
+            from auth.users
             where (username = #{identifier} or id = #{identifier}) and deleted = false
             limit 1
             """)

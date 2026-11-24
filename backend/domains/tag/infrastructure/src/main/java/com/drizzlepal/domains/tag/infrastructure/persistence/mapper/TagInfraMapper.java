@@ -9,7 +9,7 @@ import com.drizzlepal.domains.tag.infrastructure.persistence.dataobject.TagInfra
 public interface TagInfraMapper extends InfrastructureMapper<TagInfraDataObj> {
     /** 更新使用次数。 */
 
-    @Update("UPDATE tag SET usage_count = #{count} WHERE id = #{id}")
+    @Update("UPDATE tag.tag SET usage_count = #{count} WHERE id = #{id}")
     int updateUsageCount(@Param("id") String id, @Param("count") int count);
 
 }

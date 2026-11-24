@@ -17,27 +17,27 @@ public interface ResumeSkillRelInfraMapper extends InfrastructureMapper<Object> 
 
     /** 插入记录。 */
     @Insert("""
-            insert into resume_skill_rel(resume_id, skill_id, sort, created_at)
+            insert into resume.resume_skill_rel(resume_id, skill_id, sort, created_at)
             values (#{relation.resumeId}, #{relation.skillId}, #{relation.sort}, #{relation.createdAt})
             """)
     int insert(@Param("relation") ResumeSkillRelInfraDataObj relation);
     /** 按简历ID删除。 */
 
-    @Delete("delete from resume_skill_rel where resume_id = #{resumeId}")
+    @Delete("delete from resume.resume_skill_rel where resume_id = #{resumeId}")
     int deleteByResumeId(@Param("resumeId") String resumeId);
     /** 按技能ID删除。 */
 
-    @Delete("delete from resume_skill_rel where skill_id = #{skillId}")
+    @Delete("delete from resume.resume_skill_rel where skill_id = #{skillId}")
     int deleteBySkillId(@Param("skillId") String skillId);
     /** 按简历ID查询技能ID列表。 */
 
-    @Select("select skill_id from resume_skill_rel where resume_id = #{resumeId} order by sort, created_at")
+    @Select("select skill_id from resume.resume_skill_rel where resume_id = #{resumeId} order by sort, created_at")
     List<String> selectSkillIdsByResumeId(@Param("resumeId") String resumeId);
 
     /** 按简历ID列表查询。 */
     @Select("""
             <script>
-            select resume_id, skill_id from resume_skill_rel where resume_id in
+            select resume_id, skill_id from resume.resume_skill_rel where resume_id in
             <foreach collection="resumeIds" item="resumeId" open="(" separator="," close=")">#{resumeId}</foreach>
             order by sort, created_at
             </script>
