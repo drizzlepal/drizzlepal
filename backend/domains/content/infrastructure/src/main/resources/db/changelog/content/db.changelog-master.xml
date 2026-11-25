@@ -5,8 +5,6 @@
     http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
 
     <include file="db/changelog/content/content-schema.xml" relativeToChangelogFile="false"/>
-    <include file="db/changelog/content/content-0002-heat-score.xml" relativeToChangelogFile="false"/>
-    <include file="db/changelog/content/content-attachment-archive.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/content/content-seed.xml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>

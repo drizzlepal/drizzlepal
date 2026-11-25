@@ -107,4 +107,23 @@
             UPDATE content.content SET body_format = NULL WHERE type = 'MULTIMEDIA';
         </sql>
     </changeSet>
+    <!-- 内容热度：阅览计数（GET /api/contents/{id} 命中时自增），供公开列表按热度排序。 -->
+    <changeSet id="content-0002-heat-score" author="codex">
+        <sql dbms="postgresql">
+            ALTER TABLE content.content ADD COLUMN heat_score INT DEFAULT 0 NOT NULL;
+        </sql>
+        <createIndex schemaName="content" tableName="content" indexName="idx_content_heat_score">
+            <column name="heat_score"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- 附件归档：增加 archived / archived_at / purge_at 列，支持 30 天归档保留后彻底删除。 -->
+    <changeSet id="content-attachment-archive" author="codex">
+        <sql dbms="postgresql">
+            ALTER TABLE content.content_attachment ADD COLUMN archived BOOLEAN DEFAULT FALSE NOT NULL;
+            ALTER TABLE content.content_attachment ADD COLUMN archived_at TIMESTAMP;
+            ALTER TABLE content.content_attachment ADD COLUMN purge_at TIMESTAMP;
+        </sql>
+    </changeSet>
+
 </databaseChangeLog>

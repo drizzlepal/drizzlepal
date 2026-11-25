@@ -385,4 +385,13 @@
             ALTER TABLE auth.refresh_tokens ADD COLUMN deleted_at TIMESTAMP;
         </sql>
     </changeSet>
+    <!-- auth-0008：个人中心——users 补齐资料列（昵称/头像/简介，均可空，缺省回退 username 渲染） -->
+    <changeSet id="auth-0008-user-profile-columns" author="codex">
+        <sql dbms="postgresql">
+            ALTER TABLE auth.users ADD COLUMN nickname VARCHAR(64);
+            ALTER TABLE auth.users ADD COLUMN avatar_url VARCHAR(512);
+            ALTER TABLE auth.users ADD COLUMN bio VARCHAR(500);
+        </sql>
+    </changeSet>
+
 </databaseChangeLog>

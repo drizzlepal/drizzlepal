@@ -10,6 +10,8 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.InputStreamSource;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.Signature;
@@ -56,7 +58,9 @@ public class LogAspect {
      * @param recordPolicyChecker 操作审计策略检查器
      * @param skipReadMethodTrace 是否跳过只读请求（GET/HEAD/OPTIONS）的操作审计
      */
-    public LogAspect(RecordPolicyChecker recordPolicyChecker, boolean skipReadMethodTrace) {
+    @Autowired
+    public LogAspect(RecordPolicyChecker recordPolicyChecker,
+            @Value("${drizzlepal.logging.trace.skip-read-method:true}") boolean skipReadMethodTrace) {
         this.recordPolicyChecker = recordPolicyChecker;
         this.skipReadMethodTrace = skipReadMethodTrace;
         LogUtils.info("=====================日志切面已启动=====================");

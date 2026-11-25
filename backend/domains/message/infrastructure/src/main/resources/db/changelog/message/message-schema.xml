@@ -108,4 +108,101 @@
 
     </changeSet>
 
+    <!-- 评论点赞记录表：message.comment_likes，记录哪个用户点赞了哪条评论，支持点赞/取消点赞。 -->
+
+    <changeSet id="message-0002-comment-likes" author="codex">
+        <createTable schemaName="message" tableName="comment_likes">
+            <column name="id" type="varchar(64)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="comment_id" type="varchar(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="varchar(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="timestamp">
+                <constraints nullable="false"/>
+            </column>
+            <column name="deleted" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="varchar(64)"/>
+            <column name="updated_by" type="varchar(64)"/>
+            <column name="deleted_by" type="varchar(64)"/>
+            <column name="deleted_at" type="timestamp"/>
+        </createTable>
+        <createIndex schemaName="message" tableName="comment_likes" indexName="idx_comment_likes_comment_id">
+            <column name="comment_id"/>
+        </createIndex>
+        <createIndex schemaName="message" tableName="comment_likes" indexName="idx_comment_likes_user_id">
+            <column name="user_id"/>
+        </createIndex>
+        <createIndex schemaName="message" tableName="comment_likes" indexName="idx_comment_likes_comment_user">
+            <column name="comment_id"/>
+            <column name="user_id"/>
+        </createIndex>
+        <sql dbms="postgresql">
+                                                            COMMENT ON COLUMN message.comment_likes.comment_id IS '评论 ID';
+            COMMENT ON COLUMN message.comment_likes.user_id IS '点赞用户 ID';
+            COMMENT ON COLUMN message.comment_likes.created_at IS '点赞时间';
+        </sql>
+
+    </changeSet>
+
+    <!-- 为已存在数据库补充 comment_likes.updated_at 列（BaseDO 要求） -->
+    <changeSet id="message-0003-comment-likes-updated-at" author="codex">
+        <addColumn schemaName="message" tableName="comment_likes">
+            <column name="updated_at" type="timestamp"/>
+        </addColumn>
+        <sql dbms="postgresql">
+                                                            COMMENT ON COLUMN message.comment_likes.updated_at IS '更新时间';
+        </sql>
+    </changeSet>
+
+    <!-- 用户通知偏好表：message.notification_prefs，记录用户对各类通知的开关设置。 -->
+
+    <changeSet id="message-0003-notification-prefs" author="codex">
+        <createTable schemaName="message" tableName="notification_prefs">
+            <column name="id" type="varchar(64)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="varchar(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="pref_type" type="varchar(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="enabled" type="boolean" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="deleted" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="timestamp">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="timestamp">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="varchar(64)"/>
+            <column name="updated_by" type="varchar(64)"/>
+            <column name="deleted_by" type="varchar(64)"/>
+            <column name="deleted_at" type="timestamp"/>
+        </createTable>
+        <createIndex schemaName="message" tableName="notification_prefs" indexName="idx_notification_prefs_user_id">
+            <column name="user_id"/>
+        </createIndex>
+        <createIndex schemaName="message" tableName="notification_prefs" indexName="idx_notification_prefs_user_type">
+            <column name="user_id"/>
+            <column name="pref_type"/>
+        </createIndex>
+        <sql dbms="postgresql">
+                                                            COMMENT ON COLUMN message.notification_prefs.user_id IS '用户 ID';
+            COMMENT ON COLUMN message.notification_prefs.pref_type IS '偏好类型（system/notice/mention/like/comment_reply）';
+            COMMENT ON COLUMN message.notification_prefs.enabled IS '是否启用，true=开启，false=关闭';
+        </sql>
+
+    </changeSet>
+
 </databaseChangeLog>
