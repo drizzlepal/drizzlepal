@@ -50,6 +50,19 @@ drizzlepal:
   gateway:
     enabled: true
     access-log: true
+    # 轮询/高频查询接口的访问日志采样间隔（毫秒）：命中路径前缀时在该间隔内只记录一条
+    access-log-rate-limit:
+      /api/message/messages/unread-count: 60000
+      /api/admin/logs: 10000
+    # 未显式配置的只读请求（GET/HEAD/OPTIONS）默认 5 秒采样一次；4xx/5xx 始终记录
+    access-log-read-only-interval-ms: 5000
+    # 文档/健康检查等路径不记录访问日志
+    access-log-exclude-paths:
+      - /actuator
+      - /swagger-ui
+      - /v3/api-docs
+      - /docs
+      - /drizzlepal/apidoc
   openapi:
     # 单体分组直达文档路由（MonolithDocsRouteController，/drizzlepal/apidoc/<分组>/swagger|json），
     # 基类日志按此前缀打印分组直达地址；与 springdoc 原生 /swagger-ui、/v3/api-docs 命名空间完全隔离

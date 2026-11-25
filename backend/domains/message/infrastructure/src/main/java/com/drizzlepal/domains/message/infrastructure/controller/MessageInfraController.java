@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.drizzlepal.commons.logging.annotation.TraceLog;
+import com.drizzlepal.commons.logging.sink.RecordPolicy;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
@@ -65,7 +66,7 @@ public class MessageInfraController implements InfrastructureController {
      * @return 消息分页结果
      */
     @Operation(summary = "分页查询我的消息")
-    @TraceLog
+    @TraceLog(recordPolicy = RecordPolicy.RATE_LIMIT, rateLimitIntervalMs = 60_000)
     @GetMapping("/messages")
     public ResponseEntity<PageResult<MessageAppDto>> listMessages(@RequestParam int page, @RequestParam int size,
             @RequestParam(required = false) Boolean readStatus, @RequestParam(required = false) String relatedId) {
@@ -87,7 +88,7 @@ public class MessageInfraController implements InfrastructureController {
      * @return 未读消息总数
      */
     @Operation(summary = "查询我的未读消息总数")
-    @TraceLog
+    @TraceLog(recordPolicy = RecordPolicy.RATE_LIMIT, rateLimitIntervalMs = 60_000)
     @GetMapping("/messages/unread-count")
     public ResponseEntity<Integer> countUnread() {
         String userId = currentUserId();

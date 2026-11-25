@@ -39,4 +39,20 @@ class RegionStatDomainValueObjTest implements DomainValueObject {
         assertNotNull(stat.toString());
     }
 
+    @Test
+    void shouldDetectDifferenceOnEachField() {
+        RegionStatDomainValueObj stat = new RegionStatDomainValueObj("广东省", "广州市", 100, 50, 30, 5);
+        TestIo.input("base", stat.toString());
+        TestIo.output("diffOperation", stat.equals(new RegionStatDomainValueObj("广东省", "广州市", 101, 50, 30, 5)));
+        TestIo.output("diffAudit", stat.equals(new RegionStatDomainValueObj("广东省", "广州市", 100, 51, 30, 5)));
+        TestIo.output("diffUniqueIp", stat.equals(new RegionStatDomainValueObj("广东省", "广州市", 100, 50, 31, 5)));
+        TestIo.output("diffError", stat.equals(new RegionStatDomainValueObj("广东省", "广州市", 100, 50, 30, 6)));
+        TestIo.output("diffProvince", stat.equals(new RegionStatDomainValueObj("江苏省", "广州市", 100, 50, 30, 5)));
+        assertNotEquals(stat, new RegionStatDomainValueObj("广东省", "广州市", 101, 50, 30, 5));
+        assertNotEquals(stat, new RegionStatDomainValueObj("广东省", "广州市", 100, 51, 30, 5));
+        assertNotEquals(stat, new RegionStatDomainValueObj("广东省", "广州市", 100, 50, 31, 5));
+        assertNotEquals(stat, new RegionStatDomainValueObj("广东省", "广州市", 100, 50, 30, 6));
+        assertNotEquals(stat, new RegionStatDomainValueObj("江苏省", "广州市", 100, 50, 30, 5));
+    }
+
 }

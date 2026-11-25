@@ -67,7 +67,7 @@ class GatewayConfigurationDomainServiceTest {
         TestIo.input("beans", "mvc");
         TestIo.output("statistics", statistics != null);
         assertNotNull(configuration.requestContextFilter());
-        assertNotNull(configuration.accessLogFilter());
+        assertNotNull(configuration.accessLogFilter(properties));
         assertNotNull(statistics);
         assertNotNull(configuration.trafficStatFilter(statistics));
         assertNotNull(rateLimit);
@@ -84,7 +84,7 @@ class GatewayConfigurationDomainServiceTest {
         TestIo.input("beans", "reactive");
         TestIo.output("statistics", statistics != null);
         assertNotNull(configuration.requestContextWebFilter());
-        assertNotNull(configuration.accessLogWebFilter());
+        assertNotNull(configuration.accessLogWebFilter(properties));
         assertNotNull(statistics);
         assertNotNull(configuration.trafficStatWebFilter(statistics));
         assertNotNull(rateLimit);

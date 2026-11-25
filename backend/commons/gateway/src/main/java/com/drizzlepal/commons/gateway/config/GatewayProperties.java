@@ -28,6 +28,16 @@ public class GatewayProperties {
     /** 接口日志限流维度。 */
     private AccessLogRateLimitKeyStrategy accessLogRateLimitKeyStrategy = AccessLogRateLimitKeyStrategy.PATH;
 
+    /**
+     * 只读请求（GET/HEAD/OPTIONS）未命中 {@link #accessLogRateLimit} 前缀时的默认采样间隔（毫秒）。
+     * 默认 5000，即同一路径 5 秒内只记录一条访问日志；设为 0 或负数关闭只读采样。
+     */
+    private long accessLogReadOnlyIntervalMs = 5000L;
+
+    /** 不记录访问日志的路径前缀（actuator、swagger、docs 等），支持运行时刷新。 */
+    private String[] accessLogExcludePaths = {"/actuator", "/swagger-ui", "/v3/api-docs", "/docs",
+            "/drizzlepal/apidoc"};
+
     /** 流量统计开关（依赖 Redis）。 */
     private boolean statistics = false;
 
@@ -72,6 +82,26 @@ public class GatewayProperties {
     /** 设置接口日志限流维度。 */
     public void setAccessLogRateLimitKeyStrategy(AccessLogRateLimitKeyStrategy accessLogRateLimitKeyStrategy) {
         this.accessLogRateLimitKeyStrategy = accessLogRateLimitKeyStrategy;
+    }
+
+    /** 获取只读请求的默认采样间隔（毫秒）。 */
+    public long getAccessLogReadOnlyIntervalMs() {
+        return accessLogReadOnlyIntervalMs;
+    }
+
+    /** 设置只读请求的默认采样间隔（毫秒）。 */
+    public void setAccessLogReadOnlyIntervalMs(long accessLogReadOnlyIntervalMs) {
+        this.accessLogReadOnlyIntervalMs = accessLogReadOnlyIntervalMs;
+    }
+
+    /** 获取不记录访问日志的路径前缀。 */
+    public String[] getAccessLogExcludePaths() {
+        return accessLogExcludePaths;
+    }
+
+    /** 设置不记录访问日志的路径前缀。 */
+    public void setAccessLogExcludePaths(String[] accessLogExcludePaths) {
+        this.accessLogExcludePaths = accessLogExcludePaths != null ? accessLogExcludePaths : new String[0];
     }
 
     /** 是否启用流量统计。 */

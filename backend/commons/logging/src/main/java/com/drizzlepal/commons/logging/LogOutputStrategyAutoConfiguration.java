@@ -60,7 +60,8 @@ public class LogOutputStrategyAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public LogAspect logAspect(RecordPolicyChecker recordPolicyChecker) {
-        return new LogAspect(recordPolicyChecker);
+    public LogAspect logAspect(RecordPolicyChecker recordPolicyChecker,
+            @Value("${drizzlepal.logging.trace.skip-read-method:true}") boolean skipReadMethodTrace) {
+        return new LogAspect(recordPolicyChecker, skipReadMethodTrace);
     }
 }

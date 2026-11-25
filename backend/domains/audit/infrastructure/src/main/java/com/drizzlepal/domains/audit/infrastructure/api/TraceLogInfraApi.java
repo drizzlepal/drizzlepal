@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.logging.annotation.TraceLog;
+import com.drizzlepal.commons.logging.sink.RecordPolicy;
 import com.drizzlepal.domains.audit.api.LogRpcApi;
 import com.drizzlepal.domains.audit.api.command.AuditLogRpcApiCommand;
 import com.drizzlepal.domains.audit.api.command.SystemLogRpcApiCommand;
@@ -45,7 +46,7 @@ public class TraceLogInfraApi implements LogRpcApi, InfrastructureApi {
      * @param command 认证审计事件命令
      */
     @Override
-    @TraceLog
+    @TraceLog(recordPolicy = RecordPolicy.NEVER)
     public void recordAuditLog(AuditLogRpcApiCommand command) {
         // 采集契约：绝不向业务域抛异常，缓冲满丢弃计数即可
         try {
@@ -76,7 +77,7 @@ public class TraceLogInfraApi implements LogRpcApi, InfrastructureApi {
      * @param command 操作审计事件命令
      */
     @Override
-    @TraceLog
+    @TraceLog(recordPolicy = RecordPolicy.NEVER)
     public void recordTraceLog(TraceLogRpcApiCommand command) {
         try {
             ingestService.enqueueOperation(
@@ -95,7 +96,7 @@ public class TraceLogInfraApi implements LogRpcApi, InfrastructureApi {
      * @param command 运行审计事件命令
      */
     @Override
-    @TraceLog
+    @TraceLog(recordPolicy = RecordPolicy.NEVER)
     public void recordSystemLog(SystemLogRpcApiCommand command) {
         try {
             ingestService.enqueueRuntime(new RuntimeLogAppDto(command.getOccurredAt(), command.getLevel(),

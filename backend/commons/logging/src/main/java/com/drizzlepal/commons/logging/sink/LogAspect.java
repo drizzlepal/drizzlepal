@@ -38,13 +38,27 @@ public class LogAspect {
     /** 操作审计策略检查器，用于判断是否应记录操作审计日志。 */
     private RecordPolicyChecker recordPolicyChecker;
 
+    /** 是否跳过只读请求（GET/HEAD/OPTIONS）的操作审计；默认开启，避免前端轮询/普通查询刷爆审计日志。 */
+    private final boolean skipReadMethodTrace;
+
     /**
-     * 构造日志切面。
+     * 构造日志切面（默认跳过只读请求的操作审计）。
      *
      * @param recordPolicyChecker 操作审计策略检查器
      */
     public LogAspect(RecordPolicyChecker recordPolicyChecker) {
+        this(recordPolicyChecker, true);
+    }
+
+    /**
+     * 构造日志切面。
+     *
+     * @param recordPolicyChecker 操作审计策略检查器
+     * @param skipReadMethodTrace 是否跳过只读请求（GET/HEAD/OPTIONS）的操作审计
+     */
+    public LogAspect(RecordPolicyChecker recordPolicyChecker, boolean skipReadMethodTrace) {
         this.recordPolicyChecker = recordPolicyChecker;
+        this.skipReadMethodTrace = skipReadMethodTrace;
         LogUtils.info("=====================日志切面已启动=====================");
     }
 
@@ -88,49 +102,70 @@ public class LogAspect {
             LogContext.setErrorCode(e.getClass().getSimpleName());
             throw e;
         } finally {
-            Signature signature = pjp.getSignature();
-            if (recordPolicyChecker.shouldRecord(traceLog, signature)) {
-                MethodSignature methodSignature = (MethodSignature) signature;
-                try {
-                    String[] names = methodSignature.getParameterNames(); // 需要编译时带 -parameters,否则可能为 null
-                    Object[] values = pjp.getArgs();
-                    Map<String, Object> params = new LinkedHashMap<>();
-                    for (int i = 0; i < values.length; i++) {
-                        Object value = sanitizeParam(values[i]);
-                        params.put(names != null ? names[i] : "arg" + i, value);
-                    }
-                    LogContext.setInterfaceParams(params);
-                    LogContext.setInterfaceCode(signature.toString());
-                    Annotation[] annotations = methodSignature.getMethod().getAnnotations();
-                    boolean hasOperationAnnotation = false;
-                    for (Annotation annotation : annotations) {
-                        if (annotation.annotationType().getName().equals(Operation.class.getName())) {
-                            Operation operation = (Operation) annotation;
-                            hasOperationAnnotation = true;
-                            LogContext.setInterfaceDesc(operation.summary());
-                            break;
-                        }
-                    }
-                    if (!hasOperationAnnotation) {
-                        LogContext.setInterfaceDesc("内部调用");
-                    }
-                    TraceLogRequestRecord requestRecord = tryGetTraceLogRequestRecord(pjp, hasOperationAnnotation);
-                    LogContext.setRpcUri(requestRecord.getUri());
-                    LogContext.setHeaders(requestRecord.getHeaders());
-                    AccessToken accessToken = TokenContext.get();
-                    if (accessToken != null) {
-                        LogContext.setUserId(accessToken.getUserId());
-                        LogContext.setUsername(accessToken.getUsername());
-                    } else {
-                        LogContext.setUserId("-");
-                        LogContext.setUsername("-");
-                    }
-                    LogUtils.trace(start);
-                } catch (Throwable ignored) {
-                    // 序列化失败不能影响业务,也不要在这里打日志(避免被自己的 Appender 递归采集)
-                }
+            if (!skipReadMethodTrace || !isReadMethod()) {
+                recordTrace(pjp, traceLog, start);
             }
         }
+    }
+
+    /**
+     * 采集请求上下文并记录操作审计；只读请求与命中 {@link RecordPolicy#NEVER} 的方法直接跳过。
+     *
+     * @param pjp      切入点
+     * @param traceLog 方法上的 {@link TraceLog} 注解
+     * @param start    方法开始时间
+     */
+    private void recordTrace(ProceedingJoinPoint pjp, TraceLog traceLog, long start) {
+        Signature signature = pjp.getSignature();
+        if (recordPolicyChecker.shouldRecord(traceLog, signature)) {
+            MethodSignature methodSignature = (MethodSignature) signature;
+            try {
+                String[] names = methodSignature.getParameterNames(); // 需要编译时带 -parameters,否则可能为 null
+                Object[] values = pjp.getArgs();
+                Map<String, Object> params = new LinkedHashMap<>();
+                for (int i = 0; i < values.length; i++) {
+                    Object value = sanitizeParam(values[i]);
+                    params.put(names != null ? names[i] : "arg" + i, value);
+                }
+                LogContext.setInterfaceParams(params);
+                LogContext.setInterfaceCode(signature.toString());
+                Annotation[] annotations = methodSignature.getMethod().getAnnotations();
+                boolean hasOperationAnnotation = false;
+                for (Annotation annotation : annotations) {
+                    if (annotation.annotationType().getName().equals(Operation.class.getName())) {
+                        Operation operation = (Operation) annotation;
+                        hasOperationAnnotation = true;
+                        LogContext.setInterfaceDesc(operation.summary());
+                        break;
+                    }
+                }
+                if (!hasOperationAnnotation) {
+                    LogContext.setInterfaceDesc("内部调用");
+                }
+                TraceLogRequestRecord requestRecord = tryGetTraceLogRequestRecord(pjp, hasOperationAnnotation);
+                LogContext.setRpcUri(requestRecord.getUri());
+                LogContext.setHeaders(requestRecord.getHeaders());
+                AccessToken accessToken = TokenContext.get();
+                if (accessToken != null) {
+                    LogContext.setUserId(accessToken.getUserId());
+                    LogContext.setUsername(accessToken.getUsername());
+                } else {
+                    LogContext.setUserId("-");
+                    LogContext.setUsername("-");
+                }
+                LogUtils.trace(start);
+            } catch (Throwable ignored) {
+                // 序列化失败不能影响业务,也不要在这里打日志(避免被自己的 Appender 递归采集)
+            }
+        }
+    }
+
+    /** 判断当前请求是否为只读方法（GET/HEAD/OPTIONS）。 */
+    private static boolean isReadMethod() {
+        return LogContext.getHttpMethod()
+                .map(method -> "GET".equalsIgnoreCase(method) || "HEAD".equalsIgnoreCase(method)
+                        || "OPTIONS".equalsIgnoreCase(method))
+                .orElse(false);
     }
 
     /**

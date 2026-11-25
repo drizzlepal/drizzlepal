@@ -146,6 +146,19 @@ drizzlepal:
     enabled: true
     access-log: true
     statistics: ${GATEWAY_STATISTICS:false}
+    # 轮询/高频查询接口的访问日志采样间隔（毫秒）：命中路径前缀时在该间隔内只记录一条
+    access-log-rate-limit:
+      /api/message/messages/unread-count: 60000
+      /api/admin/logs: 10000
+    # 未显式配置的只读请求（GET/HEAD/OPTIONS）默认 5 秒采样一次；4xx/5xx 始终记录
+    access-log-read-only-interval-ms: ${GATEWAY_ACCESS_LOG_READ_INTERVAL_MS:5000}
+    # 文档/健康检查等路径不记录访问日志
+    access-log-exclude-paths:
+      - /actuator
+      - /swagger-ui
+      - /v3/api-docs
+      - /docs
+      - /drizzlepal/apidoc
     rate-limit:
       enabled: ${GATEWAY_RATE_LIMIT:false}
       limit: ${GATEWAY_RATE_LIMIT_MAX:100}

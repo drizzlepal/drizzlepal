@@ -60,7 +60,7 @@ class MvcGatewayFilterDomainServiceTest {
         boolean[] invoked = { false };
         FilterChain chain = (req, res) -> invoked[0] = true;
         TestIo.input("filter", "access-log");
-        filter.doFilter(mock(ServletRequest.class), mock(ServletResponse.class), chain);
+        filter.doFilter(new MockHttpServletRequest("GET", "/api/contents"), new MockHttpServletResponse(), chain);
         TestIo.output("invoked", invoked[0]);
         assertTrue(invoked[0]);
     }

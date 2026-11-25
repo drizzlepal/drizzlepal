@@ -66,7 +66,7 @@ class LoggingAutoConfigurationTest {
         LogOutputStrategyAutoConfiguration configuration = new LogOutputStrategyAutoConfiguration();
         RecordPolicyChecker checker = configuration.auditRecordPolicyChecker();
         assertNotNull(checker);
-        LogAspect aspect = configuration.logAspect(checker);
+        LogAspect aspect = configuration.logAspect(checker, true);
         assertNotNull(aspect);
         LogOutputStrategyBeanRegistrar registrar = configuration.logOutputStrategyBeanRegistrar(List.of());
         assertNotNull(registrar);

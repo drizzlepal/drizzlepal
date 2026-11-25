@@ -90,4 +90,101 @@ class AccessLogFilterTest {
         assertEquals("192.168.1.5", resolved);
     }
 
+    @Test
+    void errorStatus_isAlwaysLogged() throws Exception {
+        AccessLogFilterOrder02 filter = new AccessLogFilterOrder02();
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/error");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        response.setStatus(500);
+
+        filter.doFilter(request, response, (req, res) -> { });
+
+        TestIo.input("status", 500);
+        TestIo.output("logCount", appender.list.size());
+        assertEquals(1, appender.list.size());
+    }
+
+    @Test
+    void usesServletPathWhenPresent() throws Exception {
+        AccessLogFilterOrder02 filter = new AccessLogFilterOrder02();
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/ignored");
+        request.setServletPath("/api/real");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        filter.doFilter(request, response, (req, res) -> { });
+
+        TestIo.input("servletPath", "/api/real");
+        TestIo.output("logCount", appender.list.size());
+        assertEquals(1, appender.list.size());
+    }
+
+    @Test
+    void resolvesDeviceIdFromHeader() throws Exception {
+        AccessLogFilterOrder02 filter = new AccessLogFilterOrder02();
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/device-header");
+        request.addHeader("X-Device-Id", "device-9");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        filter.doFilter(request, response, (req, res) -> { });
+
+        TestIo.input("headerDeviceId", "device-9");
+        TestIo.output("logCount", appender.list.size());
+        assertEquals(1, appender.list.size());
+    }
+
+    @Test
+    void resolvesDeviceIdFromContext() throws Exception {
+        AccessLogFilterOrder02 filter = new AccessLogFilterOrder02();
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/device-context");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        LogContext.setDeviceId("device-ctx");
+
+        filter.doFilter(request, response, (req, res) -> { });
+
+        TestIo.input("contextDeviceId", "device-ctx");
+        TestIo.output("logCount", appender.list.size());
+        assertEquals(1, appender.list.size());
+    }
+
+    @Test
+    void resolvesUnknownDeviceId() throws Exception {
+        AccessLogFilterOrder02 filter = new AccessLogFilterOrder02();
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/device-unknown");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        filter.doFilter(request, response, (req, res) -> { });
+
+        TestIo.input("deviceId", "unknown");
+        TestIo.output("logCount", appender.list.size());
+        assertEquals(1, appender.list.size());
+    }
+
+    @Test
+    void resolvesClientIpFromRealIpHeader() throws Exception {
+        AccessLogFilterOrder02 filter = new AccessLogFilterOrder02();
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/real-ip");
+        request.addHeader("X-Real-IP", "10.0.0.7");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        filter.doFilter(request, response, (req, res) -> { });
+
+        TestIo.input("realIp", "10.0.0.7");
+        TestIo.output("logCount", appender.list.size());
+        assertEquals(1, appender.list.size());
+    }
+
+    @Test
+    void resolvesClientIpFromContext() throws Exception {
+        AccessLogFilterOrder02 filter = new AccessLogFilterOrder02();
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/ctx-ip");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        LogContext.setRemoteClientIp("8.8.8.8");
+
+        filter.doFilter(request, response, (req, res) -> { });
+
+        TestIo.input("contextIp", "8.8.8.8");
+        TestIo.output("logCount", appender.list.size());
+        assertEquals(1, appender.list.size());
+    }
+
 }

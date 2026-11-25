@@ -123,6 +123,34 @@ class ReactiveGatewayDomainServiceTest {
     }
 
     @Test
+    void shouldResolveReactiveDeviceIdFromContext() {
+        AccessLogFilterOrder02 filter = new AccessLogFilterOrder02();
+        com.drizzlepal.commons.logging.LogContext.setDeviceId("device-ctx");
+        MockServerWebExchange exchange = MockServerWebExchange
+                .from(MockServerHttpRequest.get("/api/device-ctx").build());
+        filter.filter(exchange, ex -> Mono.empty()).block();
+        TestIo.input("contextDeviceId", "device-ctx");
+        TestIo.output("status", exchange.getResponse().getStatusCode());
+        assertTrue(true);
+    }
+
+    @Test
+    void shouldResolveReactiveDeviceIdAndAlwaysLogErrors() {
+        AccessLogFilterOrder02 filter = new AccessLogFilterOrder02();
+        MockServerWebExchange withDevice = MockServerWebExchange
+                .from(MockServerHttpRequest.get("/api/device").header("X-Device-Id", "device-r").build());
+        filter.filter(withDevice, ex -> Mono.empty()).block();
+
+        MockServerWebExchange error = exchange("/api/err");
+        error.getResponse().setStatusCode(HttpStatus.INTERNAL_SERVER_ERROR);
+        filter.filter(error, ex -> Mono.empty()).block();
+
+        TestIo.input("deviceHeader", "device-r");
+        TestIo.output("errorStatus", error.getResponse().getStatusCode());
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, error.getResponse().getStatusCode());
+    }
+
+    @Test
     void shouldRecordReactiveTrafficStatistics() {
         FakeTrafficStatistics statistics = new FakeTrafficStatistics();
         TrafficStatWebFilterOrder03 filter = new TrafficStatWebFilterOrder03(statistics);

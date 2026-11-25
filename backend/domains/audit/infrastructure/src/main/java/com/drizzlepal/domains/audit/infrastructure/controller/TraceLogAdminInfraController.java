@@ -120,7 +120,7 @@ public class TraceLogAdminInfraController implements InfrastructureController {
      * @return 操作日志详情
      */
     @Operation(summary = "查询操作日志详情")
-    @TraceLog
+    @TraceLog(recordPolicy = RecordPolicy.NEVER)
     @GetMapping("/operations/{id}")
     public ResponseEntity<OperationLogInfraResult> operationDetail(@PathVariable String id) {
         OperationAuditRecordDomainValueObj record = traceLogAdminService.operationDetail(id, currentUserId());
@@ -142,7 +142,7 @@ public class TraceLogAdminInfraController implements InfrastructureController {
      * @return 审计日志分页响应
      */
     @Operation(summary = "分页查询审计日志")
-    @TraceLog
+    @TraceLog(recordPolicy = RecordPolicy.NEVER)
     @GetMapping("/logins")
     public ResponseEntity<AuditPageInfraResult> logins(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size,
@@ -199,7 +199,7 @@ public class TraceLogAdminInfraController implements InfrastructureController {
      * @return 链路视图响应
      */
     @Operation(summary = "traceId 链路聚合视图")
-    @TraceLog
+    @TraceLog(recordPolicy = RecordPolicy.NEVER)
     @GetMapping("/trace")
     public ResponseEntity<AuditTraceInfraResult> trace(@RequestParam String traceId) {
 

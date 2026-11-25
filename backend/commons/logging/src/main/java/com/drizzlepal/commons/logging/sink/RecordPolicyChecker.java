@@ -18,6 +18,12 @@ import com.drizzlepal.commons.logging.annotation.TraceLog;
  */
 public class RecordPolicyChecker {
 
+    /** 最近记录时间表的最大 key 数量，超过后触发过期清理。 */
+    private static final int MAX_TRACKED_KEYS = 4096;
+
+    /** 超过该时间未再记录的 key 视为过期，可被清理。 */
+    private static final long STALE_MILLIS = 600_000L;
+
     /** 各请求路径最后记录操作审计日志的时间戳，用于按路径限速。 */
     private final ConcurrentMap<String, Long> lastRecordTime = new ConcurrentHashMap<>();
 
@@ -47,6 +53,15 @@ public class RecordPolicyChecker {
             return false;
         }
         lastRecordTime.put(path, now);
+        pruneIfNeeded(now);
         return true;
+    }
+
+    /** 容量超限时清理过期 key，避免长期运行内存膨胀。 */
+    private void pruneIfNeeded(long now) {
+        if (lastRecordTime.size() <= MAX_TRACKED_KEYS) {
+            return;
+        }
+        lastRecordTime.entrySet().removeIf(entry -> now - entry.getValue() > STALE_MILLIS);
     }
 }

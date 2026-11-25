@@ -679,4 +679,63 @@ class TraceLogAppServiceImplDomainServiceTest implements DomainService {
         assertEquals(0L, result.getTotal());
         assertEquals(0, result.getRecords().size());
     }
+
+    @Test
+    void testRegionIpStatsNullIpAndNullOccurredAt() {
+        OperationAuditRecordRepositoryDomainRepository opRepo =
+                mock(OperationAuditRecordRepositoryDomainRepository.class, RETURNS_DEEP_STUBS);
+        AuthAuditRecordRepositoryDomainRepository auRepo =
+                mock(AuthAuditRecordRepositoryDomainRepository.class, RETURNS_DEEP_STUBS);
+        RuntimeLogRecordRepositoryDomainRepository rtRepo =
+                mock(RuntimeLogRecordRepositoryDomainRepository.class, RETURNS_DEEP_STUBS);
+        AuditAuthorizationAppPort authz = mock(AuditAuthorizationAppPort.class, RETURNS_DEEP_STUBS);
+
+        TraceLogAppServiceImpl service =
+                new TraceLogAppServiceImpl(opRepo, auRepo, rtRepo, authz);
+
+        // 操作日志：一条 IP 为空（continue），一条 IP 正常但 occurredAt 为空（三元 false 分支）
+        OperationAuditRecordDomainValueObj opNullIp = new OperationAuditRecordDomainValueObj(
+                "op-null-ip", "trace-1", null, "user-1", "user1", "admin", "login",
+                "POST", "/api/x", "digest", "SUCCESS", null, null, "UA", "dev-1", 1);
+        OperationAuditRecordDomainValueObj opNullTime = new OperationAuditRecordDomainValueObj(
+                "op-null-time", "trace-2", null, "user-2", "user2", "admin", "query",
+                "GET", "/api/y", "digest", "SUCCESS", null, "1.1.1.1", "UA", "dev-2", 1);
+        // 审计日志：一条 IP 为空，一条 IP 正常但 occurredAt 为空
+        AuthAuditRecordDomainValueObj auNullIp = new AuthAuditRecordDomainValueObj(
+                "au-null-ip", "trace-3", null, "LOGIN_SUCCESS", "id-1", "user-1", "user1",
+                "session-1", "WEB", "dev-1", null, "UA", null, "res-1", "granted", "detail");
+        AuthAuditRecordDomainValueObj auNullTime = new AuthAuditRecordDomainValueObj(
+                "au-null-time", "trace-4", null, "LOGIN_SUCCESS", "id-2", "user-2", "user2",
+                "session-2", "WEB", "dev-2", "2.2.2.2", "UA", null, "res-2", "granted", "detail");
+        // 错误日志：一条 IP 为空，一条 IP 正常但 occurredAt 为空
+        OperationAuditRecordDomainValueObj errNullIp = new OperationAuditRecordDomainValueObj(
+                "err-null-ip", "trace-5", null, "user-3", "user3", "admin", "query",
+                "GET", "/api/z", "digest", "FAIL", null, null, "UA", "dev-3", 1);
+        OperationAuditRecordDomainValueObj errNullTime = new OperationAuditRecordDomainValueObj(
+                "err-null-time", "trace-6", null, "user-4", "user4", "admin", "query",
+                "GET", "/api/w", "digest", "FAIL", null, "3.3.3.3", "UA", "dev-4", 1);
+
+        PageResult<OperationAuditRecordDomainValueObj> opPage =
+                new PageResult<>(List.of(opNullIp, opNullTime), 2L, 1, 20);
+        PageResult<AuthAuditRecordDomainValueObj> auditPage =
+                new PageResult<>(List.of(auNullIp, auNullTime), 2L, 1, 20);
+        PageResult<OperationAuditRecordDomainValueObj> errorPage =
+                new PageResult<>(List.of(errNullIp, errNullTime), 2L, 1, 20);
+
+        doNothing().when(authz).ensureResourceGranted(eq(USER_ID), eq(RESOURCE_STATS));
+        lenient().when(opRepo.page(argThat(q -> q != null && (q.getResult() == null || !"FAIL".equals(q.getResult())))))
+                .thenReturn(opPage);
+        lenient().when(opRepo.page(argThat(q -> q != null && "FAIL".equals(q.getResult()))))
+                .thenReturn(errorPage);
+        lenient().when(auRepo.page(any(AuditQueryDomainValueObj.class))).thenReturn(auditPage);
+
+        TestIo.input("province", "广东省");
+        TestIo.input("city", "广州市");
+        PageResult<RegionIpStatAppDto> result = service.regionIpStats("广东省", "广州市", 7, null, 1, 20, USER_ID);
+
+        TestIo.output("total", result.getTotal());
+        // 仅 3 个非空 IP 计入：1.1.1.1 / 2.2.2.2 / 3.3.3.3
+        assertEquals(3L, result.getTotal());
+        assertEquals(3, result.getRecords().size());
+    }
 }
