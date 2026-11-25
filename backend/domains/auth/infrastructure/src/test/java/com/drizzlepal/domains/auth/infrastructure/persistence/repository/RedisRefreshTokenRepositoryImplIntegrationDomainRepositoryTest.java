@@ -47,7 +47,8 @@ class RedisRefreshTokenRepositoryImplIntegrationDomainRepositoryTest {
 
     @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:15").withDatabaseName("test")
-            .withUsername("test").withPassword("test");
+            .withUsername("test").withPassword("test")
+            .withInitScript("db/test-init/create-auth-schema.sql").withUrlParam("currentSchema", "auth");
 
     @Container
     static GenericContainer<?> redis = new GenericContainer<>("redis:7").withExposedPorts(6379);
@@ -61,6 +62,7 @@ class RedisRefreshTokenRepositoryImplIntegrationDomainRepositoryTest {
         registry.add("spring.data.redis.port", () -> redis.getMappedPort(6379));
         registry.add("liquibase.enabled", () -> "true");
         registry.add("spring.liquibase.change-log", () -> "classpath:/db/changelog/auth/db.changelog-master.xml");
+        registry.add("spring.liquibase.default-schema", () -> "auth");
     }
 
     @Autowired
