@@ -1,0 +1,43 @@
+server:
+  port: 9140
+
+spring:
+  application:
+    name: drizzlepal-cdc-sync
+  main:
+    web-application-type: none
+
+logging:
+  level:
+    com.drizzlepal.cdc: INFO
+    io.debezium: INFO
+
+cdc:
+  postgres:
+    host: ${POSTGRES_HOST:127.0.0.1}
+    port: ${POSTGRES_PORT:15440}
+    database: ${POSTGRES_DB:postgres}
+    user: ${POSTGRES_USER:devuser}
+    password: ${POSTGRES_PASSWORD:}
+    topic-prefix: drizzlepal
+    slot-name: dp_cdc_slot
+    publication-name: dp_cdc_publication
+    plugin: pgoutput
+    snapshot-mode: initial
+    tables:
+      - content.content
+      - tag.tag
+  rocket-mq:
+    name-server: ${ROCKETMQ_NAMESRV:127.0.0.1:9876}
+    producer-group: cdc-sync-producer
+    consumer-group: cdc-sync-mysql-sink
+    topic: cdc-changes
+  mysql:
+    url: ${MYSQL_CDC_URL:jdbc:mysql://127.0.0.1:13306/drizzlepal_cdc?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai}
+    user: ${MYSQL_CDC_USER:root}
+    password: ${MYSQL_CDC_PASSWORD:}
+    schema: drizzlepal_cdc
+  engine:
+    enabled: ${CDC_ENABLED:true}
+    poll-interval-ms: 1000
+    batch-size: 500

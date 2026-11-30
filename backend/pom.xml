@@ -14,6 +14,7 @@
         <module>domains</module>
         <module>gateway</module>
         <module>res-config</module>
+        <module>cdc-sync</module>
     </modules>
     <name>Drizzlepal Parent</name>
     <description>drizzlepal 父级工程用于子模块版本控制和通用配置，比如依赖版本、构建插件版本等</description>

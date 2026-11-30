@@ -1,0 +1,27 @@
+{
+  "name": "pi-agent-standalone",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "基于 Nuxt 3 SSR + PI Agent 的独立文件工作区智能体",
+  "scripts": {
+    "dev": "nuxt dev --port 9300",
+    "build": "nuxt build",
+    "start": "node .output/server/index.mjs",
+    "typecheck": "nuxi typecheck",
+    "package": "pnpm build && python3 scripts/package-cross.py"
+  },
+  "dependencies": {
+    "@earendil-works/pi-agent-core": "1.6.1",
+    "@earendil-works/pi-ai": "1.6.1",
+    "nuxt": "3.21.11"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.9.3",
+    "vue-tsc": "^3.1.0"
+  },
+  "pkg": {
+    "assets": ["public/**/*"]
+  }
+}

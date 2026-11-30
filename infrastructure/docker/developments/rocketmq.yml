@@ -1,0 +1,94 @@
+name: dev-rocketmq-cluster
+services:
+  rocketmq-namesrv:
+    image: apache/rocketmq:5.3.1
+    container_name: dev-rocketmq-namesrv
+    mem_limit: 512m
+    cpus: 0.5
+    env_file: [./.env]
+    network_mode: host
+    environment:
+      - TZ=${TZ}
+      - JAVA_OPT_EXT=-Xms256m -Xmx256m
+    command: sh mqnamesrv
+    volumes:
+      - ./data/rocketmq/namesrv:/home/rocketmq/logs
+    restart: "no"
+
+  rocketmq-broker1:
+    image: apache/rocketmq:5.3.1
+    container_name: dev-rocketmq-broker1
+    mem_limit: 1g
+    cpus: 1
+    env_file: [./.env]
+    network_mode: host
+    user: "root"
+    environment:
+      - TZ=${TZ}
+      - JAVA_OPT_EXT=-Xms512m -Xmx512m
+    command: sh mqbroker -c /home/rocketmq/conf/broker-a.conf
+    volumes:
+      - ./data/rocketmq/broker1:/home/rocketmq/store
+      - ./data/rocketmq/broker1/logs:/home/rocketmq/logs
+      - ./conf/broker-a.conf:/home/rocketmq/conf/broker-a.conf:ro
+    depends_on:
+      - rocketmq-namesrv
+    restart: "no"
+
+  rocketmq-broker2:
+    image: apache/rocketmq:5.3.1
+    container_name: dev-rocketmq-broker2
+    mem_limit: 1g
+    cpus: 1
+    env_file: [./.env]
+    network_mode: host
+    user: "root"
+    environment:
+      - TZ=${TZ}
+      - JAVA_OPT_EXT=-Xms512m -Xmx512m
+    command: sh mqbroker -c /home/rocketmq/conf/broker-b.conf
+    volumes:
+      - ./data/rocketmq/broker2:/home/rocketmq/store
+      - ./data/rocketmq/broker2/logs:/home/rocketmq/logs
+      - ./conf/broker-b.conf:/home/rocketmq/conf/broker-b.conf:ro
+    depends_on:
+      - rocketmq-namesrv
+    restart: "no"
+
+  rocketmq-broker3:
+    image: apache/rocketmq:5.3.1
+    container_name: dev-rocketmq-broker3
+    mem_limit: 1g
+    cpus: 1
+    env_file: [./.env]
+    network_mode: host
+    user: "root"
+    environment:
+      - TZ=${TZ}
+      - JAVA_OPT_EXT=-Xms512m -Xmx512m
+    command: sh mqbroker -c /home/rocketmq/conf/broker-c.conf
+    volumes:
+      - ./data/rocketmq/broker3:/home/rocketmq/store
+      - ./data/rocketmq/broker3/logs:/home/rocketmq/logs
+      - ./conf/broker-c.conf:/home/rocketmq/conf/broker-c.conf:ro
+    depends_on:
+      - rocketmq-namesrv
+    restart: "no"
+
+  rocketmq-dashboard:
+    image: rocketmq-dashboard:1.0.0
+    container_name: dev-rocketmq-dashboard
+    mem_limit: 512m
+    cpus: 0.5
+    env_file: [./.env]
+    network_mode: host
+    environment:
+      - TZ=${TZ}
+      - JAVA_OPTS=-Drocketmq.namesrv.addr=127.0.0.1:${ROCKETMQ_NAMESRV_PORT} -Dcom.rocketmq.sendMessageWithVIPChannel=false
+    ports:
+      - "${ROCKETMQ_DASHBOARD_PORT}:8080"
+    depends_on:
+      - rocketmq-namesrv
+    restart: "no"
+    profiles:
+      - dashboard
