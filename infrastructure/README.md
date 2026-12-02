@@ -19,6 +19,7 @@
 | Kafka 集群 / Kafka UI | `kafka-cluster.yml` / `kafka-ui.yml` | 29092-29097 / 18083 |
 | MinIO 集群 | `minio-cluster.yml` | 19000-19005 |
 | etcd 3.5 | `etcd-3.5.yml` | 12379-12383 |
+| ZooKeeper 3.9 集群 / 单机 | `zookeeper-3.9-cluster.yml` / `zookeeper-3.9-standalone.yml` | 12801-12803 / 12800 |
 | Nexus3（Maven 私服） | `nexus3.yml` | 18081 |
 | Gitea（代码托管） | `gitea.yml` | 13000-13001 |
 | Jenkins（CI/CD） | `jenkins.yml` | 18082 |

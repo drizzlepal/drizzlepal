@@ -1,0 +1,65 @@
+name: dev-zookeeper-3.9-cluster
+networks: {}
+services:
+  zookeeper-node1:
+    image: zookeeper:3.9
+    container_name: dev-zookeeper-node1
+    mem_limit: 256m
+    cpus: 0.25
+    env_file: [./.env]
+    network_mode: host
+    environment:
+      TZ: ${TZ}
+      ZOO_MY_ID: "1"
+      ZOO_STANDALONE_ENABLED: "false"
+      ZOO_ADMINSERVER_ENABLED: "false"
+      ZOO_4LW_COMMANDS_WHITELIST: "srvr,mntr"
+      ZOO_SERVERS: "server.1=${DEV_HOST_IP}:${ZK_CLUSTER_NODE1_PEER_PORT}:${ZK_CLUSTER_NODE1_ELECTION_PORT} server.2=${DEV_HOST_IP}:${ZK_CLUSTER_NODE2_PEER_PORT}:${ZK_CLUSTER_NODE2_ELECTION_PORT} server.3=${DEV_HOST_IP}:${ZK_CLUSTER_NODE3_PEER_PORT}:${ZK_CLUSTER_NODE3_ELECTION_PORT}"
+      ZOO_CFG_EXTRA: "clientPort=${ZK_CLUSTER_NODE1_PORT}"
+      JVMFLAGS: "-Xms256m -Xmx256m"
+    volumes:
+      - ./data/zookeeper/node1:/data
+      - ./data/zookeeper/node1/datalog:/datalog
+    restart: "no"
+
+  zookeeper-node2:
+    image: zookeeper:3.9
+    container_name: dev-zookeeper-node2
+    mem_limit: 256m
+    cpus: 0.25
+    env_file: [./.env]
+    network_mode: host
+    environment:
+      TZ: ${TZ}
+      ZOO_MY_ID: "2"
+      ZOO_STANDALONE_ENABLED: "false"
+      ZOO_ADMINSERVER_ENABLED: "false"
+      ZOO_4LW_COMMANDS_WHITELIST: "srvr,mntr"
+      ZOO_SERVERS: "server.1=${DEV_HOST_IP}:${ZK_CLUSTER_NODE1_PEER_PORT}:${ZK_CLUSTER_NODE1_ELECTION_PORT} server.2=${DEV_HOST_IP}:${ZK_CLUSTER_NODE2_PEER_PORT}:${ZK_CLUSTER_NODE2_ELECTION_PORT} server.3=${DEV_HOST_IP}:${ZK_CLUSTER_NODE3_PEER_PORT}:${ZK_CLUSTER_NODE3_ELECTION_PORT}"
+      ZOO_CFG_EXTRA: "clientPort=${ZK_CLUSTER_NODE2_PORT}"
+      JVMFLAGS: "-Xms256m -Xmx256m"
+    volumes:
+      - ./data/zookeeper/node2:/data
+      - ./data/zookeeper/node2/datalog:/datalog
+    restart: "no"
+
+  zookeeper-node3:
+    image: zookeeper:3.9
+    container_name: dev-zookeeper-node3
+    mem_limit: 256m
+    cpus: 0.25
+    env_file: [./.env]
+    network_mode: host
+    environment:
+      TZ: ${TZ}
+      ZOO_MY_ID: "3"
+      ZOO_STANDALONE_ENABLED: "false"
+      ZOO_ADMINSERVER_ENABLED: "false"
+      ZOO_4LW_COMMANDS_WHITELIST: "srvr,mntr"
+      ZOO_SERVERS: "server.1=${DEV_HOST_IP}:${ZK_CLUSTER_NODE1_PEER_PORT}:${ZK_CLUSTER_NODE1_ELECTION_PORT} server.2=${DEV_HOST_IP}:${ZK_CLUSTER_NODE2_PEER_PORT}:${ZK_CLUSTER_NODE2_ELECTION_PORT} server.3=${DEV_HOST_IP}:${ZK_CLUSTER_NODE3_PEER_PORT}:${ZK_CLUSTER_NODE3_ELECTION_PORT}"
+      ZOO_CFG_EXTRA: "clientPort=${ZK_CLUSTER_NODE3_PORT}"
+      JVMFLAGS: "-Xms256m -Xmx256m"
+    volumes:
+      - ./data/zookeeper/node3:/data
+      - ./data/zookeeper/node3/datalog:/datalog
+    restart: "no"

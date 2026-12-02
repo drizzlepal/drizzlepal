@@ -1,0 +1,24 @@
+name: dev-zookeeper-3.9-standalone
+networks: {}
+services:
+  zookeeper-standalone:
+    image: zookeeper:3.9
+    container_name: dev-zookeeper-standalone
+    mem_limit: 256m
+    cpus: 0.25
+    env_file: [./.env]
+    network_mode: host
+    environment:
+      TZ: ${TZ}
+      ZOO_STANDALONE_ENABLED: "true"
+      ZOO_ADMINSERVER_ENABLED: "false"
+      ZOO_4LW_COMMANDS_WHITELIST: "srvr,mntr"
+      # 镜像默认注入 server.1=localhost:2888:3888;2181, 其 ;2181 会与自定义 clientPort 冲突;
+      # 显式给出一条 clientPort 与 ZOO_CFG_EXTRA 一致的单节点 server 规避(standalone 下忽略 quorum)
+      ZOO_SERVERS: "server.1=localhost:2888:3888;${ZK_STANDALONE_PORT}"
+      ZOO_CFG_EXTRA: "clientPort=${ZK_STANDALONE_PORT}"
+      JVMFLAGS: "-Xms256m -Xmx256m"
+    volumes:
+      - ./data/zookeeper-standalone:/data
+      - ./data/zookeeper-standalone/datalog:/datalog
+    restart: "no"
