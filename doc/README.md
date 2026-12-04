@@ -18,7 +18,6 @@
 | [`message/`](message/) | 消息中心（站内信 + 评论）需求建模：现状分析、业务域建模、API 建模、数据模型、前端组件模型、需求缺口 |
 | [`cdc/`](cdc/) | CDC 同步服务（PostgreSQL → Debezium → RocketMQ → MySQL）架构与验证 |
 | [`content/`](content/) | 内容中心内容总集（归档内容，一篇一主题） |
-| [`career/`](career/) | 个人简历与相关素材 |
 
 ---
 
