@@ -48,4 +48,10 @@ export interface Boid {
   phase: number;
   /** 个体体型缩放。 */
   scale: number;
+  /** 当前随机游走方向（单位向量）。 */
+  wander: Vector3;
+  /** 距下次随机转向的剩余秒数。 */
+  wanderTimer: number;
+  /** 个体速度偏好系数（0.85~1.15）。 */
+  speedBias: number;
 }

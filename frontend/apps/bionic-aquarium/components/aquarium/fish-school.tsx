@@ -12,9 +12,10 @@ import type { Boid, Pellet } from "@/lib/types";
 import { FishModel } from "./fish-model";
 
 const MAX_PELLETS = 60;
-const PERCEPTION = 2.2;
-const SEPARATION = 1.05;
-const MAX_FORCE = 3.2;
+const PERCEPTION = 2.4;
+const SEPARATION = 1.0;
+const MAX_FORCE = 3.0;
+const BOUND_MARGIN = 0.8;
 const SAND_TOP = -TANK.height / 2 + TANK.sand;
 const Y_RANGE = SWIM.maxY - SWIM.minY;
 
@@ -22,6 +23,14 @@ const FORWARD = new THREE.Vector3(0, 0, 1);
 /** 归一化 GLB 鱼体的宽/高（长度归一为 1 后）。 */
 const GLB_BASE_W = 0.594;
 const GLB_BASE_H = 0.577;
+
+/** 生成一个随机单位向量。 */
+function randomDirection(out: THREE.Vector3): THREE.Vector3 {
+  const u = Math.random() * 2 - 1;
+  const a = Math.random() * Math.PI * 2;
+  const r = Math.sqrt(1 - u * u);
+  return out.set(r * Math.cos(a), u, r * Math.sin(a));
+}
 
 interface FishSchoolProps {
   count: number;
@@ -42,6 +51,9 @@ function createBoid(species: FishSpecies): Boid {
     velocity: new THREE.Vector3(span(-1, 1), span(-0.3, 0.3), span(-1, 1)).normalize(),
     phase: Math.random() * Math.PI * 2,
     scale: species.size * span(0.85, 1.15),
+    wander: randomDirection(new THREE.Vector3()),
+    wanderTimer: span(0.4, 2.4),
+    speedBias: span(0.85, 1.15),
   };
 }
 
@@ -139,26 +151,32 @@ export function FishSchool({ count, current, paused, feedSignal }: FishSchoolPro
         }
 
         if (nAli > 0) {
-          ali.divideScalar(nAli).sub(b.velocity).multiplyScalar(0.6 * beh.schooling);
-          coh.divideScalar(nAli).sub(b.position).multiplyScalar(0.4 * beh.schooling);
+          ali.divideScalar(nAli).sub(b.velocity).multiplyScalar(0.7 * beh.schooling);
+          coh.divideScalar(nAli).sub(b.position).multiplyScalar(0.5 * beh.schooling);
           acc.add(ali).add(coh);
         }
         if (nSep > 0) {
-          sep.divideScalar(nSep).multiplyScalar(1.6 * beh.separation);
+          sep.divideScalar(nSep).multiplyScalar(1.8 * beh.separation);
           acc.add(sep);
         }
 
-        // 偏好水层
+        // 偏好水层（弱，让鱼群自由活动）
         const prefY = SWIM.minY + ((beh.depth + 1) / 2) * Y_RANGE;
-        acc.y += (prefY - b.position.y) * 0.8;
+        acc.y += (prefY - b.position.y) * 0.35;
 
-        // 无目的游走
-        acc.x += Math.sin(t * 0.7 + b.phase) * beh.wander;
-        acc.y += Math.sin(t * 0.9 + b.phase * 1.3) * beh.wander * 0.6;
-        acc.z += Math.cos(t * 0.6 + b.phase) * beh.wander;
+        // 平滑随机游走：定时随机换方向 + 少量高频抖动
+        b.wanderTimer -= dt;
+        if (b.wanderTimer <= 0) {
+          randomDirection(b.wander);
+          b.wanderTimer = 1.2 + Math.random() * 2.2;
+        }
+        acc.addScaledVector(b.wander, beh.wander * 0.9);
+        acc.x += (Math.random() - 0.5) * 0.2;
+        acc.y += (Math.random() - 0.5) * 0.15;
+        acc.z += (Math.random() - 0.5) * 0.2;
 
         // 水流：沿 +x 的缓慢漂移
-        acc.x += current * 0.25;
+        acc.x += current * 0.2;
 
         // 追食：寻找最近的饲料
         let nearest: Pellet | null = null;
@@ -172,26 +190,37 @@ export function FishSchool({ count, current, paused, feedSignal }: FishSchoolPro
         }
         if (nearest) {
           food.subVectors(nearest.position, b.position).normalize();
-          acc.addScaledVector(food, 2.4);
+          acc.addScaledVector(food, 2.6);
         }
 
-        // 边界回避
-        if (b.position.x < SWIM.minX) acc.x += (SWIM.minX - b.position.x) * 2.5;
-        if (b.position.x > SWIM.maxX) acc.x -= (b.position.x - SWIM.maxX) * 2.5;
-        if (b.position.y < SWIM.minY) acc.y += (SWIM.minY - b.position.y) * 2.5;
-        if (b.position.y > SWIM.maxY) acc.y -= (b.position.y - SWIM.maxY) * 2.5;
-        if (b.position.z < SWIM.minZ) acc.z += (SWIM.minZ - b.position.z) * 2.5;
-        if (b.position.z > SWIM.maxZ) acc.z -= (b.position.z - SWIM.maxZ) * 2.5;
+        // 软边界排斥（越靠近边界，推力越强）
+        const m = BOUND_MARGIN;
+        if (b.position.x < SWIM.minX + m) acc.x += (SWIM.minX + m - b.position.x) * 3;
+        if (b.position.x > SWIM.maxX - m) acc.x -= (b.position.x - (SWIM.maxX - m)) * 3;
+        if (b.position.y < SWIM.minY + m) acc.y += (SWIM.minY + m - b.position.y) * 3;
+        if (b.position.y > SWIM.maxY - m) acc.y -= (b.position.y - (SWIM.maxY - m)) * 3;
+        if (b.position.z < SWIM.minZ + m) acc.z += (SWIM.minZ + m - b.position.z) * 3;
+        if (b.position.z > SWIM.maxZ - m) acc.z -= (b.position.z - (SWIM.maxZ - m)) * 3;
 
         // 限速
         if (acc.length() > MAX_FORCE) acc.setLength(MAX_FORCE);
         b.velocity.addScaledVector(acc, dt);
 
+        const maxS = beh.maxSpeed * b.speedBias;
+        const minS = beh.minSpeed * b.speedBias;
         const speed = b.velocity.length();
-        if (speed > beh.maxSpeed) b.velocity.setLength(beh.maxSpeed);
-        else if (speed < beh.minSpeed) b.velocity.setLength(beh.minSpeed);
+        if (speed > maxS) b.velocity.setLength(maxS);
+        else if (speed < minS) b.velocity.setLength(minS);
 
         b.position.addScaledVector(b.velocity, dt);
+
+        // 硬边界：钳制位置并反弹速度，确保鱼不会游出水体
+        if (b.position.x < SWIM.minX) { b.position.x = SWIM.minX; b.velocity.x = Math.abs(b.velocity.x); }
+        if (b.position.x > SWIM.maxX) { b.position.x = SWIM.maxX; b.velocity.x = -Math.abs(b.velocity.x); }
+        if (b.position.y < SWIM.minY) { b.position.y = SWIM.minY; b.velocity.y = Math.abs(b.velocity.y); }
+        if (b.position.y > SWIM.maxY) { b.position.y = SWIM.maxY; b.velocity.y = -Math.abs(b.velocity.y); }
+        if (b.position.z < SWIM.minZ) { b.position.z = SWIM.minZ; b.velocity.z = Math.abs(b.velocity.z); }
+        if (b.position.z > SWIM.maxZ) { b.position.z = SWIM.maxZ; b.velocity.z = -Math.abs(b.velocity.z); }
       }
     }
 

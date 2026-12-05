@@ -1,10 +1,11 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { ControlPanel } from "@/components/control-panel";
 import type { AquariumConfig, TimeOfDay } from "@/lib/types";
+import { UnderwaterAudio } from "@/lib/underwater-audio";
 
 const AquariumCanvas = dynamic(
   () => import("@/components/aquarium/aquarium-canvas"),
@@ -34,6 +35,32 @@ const INITIAL_CONFIG: AquariumConfig = {
 
 export function AquariumApp() {
   const [config, setConfig] = useState<AquariumConfig>(INITIAL_CONFIG);
+  const [soundOn, setSoundOn] = useState(true);
+  const audioRef = useRef<UnderwaterAudio | null>(null);
+
+  // 音效生命周期：受自动播放策略限制，首次用户手势后启动。
+  useEffect(() => {
+    if (!soundOn) {
+      audioRef.current?.stop();
+      audioRef.current = null;
+      return;
+    }
+    const audio = new UnderwaterAudio();
+    audioRef.current = audio;
+    const start = () => {
+      void audio.start().catch(() => {});
+    };
+    window.addEventListener("pointerdown", start, { once: true });
+    window.addEventListener("keydown", start, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", start);
+      window.removeEventListener("keydown", start);
+      audio.stop();
+      if (audioRef.current === audio) audioRef.current = null;
+    };
+  }, [soundOn]);
+
+  const toggleSound = useCallback(() => setSoundOn((v) => !v), []);
 
   const patch = useCallback((next: Partial<AquariumConfig>) => {
     setConfig((prev) => ({ ...prev, ...next }));
@@ -64,6 +91,8 @@ export function AquariumApp() {
         onFeed={feed}
         onReset={reset}
         onTimeOfDay={setTimeOfDay}
+        soundOn={soundOn}
+        onToggleSound={toggleSound}
       />
     </main>
   );
