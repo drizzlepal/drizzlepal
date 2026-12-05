@@ -1,0 +1,41 @@
+{
+  "name": "bionic-aquarium",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "browserslist": [
+    "chrome >= 111",
+    "edge >= 111",
+    "firefox >= 111",
+    "safari >= 16.4"
+  ],
+  "scripts": {
+    "dev": "next dev -p 10004",
+    "build": "next build",
+    "start": "next start -p 10004",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@workspace/ui": "workspace:*",
+    "lucide-react": "^0.563.0",
+    "next": "16.3.3",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.18",
+    "@types/node": "^25.1.0",
+    "@types/react": "^19.2.10",
+    "@types/react-dom": "^19.2.3",
+    "@types/three": "^0.187.0",
+    "@workspace/eslint-config": "workspace:^",
+    "@workspace/typescript-config": "workspace:*",
+    "eslint": "^9.39.2",
+    "typescript": "^5.9.3"
+  }
+}
