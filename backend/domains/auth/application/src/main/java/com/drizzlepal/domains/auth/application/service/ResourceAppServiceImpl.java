@@ -67,7 +67,6 @@ public class ResourceAppServiceImpl implements ResourceAppService {
     @Override
     public ResourceAppDto create(CreateResourceAppDto command, String operatorId) {
         long start = System.currentTimeMillis();
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.resources.create");
         ensureTagExists(command.getTagId());
         ResourceIdDomainValueObj id = new ResourceIdDomainValueObj(command.getId());
         ResourceDomainAggregate resource = new ResourceDomainAggregate(id,
@@ -83,7 +82,6 @@ public class ResourceAppServiceImpl implements ResourceAppService {
     @Override
     public ResourceAppDto update(UpdateResourceAppDto command, String operatorId) {
         long start = System.currentTimeMillis();
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.resources.update");
         ensureTagExists(command.getTagId());
         ResourceIdDomainValueObj id = new ResourceIdDomainValueObj(command.getId());
         ResourceDomainAggregate existed = resourceRepository.findById(id)
@@ -103,7 +101,6 @@ public class ResourceAppServiceImpl implements ResourceAppService {
 
     @Override
     public ResourceAppDto findById(String id, String operatorId) {
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.resources.detail");
         ResourceIdDomainValueObj resourceId = new ResourceIdDomainValueObj(id);
         ResourceDomainAggregate resource = resourceRepository.findById(resourceId)
                 .orElseThrow(() -> new EntityNotFoundAppException("资源不存在"));
@@ -112,13 +109,11 @@ public class ResourceAppServiceImpl implements ResourceAppService {
 
     @Override
     public List<ResourceAppDto> findAll(String operatorId) {
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.resources.all");
         return resourceRepository.findAll().stream().map(this::toResult).toList();
     }
 
     @Override
     public PageResult<ResourceAppDto> page(Pageable pageable, String keyword, String operatorId) {
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.resources.page");
         PageResult<ResourceDomainAggregate> resourcePage = resourceRepository.findPage(pageable.getPage(),
                 pageable.getSize(), keyword);
         List<ResourceAppDto> records = resourcePage.getRecords().stream().map(this::toResult).toList();
@@ -128,7 +123,6 @@ public class ResourceAppServiceImpl implements ResourceAppService {
     @Override
     public void delete(String id, String operatorId) {
         long start = System.currentTimeMillis();
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.resources.delete");
         ResourceIdDomainValueObj resourceId = new ResourceIdDomainValueObj(id);
         ResourceDomainAggregate resource = resourceRepository.findById(resourceId)
                 .orElseThrow(() -> new EntityNotFoundAppException("资源不存在"));

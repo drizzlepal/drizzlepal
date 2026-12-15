@@ -51,7 +51,6 @@ public class SettingAppServiceImpl implements SettingAppService {
     @Override
     public SettingAppDto create(CreateSettingAppDto command, String operatorId) {
         long start = System.currentTimeMillis();
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.settings.create");
 
         if (settingRepository.existsByCodeExcludeId(command.getCode(), null)) {
             throw new SettingCodeDuplicateExceptionDomainException(command.getCode());
@@ -73,7 +72,6 @@ public class SettingAppServiceImpl implements SettingAppService {
     @Override
     public SettingAppDto update(UpdateSettingAppDto command, String operatorId) {
         long start = System.currentTimeMillis();
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.settings.update");
         SettingDomainAggregate setting = settingRepository.findById(new SettingIdDomainValueObj(command.getId()))
                 .orElseThrow(() -> new SettingNotFoundExceptionDomainException(command.getId()));
 
@@ -89,14 +87,12 @@ public class SettingAppServiceImpl implements SettingAppService {
     @Override
     public void delete(String id, String operatorId) {
         long start = System.currentTimeMillis();
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.settings.delete");
         settingRepository.deleteById(new SettingIdDomainValueObj(id), operatorId);
         domainLogger.trace(start, "删除设置项", Map.of("operatorId", operatorId, "id", id));
     }
 
     @Override
     public SettingAppDto findById(String id, String operatorId) {
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.settings.detail");
         SettingDomainAggregate setting = settingRepository.findById(new SettingIdDomainValueObj(id))
                 .orElseThrow(() -> new SettingNotFoundExceptionDomainException(id));
         return toResult(setting);
@@ -104,7 +100,6 @@ public class SettingAppServiceImpl implements SettingAppService {
 
     @Override
     public SettingAppDto findByCode(String code, String operatorId) {
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.settings.detail");
         SettingDomainAggregate setting = settingRepository.findByCode(code)
                 .orElseThrow(() -> new SettingNotFoundExceptionDomainException(code));
         return toResult(setting);
@@ -112,20 +107,17 @@ public class SettingAppServiceImpl implements SettingAppService {
 
     @Override
     public List<SettingAppDto> findAll(String operatorId) {
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.settings.page");
         return settingRepository.findAll().stream().map(this::toResult).toList();
     }
 
     @Override
     public List<SettingAppDto> findByTagId(String tagId, String operatorId) {
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.settings.page");
         return settingRepository.findByTagId(tagId).stream().map(this::toResult).toList();
     }
 
     @Override
     public void updateTags(UpdateSettingTagsAppDto command, String operatorId) {
         long start = System.currentTimeMillis();
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.settings.tags");
         SettingDomainAggregate setting = settingRepository.findById(new SettingIdDomainValueObj(command.getSettingId()))
                 .orElseThrow(() -> new SettingNotFoundExceptionDomainException(command.getSettingId()));
         setting.setTagIds(command.getTagIds());
@@ -135,7 +127,6 @@ public class SettingAppServiceImpl implements SettingAppService {
 
     @Override
     public List<String> getTagIds(String settingId, String operatorId) {
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.settings.tags");
         SettingDomainAggregate setting = settingRepository.findById(new SettingIdDomainValueObj(settingId))
                 .orElseThrow(() -> new SettingNotFoundExceptionDomainException(settingId));
         return new ArrayList<>(setting.getTagIds());

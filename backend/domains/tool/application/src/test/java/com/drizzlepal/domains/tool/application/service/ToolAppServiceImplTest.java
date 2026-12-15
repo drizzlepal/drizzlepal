@@ -86,7 +86,7 @@ class ToolAppServiceImplTest {
         ToolExecutionAppPort exec = mock(ToolExecutionAppPort.class);
         TagQueryPortDomainPort tagQuery = mock(TagQueryPortDomainPort.class);
         ToolAuthorizationAppPort authz = mock(ToolAuthorizationAppPort.class);
-        ToolAppServiceImpl service = new ToolAppServiceImpl(repo, exec, tagQuery, authz);
+        ToolAppServiceImpl service = new ToolAppServiceImpl(repo, exec, tagQuery);
         ToolDomainAggregate tool = new ToolDomainAggregate(new ToolIdDomainValueObj("t-1"), "code", "名", null,
                 ToolCategoryDomainEnum.NETWORK, null, true, 0, false, null);
         repo.setPageResult(new PageResult<>(List.of(tool), 1, 1, 10));
@@ -112,7 +112,7 @@ class ToolAppServiceImplTest {
         ToolExecutionAppPort exec = mock(ToolExecutionAppPort.class);
         TagQueryPortDomainPort tagQuery = mock(TagQueryPortDomainPort.class);
         ToolAuthorizationAppPort authz = mock(ToolAuthorizationAppPort.class);
-        ToolAppServiceImpl service = new ToolAppServiceImpl(repo, exec, tagQuery, authz);
+        ToolAppServiceImpl service = new ToolAppServiceImpl(repo, exec, tagQuery);
         repo.setPageResult(new PageResult<>(List.of(), 0, 1, 10));
         TestIo.input("code", "nope");
         TestIo.output("exception", ToolNotFoundExceptionDomainException.class.getSimpleName());
@@ -125,7 +125,7 @@ class ToolAppServiceImplTest {
         ToolExecutionAppPort exec = mock(ToolExecutionAppPort.class);
         TagQueryPortDomainPort tagQuery = mock(TagQueryPortDomainPort.class);
         ToolAuthorizationAppPort authz = mock(ToolAuthorizationAppPort.class);
-        ToolAppServiceImpl service = new ToolAppServiceImpl(repo, exec, tagQuery, authz);
+        ToolAppServiceImpl service = new ToolAppServiceImpl(repo, exec, tagQuery);
         ToolDomainAggregate tool = new ToolDomainAggregate(new ToolIdDomainValueObj("t-1"), "code", "名", null,
                 ToolCategoryDomainEnum.NETWORK, null, true, 0, false, List.of("tag-1"));
         repo.setPageResult(new PageResult<>(List.of(tool), 1, 1, 10));

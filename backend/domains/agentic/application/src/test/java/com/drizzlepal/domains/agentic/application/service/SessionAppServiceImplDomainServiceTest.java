@@ -14,7 +14,6 @@ import com.drizzlepal.domains.agentic.application.dto.SessionDetailAppDto;
 import com.drizzlepal.domains.agentic.application.dto.SessionPageAppDto;
 import com.drizzlepal.domains.agentic.application.dto.SessionAppDto;
 import com.drizzlepal.domains.agentic.application.dto.UpdateSessionAppDto;
-import com.drizzlepal.domains.agentic.application.port.AgenticAuthorizationAppPort;
 import com.drizzlepal.domains.agentic.domain.exception.SessionNotFoundExceptionDomainException;
 import com.drizzlepal.domains.agentic.domain.model.aggregate.ChatMessageDomainAggregate;
 import com.drizzlepal.domains.agentic.domain.model.aggregate.SessionDomainAggregate;
@@ -39,9 +38,8 @@ class SessionAppServiceImplDomainServiceTest {
     void shouldCreateSession() {
         SessionRepositoryDomainRepository sessionRepo = mock(SessionRepositoryDomainRepository.class);
         ChatMessageRepositoryDomainRepository messageRepo = mock(ChatMessageRepositoryDomainRepository.class);
-        AgenticAuthorizationAppPort authz = mock(AgenticAuthorizationAppPort.class);
         DomainLogger logger = mock(DomainLogger.class);
-        SessionAppServiceImpl service = new SessionAppServiceImpl(sessionRepo, messageRepo, authz, logger);
+        SessionAppServiceImpl service = new SessionAppServiceImpl(sessionRepo, messageRepo, logger);
         when(sessionRepo.save(any())).thenAnswer(inv -> inv.getArgument(0));
         CreateSessionAppDto cmd = new CreateSessionAppDto("标题", "550e8400-e29b-41d4-a716-446655440000", "gpt-4", "user-1");
         TestIo.input("operatorId", "user-1");
@@ -53,9 +51,8 @@ class SessionAppServiceImplDomainServiceTest {
     void shouldFindByIdAndThrowNotFoundOrNotOwned() {
         SessionRepositoryDomainRepository sessionRepo = mock(SessionRepositoryDomainRepository.class);
         ChatMessageRepositoryDomainRepository messageRepo = mock(ChatMessageRepositoryDomainRepository.class);
-        AgenticAuthorizationAppPort authz = mock(AgenticAuthorizationAppPort.class);
         DomainLogger logger = mock(DomainLogger.class);
-        SessionAppServiceImpl service = new SessionAppServiceImpl(sessionRepo, messageRepo, authz, logger);
+        SessionAppServiceImpl service = new SessionAppServiceImpl(sessionRepo, messageRepo, logger);
         when(sessionRepo.findById(any())).thenReturn(Optional.empty());
         TestIo.input("id", "s-1");
         TestIo.output("exception", SessionNotFoundExceptionDomainException.class.getSimpleName());
@@ -77,9 +74,8 @@ class SessionAppServiceImplDomainServiceTest {
     void shouldPageByUserIdAndFilterStatus() {
         SessionRepositoryDomainRepository sessionRepo = mock(SessionRepositoryDomainRepository.class);
         ChatMessageRepositoryDomainRepository messageRepo = mock(ChatMessageRepositoryDomainRepository.class);
-        AgenticAuthorizationAppPort authz = mock(AgenticAuthorizationAppPort.class);
         DomainLogger logger = mock(DomainLogger.class);
-        SessionAppServiceImpl service = new SessionAppServiceImpl(sessionRepo, messageRepo, authz, logger);
+        SessionAppServiceImpl service = new SessionAppServiceImpl(sessionRepo, messageRepo, logger);
         SessionDomainAggregate s1 = SessionDomainAggregate.create("会话1",
                 new ProviderIdDomainValueObj(UUID.fromString("550e8400-e29b-41d4-a716-446655440000")), "gpt-4", "user-1");
         SessionDomainAggregate s2 = SessionDomainAggregate.create("会话2",
@@ -97,9 +93,8 @@ class SessionAppServiceImplDomainServiceTest {
     void shouldUpdateAndArchiveRestoreDelete() {
         SessionRepositoryDomainRepository sessionRepo = mock(SessionRepositoryDomainRepository.class);
         ChatMessageRepositoryDomainRepository messageRepo = mock(ChatMessageRepositoryDomainRepository.class);
-        AgenticAuthorizationAppPort authz = mock(AgenticAuthorizationAppPort.class);
         DomainLogger logger = mock(DomainLogger.class);
-        SessionAppServiceImpl service = new SessionAppServiceImpl(sessionRepo, messageRepo, authz, logger);
+        SessionAppServiceImpl service = new SessionAppServiceImpl(sessionRepo, messageRepo, logger);
         SessionDomainAggregate session = SessionDomainAggregate.create("标题",
                 new ProviderIdDomainValueObj(UUID.fromString("550e8400-e29b-41d4-a716-446655440000")),
                 "gpt-4", "user-1");
@@ -123,9 +118,8 @@ class SessionAppServiceImplDomainServiceTest {
     void shouldSendMessageAndThrowNotActive() {
         SessionRepositoryDomainRepository sessionRepo = mock(SessionRepositoryDomainRepository.class);
         ChatMessageRepositoryDomainRepository messageRepo = mock(ChatMessageRepositoryDomainRepository.class);
-        AgenticAuthorizationAppPort authz = mock(AgenticAuthorizationAppPort.class);
         DomainLogger logger = mock(DomainLogger.class);
-        SessionAppServiceImpl service = new SessionAppServiceImpl(sessionRepo, messageRepo, authz, logger);
+        SessionAppServiceImpl service = new SessionAppServiceImpl(sessionRepo, messageRepo, logger);
         SessionDomainAggregate session = SessionDomainAggregate.create("标题",
                 new ProviderIdDomainValueObj(UUID.fromString("550e8400-e29b-41d4-a716-446655440000")),
                 "gpt-4", "user-1");
@@ -157,9 +151,8 @@ class SessionAppServiceImplDomainServiceTest {
     void shouldGetMessagesWithPagination() {
         SessionRepositoryDomainRepository sessionRepo = mock(SessionRepositoryDomainRepository.class);
         ChatMessageRepositoryDomainRepository messageRepo = mock(ChatMessageRepositoryDomainRepository.class);
-        AgenticAuthorizationAppPort authz = mock(AgenticAuthorizationAppPort.class);
         DomainLogger logger = mock(DomainLogger.class);
-        SessionAppServiceImpl service = new SessionAppServiceImpl(sessionRepo, messageRepo, authz, logger);
+        SessionAppServiceImpl service = new SessionAppServiceImpl(sessionRepo, messageRepo, logger);
         SessionDomainAggregate session = SessionDomainAggregate.create("标题",
                 new ProviderIdDomainValueObj(UUID.fromString("550e8400-e29b-41d4-a716-446655440000")),
                 "gpt-4", "user-1");
@@ -176,9 +169,8 @@ class SessionAppServiceImplDomainServiceTest {
     void shouldUpdateThrowWhenNotFoundOrNotOwned() {
         SessionRepositoryDomainRepository sessionRepo = mock(SessionRepositoryDomainRepository.class);
         ChatMessageRepositoryDomainRepository messageRepo = mock(ChatMessageRepositoryDomainRepository.class);
-        AgenticAuthorizationAppPort authz = mock(AgenticAuthorizationAppPort.class);
         DomainLogger logger = mock(DomainLogger.class);
-        SessionAppServiceImpl service = new SessionAppServiceImpl(sessionRepo, messageRepo, authz, logger);
+        SessionAppServiceImpl service = new SessionAppServiceImpl(sessionRepo, messageRepo, logger);
         when(sessionRepo.findById(new SessionIdDomainValueObj(UUID.fromString("550e8400-e29b-41d4-a716-446655440000"))))
                 .thenReturn(Optional.empty());
         String sessionId = "550e8400-e29b-41d4-a716-446655440000";
@@ -201,9 +193,8 @@ class SessionAppServiceImplDomainServiceTest {
     void shouldUpdateWithNullTitleAndNullModel() {
         SessionRepositoryDomainRepository sessionRepo = mock(SessionRepositoryDomainRepository.class);
         ChatMessageRepositoryDomainRepository messageRepo = mock(ChatMessageRepositoryDomainRepository.class);
-        AgenticAuthorizationAppPort authz = mock(AgenticAuthorizationAppPort.class);
         DomainLogger logger = mock(DomainLogger.class);
-        SessionAppServiceImpl service = new SessionAppServiceImpl(sessionRepo, messageRepo, authz, logger);
+        SessionAppServiceImpl service = new SessionAppServiceImpl(sessionRepo, messageRepo, logger);
         SessionDomainAggregate session = SessionDomainAggregate.create("标题",
                 new ProviderIdDomainValueObj(UUID.fromString("550e8400-e29b-41d4-a716-446655440000")),
                 "gpt-4", "user-1");
@@ -221,9 +212,8 @@ class SessionAppServiceImplDomainServiceTest {
     void shouldArchiveThrowWhenNotFoundOrNotOwned() {
         SessionRepositoryDomainRepository sessionRepo = mock(SessionRepositoryDomainRepository.class);
         ChatMessageRepositoryDomainRepository messageRepo = mock(ChatMessageRepositoryDomainRepository.class);
-        AgenticAuthorizationAppPort authz = mock(AgenticAuthorizationAppPort.class);
         DomainLogger logger = mock(DomainLogger.class);
-        SessionAppServiceImpl service = new SessionAppServiceImpl(sessionRepo, messageRepo, authz, logger);
+        SessionAppServiceImpl service = new SessionAppServiceImpl(sessionRepo, messageRepo, logger);
         when(sessionRepo.findById(new SessionIdDomainValueObj(UUID.fromString("550e8400-e29b-41d4-a716-446655440000"))))
                 .thenReturn(Optional.empty());
         String sessionId = "550e8400-e29b-41d4-a716-446655440000";
@@ -245,9 +235,8 @@ class SessionAppServiceImplDomainServiceTest {
     void shouldRestoreThrowWhenNotFoundOrNotOwned() {
         SessionRepositoryDomainRepository sessionRepo = mock(SessionRepositoryDomainRepository.class);
         ChatMessageRepositoryDomainRepository messageRepo = mock(ChatMessageRepositoryDomainRepository.class);
-        AgenticAuthorizationAppPort authz = mock(AgenticAuthorizationAppPort.class);
         DomainLogger logger = mock(DomainLogger.class);
-        SessionAppServiceImpl service = new SessionAppServiceImpl(sessionRepo, messageRepo, authz, logger);
+        SessionAppServiceImpl service = new SessionAppServiceImpl(sessionRepo, messageRepo, logger);
         when(sessionRepo.findById(new SessionIdDomainValueObj(UUID.fromString("550e8400-e29b-41d4-a716-446655440000"))))
                 .thenReturn(Optional.empty());
         String sessionId = "550e8400-e29b-41d4-a716-446655440000";
@@ -270,9 +259,8 @@ class SessionAppServiceImplDomainServiceTest {
     void shouldDeleteThrowWhenNotFoundOrNotOwned() {
         SessionRepositoryDomainRepository sessionRepo = mock(SessionRepositoryDomainRepository.class);
         ChatMessageRepositoryDomainRepository messageRepo = mock(ChatMessageRepositoryDomainRepository.class);
-        AgenticAuthorizationAppPort authz = mock(AgenticAuthorizationAppPort.class);
         DomainLogger logger = mock(DomainLogger.class);
-        SessionAppServiceImpl service = new SessionAppServiceImpl(sessionRepo, messageRepo, authz, logger);
+        SessionAppServiceImpl service = new SessionAppServiceImpl(sessionRepo, messageRepo, logger);
         when(sessionRepo.findById(new SessionIdDomainValueObj(UUID.fromString("550e8400-e29b-41d4-a716-446655440000"))))
                 .thenReturn(Optional.empty());
         String sessionId = "550e8400-e29b-41d4-a716-446655440000";
@@ -294,9 +282,8 @@ class SessionAppServiceImplDomainServiceTest {
     void shouldSendMessageThrowWhenNotFoundOrNotOwned() {
         SessionRepositoryDomainRepository sessionRepo = mock(SessionRepositoryDomainRepository.class);
         ChatMessageRepositoryDomainRepository messageRepo = mock(ChatMessageRepositoryDomainRepository.class);
-        AgenticAuthorizationAppPort authz = mock(AgenticAuthorizationAppPort.class);
         DomainLogger logger = mock(DomainLogger.class);
-        SessionAppServiceImpl service = new SessionAppServiceImpl(sessionRepo, messageRepo, authz, logger);
+        SessionAppServiceImpl service = new SessionAppServiceImpl(sessionRepo, messageRepo, logger);
         when(sessionRepo.findById(new SessionIdDomainValueObj(UUID.fromString("550e8400-e29b-41d4-a716-446655440000"))))
                 .thenReturn(Optional.empty());
         String sessionId = "550e8400-e29b-41d4-a716-446655440000";
@@ -320,9 +307,8 @@ class SessionAppServiceImplDomainServiceTest {
     void shouldGetMessagesThrowWhenNotFoundOrNotOwned() {
         SessionRepositoryDomainRepository sessionRepo = mock(SessionRepositoryDomainRepository.class);
         ChatMessageRepositoryDomainRepository messageRepo = mock(ChatMessageRepositoryDomainRepository.class);
-        AgenticAuthorizationAppPort authz = mock(AgenticAuthorizationAppPort.class);
         DomainLogger logger = mock(DomainLogger.class);
-        SessionAppServiceImpl service = new SessionAppServiceImpl(sessionRepo, messageRepo, authz, logger);
+        SessionAppServiceImpl service = new SessionAppServiceImpl(sessionRepo, messageRepo, logger);
         when(sessionRepo.findById(new SessionIdDomainValueObj(UUID.fromString("550e8400-e29b-41d4-a716-446655440000"))))
                 .thenReturn(Optional.empty());
         String sessionId = "550e8400-e29b-41d4-a716-446655440000";

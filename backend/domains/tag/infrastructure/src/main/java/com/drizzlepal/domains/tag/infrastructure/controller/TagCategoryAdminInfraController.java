@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.drizzlepal.commons.logging.annotation.TraceLog;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
 import com.drizzlepal.domains.tag.application.dto.CreateTagCategoryAppDto;
 import com.drizzlepal.domains.tag.application.dto.TagCategoryAppDto;
 import com.drizzlepal.domains.tag.application.dto.TagCategoryNodeAppDto;
@@ -66,6 +67,7 @@ public class TagCategoryAdminInfraController implements InfrastructureController
     @Operation(summary = "创建标签类别")
     @TraceLog
     @PostMapping
+    @RequirePermission("api.admin.tag-categories.create")
     public ResponseEntity<TagCategoryInfraResult> create(@Valid @RequestBody TagCategoryCreateInfraRequest request) {
 
         TagCategoryAppDto result = tagCategoryAdminService.create(new CreateTagCategoryAppDto(request.getName(),
@@ -83,6 +85,7 @@ public class TagCategoryAdminInfraController implements InfrastructureController
     @Operation(summary = "更新标签类别")
     @TraceLog
     @PutMapping("/{id}")
+    @RequirePermission("api.admin.tag-categories.update")
     public ResponseEntity<TagCategoryInfraResult> update(@PathVariable String id,
             @Valid @RequestBody TagCategoryUpdateInfraRequest request) {
 
@@ -95,6 +98,7 @@ public class TagCategoryAdminInfraController implements InfrastructureController
     @Operation(summary = "查询标签类别详情")
     @TraceLog
     @GetMapping("/{id}")
+    @RequirePermission("api.admin.tag-categories.detail")
     public ResponseEntity<TagCategoryInfraResult> findById(@PathVariable String id) {
 
         return ResponseEntity.ok(toResponse(tagCategoryAdminService.findById(id, currentUserId())));
@@ -108,6 +112,7 @@ public class TagCategoryAdminInfraController implements InfrastructureController
     @Operation(summary = "查询标签类别树")
     @TraceLog
     @GetMapping("/tree")
+    @RequirePermission("api.admin.tag-categories.tree")
     public ResponseEntity<List<TagCategoryTreeNodeInfraResult>> findTree() {
 
         return ResponseEntity
@@ -125,6 +130,7 @@ public class TagCategoryAdminInfraController implements InfrastructureController
     @Operation(summary = "分页查询标签类别")
     @TraceLog
     @GetMapping
+    @RequirePermission("api.admin.tag-categories.page")
     public ResponseEntity<TagCategoryPageInfraResult> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
         PageResult<TagCategoryAppDto> result = tagCategoryAdminService.page(new Pageable(page, size), keyword,
@@ -143,6 +149,7 @@ public class TagCategoryAdminInfraController implements InfrastructureController
     @Operation(summary = "删除标签类别")
     @TraceLog
     @DeleteMapping("/{id}")
+    @RequirePermission("api.admin.tag-categories.delete")
     public ResponseEntity<Void> delete(@PathVariable String id) {
 
         tagCategoryAdminService.delete(id, currentUserId());

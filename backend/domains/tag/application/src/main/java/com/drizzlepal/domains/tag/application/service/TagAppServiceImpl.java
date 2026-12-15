@@ -100,7 +100,6 @@ public class TagAppServiceImpl implements TagAppService {
     @Override
     public TagAppDto create(CreateTagAppDto command, String operatorId) {
         long start = System.currentTimeMillis();
-        tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_CREATE);
         Set<TagCategoryIdDomainValueObj> categoryIds = resolveCategoryIds(command.getCategoryIds());
         categoryIds.forEach(categoryId -> {
             TagCategoryDomainAggregate category = ensureCategoryExists(categoryId);
@@ -125,7 +124,6 @@ public class TagAppServiceImpl implements TagAppService {
     @Override
     public TagAppDto update(UpdateTagAppDto command, String operatorId) {
         long start = System.currentTimeMillis();
-        tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_UPDATE);
         TagIdDomainValueObj tagId = new TagIdDomainValueObj(command.getId());
         Set<TagCategoryIdDomainValueObj> categoryIds = resolveCategoryIds(command.getCategoryIds());
         TagDomainAggregate tag = tagRepository.findById(tagId)
@@ -155,7 +153,6 @@ public class TagAppServiceImpl implements TagAppService {
 
     @Override
     public TagAppDto findById(String id, String operatorId) {
-        tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_DETAIL);
         return tagRepository.findById(new TagIdDomainValueObj(id)).map(tag -> {
             tagAuthorizationPort.ensureTagInScope(operatorId, tag.getId().getValue(),
                     toCategoryIdValues(tag.getCategoryIds()), tag.getCreatedBy(), RESOURCE_DETAIL);
@@ -165,7 +162,6 @@ public class TagAppServiceImpl implements TagAppService {
 
     @Override
     public List<TagAppDto> findByIds(List<String> ids, String operatorId) {
-        tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_ALL);
         if (ids == null || ids.isEmpty()) {
             return List.of();
         }
@@ -190,7 +186,6 @@ public class TagAppServiceImpl implements TagAppService {
 
     @Override
     public PageResult<TagAppDto> page(Pageable pageable, String keyword, String categoryId, String operatorId) {
-        tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_PAGE);
         TagDataScopeAppDto scope = tagAuthorizationPort.resolveDataScope(operatorId, RESOURCE_PAGE);
         TagCategoryIdDomainValueObj tagCategoryId = categoryId == null || categoryId.isBlank() ? null
                 : new TagCategoryIdDomainValueObj(categoryId);
@@ -210,7 +205,6 @@ public class TagAppServiceImpl implements TagAppService {
     @Override
     public void delete(String id, String operatorId) {
         long start = System.currentTimeMillis();
-        tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_DELETE);
         TagIdDomainValueObj tagId = new TagIdDomainValueObj(id);
         TagDomainAggregate tag = tagRepository.findById(tagId)
                 .orElseThrow(() -> new TagNotFoundExceptionDomainException(id));
@@ -229,7 +223,6 @@ public class TagAppServiceImpl implements TagAppService {
     @Override
     public TagAppDto merge(MergeTagAppDto command, String operatorId) {
         long start = System.currentTimeMillis();
-        tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_UPDATE);
         TagIdDomainValueObj sourceId = new TagIdDomainValueObj(command.getSourceId());
         TagIdDomainValueObj targetId = new TagIdDomainValueObj(command.getTargetId());
         TagDomainAggregate source = tagRepository.findById(sourceId)
@@ -255,9 +248,6 @@ public class TagAppServiceImpl implements TagAppService {
     @Override
     public int recalcUsageCounts(String operatorId) {
         long start = System.currentTimeMillis();
-        if (operatorId != null) {
-            tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_UPDATE);
-        }
         List<TagDomainAggregate> tags = tagRepository.findAll();
         int corrected = 0;
         for (TagDomainAggregate tag : tags) {

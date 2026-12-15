@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.drizzlepal.commons.logging.annotation.TraceLog;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
 import com.drizzlepal.domains.tag.application.dto.CreateTagAppDto;
 import com.drizzlepal.domains.tag.application.dto.MergeTagAppDto;
 import com.drizzlepal.domains.tag.application.dto.TagAppDto;
@@ -64,6 +65,7 @@ public class TagAdminInfraController implements InfrastructureController {
     @Operation(summary = "创建标签")
     @TraceLog
     @PostMapping
+    @RequirePermission("api.admin.tags.create")
     public ResponseEntity<TagInfraResult> create(@Valid @RequestBody TagCreateInfraRequest request) {
         return ResponseEntity
                 .ok(toResponse(
@@ -83,6 +85,7 @@ public class TagAdminInfraController implements InfrastructureController {
     @Operation(summary = "更新标签")
     @TraceLog
     @PutMapping("/{id}")
+    @RequirePermission("api.admin.tags.update")
     public ResponseEntity<TagInfraResult> update(@PathVariable String id,
             @Valid @RequestBody TagUpdateInfraRequest request) {
 
@@ -98,6 +101,7 @@ public class TagAdminInfraController implements InfrastructureController {
     @Operation(summary = "查询标签详情")
     @TraceLog
     @GetMapping("/{id}")
+    @RequirePermission("api.admin.tags.detail")
     public ResponseEntity<TagInfraResult> findById(@PathVariable String id) {
 
         return ResponseEntity.ok(toResponse(tagAdminService.findById(id, currentUserId())));
@@ -115,6 +119,7 @@ public class TagAdminInfraController implements InfrastructureController {
     @Operation(summary = "分页查询标签")
     @TraceLog
     @GetMapping
+    @RequirePermission("api.admin.tags.page")
     public ResponseEntity<TagPageInfraResult> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String categoryId) {
@@ -133,6 +138,7 @@ public class TagAdminInfraController implements InfrastructureController {
     @Operation(summary = "删除标签")
     @TraceLog
     @DeleteMapping("/{id}")
+    @RequirePermission("api.admin.tags.delete")
     public ResponseEntity<Void> delete(@PathVariable String id) {
 
         tagAdminService.delete(id, currentUserId());
@@ -148,6 +154,7 @@ public class TagAdminInfraController implements InfrastructureController {
     @Operation(summary = "合并标签")
     @TraceLog
     @PostMapping("/merge")
+    @RequirePermission("api.admin.tags.update")
     public ResponseEntity<TagInfraResult> merge(@Valid @RequestBody TagMergeInfraRequest request) {
         return ResponseEntity.ok(toResponse(tagAdminService
                 .merge(new MergeTagAppDto(request.getSourceId(), request.getTargetId()), currentUserId())));
@@ -161,6 +168,7 @@ public class TagAdminInfraController implements InfrastructureController {
     @Operation(summary = "重算标签使用次数")
     @TraceLog
     @PostMapping("/recalc-usage")
+    @RequirePermission("api.admin.tags.update")
     public ResponseEntity<TagUsageRecalcInfraResult> recalcUsage() {
         return ResponseEntity.ok(new TagUsageRecalcInfraResult(tagAdminService.recalcUsageCounts(currentUserId())));
     }

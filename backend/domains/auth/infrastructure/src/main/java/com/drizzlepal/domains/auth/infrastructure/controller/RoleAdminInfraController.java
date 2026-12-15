@@ -28,6 +28,7 @@ import com.drizzlepal.domains.auth.infrastructure.controller.response.RoleInfraR
 import com.drizzlepal.commons.logging.annotation.TraceLog;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -59,6 +60,7 @@ public class RoleAdminInfraController implements InfrastructureController {
     @Operation(summary = "创建角色")
     @TraceLog
     @PostMapping
+    @RequirePermission("api.admin.roles.create")
     public ResponseEntity<RoleInfraResult> create(@Valid @RequestBody RoleCreateInfraRequest request) {
 
         RoleAppDto result = roleAdminService.create(
@@ -76,6 +78,7 @@ public class RoleAdminInfraController implements InfrastructureController {
     @Operation(summary = "更新角色")
     @TraceLog
     @PutMapping("/{id}")
+    @RequirePermission("api.admin.roles.update")
     public ResponseEntity<RoleInfraResult> update(@PathVariable String id,
             @Valid @RequestBody RoleUpdateInfraRequest request) {
 
@@ -93,6 +96,7 @@ public class RoleAdminInfraController implements InfrastructureController {
     @Operation(summary = "查询角色详情")
     @TraceLog
     @GetMapping("/{id}")
+    @RequirePermission("api.admin.roles.detail")
     public ResponseEntity<RoleInfraResult> findById(@PathVariable String id) {
 
         RoleAppDto result = roleAdminService.findById(id, currentUserId());
@@ -107,6 +111,7 @@ public class RoleAdminInfraController implements InfrastructureController {
     @Operation(summary = "查询所有角色")
     @TraceLog
     @GetMapping("/all")
+    @RequirePermission("api.admin.roles.all")
     public ResponseEntity<List<RoleInfraResult>> findAll() {
 
         List<RoleAppDto> results = roleAdminService.findAll(currentUserId());
@@ -124,6 +129,7 @@ public class RoleAdminInfraController implements InfrastructureController {
     @Operation(summary = "分页查询角色")
     @TraceLog
     @GetMapping
+    @RequirePermission("api.admin.roles.page")
     public ResponseEntity<RolePageInfraResult> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
 
@@ -143,6 +149,7 @@ public class RoleAdminInfraController implements InfrastructureController {
     @Operation(summary = "删除角色")
     @TraceLog
     @DeleteMapping("/{id}")
+    @RequirePermission("api.admin.roles.delete")
     public ResponseEntity<Void> delete(@PathVariable String id) {
 
         roleAdminService.delete(id, currentUserId());
@@ -153,6 +160,7 @@ public class RoleAdminInfraController implements InfrastructureController {
     @Operation(summary = "启用角色")
     @TraceLog
     @PostMapping("/{id}/activate")
+    @RequirePermission("api.admin.roles.update")
     public ResponseEntity<RoleInfraResult> activate(@PathVariable String id) {
 
         return ResponseEntity.ok(toResponse(roleAdminService.activate(id, currentUserId())));
@@ -162,6 +170,7 @@ public class RoleAdminInfraController implements InfrastructureController {
     @Operation(summary = "停用角色")
     @TraceLog
     @PostMapping("/{id}/deactivate")
+    @RequirePermission("api.admin.roles.update")
     public ResponseEntity<RoleInfraResult> deactivate(@PathVariable String id) {
 
         return ResponseEntity.ok(toResponse(roleAdminService.deactivate(id, currentUserId())));

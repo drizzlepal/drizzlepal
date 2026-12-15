@@ -28,8 +28,7 @@ class ToolAppInfraConfigTest {
         DomainLogger domainLogger = Mockito.mock(DomainLogger.class);
 
         TestIo.input("bean", "toolService");
-        Object toolService = config.toolService(toolRepository, toolExecutionPort, tagQueryPort,
-                toolAuthorizationPort);
+        Object toolService = config.toolService(toolRepository, toolExecutionPort, tagQueryPort);
         TestIo.output("toolService", toolService);
         Assertions.assertNotNull(toolService);
 

@@ -25,13 +25,6 @@ public class AuthTagAuthorizationInfraPort implements TagAuthorizationAppPort, I
     private AuthRpcApi authApiService;
 
     @Override
-    public void ensureResourceGranted(String userId, String resourceId) {
-        if (!isResourceGranted(userId, resourceId)) {
-            throw new AccessDeniedException("无权访问资源: " + resourceId);
-        }
-    }
-
-    @Override
     public boolean isResourceGranted(String userId, String resourceId) {
         return resolve(userId, resourceId).isGranted();
     }

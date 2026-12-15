@@ -1,6 +1,7 @@
 package com.drizzlepal.domains.common.infrastructure.config;
 
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
@@ -9,6 +10,9 @@ import com.baomidou.mybatisplus.annotation.DbType;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
+import com.drizzlepal.domains.common.application.service.DefaultPermissionAuditLogger;
+import com.drizzlepal.commons.security.PermissionAuditLogger;
+import com.drizzlepal.commons.security.PermissionChecker;
 
 /**
  * 通用领域基础设施自动装配： 提供 {@link DomainLogger} 默认适配实现与共享的 MyBatis-Plus
@@ -22,6 +26,41 @@ public class CommonInfrastructureAutoConfiguration implements InfrastructureConf
     @ConditionalOnMissingBean
     public DomainLogger domainLogger() {
         return new DomainLoggerAdapter();
+    }
+
+    /**
+     * 权限审计日志记录器：注解式权限校验（{@code @RequirePermission}）的通用实现。
+     *
+     * <p>
+     * 放在通用基础设施装配中，各域（含独立部署的微服务）无需重复实现；若某域需要定制审计字段，
+     * 提供自有同类型 Bean 即可覆盖。
+     * </p>
+     *
+     * @param domainLogger 领域日志端口
+     * @return 权限审计日志记录器
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    public PermissionAuditLogger permissionAuditLogger(DomainLogger domainLogger) {
+        return new DefaultPermissionAuditLogger(domainLogger);
+    }
+
+    /**
+     * 委托式权限检查器：当上下文存在 {@link PermissionChecker.PermissionDelegate} 时自动注册。
+     *
+     * <p>
+     * 各业务域在自己的 *AppInfraConfig 中提供 PermissionDelegate Bean（如委托 AuthRpcApi），
+     * 由本自动装配组装为 PermissionChecker 供切面使用。
+     * </p>
+     *
+     * @param delegate 权限判定委托
+     * @return 权限检查器
+     */
+    @Bean
+    @ConditionalOnMissingBean(PermissionChecker.class)
+    @ConditionalOnBean(PermissionChecker.PermissionDelegate.class)
+    public PermissionChecker permissionChecker(PermissionChecker.PermissionDelegate delegate) {
+        return new PermissionChecker.DelegatingPermissionChecker(delegate);
     }
 
     @Bean

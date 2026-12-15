@@ -10,7 +10,6 @@ import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.agentic.application.dto.CreateProviderAppDto;
 import com.drizzlepal.domains.agentic.application.dto.ProviderAppDto;
 import com.drizzlepal.domains.agentic.application.dto.UpdateProviderAppDto;
-import com.drizzlepal.domains.agentic.application.port.AgenticAuthorizationAppPort;
 import com.drizzlepal.domains.agentic.application.service.ProviderAppServiceImpl;
 import com.drizzlepal.domains.agentic.domain.exception.ProviderNameDuplicateExceptionDomainException;
 import com.drizzlepal.domains.agentic.domain.exception.ProviderNotFoundExceptionDomainException;
@@ -34,10 +33,9 @@ class ProviderAdminServiceImplTest {
     private static final String OPERATOR = "admin";
 
     private final ProviderRepositoryDomainRepository repository = mock(ProviderRepositoryDomainRepository.class);
-    private final AgenticAuthorizationAppPort authorization = mock(AgenticAuthorizationAppPort.class);
     private final DomainLogger logger = mock(DomainLogger.class);
 
-    private final ProviderAppServiceImpl service = new ProviderAppServiceImpl(repository, authorization, logger);
+    private final ProviderAppServiceImpl service = new ProviderAppServiceImpl(repository, logger);
 
     private CreateProviderAppDto createCommand() {
         return new CreateProviderAppDto("OpenAI", "https://api.openai.com", "sk-enc", "gpt-4");
@@ -55,7 +53,6 @@ class ProviderAdminServiceImplTest {
         assertEquals("OpenAI", result.getName());
         assertNotNull(result.getId());
         assertTrue(result.getEnabled());
-        verify(authorization).ensureResourceGranted(OPERATOR, "api.agentic.providers.create");
         verify(repository).save(any());
     }
 

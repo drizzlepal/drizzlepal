@@ -22,6 +22,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.drizzlepal.commons.logging.annotation.TraceLog;
 import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.content.application.dto.AttachmentAppDto;
@@ -32,6 +33,7 @@ import com.drizzlepal.domains.content.application.dto.RevisionAppDto;
 import com.drizzlepal.domains.content.application.dto.ShareAppDto;
 import com.drizzlepal.domains.content.application.dto.UpdateContentAppDto;
 import com.drizzlepal.domains.content.application.exception.CurrentUserNotFoundAppException;
+import com.drizzlepal.domains.content.application.port.ContentAuthorizationAppPort;
 import com.drizzlepal.domains.content.application.service.ContentAppService;
 import com.drizzlepal.domains.content.domain.model.valueobject.AuthConstantsDomainValueObj;
 import com.drizzlepal.domains.content.domain.model.valueobject.TagCategoryNodeDomainValueObj;
@@ -82,6 +84,7 @@ public class ContentInfraController implements InfrastructureController {
     @Operation(summary = "创建个人内容")
     @TraceLog
     @PostMapping
+    @RequirePermission(ContentAuthorizationAppPort.RESOURCE_CREATE)
     public ResponseEntity<ContentInfraResult> create(@Valid @RequestBody ContentCreateInfraRequest request) {
 
         return ResponseEntity
@@ -98,6 +101,7 @@ public class ContentInfraController implements InfrastructureController {
     @Operation(summary = "更新个人内容")
     @TraceLog
     @PutMapping("/{id}")
+    @RequirePermission(ContentAuthorizationAppPort.RESOURCE_UPDATE)
     public ResponseEntity<ContentInfraResult> update(@PathVariable String id,
             @Valid @RequestBody ContentUpdateInfraRequest request) {
 
@@ -164,6 +168,7 @@ public class ContentInfraController implements InfrastructureController {
     @Operation(summary = "删除个人内容")
     @TraceLog
     @DeleteMapping("/{id}")
+    @RequirePermission(ContentAuthorizationAppPort.RESOURCE_DELETE)
     public ResponseEntity<Void> delete(@PathVariable String id) {
 
         contentService.delete(id, currentUserId());
@@ -179,6 +184,7 @@ public class ContentInfraController implements InfrastructureController {
     @Operation(summary = "发布内容")
     @TraceLog
     @PostMapping("/{id}/publish")
+    @RequirePermission(ContentAuthorizationAppPort.RESOURCE_PUBLISH)
     public ResponseEntity<ContentInfraResult> publish(@PathVariable String id) {
 
         return ResponseEntity.ok(toContentResponse(contentService.publish(id, currentUserId()), true));
@@ -193,6 +199,7 @@ public class ContentInfraController implements InfrastructureController {
     @Operation(summary = "取消发布内容")
     @TraceLog
     @PostMapping("/{id}/unpublish")
+    @RequirePermission(ContentAuthorizationAppPort.RESOURCE_PUBLISH)
     public ResponseEntity<ContentInfraResult> unpublish(@PathVariable String id) {
 
         return ResponseEntity.ok(toContentResponse(contentService.unpublish(id, currentUserId()), true));
@@ -207,6 +214,7 @@ public class ContentInfraController implements InfrastructureController {
     @Operation(summary = "归档内容")
     @TraceLog
     @PostMapping("/{id}/archive")
+    @RequirePermission(ContentAuthorizationAppPort.RESOURCE_ARCHIVE)
     public ResponseEntity<ContentInfraResult> archive(@PathVariable String id) {
 
         return ResponseEntity.ok(toContentResponse(contentService.archive(id, currentUserId()), true));
@@ -221,6 +229,7 @@ public class ContentInfraController implements InfrastructureController {
     @Operation(summary = "取消归档内容")
     @TraceLog
     @PostMapping("/{id}/unarchive")
+    @RequirePermission(ContentAuthorizationAppPort.RESOURCE_ARCHIVE)
     public ResponseEntity<ContentInfraResult> unarchive(@PathVariable String id) {
 
         return ResponseEntity.ok(toContentResponse(contentService.unarchive(id, currentUserId()), true));
@@ -250,6 +259,7 @@ public class ContentInfraController implements InfrastructureController {
     @Operation(summary = "上传内容附件")
     @TraceLog
     @PostMapping("/{id}/attachments")
+    @RequirePermission(ContentAuthorizationAppPort.RESOURCE_ATTACHMENT)
     public ResponseEntity<AttachmentInfraResult> addAttachment(@PathVariable String id,
             @RequestPart("file") MultipartFile file) {
         AttachmentAppDto result;
@@ -321,6 +331,7 @@ public class ContentInfraController implements InfrastructureController {
     @Operation(summary = "删除内容附件")
     @TraceLog
     @DeleteMapping("/{id}/attachments/{attachmentId}")
+    @RequirePermission(ContentAuthorizationAppPort.RESOURCE_ATTACHMENT)
     public ResponseEntity<Void> deleteAttachment(@PathVariable String id, @PathVariable String attachmentId) {
         contentService.deleteAttachment(id, attachmentId, currentUserId());
         return ResponseEntity.noContent().build();
@@ -336,6 +347,7 @@ public class ContentInfraController implements InfrastructureController {
     @Operation(summary = "归档内容附件")
     @TraceLog
     @PostMapping("/{id}/attachments/{attachmentId}/archive")
+    @RequirePermission(ContentAuthorizationAppPort.RESOURCE_ATTACHMENT)
     public ResponseEntity<Void> archiveAttachment(@PathVariable String id, @PathVariable String attachmentId) {
         contentService.archiveAttachment(id, attachmentId, currentUserId());
         return ResponseEntity.noContent().build();
@@ -351,6 +363,7 @@ public class ContentInfraController implements InfrastructureController {
     @Operation(summary = "恢复内容附件")
     @TraceLog
     @PostMapping("/{id}/attachments/{attachmentId}/restore")
+    @RequirePermission(ContentAuthorizationAppPort.RESOURCE_ATTACHMENT)
     public ResponseEntity<Void> restoreAttachment(@PathVariable String id, @PathVariable String attachmentId) {
         contentService.restoreAttachment(id, attachmentId, currentUserId());
         return ResponseEntity.noContent().build();
@@ -366,6 +379,7 @@ public class ContentInfraController implements InfrastructureController {
     @Operation(summary = "彻底删除内容附件")
     @TraceLog
     @DeleteMapping("/{id}/attachments/{attachmentId}/purge")
+    @RequirePermission(ContentAuthorizationAppPort.RESOURCE_ATTACHMENT)
     public ResponseEntity<Void> purgeAttachment(@PathVariable String id, @PathVariable String attachmentId) {
         contentService.purgeAttachment(id, attachmentId, currentUserId());
         return ResponseEntity.noContent().build();
@@ -411,6 +425,7 @@ public class ContentInfraController implements InfrastructureController {
     @Operation(summary = "回滚内容到指定版本")
     @TraceLog
     @PostMapping("/{id}/revisions/{revNo}/revert")
+    @RequirePermission(ContentAuthorizationAppPort.RESOURCE_UPDATE)
     public ResponseEntity<ContentInfraResult> revert(@PathVariable String id, @PathVariable int revNo) {
         return ResponseEntity.ok(toContentResponse(contentService.revert(id, revNo, currentUserId()), true));
     }
@@ -435,6 +450,7 @@ public class ContentInfraController implements InfrastructureController {
     @Operation(summary = "全量重建内容全文索引")
     @TraceLog
     @PostMapping("/reindex")
+    @RequirePermission(ContentAuthorizationAppPort.RESOURCE_INDEX_REBUILD)
     public ResponseEntity<Map<String, Integer>> reindex() {
         int indexed = contentService.reindexAll(currentUserId());
         return ResponseEntity.ok(Map.of("indexed", indexed));
@@ -449,6 +465,7 @@ public class ContentInfraController implements InfrastructureController {
     @Operation(summary = "创建内容公开分享链接")
     @TraceLog
     @PostMapping("/{id}/shares")
+    @RequirePermission(ContentAuthorizationAppPort.RESOURCE_UPDATE)
     public ResponseEntity<ShareInfraResult> createShare(@PathVariable String id) {
         return ResponseEntity.ok(toShareResponse(contentService.createShare(id, currentUserId())));
     }

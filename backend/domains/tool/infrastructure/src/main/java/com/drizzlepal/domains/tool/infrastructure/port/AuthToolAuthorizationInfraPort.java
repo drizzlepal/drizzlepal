@@ -9,7 +9,6 @@ import org.springframework.stereotype.Component;
 import com.drizzlepal.domains.auth.api.AuthRpcApi;
 import com.drizzlepal.domains.auth.api.command.ResolveResourceAccessRpcApiCommand;
 import com.drizzlepal.domains.auth.api.result.ResourceAccessRpcApiResult;
-import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.tool.application.port.ToolAuthorizationAppPort;
 
 /**
@@ -21,15 +20,6 @@ public class AuthToolAuthorizationInfraPort implements ToolAuthorizationAppPort,
     /** auth 域 RPC 接口，用于资源级鉴权查询。 */
     @Resource
     private AuthRpcApi authApiService;
-
-    @Override
-    public void ensureResourceGranted(String userId, String resourceId) {
-        ResourceAccessRpcApiResult result = authApiService
-                .resolveResourceAccess(new ResolveResourceAccessRpcApiCommand(userId, resourceId));
-        if (!result.isGranted()) {
-            throw new AccessDeniedException("无权访问资源: " + resourceId);
-        }
-    }
 
     @Override
     public boolean isResourceGranted(String userId, String resourceId) {

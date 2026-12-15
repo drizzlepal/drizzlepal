@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.drizzlepal.commons.logging.annotation.TraceLog;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
 
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
@@ -61,6 +62,7 @@ public class RegistrationInfraController implements InfrastructureController {
      */
     @Operation(summary = "创建挂号单")
     @TraceLog
+    @RequirePermission("api.medgo.registration.create")
     @PostMapping
     public ResponseEntity<RegistrationInfraResult> create(
             @RequestHeader(value = "X-Session-Id", required = false) String sessionId,
@@ -74,6 +76,7 @@ public class RegistrationInfraController implements InfrastructureController {
 
     @Operation(summary = "模拟支付挂号单")
     @TraceLog
+    @RequirePermission("api.medgo.registration.pay")
     @PutMapping("/{id}/pay")
     public ResponseEntity<RegistrationInfraResult> pay(@PathVariable String id,
             @RequestHeader(value = "X-Session-Id", required = false) String sessionId,
@@ -85,6 +88,7 @@ public class RegistrationInfraController implements InfrastructureController {
 
     @Operation(summary = "取消挂号")
     @TraceLog
+    @RequirePermission("api.medgo.registration.cancel")
     @PutMapping("/{id}/cancel")
     public ResponseEntity<RegistrationInfraResult> cancel(@PathVariable String id,
             @RequestHeader(value = "X-Session-Id", required = false) String sessionId) {
@@ -95,6 +99,7 @@ public class RegistrationInfraController implements InfrastructureController {
 
     @Operation(summary = "查询挂号单详情")
     @TraceLog
+    @RequirePermission("api.medgo.registration.detail")
     @GetMapping("/{id}")
     public ResponseEntity<RegistrationInfraResult> findById(@PathVariable String id,
             @RequestHeader(value = "X-Session-Id", required = false) String sessionId) {
@@ -114,6 +119,7 @@ public class RegistrationInfraController implements InfrastructureController {
      */
     @Operation(summary = "分页查询用户挂号单")
     @TraceLog
+    @RequirePermission("api.medgo.registration.page")
     @GetMapping
     public ResponseEntity<PageInfraResult<RegistrationInfraResult>> page(
             @RequestHeader(value = "X-Session-Id", required = false) String sessionId,

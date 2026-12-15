@@ -49,20 +49,6 @@ class CachingAuthorizationAppServiceDomainServiceTest {
     }
 
     @Test
-    void shouldEnsureResourceGrantedOrThrow() {
-        AuthorizationAppService delegate = mock(AuthorizationAppService.class);
-        CacheableAppPort cache = mock(CacheableAppPort.class);
-        CachingAuthorizationAppService service = new CachingAuthorizationAppService(delegate, cache);
-        when(cache.get("u1:r1", CachedAccessAppModel.class)).thenReturn(Optional.of(model(true, null, null)));
-        TestIo.input("resourceId", "r1");
-        TestIo.output("granted", true);
-        assertDoesNotThrow(() -> service.ensureResourceGranted("u1", "r1"));
-        when(cache.get("u1:r2", CachedAccessAppModel.class)).thenReturn(Optional.of(model(false, null, null)));
-        TestIo.output("exception", AccessDeniedException.class.getSimpleName());
-        assertThrows(AccessDeniedException.class, () -> service.ensureResourceGranted("u1", "r2"));
-    }
-
-    @Test
     void shouldResolveDataScopeWithCacheAndDeniedMarker() {
         AuthorizationAppService delegate = mock(AuthorizationAppService.class);
         CacheableAppPort cache = mock(CacheableAppPort.class);

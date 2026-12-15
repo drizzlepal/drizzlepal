@@ -18,7 +18,7 @@ import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.content.application.dto.CreateContentAppDto;
 import com.drizzlepal.domains.content.application.dto.UpdateContentAppDto;
-import com.drizzlepal.domains.content.application.port.ContentAuthorizationAppPort;
+import com.drizzlepal.domains.content.application.port.AnonymousReadGuardAppPort;
 import com.drizzlepal.domains.content.application.service.ContentAppService;
 import com.drizzlepal.domains.content.application.service.ContentAppServiceImpl;
 import com.drizzlepal.domains.content.domain.exception.ContentBodyNotAllowedExceptionDomainException;
@@ -97,7 +97,7 @@ class ContentServiceImplTest {
 
         service = new ContentAppServiceImpl(contentRepository, revisionRepository, attachmentRepository,
                 shareRepository, tagQueryPort, objectStoragePort, contentIndexPort,
-                mock(TextExtractionPortDomainPort.class), mock(ContentAuthorizationAppPort.class),
+                mock(TextExtractionPortDomainPort.class), mock(AnonymousReadGuardAppPort.class),
                 mock(ContentAuthorPortDomainPort.class), mock(DomainLogger.class));
     }
 

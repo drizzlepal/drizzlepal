@@ -61,7 +61,6 @@ public class PermissionAppServiceImpl implements PermissionAppService {
     @Override
     public PermissionAppDto create(CreatePermissionAppDto command, String operatorId) {
         long start = System.currentTimeMillis();
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.permissions.create");
         ensureNameUnique(null, command.getName());
         PermissionIdDomainValueObj id = new PermissionIdDomainValueObj(command.getId());
         Set<ResourceIdDomainValueObj> resourceIds = mapResourceIds(command.getResourceIds());
@@ -75,7 +74,6 @@ public class PermissionAppServiceImpl implements PermissionAppService {
     @Override
     public PermissionAppDto update(UpdatePermissionAppDto command, String operatorId) {
         long start = System.currentTimeMillis();
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.permissions.update");
         PermissionIdDomainValueObj id = new PermissionIdDomainValueObj(command.getId());
         PermissionDomainAggregate existed = permissionRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundAppException("权限不存在"));
@@ -94,7 +92,6 @@ public class PermissionAppServiceImpl implements PermissionAppService {
 
     @Override
     public PermissionAppDto findById(String id, String operatorId) {
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.permissions.detail");
         PermissionIdDomainValueObj permissionId = new PermissionIdDomainValueObj(id);
         PermissionDomainAggregate permission = permissionRepository.findById(permissionId)
                 .orElseThrow(() -> new EntityNotFoundAppException("权限不存在"));
@@ -103,13 +100,11 @@ public class PermissionAppServiceImpl implements PermissionAppService {
 
     @Override
     public List<PermissionAppDto> findAll(String operatorId) {
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.permissions.all");
         return permissionRepository.findAll().stream().map(this::toResult).toList();
     }
 
     @Override
     public PageResult<PermissionAppDto> page(Pageable pageable, String keyword, String operatorId) {
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.permissions.page");
         PageResult<PermissionDomainAggregate> permissionPage = permissionRepository.findPage(pageable.getPage(),
                 pageable.getSize(), keyword);
         List<PermissionAppDto> records = permissionPage.getRecords().stream().map(this::toResult).toList();
@@ -119,7 +114,6 @@ public class PermissionAppServiceImpl implements PermissionAppService {
     @Override
     public void delete(String id, String operatorId) {
         long start = System.currentTimeMillis();
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.permissions.delete");
         PermissionIdDomainValueObj permissionId = new PermissionIdDomainValueObj(id);
         PermissionDomainAggregate permission = permissionRepository.findById(permissionId)
                 .orElseThrow(() -> new EntityNotFoundAppException("权限不存在"));

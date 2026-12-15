@@ -1,5 +1,7 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.admin;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -9,7 +11,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.lang.reflect.Method;
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,9 +25,9 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.auth.application.dto.SystemBackupAppDto;
-import com.drizzlepal.domains.auth.application.service.AuthorizationAppService;
 import com.drizzlepal.domains.auth.application.service.SystemBackupAppService;
 import com.drizzlepal.domains.auth.infrastructure.controller.SystemBackupAdminInfraController;
 import com.drizzlepal.domains.auth.infrastructure.controller.TestWebMvcApplication;
@@ -42,9 +46,6 @@ class SystemBackupAdminControllerTest {
 
     @MockitoBean
     private TokenContextProvider tokenContextProvider;
-
-    @MockitoBean
-    private AuthorizationAppService authorizationService;
 
     private SystemBackupAppDto sampleBackup() {
         return new SystemBackupAppDto("backup-1", "backup-20260814.zip", 1024L, 5, 200L, 3, 2048L, CREATED_AT);
@@ -89,7 +90,29 @@ class SystemBackupAdminControllerTest {
         mockMvc.perform(delete("/api/admin/system-backups/backup-1")).andExpect(status().isNoContent());
 
         verify(systemBackupService).deleteBackup("backup-1", "admin-1");
-        verify(authorizationService).ensureResourceGranted("admin-1", "api.admin.system-backups.delete");
+    }
+
+    @Test
+    void endpoints_shouldDeclareRequiredPermissions() {
+        TestIo.input("annotations", "Controller 方法上的 @RequirePermission");
+
+        assertPermissions("exportBackup", "api.admin.system-backups.export", "button.admin.system-backups.export");
+        assertPermissions("listBackups", "api.admin.system-backups.list");
+        assertPermissions("downloadBackup", "api.admin.system-backups.list");
+        assertPermissions("importFromFile", "api.admin.system-backups.import", "button.admin.system-backups.import");
+        assertPermissions("importFromStored", "api.admin.system-backups.import", "button.admin.system-backups.import");
+        assertPermissions("deleteBackup", "api.admin.system-backups.delete", "button.admin.system-backups.delete");
+
+        TestIo.output("annotations", "6 endpoints verified");
+    }
+
+    private static void assertPermissions(String methodName, String... expected) {
+        Method method = Arrays.stream(SystemBackupAdminInfraController.class.getDeclaredMethods())
+                .filter(candidate -> candidate.getName().equals(methodName)).findFirst()
+                .orElseThrow(() -> new AssertionError("方法不存在: " + methodName));
+        RequirePermission annotation = method.getAnnotation(RequirePermission.class);
+        assertNotNull(annotation, methodName + " 缺少 @RequirePermission");
+        assertArrayEquals(expected, annotation.value(), methodName + " 权限码不匹配");
     }
 
 }

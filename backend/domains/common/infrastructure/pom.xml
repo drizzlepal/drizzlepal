@@ -20,6 +20,12 @@
             <artifactId>drizzlepal-domains-common-application</artifactId>
             <version>${revision}</version>
         </dependency>
+        <!-- auth 域对外契约：通用权限检查器直接委托 AuthRpcApi（单体走本地实现，微服务走 Dubbo 引用） -->
+        <dependency>
+            <groupId>com.drizzlepal.domains.auth</groupId>
+            <artifactId>drizzlepal-domains-auth-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
         <dependency>
             <groupId>com.drizzlepal.commons</groupId>
             <artifactId>drizzlepal-commons-logging</artifactId>

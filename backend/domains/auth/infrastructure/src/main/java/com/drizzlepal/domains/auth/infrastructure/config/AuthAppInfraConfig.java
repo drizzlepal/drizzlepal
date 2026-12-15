@@ -1,7 +1,12 @@
 package com.drizzlepal.domains.auth.infrastructure.config;
 
+import com.drizzlepal.commons.security.PermissionChecker;
+import com.drizzlepal.domains.auth.api.AuthRpcApi;
+import com.drizzlepal.domains.auth.api.command.ResolveResourceAccessRpcApiCommand;
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
@@ -130,6 +135,25 @@ public class AuthAppInfraConfig implements InfrastructureConfig {
             SettingValueRepositoryDomainRepository settingValueRepository, DomainLogger domainLogger,
             ObjectMapper objectMapper) {
         return new SettingValueAppServiceImpl(settingRepository, settingValueRepository, domainLogger, objectMapper);
+    }
+
+    /**
+     * 权限判定委托：委托 AuthRpcApi 解析资源访问权限。
+     *
+     * <p>
+     * 由 common 自动装配组装为 {@link PermissionChecker} 供切面使用。
+     * 单体部署时 AuthRpcApi 解析为本地实现，微服务部署时解析为 Dubbo 引用。
+     * </p>
+     *
+     * @param authRpcApi auth 域 RPC 门面
+     * @return 权限判定委托
+     */
+    @Bean
+    @ConditionalOnMissingBean(PermissionChecker.PermissionDelegate.class)
+    @ConditionalOnBean(AuthRpcApi.class)
+    public PermissionChecker.PermissionDelegate permissionDelegate(AuthRpcApi authRpcApi) {
+        return (userId, resourceId) -> authRpcApi
+                .resolveResourceAccess(new ResolveResourceAccessRpcApiCommand(userId, resourceId)).isGranted();
     }
 
 }

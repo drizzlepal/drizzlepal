@@ -72,7 +72,6 @@ public class OrganizationAppServiceImpl implements OrganizationAppService {
     @Override
     public OrganizationAppDto create(CreateOrganizationAppDto command, String operatorId) {
         long start = System.currentTimeMillis();
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.organizations.create");
         ensureNameUnique(null, command.getName());
         OrganizationIdDomainValueObj id = new OrganizationIdDomainValueObj(command.getId());
         OrganizationIdDomainValueObj parentId = command.getParentId() != null
@@ -90,7 +89,6 @@ public class OrganizationAppServiceImpl implements OrganizationAppService {
     @Override
     public OrganizationAppDto update(UpdateOrganizationAppDto command, String operatorId) {
         long start = System.currentTimeMillis();
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.organizations.update");
         OrganizationIdDomainValueObj id = new OrganizationIdDomainValueObj(command.getId());
         OrganizationDomainAggregate organization = organizationRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundAppException("组织不存在"));
@@ -111,7 +109,6 @@ public class OrganizationAppServiceImpl implements OrganizationAppService {
 
     @Override
     public OrganizationAppDto findById(String id, String operatorId) {
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.organizations.detail");
         OrganizationIdDomainValueObj organizationId = new OrganizationIdDomainValueObj(id);
         OrganizationDomainAggregate organization = organizationRepository.findById(organizationId)
                 .orElseThrow(() -> new EntityNotFoundAppException("组织不存在"));
@@ -120,14 +117,12 @@ public class OrganizationAppServiceImpl implements OrganizationAppService {
 
     @Override
     public List<OrganizationNodeAppDto> findTree(String operatorId) {
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.organizations.tree");
         List<OrganizationDomainAggregate> all = organizationRepository.findAll();
         return buildTree(all, null);
     }
 
     @Override
     public PageResult<OrganizationAppDto> page(Pageable pageable, String keyword, String operatorId) {
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.organizations.page");
         PageResult<OrganizationDomainAggregate> organizationPage = organizationRepository.findPage(pageable.getPage(),
                 pageable.getSize(), keyword);
         List<OrganizationAppDto> records = organizationPage.getRecords().stream().map(this::toResult).toList();
@@ -138,7 +133,6 @@ public class OrganizationAppServiceImpl implements OrganizationAppService {
     @Override
     public void delete(String id, String operatorId) {
         long start = System.currentTimeMillis();
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.organizations.delete");
         OrganizationIdDomainValueObj organizationId = new OrganizationIdDomainValueObj(id);
         organizationRepository.deleteById(organizationId);
         domainLogger.trace(start, "删除组织", Map.of("organizationId", organizationId.getValue()));
@@ -157,7 +151,6 @@ public class OrganizationAppServiceImpl implements OrganizationAppService {
     private OrganizationAppDto applyStatusTransition(String id, String operatorId, String action,
             java.util.function.Consumer<OrganizationDomainAggregate> transition) {
         long start = System.currentTimeMillis();
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.organizations.update");
         OrganizationIdDomainValueObj organizationId = new OrganizationIdDomainValueObj(id);
         OrganizationDomainAggregate organization = organizationRepository.findById(organizationId)
                 .orElseThrow(() -> new EntityNotFoundAppException("组织不存在"));

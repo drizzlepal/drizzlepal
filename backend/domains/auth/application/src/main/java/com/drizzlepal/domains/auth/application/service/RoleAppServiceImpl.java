@@ -63,7 +63,6 @@ public class RoleAppServiceImpl implements RoleAppService {
     @Override
     public RoleAppDto create(CreateRoleAppDto command, String operatorId) {
         long start = System.currentTimeMillis();
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.roles.create");
         ensureNameUnique(null, command.getName());
         RoleIdDomainValueObj id = new RoleIdDomainValueObj(command.getId());
         Set<PermissionIdDomainValueObj> permissionIds = mapPermissionIds(command.getPermissionIds());
@@ -79,7 +78,6 @@ public class RoleAppServiceImpl implements RoleAppService {
     @Override
     public RoleAppDto update(UpdateRoleAppDto command, String operatorId) {
         long start = System.currentTimeMillis();
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.roles.update");
         RoleIdDomainValueObj id = new RoleIdDomainValueObj(command.getId());
         RoleDomainAggregate existed = roleRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundAppException("角色不存在"));
@@ -97,7 +95,6 @@ public class RoleAppServiceImpl implements RoleAppService {
 
     @Override
     public RoleAppDto findById(String id, String operatorId) {
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.roles.detail");
         RoleIdDomainValueObj roleId = new RoleIdDomainValueObj(id);
         RoleDomainAggregate role = roleRepository.findById(roleId)
                 .orElseThrow(() -> new EntityNotFoundAppException("角色不存在"));
@@ -106,13 +103,11 @@ public class RoleAppServiceImpl implements RoleAppService {
 
     @Override
     public List<RoleAppDto> findAll(String operatorId) {
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.roles.all");
         return roleRepository.findAll().stream().map(this::toResult).toList();
     }
 
     @Override
     public PageResult<RoleAppDto> page(Pageable pageable, String keyword, String operatorId) {
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.roles.page");
         PageResult<RoleDomainAggregate> rolePage = roleRepository.findPage(pageable.getPage(), pageable.getSize(),
                 keyword);
         List<RoleAppDto> records = rolePage.getRecords().stream().map(this::toResult).toList();
@@ -122,7 +117,6 @@ public class RoleAppServiceImpl implements RoleAppService {
     @Override
     public void delete(String id, String operatorId) {
         long start = System.currentTimeMillis();
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.roles.delete");
         RoleIdDomainValueObj roleId = new RoleIdDomainValueObj(id);
         RoleDomainAggregate role = roleRepository.findById(roleId)
                 .orElseThrow(() -> new EntityNotFoundAppException("角色不存在"));
@@ -147,7 +141,6 @@ public class RoleAppServiceImpl implements RoleAppService {
     private RoleAppDto applyStatusTransition(String id, String operatorId, String action,
             java.util.function.Consumer<RoleDomainAggregate> transition) {
         long start = System.currentTimeMillis();
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.roles.update");
         RoleIdDomainValueObj roleId = new RoleIdDomainValueObj(id);
         RoleDomainAggregate role = roleRepository.findById(roleId)
                 .orElseThrow(() -> new EntityNotFoundAppException("角色不存在"));

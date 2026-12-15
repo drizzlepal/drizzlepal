@@ -20,7 +20,7 @@ import com.drizzlepal.domains.content.application.dto.CreateContentAppDto;
 import com.drizzlepal.domains.content.application.dto.RevisionAppDto;
 import com.drizzlepal.domains.content.application.dto.ShareAppDto;
 import com.drizzlepal.domains.content.application.dto.UpdateContentAppDto;
-import com.drizzlepal.domains.content.application.port.ContentAuthorizationAppPort;
+import com.drizzlepal.domains.content.application.port.AnonymousReadGuardAppPort;
 import com.drizzlepal.domains.content.domain.exception.ContentAttachmentNotFoundExceptionDomainException;
 import com.drizzlepal.domains.content.domain.exception.ContentBodyNotAllowedExceptionDomainException;
 import com.drizzlepal.domains.content.domain.exception.ContentNotBelongToUserExceptionDomainException;
@@ -79,8 +79,8 @@ public class ContentAppServiceImpl implements ContentAppService {
     private final ContentIndexPortDomainPort contentIndexPort;
     /** 文本提取端口。 */
     private final TextExtractionPortDomainPort textExtractionPort;
-    /** 内容授权端口。 */
-    private final ContentAuthorizationAppPort authorizationPort;
+    /** 匿名公开只读守卫端口。 */
+    private final AnonymousReadGuardAppPort anonymousReadGuardPort;
     /** 内容作者端口。 */
     private final ContentAuthorPortDomainPort contentAuthorPort;
     /** 领域日志器。 */
@@ -97,7 +97,7 @@ public class ContentAppServiceImpl implements ContentAppService {
      * @param objectStoragePort    对象存储端口
      * @param contentIndexPort     内容索引端口
      * @param textExtractionPort   文本提取端口
-     * @param authorizationPort    内容授权端口
+     * @param anonymousReadGuardPort 匿名公开只读守卫端口
      * @param contentAuthorPort    内容作者端口
      * @param domainLogger         领域日志端口
      */
@@ -106,7 +106,7 @@ public class ContentAppServiceImpl implements ContentAppService {
             ContentAttachmentRepositoryDomainRepository attachmentRepository,
             ContentShareRepositoryDomainRepository shareRepository, TagQueryPortDomainPort tagQueryPort,
             ObjectStoragePortDomainPort objectStoragePort, ContentIndexPortDomainPort contentIndexPort,
-            TextExtractionPortDomainPort textExtractionPort, ContentAuthorizationAppPort authorizationPort,
+            TextExtractionPortDomainPort textExtractionPort, AnonymousReadGuardAppPort anonymousReadGuardPort,
             ContentAuthorPortDomainPort contentAuthorPort, DomainLogger domainLogger) {
         this.contentRepository = contentRepository;
         this.revisionRepository = revisionRepository;
@@ -116,7 +116,7 @@ public class ContentAppServiceImpl implements ContentAppService {
         this.objectStoragePort = objectStoragePort;
         this.contentIndexPort = contentIndexPort;
         this.textExtractionPort = textExtractionPort;
-        this.authorizationPort = authorizationPort;
+        this.anonymousReadGuardPort = anonymousReadGuardPort;
         this.contentAuthorPort = contentAuthorPort;
         this.domainLogger = domainLogger;
     }
@@ -124,7 +124,6 @@ public class ContentAppServiceImpl implements ContentAppService {
     @Override
     public ContentAppDto create(CreateContentAppDto command, String ownerId) {
         long start = System.currentTimeMillis();
-        authorizationPort.ensureResourceGranted(ownerId, ContentAuthorizationAppPort.RESOURCE_CREATE);
         validateBodyCapability(command.getType(), command.getBodyFormat(), command.getBody());
         List<TagInfoDomainValueObj> tags = resolveRequiredTags(command.getTagIds());
         ContentDomainAggregate content = new ContentDomainAggregate(
@@ -142,7 +141,6 @@ public class ContentAppServiceImpl implements ContentAppService {
     @Override
     public ContentAppDto update(UpdateContentAppDto command, String ownerId) {
         long start = System.currentTimeMillis();
-        authorizationPort.ensureResourceGranted(ownerId, ContentAuthorizationAppPort.RESOURCE_UPDATE);
         validateBodyCapability(command.getType(), command.getBodyFormat(), command.getBody());
         List<TagInfoDomainValueObj> tags = resolveRequiredTags(command.getTagIds());
         ContentDomainAggregate content = requireOwnedContent(command.getId(), ownerId);
@@ -165,7 +163,7 @@ public class ContentAppServiceImpl implements ContentAppService {
     @Override
     public ContentAppDto findById(String id, String ownerId) {
         if (AuthConstantsDomainValueObj.ANONYMOUS_USER_ID.equals(ownerId)) {
-            ensureAnonymousReadGranted(ownerId);
+            ensureAnonymousReadGranted();
             return detailWithAuthor(requirePublicContent(id));
         }
         ContentDomainAggregate content = contentRepository.findById(new ContentIdDomainValueObj(id))
@@ -182,7 +180,7 @@ public class ContentAppServiceImpl implements ContentAppService {
     public PageResult<ContentAppDto> page(int page, int size, String keyword, String type, List<String> tagIds,
             String ownerId) {
         if (AuthConstantsDomainValueObj.ANONYMOUS_USER_ID.equals(ownerId)) {
-            ensureAnonymousReadGranted(ownerId);
+            ensureAnonymousReadGranted();
             return contentDetailPage(contentRepository.findPublicPage(page, size, keyword, type, tagIds));
         }
         PageResult<ContentDomainAggregate> result = contentRepository.findPage(page, size, keyword, type, tagIds,
@@ -233,7 +231,7 @@ public class ContentAppServiceImpl implements ContentAppService {
     public PageResult<ContentAppDto> search(int page, int size, String keyword, String type, List<String> tagIds,
             String ownerId) {
         if (AuthConstantsDomainValueObj.ANONYMOUS_USER_ID.equals(ownerId)) {
-            ensureAnonymousReadGranted(ownerId);
+            ensureAnonymousReadGranted();
             if (tagIds != null && !tagIds.isEmpty()) {
                 // 标签过滤依赖 content_tag 关联表，走数据库
                 return page(page, size, keyword, type, tagIds, ownerId);
@@ -262,7 +260,6 @@ public class ContentAppServiceImpl implements ContentAppService {
     @Override
     public int reindexAll(String operatorId) {
         long start = System.currentTimeMillis();
-        authorizationPort.ensureResourceGranted(operatorId, ContentAuthorizationAppPort.RESOURCE_INDEX_REBUILD);
         int page = 1;
         int size = 100;
         int indexed = 0;
@@ -290,7 +287,6 @@ public class ContentAppServiceImpl implements ContentAppService {
     @Override
     public void delete(String id, String ownerId) {
         long start = System.currentTimeMillis();
-        authorizationPort.ensureResourceGranted(ownerId, ContentAuthorizationAppPort.RESOURCE_DELETE);
         ContentDomainAggregate content = requireOwnedContent(id, ownerId);
         contentRepository.deleteById(content.getId());
         removeIndex(id);
@@ -308,7 +304,6 @@ public class ContentAppServiceImpl implements ContentAppService {
     public AttachmentAppDto addAttachment(String contentId, String ownerId, String fileName, String contentType,
             long size, InputStream inputStream) {
         long start = System.currentTimeMillis();
-        authorizationPort.ensureResourceGranted(ownerId, ContentAuthorizationAppPort.RESOURCE_ATTACHMENT);
         ContentDomainAggregate content = requireOwnedContent(contentId, ownerId);
         String objectKey = objectKey(contentId, fileName);
         byte[] fileBytes;
@@ -375,13 +370,11 @@ public class ContentAppServiceImpl implements ContentAppService {
 
     @Override
     public void deleteAttachment(String contentId, String attachmentId, String ownerId) {
-        authorizationPort.ensureResourceGranted(ownerId, ContentAuthorizationAppPort.RESOURCE_ATTACHMENT);
         archiveAttachment(contentId, attachmentId, ownerId);
     }
 
     @Override
     public void archiveAttachment(String contentId, String attachmentId, String ownerId) {
-        authorizationPort.ensureResourceGranted(ownerId, ContentAuthorizationAppPort.RESOURCE_ATTACHMENT);
         long start = System.currentTimeMillis();
         requireOwnedContent(contentId, ownerId);
         ContentAttachmentDomainValueObj attachment = requireAttachment(contentId, attachmentId);
@@ -396,7 +389,6 @@ public class ContentAppServiceImpl implements ContentAppService {
 
     @Override
     public void restoreAttachment(String contentId, String attachmentId, String ownerId) {
-        authorizationPort.ensureResourceGranted(ownerId, ContentAuthorizationAppPort.RESOURCE_ATTACHMENT);
         long start = System.currentTimeMillis();
         requireOwnedContent(contentId, ownerId);
         ContentAttachmentDomainValueObj attachment = requireAttachment(contentId, attachmentId);
@@ -409,7 +401,6 @@ public class ContentAppServiceImpl implements ContentAppService {
 
     @Override
     public void purgeAttachment(String contentId, String attachmentId, String ownerId) {
-        authorizationPort.ensureResourceGranted(ownerId, ContentAuthorizationAppPort.RESOURCE_ATTACHMENT);
         long start = System.currentTimeMillis();
         requireOwnedContent(contentId, ownerId);
         ContentAttachmentDomainValueObj attachment = requireAttachment(contentId, attachmentId);
@@ -490,7 +481,6 @@ public class ContentAppServiceImpl implements ContentAppService {
     @Override
     public ContentAppDto revert(String contentId, int revNo, String ownerId) {
         long start = System.currentTimeMillis();
-        authorizationPort.ensureResourceGranted(ownerId, ContentAuthorizationAppPort.RESOURCE_UPDATE);
         ContentDomainAggregate content = requireOwnedContent(contentId, ownerId);
         ContentRevisionDomainValueObj revision = requireRevision(contentId, revNo);
         snapshotCurrent(content, "回滚到版本 " + revNo, ownerId);
@@ -505,25 +495,21 @@ public class ContentAppServiceImpl implements ContentAppService {
 
     @Override
     public ContentAppDto publish(String id, String ownerId) {
-        authorizationPort.ensureResourceGranted(ownerId, ContentAuthorizationAppPort.RESOURCE_PUBLISH);
         return applyTransition(id, ownerId, ContentDomainAggregate::publish, "发布");
     }
 
     @Override
     public ContentAppDto unpublish(String id, String ownerId) {
-        authorizationPort.ensureResourceGranted(ownerId, ContentAuthorizationAppPort.RESOURCE_PUBLISH);
         return applyTransition(id, ownerId, ContentDomainAggregate::unpublish, "取消发布");
     }
 
     @Override
     public ContentAppDto archive(String id, String ownerId) {
-        authorizationPort.ensureResourceGranted(ownerId, ContentAuthorizationAppPort.RESOURCE_ARCHIVE);
         return applyTransition(id, ownerId, ContentDomainAggregate::archive, "归档");
     }
 
     @Override
     public ContentAppDto unarchive(String id, String ownerId) {
-        authorizationPort.ensureResourceGranted(ownerId, ContentAuthorizationAppPort.RESOURCE_ARCHIVE);
         return applyTransition(id, ownerId, ContentDomainAggregate::unarchive, "取消归档");
     }
 
@@ -532,7 +518,6 @@ public class ContentAppServiceImpl implements ContentAppService {
         long start = System.currentTimeMillis();
         // 生成分享链接视为一次内容修改：与编辑共用 api.contents.update，
         // 避免"有编辑权但无分享权"的前端/后端判定不一致。
-        authorizationPort.ensureResourceGranted(ownerId, ContentAuthorizationAppPort.RESOURCE_UPDATE);
         ContentDomainAggregate content = requireOwnedContent(contentId, ownerId);
         if (content.getStatus() != ContentStatusDomainEnum.PUBLISHED
                 || content.getVisibility() != VisibilityDomainEnum.PUBLIC) {
@@ -622,11 +607,9 @@ public class ContentAppServiceImpl implements ContentAppService {
 
     /**
      * 匿名公开只读统一校验：经 auth 域 RBAC 判定匿名用户是否仍持有公开只读资源权限。
-     *
-     * @param ownerId 当前 ownerId（匿名用户固定 ID）
      */
-    private void ensureAnonymousReadGranted(String ownerId) {
-        authorizationPort.ensureResourceGranted(ownerId, ContentAuthorizationAppPort.RESOURCE_PUBLIC_READ);
+    private void ensureAnonymousReadGranted() {
+        anonymousReadGuardPort.checkAccess();
     }
 
     /**

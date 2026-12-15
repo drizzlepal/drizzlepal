@@ -22,7 +22,6 @@ import com.drizzlepal.domains.auth.domain.repository.PermissionRepositoryDomainR
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.any;
-import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -84,17 +83,6 @@ class PermissionAdminServiceImplTest {
         TestIo.input("name", "用户管理");
         TestIo.output("name", result.getName());
         assertEquals("用户管理", result.getName());
-    }
-
-    @Test
-    void deleteThrowsWhenNotGranted() {
-        doThrow(new RuntimeException("denied")).when(authorizationService).ensureResourceGranted("admin-1",
-                "api.admin.permissions.delete");
-
-        TestIo.input("permissionId", "p1");
-        TestIo.output("denied", true);
-        assertThrows(RuntimeException.class, () -> service.delete("p1", "admin-1"));
-        verify(permissionRepository, never()).deleteById(any(PermissionIdDomainValueObj.class));
     }
 
     @Test

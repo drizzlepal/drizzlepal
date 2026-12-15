@@ -35,41 +35,6 @@ class AuthTagAuthorizationInfraPortTest {
     }
 
     @Test
-    void ensureResourceGranted_shouldPassWhenGranted() {
-        AuthRpcApi authApi = mock(AuthRpcApi.class);
-        when(authApi.resolveResourceAccess(any(ResolveResourceAccessRpcApiCommand.class)))
-                .thenReturn(grantedResult());
-
-        AuthTagAuthorizationInfraPort port = newPort(authApi);
-
-        TestIo.input("userId", "user-1");
-        TestIo.input("resourceId", "resource-1");
-
-        assertDoesNotThrow(() -> port.ensureResourceGranted("user-1", "resource-1"));
-
-        TestIo.output("granted", true);
-    }
-
-    @Test
-    void ensureResourceGranted_shouldThrowWhenNotGranted() {
-        AuthRpcApi authApi = mock(AuthRpcApi.class);
-        when(authApi.resolveResourceAccess(any(ResolveResourceAccessRpcApiCommand.class)))
-                .thenReturn(new ResourceAccessRpcApiResult(false, true, false, null, null, null, null,
-                        null, null, null, null, null, null));
-
-        AuthTagAuthorizationInfraPort port = newPort(authApi);
-
-        TestIo.input("userId", "user-1");
-        TestIo.input("resourceId", "resource-1");
-
-        AccessDeniedException ex = assertThrows(AccessDeniedException.class,
-                () -> port.ensureResourceGranted("user-1", "resource-1"));
-        assertTrue(ex.getMessage().contains("resource-1"));
-
-        TestIo.output("granted", false);
-    }
-
-    @Test
     void isResourceGranted_shouldReturnTrueAndFalse() {
         AuthRpcApi authApi = mock(AuthRpcApi.class);
         when(authApi.resolveResourceAccess(any(ResolveResourceAccessRpcApiCommand.class)))

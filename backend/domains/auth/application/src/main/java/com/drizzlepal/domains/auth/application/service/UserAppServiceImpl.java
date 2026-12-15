@@ -73,7 +73,6 @@ public class UserAppServiceImpl implements UserAppService {
     @Override
     public UserAppDto create(CreateUserAppDto command, String operatorId) {
         long start = System.currentTimeMillis();
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.users.create");
         if (userRepository.existsByUsername(command.getUsername())) {
             throw new UsernameDuplicateExceptionDomainException(command.getUsername());
         }
@@ -122,7 +121,6 @@ public class UserAppServiceImpl implements UserAppService {
 
     @Override
     public PageResult<UserAppDto> page(Pageable pageable, String keyword, String operatorId) {
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.users.page");
         DataScopeFilterAppDto filter = authorizationService.resolveDataScopeFilter(operatorId, "api.admin.users.page");
         PageResult<UserDomainAggregate> userPage;
         if (filter.isSelfOnly()) {

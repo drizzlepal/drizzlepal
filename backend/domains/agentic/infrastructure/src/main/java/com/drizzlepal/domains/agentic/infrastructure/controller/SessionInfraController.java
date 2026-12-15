@@ -11,6 +11,7 @@ import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureCon
 import com.drizzlepal.commons.logging.annotation.TraceLog;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -60,6 +61,7 @@ public class SessionInfraController implements InfrastructureController {
     @Operation(summary = "创建会话")
     @TraceLog
     @PostMapping
+    @RequirePermission("api.agentic.sessions.create")
     public ResponseEntity<SessionAppDto> create(@Valid @RequestBody CreateSessionInfraRequest request) {
 
         SessionAppDto result = sessionAdminService

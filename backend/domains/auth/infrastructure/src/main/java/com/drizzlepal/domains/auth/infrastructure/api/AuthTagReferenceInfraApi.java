@@ -6,6 +6,7 @@ import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.commons.logging.annotation.TraceLog;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
 import com.drizzlepal.domains.auth.api.AuthTagReferenceRpcApi;
 import com.drizzlepal.domains.auth.api.result.AuthTagReferenceCountRpcApiResult;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.DataPermissionPolicyInfraMapper;
@@ -64,6 +65,7 @@ public class AuthTagReferenceInfraApi implements AuthTagReferenceRpcApi, Infrast
 
     @Override
     @TraceLog
+    @RequirePermission("api.admin.tag-metadata.read")
     public AuthTagReferenceCountRpcApiResult countTagReferences(String tagId) {
         return new AuthTagReferenceCountRpcApiResult(resourceMapper.countByTagId(tagId),
                 organizationTagMapper.countByTagId(tagId) + settingTagMapper.countByTagId(tagId),
@@ -72,6 +74,7 @@ public class AuthTagReferenceInfraApi implements AuthTagReferenceRpcApi, Infrast
 
     @Override
     @TraceLog
+    @RequirePermission("api.admin.tags.update")
     public long remapTagReferences(String fromTagId, String toTagId) {
         long remapped = resourceMapper.remapTagId(fromTagId, toTagId);
         remapped += organizationTagMapper.remapTagId(fromTagId, toTagId);

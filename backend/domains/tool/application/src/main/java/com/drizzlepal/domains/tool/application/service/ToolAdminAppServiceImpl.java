@@ -29,31 +29,6 @@ import com.drizzlepal.domains.tool.domain.repository.ToolRepositoryDomainReposit
 public class ToolAdminAppServiceImpl implements ToolAdminAppService {
 
     /**
-     * 工具创建资源权限编码
-     */
-    private static final String RESOURCE_CREATE = "api.admin.tools.create";
-
-    /**
-     * 工具更新资源权限编码
-     */
-    private static final String RESOURCE_UPDATE = "api.admin.tools.update";
-
-    /**
-     * 工具详情资源权限编码
-     */
-    private static final String RESOURCE_DETAIL = "api.admin.tools.detail";
-
-    /**
-     * 工具分页资源权限编码
-     */
-    private static final String RESOURCE_PAGE = "api.admin.tools.page";
-
-    /**
-     * 工具删除资源权限编码
-     */
-    private static final String RESOURCE_DELETE = "api.admin.tools.delete";
-
-    /**
      * 内置工具删除按钮权限编码
      */
     private static final String BUTTON_BUILTIN_DELETE = "button.admin.builtin.delete";
@@ -97,7 +72,6 @@ public class ToolAdminAppServiceImpl implements ToolAdminAppService {
     @Override
     public ToolAppDto create(CreateToolAppDto command, String operatorId) {
         long start = System.currentTimeMillis();
-        toolAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_CREATE);
         ensureCodeUnique(null, command.getCode());
         List<TagInfoDomainValueObj> tags = resolveRequiredTags(command.getTagIds());
         ToolDomainAggregate tool = new ToolDomainAggregate(new ToolIdDomainValueObj(UUID.randomUUID().toString()),
@@ -113,7 +87,6 @@ public class ToolAdminAppServiceImpl implements ToolAdminAppService {
     @Override
     public ToolAppDto update(UpdateToolAppDto command, String operatorId) {
         long start = System.currentTimeMillis();
-        toolAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_UPDATE);
         ToolDomainAggregate tool = requireTool(command.getId());
         List<TagInfoDomainValueObj> tags = resolveRequiredTags(command.getTagIds());
         if (command.getName() != null && !command.getName().isBlank()) {
@@ -139,13 +112,11 @@ public class ToolAdminAppServiceImpl implements ToolAdminAppService {
 
     @Override
     public ToolAppDto findById(String id, String operatorId) {
-        toolAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_DETAIL);
         return toResult(requireTool(id));
     }
 
     @Override
     public PageResult<ToolAppDto> page(Pageable pageable, String keyword, String category, String operatorId) {
-        toolAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_PAGE);
         String normalizedCategory = category == null || category.isBlank() ? null : category.toUpperCase();
         PageResult<ToolDomainAggregate> toolPage = toolRepository.findPage(pageable.getPage(), pageable.getSize(),
                 keyword, normalizedCategory, false, null);
@@ -158,7 +129,6 @@ public class ToolAdminAppServiceImpl implements ToolAdminAppService {
     @Override
     public void delete(String id, String operatorId) {
         long start = System.currentTimeMillis();
-        toolAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_DELETE);
         ToolDomainAggregate tool = requireTool(id);
         tool.assertDeletable(toolAuthorizationPort.isResourceGranted(operatorId, BUTTON_BUILTIN_DELETE));
         toolRepository.deleteById(tool.getId());

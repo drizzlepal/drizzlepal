@@ -8,6 +8,7 @@ import java.util.List;
 import org.apache.dubbo.config.annotation.DubboService;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
 
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.schedule.api.ScheduleRpcApi;
@@ -59,12 +60,14 @@ public class ScheduleApiServiceFacadeInfraApi implements ScheduleRpcApi, Infrast
 
     @Override
     @TraceLog
+    @RequirePermission("api.admin.schedules.detail")
     public ScheduleRpcApiResult getScheduleById(GetScheduleByIdRpcApiCommand command) {
         return toApiResult(scheduleAdminService.findById(command.getId(), currentOperatorId()));
     }
 
     @Override
     @TraceLog
+    @RequirePermission("api.admin.schedules.create")
     public ScheduleRpcApiResult createSchedule(CreateScheduleRpcApiCommand command) {
         CreateScheduleAppDto createCommand = new CreateScheduleAppDto(command.getTitle(), command.getDescription(),
                 command.getStartTime(), command.getEndTime(), command.isAllDay(), command.getLocation(),

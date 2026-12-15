@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.drizzlepal.commons.logging.annotation.TraceLog;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
@@ -68,6 +69,7 @@ public class ToolInfraController implements InfrastructureController {
     @Operation(summary = "分页搜索工具")
     @TraceLog
     @GetMapping
+    @RequirePermission("api.tools.page")
     public ResponseEntity<ToolPageInfraResult> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "24") int size, @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String category, @RequestParam(required = false) List<String> tagIds) {
@@ -81,6 +83,7 @@ public class ToolInfraController implements InfrastructureController {
     @Operation(summary = "执行工具计算")
     @TraceLog
     @PostMapping("/execute")
+    @RequirePermission("api.tools.execute")
     public ResponseEntity<ToolExecuteInfraResult> execute(HttpServletRequest request,
             @Valid @RequestBody ToolExecuteInfraRequest requestBody) {
 

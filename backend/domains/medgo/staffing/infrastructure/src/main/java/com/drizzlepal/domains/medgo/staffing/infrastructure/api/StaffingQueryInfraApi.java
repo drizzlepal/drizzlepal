@@ -1,6 +1,7 @@
 package com.drizzlepal.domains.medgo.staffing.infrastructure.api;
 
 import com.drizzlepal.commons.logging.annotation.TraceLog;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
 import com.drizzlepal.domains.common.infrastructure.api.InfrastructureApi;
 
 import org.apache.dubbo.config.annotation.DubboService;
@@ -35,6 +36,7 @@ public class StaffingQueryInfraApi implements StaffingRpcApi, InfrastructureApi 
 
     @Override
     @TraceLog
+    @RequirePermission("api.medgo.staffing.doctor.read")
     public StaffingDoctorInfoRpcApiResult findDoctor(String doctorId) {
 
         try {
@@ -46,6 +48,7 @@ public class StaffingQueryInfraApi implements StaffingRpcApi, InfrastructureApi 
 
     @Override
     @TraceLog
+    @RequirePermission("api.medgo.staffing.dept.read")
     public String findDepartmentName(String deptId) {
 
         return staffingQueryService.getDepartmentName(deptId).orElseGet(() -> null);

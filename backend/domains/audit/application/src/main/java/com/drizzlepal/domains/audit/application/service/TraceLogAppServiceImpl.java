@@ -15,7 +15,6 @@ import com.drizzlepal.domains.audit.application.dto.AuditTraceViewAppDto;
 import com.drizzlepal.domains.audit.application.dto.RegionIpStatAppDto;
 import com.drizzlepal.domains.audit.application.dto.RegionStatAppDto;
 import com.drizzlepal.domains.audit.application.exception.EntityNotFoundAppException;
-import com.drizzlepal.domains.audit.application.port.AuditAuthorizationAppPort;
 import com.drizzlepal.domains.audit.domain.model.valueobject.AuthAuditEventTypeDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.AuthAuditRecordDomainValueObj;
 import com.drizzlepal.domains.audit.domain.model.valueobject.AuditQueryDomainValueObj;
@@ -31,27 +30,9 @@ import com.drizzlepal.domains.audit.domain.repository.RuntimeLogRecordRepository
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 
 /**
- * 审计日志查询应用服务实现：入口统一走动作级功能权限校验，查询直连各领域仓储。
+ * 审计日志查询应用服务实现：入口由 {@code @RequirePermission} 完成动作级权限校验，查询直连各领域仓储。
  */
 public class TraceLogAppServiceImpl implements TraceLogAppService {
-
-    /** 操作日志分页资源编码。 */
-    private static final String RESOURCE_OPERATIONS_PAGE = "api.admin.logs.operations.page";
-
-    /** 操作日志详情资源编码。 */
-    private static final String RESOURCE_OPERATIONS_DETAIL = "api.admin.logs.operations.detail";
-
-    /** 审计日志分页资源编码。 */
-    private static final String RESOURCE_LOGINS_PAGE = "api.admin.logs.logins.page";
-
-    /** 运行日志分页资源编码。 */
-    private static final String RESOURCE_RUNTIME_PAGE = "api.admin.logs.runtime.page";
-
-    /** 轨迹查询资源编码。 */
-    private static final String RESOURCE_TRACE = "api.admin.logs.trace";
-
-    /** 统计概览资源编码。 */
-    private static final String RESOURCE_STATS = "api.admin.logs.stats";
 
     /** 单来源轨迹条数上限。 */
     private static final int TRACE_LIMIT_PER_SOURCE = 200;
@@ -65,36 +46,29 @@ public class TraceLogAppServiceImpl implements TraceLogAppService {
     /** 运行日志仓储。 */
     private final RuntimeLogRecordRepositoryDomainRepository runtimeRepository;
 
-    /** 授权端口。 */
-    private final AuditAuthorizationAppPort authorizationPort;
-
     /**
      * 构造审计查询服务。
      *
      * @param operationRepository 操作审计仓储
      * @param auditRepository     认证审计仓储
      * @param runtimeRepository   运行日志仓储
-     * @param authorizationPort   授权端口
      */
     public TraceLogAppServiceImpl(OperationAuditRecordRepositoryDomainRepository operationRepository,
             AuthAuditRecordRepositoryDomainRepository authAuditRepository,
-            RuntimeLogRecordRepositoryDomainRepository runtimeRepository, AuditAuthorizationAppPort authorizationPort) {
+            RuntimeLogRecordRepositoryDomainRepository runtimeRepository) {
         this.operationRepository = operationRepository;
         this.authAuditRepository = authAuditRepository;
         this.runtimeRepository = runtimeRepository;
-        this.authorizationPort = authorizationPort;
     }
 
     @Override
     public PageResult<OperationAuditRecordDomainValueObj> pageOperations(OperationLogQueryDomainValueObj query,
             String userId) {
-        authorizationPort.ensureResourceGranted(userId, RESOURCE_OPERATIONS_PAGE);
         return operationRepository.page(query);
     }
 
     @Override
     public OperationAuditRecordDomainValueObj operationDetail(String id, String userId) {
-        authorizationPort.ensureResourceGranted(userId, RESOURCE_OPERATIONS_DETAIL);
         return operationRepository.findById(new OperationAuditIdDomainValueObj(id))
                 .orElseThrow(() -> new EntityNotFoundAppException("操作日志不存在: " + id));
     }
@@ -102,19 +76,16 @@ public class TraceLogAppServiceImpl implements TraceLogAppService {
     @Override
     public PageResult<AuthAuditRecordDomainValueObj> pageAuthAudits(AuditQueryDomainValueObj query,
             String userId) {
-        authorizationPort.ensureResourceGranted(userId, RESOURCE_LOGINS_PAGE);
         return authAuditRepository.page(query);
     }
 
     @Override
     public PageResult<RuntimeLogRecordDomainValueObj> pageRuntime(RuntimeLogQueryDomainValueObj query, String userId) {
-        authorizationPort.ensureResourceGranted(userId, RESOURCE_RUNTIME_PAGE);
         return runtimeRepository.page(query);
     }
 
     @Override
     public AuditTraceViewAppDto trace(String traceId, String userId) {
-        authorizationPort.ensureResourceGranted(userId, RESOURCE_TRACE);
         LocalDateTime to = LocalDateTime.now();
         LocalDateTime from = to.minusHours(24);
         List<AuditTraceEntryAppDto> entries = new ArrayList<>();
@@ -136,7 +107,6 @@ public class TraceLogAppServiceImpl implements TraceLogAppService {
 
     @Override
     public AuditStatsAppDto stats(String userId) {
-        authorizationPort.ensureResourceGranted(userId, RESOURCE_STATS);
         LocalDateTime todayStart = LocalDate.now().atStartOfDay();
         Map<String, Long> operationCounts = operationRepository.countByResultSince(todayStart);
         long operationTotal = operationCounts.values().stream().mapToLong(Long::longValue).sum();
@@ -153,7 +123,6 @@ public class TraceLogAppServiceImpl implements TraceLogAppService {
 
     @Override
     public List<RegionStatAppDto> regionStats(int days, String userId) {
-        authorizationPort.ensureResourceGranted(userId, RESOURCE_STATS);
         LocalDateTime since = LocalDate.now().minusDays(days - 1L).atStartOfDay();
         Map<String, RegionStatAppDto> merged = new LinkedHashMap<>();
         mergeOperationRegionStats(since, merged);
@@ -168,7 +137,6 @@ public class TraceLogAppServiceImpl implements TraceLogAppService {
     @Override
     public PageResult<RegionIpStatAppDto> regionIpStats(String province, String city, int days, String keyword,
             int page, int size, String userId) {
-        authorizationPort.ensureResourceGranted(userId, RESOURCE_STATS);
         LocalDateTime since = LocalDate.now().minusDays(days - 1L).atStartOfDay();
 
         // 查询操作日志中的 IP 统计

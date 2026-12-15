@@ -1,13 +1,11 @@
 package com.drizzlepal.domains.auth.infrastructure.controller;
 
 import com.drizzlepal.commons.logging.annotation.TraceLog;
-import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
 import com.drizzlepal.domains.auth.application.dto.SettingAppDto;
-import com.drizzlepal.domains.auth.application.service.AuthorizationAppService;
 import com.drizzlepal.domains.auth.application.service.SettingValueAppService;
 import com.drizzlepal.domains.auth.infrastructure.controller.request.SettingValueInfraRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.response.SettingValueDto;
-import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.annotations.Operation;
@@ -36,29 +34,17 @@ public class UserSettingAdminInfraController implements InfrastructureController
     /** 设置值应用服务。 */
     private final SettingValueAppService settingValueService;
 
-    /** 令牌上下文提供者（用于审计操作人）。 */
-    private final TokenContextProvider tokenContextProvider;
-
-    /** 授权校验应用服务。 */
-    private final AuthorizationAppService authorizationService;
-
     /** JSON 对象映射器。 */
     private final ObjectMapper objectMapper;
 
     /**
      * 构造用户设置管理控制器。
      *
-     * @param settingValueService  设置值服务
-     * @param tokenContextProvider 令牌上下文提供者
-     * @param authorizationService 授权服务
-     * @param objectMapper         JSON 对象映射器
+     * @param settingValueService 设置值服务
+     * @param objectMapper        JSON 对象映射器
      */
-    public UserSettingAdminInfraController(SettingValueAppService settingValueService,
-            TokenContextProvider tokenContextProvider, AuthorizationAppService authorizationService,
-            ObjectMapper objectMapper) {
+    public UserSettingAdminInfraController(SettingValueAppService settingValueService, ObjectMapper objectMapper) {
         this.settingValueService = settingValueService;
-        this.tokenContextProvider = tokenContextProvider;
-        this.authorizationService = authorizationService;
         this.objectMapper = objectMapper;
     }
 
@@ -71,11 +57,9 @@ public class UserSettingAdminInfraController implements InfrastructureController
      */
     @Operation(summary = "获取用户级设置值")
     @TraceLog
+    @RequirePermission("api.admin.users.detail")
     @GetMapping("/{userId}/{key}")
     public ResponseEntity<SettingValueDto> get(@PathVariable String userId, @PathVariable String key) {
-        String operatorId = currentOperatorId();
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.users.detail");
-
         SettingAppDto result = settingValueService.getUserSetting(key, userId);
         return ResponseEntity.ok(SettingValueDto.from(result, parse(result.getValueJson())));
     }
@@ -90,12 +74,10 @@ public class UserSettingAdminInfraController implements InfrastructureController
      */
     @Operation(summary = "更新用户级设置值")
     @TraceLog
+    @RequirePermission("api.admin.users.update")
     @PutMapping("/{userId}/{key}")
     public ResponseEntity<SettingValueDto> update(@PathVariable String userId, @PathVariable String key,
             @RequestBody SettingValueInfraRequest request) {
-        String operatorId = currentOperatorId();
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.users.update");
-
         String valueJson = request.getValue() == null ? "{}" : request.getValue().toString();
         SettingAppDto result = settingValueService.updateUserSetting(key, valueJson, userId);
         return ResponseEntity.ok(SettingValueDto.from(result, parse(valueJson)));
@@ -110,11 +92,6 @@ public class UserSettingAdminInfraController implements InfrastructureController
         } catch (Exception e) {
             return valueJson;
         }
-    }
-
-    private String currentOperatorId() {
-        return tokenContextProvider.getUserId()
-                .orElseThrow(() -> new AccessDeniedException("当前用户不存在或访问令牌无效"));
     }
 
 }

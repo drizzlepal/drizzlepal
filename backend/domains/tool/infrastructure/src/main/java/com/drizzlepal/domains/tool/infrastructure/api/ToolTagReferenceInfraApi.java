@@ -1,6 +1,7 @@
 package com.drizzlepal.domains.tool.infrastructure.api;
 
 import com.drizzlepal.commons.logging.annotation.TraceLog;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
 import com.drizzlepal.domains.common.infrastructure.api.InfrastructureApi;
 
 import org.springframework.stereotype.Component;
@@ -24,12 +25,14 @@ public class ToolTagReferenceInfraApi implements ToolTagReferenceRpcApi, Infrast
 
     @Override
     @TraceLog
+    @RequirePermission("api.admin.tag-metadata.read")
     public long countTagReferences(String tagId) {
         return toolTagMapper.countByTagId(tagId);
     }
 
     @Override
     @TraceLog
+    @RequirePermission("api.admin.tags.update")
     public long remapTagReferences(String fromTagId, String toTagId) {
         return toolTagMapper.remapTagId(fromTagId, toTagId);
     }

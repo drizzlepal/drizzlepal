@@ -9,7 +9,7 @@ import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.schedule.application.dto.ScheduleAppDto;
-import com.drizzlepal.domains.schedule.application.port.ScheduleAuthorizationAppPort;
+
 import com.drizzlepal.domains.schedule.domain.model.aggregate.ScheduleDomainAggregate;
 import com.drizzlepal.domains.schedule.domain.model.enums.SchedulePriorityDomainEnum;
 import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatusDomainEnum;
@@ -67,8 +67,7 @@ class ScheduleAdminAppServiceImplTest {
         FakeScheduleRepository repo = new FakeScheduleRepository();
         DomainLogger logger = mock(DomainLogger.class);
         TagQueryPortDomainPort tagQuery = mock(TagQueryPortDomainPort.class);
-        ScheduleAuthorizationAppPort authz = mock(ScheduleAuthorizationAppPort.class);
-        ScheduleAdminAppServiceImpl service = new ScheduleAdminAppServiceImpl(repo, logger, tagQuery, authz);
+        ScheduleAdminAppServiceImpl service = new ScheduleAdminAppServiceImpl(repo, logger, tagQuery);
         ScheduleDomainAggregate schedule = new ScheduleDomainAggregate(new ScheduleIdDomainValueObj("s-1"), "u1",
                 "标题", "描", LocalDateTime.of(2026, 1, 1, 10, 0), LocalDateTime.of(2026, 1, 1, 11, 0), false, "地点",
                 SchedulePriorityDomainEnum.MEDIUM, ScheduleStatusDomainEnum.PENDING, List.of());
@@ -86,8 +85,7 @@ class ScheduleAdminAppServiceImplTest {
         FakeScheduleRepository repo = new FakeScheduleRepository();
         DomainLogger logger = mock(DomainLogger.class);
         TagQueryPortDomainPort tagQuery = mock(TagQueryPortDomainPort.class);
-        ScheduleAuthorizationAppPort authz = mock(ScheduleAuthorizationAppPort.class);
-        ScheduleAdminAppServiceImpl service = new ScheduleAdminAppServiceImpl(repo, logger, tagQuery, authz);
+        ScheduleAdminAppServiceImpl service = new ScheduleAdminAppServiceImpl(repo, logger, tagQuery);
         repo.setFound(Optional.empty());
         TestIo.input("id", "x-1");
         TestIo.output("exception", NoSuchElementException.class.getSimpleName());

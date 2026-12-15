@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.drizzlepal.commons.logging.annotation.TraceLog;
 import com.drizzlepal.commons.logging.sink.RecordPolicy;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
@@ -67,6 +68,7 @@ public class MessageInfraController implements InfrastructureController {
      */
     @Operation(summary = "分页查询我的消息")
     @TraceLog(recordPolicy = RecordPolicy.RATE_LIMIT, rateLimitIntervalMs = 60_000)
+    @RequirePermission("api.message.list")
     @GetMapping("/messages")
     public ResponseEntity<PageResult<MessageAppDto>> listMessages(@RequestParam int page, @RequestParam int size,
             @RequestParam(required = false) Boolean readStatus, @RequestParam(required = false) String relatedId) {
@@ -89,6 +91,7 @@ public class MessageInfraController implements InfrastructureController {
      */
     @Operation(summary = "查询我的未读消息总数")
     @TraceLog(recordPolicy = RecordPolicy.RATE_LIMIT, rateLimitIntervalMs = 60_000)
+    @RequirePermission("api.message.list")
     @GetMapping("/messages/unread-count")
     public ResponseEntity<Integer> countUnread() {
         String userId = currentUserId();
@@ -104,6 +107,7 @@ public class MessageInfraController implements InfrastructureController {
      */
     @Operation(summary = "标单条消息已读")
     @TraceLog
+    @RequirePermission("api.message.read")
     @PostMapping("/messages/{messageId}/read")
     public ResponseEntity<MessageAppDto> markRead(@PathVariable String messageId) {
         if (messageId == null || messageId.isBlank()) {
@@ -122,6 +126,7 @@ public class MessageInfraController implements InfrastructureController {
      */
     @Operation(summary = "标记全部已读")
     @TraceLog
+    @RequirePermission("api.message.read")
     @PostMapping("/messages/read-all")
     public ResponseEntity<ReadAllAppDto> markAllRead(@RequestBody(required = false) List<String> messageIds) {
         String userId = currentUserId();
@@ -138,6 +143,7 @@ public class MessageInfraController implements InfrastructureController {
      */
     @Operation(summary = "发送站内信")
     @TraceLog
+    @RequirePermission("api.message.send")
     @PostMapping("/messages")
     public ResponseEntity<MessageAppDto> sendMessage(@RequestBody SendMessageInfraRequest request) {
         if (request == null) {
@@ -160,6 +166,7 @@ public class MessageInfraController implements InfrastructureController {
      */
     @Operation(summary = "按目标查询评论列表")
     @TraceLog
+    @RequirePermission("api.comment.list")
     @GetMapping("/comments")
     public ResponseEntity<PageResult<CommentAppDto>> listComments(@RequestParam String targetType,
             @RequestParam String targetId, @RequestParam int page, @RequestParam int size) {
@@ -188,6 +195,7 @@ public class MessageInfraController implements InfrastructureController {
      */
     @Operation(summary = "发表评论/回复")
     @TraceLog
+    @RequirePermission("api.comment.create")
     @PostMapping("/comments")
     public ResponseEntity<CommentAppDto> createComment(@RequestBody CommentCreateInfraRequest request) {
         if (request == null) {
@@ -207,6 +215,7 @@ public class MessageInfraController implements InfrastructureController {
      */
     @Operation(summary = "删除自己发布的评论")
     @TraceLog
+    @RequirePermission("api.comment.delete")
     @DeleteMapping("/comments/{commentId}")
     public ResponseEntity<Void> deleteComment(@PathVariable String commentId) {
         if (commentId == null || commentId.isBlank()) {
@@ -225,6 +234,7 @@ public class MessageInfraController implements InfrastructureController {
      */
     @Operation(summary = "评论点赞/取消点赞")
     @TraceLog
+    @RequirePermission("api.comment.like")
     @PostMapping("/comments/{commentId}/like")
     public ResponseEntity<CommentLikeAppDto> toggleCommentLike(@PathVariable String commentId) {
         if (commentId == null || commentId.isBlank()) {

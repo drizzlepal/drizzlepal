@@ -3,8 +3,8 @@ package com.drizzlepal.domains.auth.infrastructure.controller;
 import com.drizzlepal.commons.logging.annotation.TraceLog;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
 import com.drizzlepal.domains.auth.application.dto.SystemBackupAppDto;
-import com.drizzlepal.domains.auth.application.service.AuthorizationAppService;
 import com.drizzlepal.domains.auth.application.service.SystemBackupAppService;
 import com.drizzlepal.domains.auth.infrastructure.controller.response.SystemBackupDownloadDto;
 import com.drizzlepal.domains.auth.infrastructure.controller.response.SystemBackupDto;
@@ -31,7 +31,8 @@ import java.util.List;
  * 系统数据备份管理接口。
  *
  * <p>
- * 所有接口先校验操作者对对应资源的授权，再执行业务。
+ * 授权校验统一由 {@link RequirePermission} 注解 + 权限切面完成：接口级资源码（api.*）与按钮级资源码（button.*）
+ * 必须同时满足，业务方法只负责执行。
  * </p>
  */
 @RestController
@@ -69,21 +70,16 @@ public class SystemBackupAdminInfraController implements InfrastructureControlle
     /** 令牌上下文提供者（用于审计操作人）。 */
     private final TokenContextProvider tokenContextProvider;
 
-    /** 授权校验应用服务。 */
-    private final AuthorizationAppService authorizationService;
-
     /**
      * 构造系统数据备份接口。
      *
      * @param systemBackupService  系统数据备份应用服务
      * @param tokenContextProvider 操作者令牌上下文
-     * @param authorizationService 授权校验服务
      */
     public SystemBackupAdminInfraController(SystemBackupAppService systemBackupService,
-            TokenContextProvider tokenContextProvider, AuthorizationAppService authorizationService) {
+            TokenContextProvider tokenContextProvider) {
         this.systemBackupService = systemBackupService;
         this.tokenContextProvider = tokenContextProvider;
-        this.authorizationService = authorizationService;
     }
 
     /**
@@ -93,12 +89,10 @@ public class SystemBackupAdminInfraController implements InfrastructureControlle
      */
     @PostMapping
     @Operation(summary = "导出全库数据", description = "将全部非系统 schema 业务表导出为 upsert SQL 压缩包并记录备份")
+    @RequirePermission(value = {API_EXPORT, RESOURCE_EXPORT}, requireAll = true)
     @TraceLog
     public SystemBackupDto exportBackup() {
         String operatorId = currentOperatorId();
-        authorizationService.ensureResourceGranted(operatorId, API_EXPORT);
-        authorizationService.ensureResourceGranted(operatorId, RESOURCE_EXPORT);
-
         return toDto(systemBackupService.exportBackup(operatorId));
     }
 
@@ -109,11 +103,10 @@ public class SystemBackupAdminInfraController implements InfrastructureControlle
      */
     @GetMapping
     @Operation(summary = "查询备份记录", description = "按创建时间倒序返回最近 100 条备份记录")
+    @RequirePermission(API_LIST)
     @TraceLog
     public List<SystemBackupDto> listBackups() {
         String operatorId = currentOperatorId();
-        authorizationService.ensureResourceGranted(operatorId, API_LIST);
-
         return systemBackupService.listBackups(operatorId).stream().map(SystemBackupAdminInfraController::toDto)
                 .toList();
     }
@@ -126,11 +119,10 @@ public class SystemBackupAdminInfraController implements InfrastructureControlle
      */
     @GetMapping("/{id}/download")
     @Operation(summary = "获取备份下载地址", description = "返回备份压缩包的临时预签名下载地址")
+    @RequirePermission(API_LIST)
     @TraceLog
     public SystemBackupDownloadDto downloadBackup(@PathVariable("id") String id) {
         String operatorId = currentOperatorId();
-        authorizationService.ensureResourceGranted(operatorId, API_LIST);
-
         var result = systemBackupService.resolveDownload(id, operatorId);
         return new SystemBackupDownloadDto(result.getUrl(), result.getFileName());
     }
@@ -144,11 +136,10 @@ public class SystemBackupAdminInfraController implements InfrastructureControlle
      */
     @PostMapping("/import")
     @Operation(summary = "上传备份导入", description = "解析上传的备份压缩包并在单事务内执行 upsert 导入")
+    @RequirePermission(value = {API_IMPORT, RESOURCE_IMPORT}, requireAll = true)
     @TraceLog
     public SystemBackupImportDto importFromFile(@RequestParam("file") MultipartFile file) throws IOException {
         String operatorId = currentOperatorId();
-        authorizationService.ensureResourceGranted(operatorId, API_IMPORT);
-        authorizationService.ensureResourceGranted(operatorId, RESOURCE_IMPORT);
         String fileName = file.getOriginalFilename() == null ? DEFAULT_FILE_NAME : file.getOriginalFilename();
         var result = systemBackupService.importFromUpload(file.getInputStream(), fileName, operatorId);
         return new SystemBackupImportDto(result.getTableCount(), result.getStatementCount(), result.getObjectCount(),
@@ -163,12 +154,10 @@ public class SystemBackupAdminInfraController implements InfrastructureControlle
      */
     @PostMapping("/{id}/import")
     @Operation(summary = "从已存储备份导入", description = "按备份记录从对象存储读取压缩包并执行 upsert 导入")
+    @RequirePermission(value = {API_IMPORT, RESOURCE_IMPORT}, requireAll = true)
     @TraceLog
     public SystemBackupImportDto importFromStored(@PathVariable("id") String id) {
         String operatorId = currentOperatorId();
-        authorizationService.ensureResourceGranted(operatorId, API_IMPORT);
-        authorizationService.ensureResourceGranted(operatorId, RESOURCE_IMPORT);
-
         var result = systemBackupService.importFromStored(id, operatorId);
         return new SystemBackupImportDto(result.getTableCount(), result.getStatementCount(), result.getObjectCount(),
                 result.getDurationMs());
@@ -182,12 +171,10 @@ public class SystemBackupAdminInfraController implements InfrastructureControlle
      */
     @DeleteMapping("/{id}")
     @Operation(summary = "删除备份", description = "删除备份记录并移除对象存储中的压缩包")
+    @RequirePermission(value = {API_DELETE, RESOURCE_DELETE}, requireAll = true)
     @TraceLog
     public ResponseEntity<Void> deleteBackup(@PathVariable("id") String id) {
         String operatorId = currentOperatorId();
-        authorizationService.ensureResourceGranted(operatorId, API_DELETE);
-        authorizationService.ensureResourceGranted(operatorId, RESOURCE_DELETE);
-
         systemBackupService.deleteBackup(id, operatorId);
         return ResponseEntity.noContent().build();
     }

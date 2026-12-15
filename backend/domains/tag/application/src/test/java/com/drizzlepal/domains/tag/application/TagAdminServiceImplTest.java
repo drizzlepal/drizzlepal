@@ -219,17 +219,6 @@ class TagAdminServiceImplTest {
     }
 
     @Test
-    void create_shouldRejectWhenResourceNotGranted() {
-        doThrow(new AccessDeniedException("无权访问资源: api.admin.tags.create")).when(tagAuthorizationPort)
-                .ensureResourceGranted(OPERATOR_ID, "api.admin.tags.create");
-
-        TestIo.input("resourceId", "api.admin.tags.create");
-        TestIo.output("exception", AccessDeniedException.class.getSimpleName());
-        assertThrows(AccessDeniedException.class, () -> service
-                .create((new CreateTagAppDto("Java", null, List.of("c1"), "#fff", null, null)), OPERATOR_ID));
-    }
-
-    @Test
     void page_shouldFilterByCreatedByWhenSelfScope() {
         when(tagAuthorizationPort.resolveDataScope(OPERATOR_ID, "api.admin.tags.page"))
                 .thenReturn(new TagDataScopeAppDto(OPERATOR_ID, true, Set.of(), Set.of(), Set.of(), Set.of()));

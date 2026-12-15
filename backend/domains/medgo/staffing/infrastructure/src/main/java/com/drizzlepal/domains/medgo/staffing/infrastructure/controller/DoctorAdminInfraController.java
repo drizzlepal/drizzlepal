@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.drizzlepal.commons.logging.annotation.TraceLog;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
@@ -69,6 +70,7 @@ public class DoctorAdminInfraController implements InfrastructureController {
      */
     @Operation(summary = "分页查询医生")
     @TraceLog
+    @RequirePermission("api.admin.medgo.doctor.page")
     @GetMapping
     public ResponseEntity<PageInfraResult<DoctorInfraResult>> page(@RequestParam(required = false) String deptId,
             @RequestParam(required = false) String keyword, @RequestParam(required = false) DoctorTitleDomainEnum title,
@@ -86,6 +88,7 @@ public class DoctorAdminInfraController implements InfrastructureController {
      */
     @Operation(summary = "创建医生")
     @TraceLog
+    @RequirePermission("api.admin.medgo.doctor.create")
     @PostMapping
     public ResponseEntity<DoctorInfraResult> create(@Valid @RequestBody DoctorCreateInfraRequest request) {
         return ResponseEntity.ok(toResponse(staffingAdminService.createDoctor(
@@ -102,6 +105,7 @@ public class DoctorAdminInfraController implements InfrastructureController {
      */
     @Operation(summary = "更新医生")
     @TraceLog
+    @RequirePermission("api.admin.medgo.doctor.update")
     @PutMapping("/{id}")
     public ResponseEntity<DoctorInfraResult> update(@PathVariable String id,
             @Valid @RequestBody DoctorUpdateInfraRequest request) {
@@ -120,6 +124,7 @@ public class DoctorAdminInfraController implements InfrastructureController {
      */
     @Operation(summary = "设置医生接诊状态")
     @TraceLog
+    @RequirePermission("api.admin.medgo.doctor.update")
     @PutMapping("/{id}/accepting")
     public ResponseEntity<DoctorInfraResult> setAccepting(@PathVariable String id,
             @RequestParam(defaultValue = "true") boolean accepting) {
@@ -136,6 +141,7 @@ public class DoctorAdminInfraController implements InfrastructureController {
      */
     @Operation(summary = "删除医生")
     @TraceLog
+    @RequirePermission("api.admin.medgo.doctor.delete")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         requireOperator();

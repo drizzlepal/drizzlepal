@@ -3,7 +3,6 @@ package com.drizzlepal.domains.agentic.application.service;
 import com.drizzlepal.domains.agentic.application.dto.CreateProviderAppDto;
 import com.drizzlepal.domains.agentic.application.dto.ProviderAppDto;
 import com.drizzlepal.domains.agentic.application.dto.UpdateProviderAppDto;
-import com.drizzlepal.domains.agentic.application.port.AgenticAuthorizationAppPort;
 import com.drizzlepal.domains.agentic.domain.exception.ProviderNameDuplicateExceptionDomainException;
 import com.drizzlepal.domains.agentic.domain.exception.ProviderNotFoundExceptionDomainException;
 import com.drizzlepal.domains.agentic.domain.model.aggregate.ProviderDomainAggregate;
@@ -25,10 +24,6 @@ public class ProviderAppServiceImpl implements ProviderAppService {
      */
     private final ProviderRepositoryDomainRepository providerRepository;
     /**
-     * 授权端口
-     */
-    private final AgenticAuthorizationAppPort authorizationPort;
-    /**
      * 领域日志
      */
     private final DomainLogger domainLogger;
@@ -37,20 +32,17 @@ public class ProviderAppServiceImpl implements ProviderAppService {
      * 构造提供商管理服务。
      *
      * @param providerRepository 提供商仓储
-     * @param authorizationPort  授权端口
      * @param domainLogger       领域日志
      */
     public ProviderAppServiceImpl(ProviderRepositoryDomainRepository providerRepository,
-            AgenticAuthorizationAppPort authorizationPort, DomainLogger domainLogger) {
+            DomainLogger domainLogger) {
         this.providerRepository = providerRepository;
-        this.authorizationPort = authorizationPort;
         this.domainLogger = domainLogger;
     }
 
     @Override
     public ProviderAppDto create(CreateProviderAppDto command, String operatorId) {
         long start = System.currentTimeMillis();
-        authorizationPort.ensureResourceGranted(operatorId, "api.agentic.providers.create");
         ensureProviderNameUnique(null, command.getName());
         ProviderDomainAggregate provider = ProviderDomainAggregate.create(command.getName(), command.getBaseUrl(),
                 command.getApiKey(), command.getDefaultModel());
@@ -63,7 +55,6 @@ public class ProviderAppServiceImpl implements ProviderAppService {
     @Override
     public ProviderAppDto update(UpdateProviderAppDto command, String operatorId) {
         long start = System.currentTimeMillis();
-        authorizationPort.ensureResourceGranted(operatorId, "api.agentic.providers.update");
         ProviderIdDomainValueObj id = new ProviderIdDomainValueObj(java.util.UUID.fromString(command.getId()));
         ProviderDomainAggregate provider = providerRepository.findById(id)
                 .orElseThrow(() -> new ProviderNotFoundExceptionDomainException(id));
@@ -76,7 +67,6 @@ public class ProviderAppServiceImpl implements ProviderAppService {
 
     @Override
     public ProviderAppDto findById(String id, String operatorId) {
-        authorizationPort.ensureResourceGranted(operatorId, "api.agentic.providers.detail");
         ProviderIdDomainValueObj providerId = new ProviderIdDomainValueObj(java.util.UUID.fromString(id));
         ProviderDomainAggregate provider = providerRepository.findById(providerId)
                 .orElseThrow(() -> new ProviderNotFoundExceptionDomainException(providerId));
@@ -85,13 +75,11 @@ public class ProviderAppServiceImpl implements ProviderAppService {
 
     @Override
     public List<ProviderAppDto> findAll(String operatorId) {
-        authorizationPort.ensureResourceGranted(operatorId, "api.agentic.providers.all");
         return providerRepository.findAll().stream().map(this::toResult).toList();
     }
 
     @Override
     public PageResult<ProviderAppDto> page(Pageable pageable, String keyword, String operatorId) {
-        authorizationPort.ensureResourceGranted(operatorId, "api.agentic.providers.page");
         // For simplicity, we're implementing a basic page without keyword search
         // In a real implementation, we would add search capability to the repository
         List<ProviderAppDto> allResults = providerRepository.findAll().stream().map(this::toResult).toList();
@@ -106,7 +94,6 @@ public class ProviderAppServiceImpl implements ProviderAppService {
     @Override
     public void deleteById(String id, String operatorId) {
         long start = System.currentTimeMillis();
-        authorizationPort.ensureResourceGranted(operatorId, "api.agentic.providers.delete");
         ProviderIdDomainValueObj providerId = new ProviderIdDomainValueObj(java.util.UUID.fromString(id));
         providerRepository.findById(providerId)
                 .orElseThrow(() -> new ProviderNotFoundExceptionDomainException(providerId)).delete();

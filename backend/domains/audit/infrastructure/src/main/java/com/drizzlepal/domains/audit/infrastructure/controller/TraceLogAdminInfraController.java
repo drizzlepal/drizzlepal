@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.drizzlepal.commons.logging.annotation.TraceLog;
 import com.drizzlepal.commons.logging.sink.RecordPolicy;
 import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
 import com.drizzlepal.domains.audit.application.dto.AuditStatsAppDto;
 import com.drizzlepal.domains.audit.application.dto.AuditTraceViewAppDto;
 import com.drizzlepal.domains.audit.application.dto.RegionIpStatAppDto;
@@ -97,6 +98,7 @@ public class TraceLogAdminInfraController implements InfrastructureController {
     @Operation(summary = "分页查询操作日志")
     @TraceLog(recordPolicy = RecordPolicy.NEVER)
     @GetMapping("/operations")
+    @RequirePermission("api.admin.logs.operations.page")
     public ResponseEntity<OperationLogPageInfraResult> operations(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) @DateTimeFormat(pattern = TIME_PATTERN) LocalDateTime timeFrom,
@@ -122,6 +124,7 @@ public class TraceLogAdminInfraController implements InfrastructureController {
     @Operation(summary = "查询操作日志详情")
     @TraceLog(recordPolicy = RecordPolicy.NEVER)
     @GetMapping("/operations/{id}")
+    @RequirePermission("api.admin.logs.operations.detail")
     public ResponseEntity<OperationLogInfraResult> operationDetail(@PathVariable String id) {
         OperationAuditRecordDomainValueObj record = traceLogAdminService.operationDetail(id, currentUserId());
         return ResponseEntity.ok(toResponse(record));
@@ -144,6 +147,7 @@ public class TraceLogAdminInfraController implements InfrastructureController {
     @Operation(summary = "分页查询审计日志")
     @TraceLog(recordPolicy = RecordPolicy.NEVER)
     @GetMapping("/logins")
+    @RequirePermission("api.admin.logs.logins.page")
     public ResponseEntity<AuditPageInfraResult> logins(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) @DateTimeFormat(pattern = TIME_PATTERN) LocalDateTime timeFrom,
@@ -176,6 +180,7 @@ public class TraceLogAdminInfraController implements InfrastructureController {
     @Operation(summary = "分页查询运行日志")
     @TraceLog(recordPolicy = RecordPolicy.NEVER)
     @GetMapping("/runtime")
+    @RequirePermission("api.admin.logs.runtime.page")
     public ResponseEntity<RuntimeLogPageInfraResult> runtime(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) @DateTimeFormat(pattern = TIME_PATTERN) LocalDateTime timeFrom,
@@ -201,6 +206,7 @@ public class TraceLogAdminInfraController implements InfrastructureController {
     @Operation(summary = "traceId 链路聚合视图")
     @TraceLog(recordPolicy = RecordPolicy.NEVER)
     @GetMapping("/trace")
+    @RequirePermission("api.admin.logs.trace")
     public ResponseEntity<AuditTraceInfraResult> trace(@RequestParam String traceId) {
 
         AuditTraceViewAppDto view = traceLogAdminService.trace(traceId, currentUserId());
@@ -215,6 +221,7 @@ public class TraceLogAdminInfraController implements InfrastructureController {
     @Operation(summary = "当日概览统计")
     @TraceLog(recordPolicy = RecordPolicy.NEVER)
     @GetMapping("/stats")
+    @RequirePermission("api.admin.logs.stats")
     public ResponseEntity<AuditStatsInfraResult> stats() {
 
         AuditStatsAppDto result = traceLogAdminService.stats(currentUserId());
@@ -231,6 +238,7 @@ public class TraceLogAdminInfraController implements InfrastructureController {
     @Operation(summary = "近 N 天地域维度统计")
     @TraceLog(recordPolicy = RecordPolicy.NEVER)
     @GetMapping("/stats/region")
+    @RequirePermission("api.admin.logs.stats")
     public ResponseEntity<AuditRegionStatsInfraResult> regionStats(@RequestParam(defaultValue = "7") int days) {
 
         int boundedDays = Math.max(1, Math.min(days, 90));
@@ -255,6 +263,7 @@ public class TraceLogAdminInfraController implements InfrastructureController {
     @Operation(summary = "获取指定省份/城市的 IP 列表")
     @TraceLog(recordPolicy = RecordPolicy.NEVER)
     @GetMapping("/stats/region/ips")
+    @RequirePermission("api.admin.logs.stats")
     public ResponseEntity<RegionIpStatPageInfraResult> regionIpStats(
             @RequestParam String province,
             @RequestParam(required = false) String city,

@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.drizzlepal.commons.logging.annotation.TraceLog;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
 import com.drizzlepal.domains.auth.application.service.SettingAppService;
 import com.drizzlepal.domains.auth.application.dto.CreateSettingAppDto;
 import com.drizzlepal.domains.auth.application.dto.SettingAppDto;
@@ -56,6 +57,7 @@ public class SettingAdminInfraController implements InfrastructureController {
     @Operation(summary = "查询所有设置项")
     @TraceLog
     @GetMapping
+    @RequirePermission("api.admin.settings.page")
     public ResponseEntity<List<SettingResponse>> findAll() {
         String userId = currentUserId();
 
@@ -73,6 +75,7 @@ public class SettingAdminInfraController implements InfrastructureController {
     @Operation(summary = "根据 ID 查询设置项")
     @TraceLog
     @GetMapping("/{id}")
+    @RequirePermission("api.admin.settings.detail")
     public ResponseEntity<SettingResponse> findById(@PathVariable String id) {
         String userId = currentUserId();
 
@@ -89,6 +92,7 @@ public class SettingAdminInfraController implements InfrastructureController {
     @Operation(summary = "创建设置项")
     @TraceLog
     @PostMapping
+    @RequirePermission("api.admin.settings.create")
     public ResponseEntity<SettingResponse> create(@RequestBody CreateSettingInfraRequest request) {
         String userId = currentUserId();
 
@@ -108,6 +112,7 @@ public class SettingAdminInfraController implements InfrastructureController {
     @Operation(summary = "更新设置项")
     @TraceLog
     @PutMapping("/{id}")
+    @RequirePermission("api.admin.settings.update")
     public ResponseEntity<SettingResponse> update(@PathVariable String id,
             @RequestBody UpdateSettingInfraRequest request) {
         String userId = currentUserId();
@@ -127,6 +132,7 @@ public class SettingAdminInfraController implements InfrastructureController {
     @Operation(summary = "删除设置项")
     @TraceLog
     @DeleteMapping("/{id}")
+    @RequirePermission("api.admin.settings.delete")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         String userId = currentUserId();
 
@@ -143,6 +149,7 @@ public class SettingAdminInfraController implements InfrastructureController {
     @Operation(summary = "获取设置项标签")
     @TraceLog
     @GetMapping("/{id}/tags")
+    @RequirePermission("api.admin.settings.tags")
     public ResponseEntity<List<String>> getTags(@PathVariable String id) {
         String userId = currentUserId();
 
@@ -160,6 +167,7 @@ public class SettingAdminInfraController implements InfrastructureController {
     @Operation(summary = "更新设置项标签")
     @TraceLog
     @PutMapping("/{id}/tags")
+    @RequirePermission("api.admin.settings.tags")
     public ResponseEntity<Void> updateTags(@PathVariable String id,
             @RequestBody UpdateSettingTagsInfraRequest request) {
         String userId = currentUserId();

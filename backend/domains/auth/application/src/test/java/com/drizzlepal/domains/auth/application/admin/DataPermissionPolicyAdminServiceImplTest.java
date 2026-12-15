@@ -3,7 +3,6 @@ package com.drizzlepal.domains.auth.application.admin;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -158,17 +157,6 @@ class DataPermissionPolicyAdminServiceImplTest {
         TestIo.output("recordCount", resultPage.getRecords().size());
         assertEquals(1L, resultPage.getTotal());
         assertEquals(1, resultPage.getRecords().size());
-    }
-
-    @Test
-    void deleteThrowsWhenNotGranted() {
-        doThrow(new RuntimeException("denied")).when(authorizationService).ensureResourceGranted("admin-1",
-                "api.admin.data-permission-policies.delete");
-
-        TestIo.input("policyId", "policy-1");
-        TestIo.output("denied", true);
-        assertThrows(RuntimeException.class, () -> service.delete("policy-1", "admin-1"));
-        verify(dataPermissionPolicyRepository, never()).deleteById(any(DataPermissionPolicyIdDomainValueObj.class));
     }
 
     @Test

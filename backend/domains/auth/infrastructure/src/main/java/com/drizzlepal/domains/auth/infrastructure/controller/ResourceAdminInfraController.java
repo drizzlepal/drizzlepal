@@ -27,6 +27,7 @@ import com.drizzlepal.domains.auth.infrastructure.controller.response.ResourcePa
 import com.drizzlepal.domains.auth.infrastructure.controller.response.ResourceInfraResult;
 import com.drizzlepal.commons.logging.annotation.TraceLog;
 import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -59,6 +60,7 @@ public class ResourceAdminInfraController implements InfrastructureController {
     @Operation(summary = "创建资源")
     @TraceLog
     @PostMapping
+    @RequirePermission("api.admin.resources.create")
     public ResponseEntity<ResourceInfraResult> create(@Valid @RequestBody ResourceCreateInfraRequest request) {
         ResourceAppDto result = resourceAdminService.create(
                 new CreateResourceAppDto(request.getId(), request.getType(), request.getName(), request.getTagId()),
@@ -76,6 +78,7 @@ public class ResourceAdminInfraController implements InfrastructureController {
     @Operation(summary = "更新资源")
     @TraceLog
     @PutMapping("/{id}")
+    @RequirePermission("api.admin.resources.update")
     public ResponseEntity<ResourceInfraResult> update(@PathVariable String id,
             @Valid @RequestBody ResourceUpdateInfraRequest request) {
 
@@ -94,6 +97,7 @@ public class ResourceAdminInfraController implements InfrastructureController {
     @Operation(summary = "查询资源详情")
     @TraceLog
     @GetMapping("/{id}")
+    @RequirePermission("api.admin.resources.detail")
     public ResponseEntity<ResourceInfraResult> findById(@PathVariable String id) {
 
         ResourceAppDto result = resourceAdminService.findById(id, currentUserId());
@@ -108,6 +112,7 @@ public class ResourceAdminInfraController implements InfrastructureController {
     @Operation(summary = "查询所有资源")
     @TraceLog
     @GetMapping("/all")
+    @RequirePermission("api.admin.resources.all")
     public ResponseEntity<List<ResourceInfraResult>> findAll() {
 
         List<ResourceAppDto> results = resourceAdminService.findAll(currentUserId());
@@ -125,6 +130,7 @@ public class ResourceAdminInfraController implements InfrastructureController {
     @Operation(summary = "分页查询资源")
     @TraceLog
     @GetMapping
+    @RequirePermission("api.admin.resources.page")
     public ResponseEntity<ResourcePageInfraResult> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
 
@@ -145,6 +151,7 @@ public class ResourceAdminInfraController implements InfrastructureController {
     @Operation(summary = "删除资源")
     @TraceLog
     @DeleteMapping("/{id}")
+    @RequirePermission("api.admin.resources.delete")
     public ResponseEntity<Void> delete(@PathVariable String id) {
 
         resourceAdminService.delete(id, currentUserId());

@@ -26,6 +26,7 @@ import com.drizzlepal.domains.agentic.infrastructure.controller.response.Provide
 import com.drizzlepal.commons.logging.annotation.TraceLog;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -59,6 +60,7 @@ public class ProviderAdminInfraController implements InfrastructureController {
     @Operation(summary = "创建提供商")
     @TraceLog
     @PostMapping
+    @RequirePermission("api.agentic.providers.create")
     public ResponseEntity<ProviderAppDto> create(@Valid @RequestBody ProviderCreateInfraRequest request) {
 
         ProviderAppDto result = providerAdminService.create(new CreateProviderAppDto(request.getName(),
@@ -76,6 +78,7 @@ public class ProviderAdminInfraController implements InfrastructureController {
     @Operation(summary = "更新提供商")
     @TraceLog
     @PutMapping("/{id}")
+    @RequirePermission("api.agentic.providers.update")
     public ResponseEntity<ProviderAppDto> update(@PathVariable String id,
             @Valid @RequestBody ProviderUpdateInfraRequest request) {
 
@@ -93,6 +96,7 @@ public class ProviderAdminInfraController implements InfrastructureController {
     @Operation(summary = "查询提供商详情")
     @TraceLog
     @GetMapping("/{id}")
+    @RequirePermission("api.agentic.providers.detail")
     public ResponseEntity<ProviderAppDto> findById(@PathVariable String id) {
 
         ProviderAppDto result = providerAdminService.findById(id, currentUserId());
@@ -107,6 +111,7 @@ public class ProviderAdminInfraController implements InfrastructureController {
     @Operation(summary = "查询所有提供商")
     @TraceLog
     @GetMapping("/all")
+    @RequirePermission("api.agentic.providers.all")
     public ResponseEntity<List<ProviderAppDto>> findAll() {
 
         List<ProviderAppDto> results = providerAdminService.findAll(currentUserId());
@@ -122,6 +127,7 @@ public class ProviderAdminInfraController implements InfrastructureController {
     @Operation(summary = "删除提供商")
     @TraceLog
     @DeleteMapping("/{id}")
+    @RequirePermission("api.agentic.providers.delete")
     public ResponseEntity<Void> deleteById(@PathVariable String id) {
 
         providerAdminService.deleteById(id, currentUserId());
@@ -139,6 +145,7 @@ public class ProviderAdminInfraController implements InfrastructureController {
     @Operation(summary = "分页查询提供商")
     @TraceLog
     @GetMapping
+    @RequirePermission("api.agentic.providers.page")
     public ResponseEntity<ProviderPageInfraResult> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size, @RequestParam(required = false) String keyword) {
 

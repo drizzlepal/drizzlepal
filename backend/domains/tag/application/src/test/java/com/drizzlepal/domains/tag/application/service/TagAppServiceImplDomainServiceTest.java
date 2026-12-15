@@ -241,7 +241,7 @@ class TagAppServiceImplDomainServiceTest {
         verify(tagRepo, never()).updateUsageCount(new TagIdDomainValueObj("tag-2"), 3);
         verify(tagRepo).updateUsageCount(new TagIdDomainValueObj("tag-3"), 0);
         verify(cache).evictAll();
-        verify(authz, never()).ensureResourceGranted(any(), any());
+        verifyNoInteractions(authz);
     }
 
     @Test
@@ -258,7 +258,6 @@ class TagAppServiceImplDomainServiceTest {
         int corrected = service.recalcUsageCounts("admin");
         TestIo.output("corrected", corrected);
         assertEquals(0, corrected);
-        verify(authz).ensureResourceGranted("admin", "api.admin.tags.update");
         verify(cache).evictAll();
     }
 

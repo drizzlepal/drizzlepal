@@ -22,8 +22,11 @@ public interface DomainLogger extends DomainPort {
     /** 事件类型：刷新令牌被拒（过期/吊销/会话失效）。 */
     String EVENT_REFRESH_REJECT = "REFRESH_REJECT";
 
-    /** 事件类型：资源权限检查通过（ensureResourceGranted/ensureUserScope 未抛异常）。 */
+    /** 事件类型：资源权限检查通过（权限校验未抛异常）。 */
     String EVENT_PERMISSION_GRANTED = "PERMISSION_GRANTED";
+
+    /** 事件类型：资源权限检查拒绝（切面校验无权限）。 */
+    String EVENT_PERMISSION_DENIED = "PERMISSION_DENIED";
 
     /** 事件类型：资源访问授权（resolveResourceAccess 返回 granted=true）。 */
     String EVENT_RESOURCE_ACCESS_GRANTED = "RESOURCE_ACCESS_GRANTED";

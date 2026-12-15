@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.drizzlepal.commons.logging.annotation.TraceLog;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
@@ -60,6 +61,7 @@ public class ToolAdminInfraController implements InfrastructureController {
     @Operation(summary = "创建工具")
     @TraceLog
     @PostMapping
+    @RequirePermission("api.admin.tools.create")
     public ResponseEntity<ToolInfraResult> create(@Valid @RequestBody ToolCreateInfraRequest request) {
         CreateToolAppDto command = new CreateToolAppDto(request.getCode(), request.getName(), request.getDescription(),
                 request.getCategory(), request.getIcon(), request.getEnabled(), request.getSortOrder(),
@@ -71,6 +73,7 @@ public class ToolAdminInfraController implements InfrastructureController {
     @Operation(summary = "更新工具")
     @TraceLog
     @PutMapping("/{id}")
+    @RequirePermission("api.admin.tools.update")
     public ResponseEntity<ToolInfraResult> update(@PathVariable String id,
             @Valid @RequestBody ToolUpdateInfraRequest request) {
 
@@ -84,6 +87,7 @@ public class ToolAdminInfraController implements InfrastructureController {
     @Operation(summary = "查询工具详情")
     @TraceLog
     @GetMapping("/{id}")
+    @RequirePermission("api.admin.tools.detail")
     public ResponseEntity<ToolInfraResult> findById(@PathVariable String id) {
 
         return ResponseEntity.ok(toResponse(toolAdminService.findById(id, currentOperatorId())));
@@ -101,6 +105,7 @@ public class ToolAdminInfraController implements InfrastructureController {
     @Operation(summary = "分页查询工具")
     @TraceLog
     @GetMapping
+    @RequirePermission("api.admin.tools.page")
     public ResponseEntity<ToolPageInfraResult> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String category) {
@@ -119,6 +124,7 @@ public class ToolAdminInfraController implements InfrastructureController {
     @Operation(summary = "删除工具")
     @TraceLog
     @DeleteMapping("/{id}")
+    @RequirePermission("api.admin.tools.delete")
     public ResponseEntity<Void> delete(@PathVariable String id) {
 
         toolAdminService.delete(id, currentOperatorId());

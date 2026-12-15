@@ -1,6 +1,7 @@
 package com.drizzlepal.domains.medgo.shift.infrastructure.api;
 
 import com.drizzlepal.commons.logging.annotation.TraceLog;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
 import com.drizzlepal.domains.common.infrastructure.api.InfrastructureApi;
 
 import org.apache.dubbo.config.annotation.DubboService;
@@ -50,6 +51,7 @@ public class ShiftBookingInfraApi implements ShiftRpcApi, InfrastructureApi {
 
     @Override
     @TraceLog
+    @RequirePermission("api.medgo.shift.read")
     public ShiftBookingInfoRpcApiResult findByShiftId(String shiftId) {
 
         return toResult(toInfo(requireShift(shiftId)));
@@ -57,6 +59,7 @@ public class ShiftBookingInfraApi implements ShiftRpcApi, InfrastructureApi {
 
     @Override
     @TraceLog
+    @RequirePermission("api.medgo.shift.book")
     public void tryOccupy(String shiftId) {
 
         if (doctorShiftRepository.tryOccupy(shiftId)) {
@@ -71,6 +74,7 @@ public class ShiftBookingInfraApi implements ShiftRpcApi, InfrastructureApi {
 
     @Override
     @TraceLog
+    @RequirePermission("api.medgo.shift.release")
     public void release(String shiftId) {
 
         doctorShiftRepository.release(shiftId);

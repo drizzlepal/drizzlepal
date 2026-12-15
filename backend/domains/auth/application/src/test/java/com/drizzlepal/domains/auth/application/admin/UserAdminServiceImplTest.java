@@ -12,7 +12,6 @@ import com.drizzlepal.domains.auth.application.dto.CreateUserAppDto;
 import com.drizzlepal.domains.auth.application.dto.DataScopeFilterAppDto;
 import com.drizzlepal.domains.auth.application.dto.UpdateUserAppDto;
 import com.drizzlepal.domains.auth.application.dto.UserAppDto;
-import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.auth.domain.exception.UsernameDuplicateExceptionDomainException;
 import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedExceptionDomainException;
 import com.drizzlepal.domains.common.domain.exception.IllegalStateTransitionException;
@@ -91,19 +90,6 @@ class UserAdminServiceImplTest {
         TestIo.input("username", "taken");
         TestIo.output("exception", UsernameDuplicateExceptionDomainException.class.getSimpleName());
         assertThrows(UsernameDuplicateExceptionDomainException.class, () -> service.create(command, "admin-1"));
-        verify(userRepository, never()).save(any(UserDomainAggregate.class));
-    }
-
-    @Test
-    void createThrowsWhenNotGranted() {
-        CreateUserAppDto command = new CreateUserAppDto("u2", "nogrant", "plain-pwd", "t@t.com", "123456",
-                new LinkedHashSet<>());
-        doThrow(new AccessDeniedException("denied")).when(authorizationService).ensureResourceGranted("admin-1",
-                "api.admin.users.create");
-
-        TestIo.input("username", "nogrant");
-        TestIo.output("exception", AccessDeniedException.class.getSimpleName());
-        assertThrows(AccessDeniedException.class, () -> service.create(command, "admin-1"));
         verify(userRepository, never()).save(any(UserDomainAggregate.class));
     }
 

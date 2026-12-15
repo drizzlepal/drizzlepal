@@ -1,15 +1,18 @@
 package com.drizzlepal.domains.auth.infrastructure.controller.admin;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.lang.reflect.Method;
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.Optional;
 
@@ -22,9 +25,9 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.auth.application.dto.SettingAppDto;
-import com.drizzlepal.domains.auth.application.service.AuthorizationAppService;
 import com.drizzlepal.domains.auth.application.service.SettingValueAppService;
 import com.drizzlepal.domains.auth.domain.model.enums.SettingTypeDomainEnum;
 import com.drizzlepal.domains.auth.infrastructure.controller.SystemSettingAdminInfraController;
@@ -50,23 +53,17 @@ class SystemSettingAdminControllerTest {
     @MockitoBean
     private TokenContextProvider tokenContextProvider;
 
-    @MockitoBean
-    private AuthorizationAppService authorizationService;
-
     @Test
     void get_shouldReturn200() throws Exception {
         SettingAppDto result = new SettingAppDto("setting-1", "ui.theme", "界面主题", null, SettingTypeDomainEnum.STRING,
                 null, null, false, 10, null, "admin-1", "admin-1", CREATED_AT, UPDATED_AT, "{\"color\":\"light\"}");
         when(settingValueService.getSystemSetting("ui.theme")).thenReturn(result);
-        when(tokenContextProvider.getUserId()).thenReturn(Optional.of("admin-1"));
 
         TestIo.input("key", "ui.theme");
         TestIo.output("key", result.getCode());
         TestIo.output("value", result.getValueJson());
         mockMvc.perform(get("/api/admin/system-settings/ui.theme")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.key").value("ui.theme")).andExpect(jsonPath("$.value.color").value("light"));
-
-        verify(authorizationService).ensureResourceGranted("admin-1", "api.admin.system-settings.detail");
     }
 
     @Test
@@ -85,8 +82,25 @@ class SystemSettingAdminControllerTest {
                 put("/api/admin/system-settings/ui.theme").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.key").value("ui.theme"))
                 .andExpect(jsonPath("$.value.color").value("dark"));
+    }
 
-        verify(authorizationService).ensureResourceGranted("admin-1", "api.admin.system-settings.update");
+    @Test
+    void endpoints_shouldDeclareRequiredPermissions() {
+        TestIo.input("annotations", "Controller 方法上的 @RequirePermission");
+
+        assertPermissions("get", "api.admin.system-settings.detail");
+        assertPermissions("update", "api.admin.system-settings.update");
+
+        TestIo.output("annotations", "2 endpoints verified");
+    }
+
+    private static void assertPermissions(String methodName, String... expected) {
+        Method method = Arrays.stream(SystemSettingAdminInfraController.class.getDeclaredMethods())
+                .filter(candidate -> candidate.getName().equals(methodName)).findFirst()
+                .orElseThrow(() -> new AssertionError("方法不存在: " + methodName));
+        RequirePermission annotation = method.getAnnotation(RequirePermission.class);
+        assertNotNull(annotation, methodName + " 缺少 @RequirePermission");
+        assertArrayEquals(expected, annotation.value(), methodName + " 权限码不匹配");
     }
 
 }

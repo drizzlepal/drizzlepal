@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.drizzlepal.commons.logging.annotation.TraceLog;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
@@ -60,6 +61,7 @@ public class ScheduleAdminInfraController implements InfrastructureController {
     @Operation(summary = "查询日程详情")
     @TraceLog
     @GetMapping("/{id}")
+    @RequirePermission("api.admin.schedules.detail")
     public ResponseEntity<ScheduleInfraResult> findById(@PathVariable String id) {
 
         return ResponseEntity.ok(toResponse(scheduleAdminService.findById(id, currentOperatorId())));
@@ -80,6 +82,7 @@ public class ScheduleAdminInfraController implements InfrastructureController {
     @Operation(summary = "分页查询日程")
     @TraceLog
     @GetMapping
+    @RequirePermission("api.admin.schedules.page")
     public ResponseEntity<SchedulePageInfraResult> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String ownerId,
@@ -102,6 +105,7 @@ public class ScheduleAdminInfraController implements InfrastructureController {
     @Operation(summary = "删除日程")
     @TraceLog
     @DeleteMapping("/{id}")
+    @RequirePermission("api.admin.schedules.delete")
     public ResponseEntity<Void> delete(@PathVariable String id) {
 
         scheduleAdminService.delete(id, currentOperatorId());

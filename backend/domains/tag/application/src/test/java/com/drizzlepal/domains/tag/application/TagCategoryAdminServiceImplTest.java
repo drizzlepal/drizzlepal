@@ -229,17 +229,6 @@ class TagCategoryAdminServiceImplTest {
     }
 
     @Test
-    void create_shouldRejectWhenResourceNotGranted() {
-        doThrow(new AccessDeniedException("无权访问资源: api.admin.tag-categories.create")).when(tagAuthorizationPort)
-                .ensureResourceGranted(OPERATOR_ID, "api.admin.tag-categories.create");
-
-        TestIo.input("resourceId", "api.admin.tag-categories.create");
-        TestIo.output("exception", AccessDeniedException.class.getSimpleName());
-        assertThrows(AccessDeniedException.class,
-                () -> service.create(new CreateTagCategoryAppDto("Backend", null, 1, null), OPERATOR_ID));
-    }
-
-    @Test
     void findTree_shouldFilterByCreatedByWhenSelfScope() {
         when(tagAuthorizationPort.resolveDataScope(OPERATOR_ID, "api.admin.tag-categories.tree"))
                 .thenReturn(new TagDataScopeAppDto(OPERATOR_ID, true, Set.of(), Set.of(), Set.of(), Set.of()));

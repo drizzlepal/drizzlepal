@@ -3,8 +3,8 @@ package com.drizzlepal.domains.auth.infrastructure.controller;
 import com.drizzlepal.commons.logging.annotation.TraceLog;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
 import com.drizzlepal.domains.auth.application.dto.SettingAppDto;
-import com.drizzlepal.domains.auth.application.service.AuthorizationAppService;
 import com.drizzlepal.domains.auth.application.service.SettingValueAppService;
 import com.drizzlepal.domains.auth.infrastructure.controller.request.SettingValueInfraRequest;
 import com.drizzlepal.domains.auth.infrastructure.controller.response.SettingValueDto;
@@ -33,9 +33,6 @@ public class SystemSettingAdminInfraController implements InfrastructureControll
     /** 令牌上下文提供者（用于审计操作人）。 */
     private final TokenContextProvider tokenContextProvider;
 
-    /** 授权校验应用服务。 */
-    private final AuthorizationAppService authorizationService;
-
     /** JSON 对象映射器。 */
     private final ObjectMapper objectMapper;
 
@@ -44,15 +41,12 @@ public class SystemSettingAdminInfraController implements InfrastructureControll
      *
      * @param settingValueService  设置值服务
      * @param tokenContextProvider 令牌上下文提供者
-     * @param authorizationService 授权服务
      * @param objectMapper         JSON 对象映射器
      */
     public SystemSettingAdminInfraController(SettingValueAppService settingValueService,
-            TokenContextProvider tokenContextProvider, AuthorizationAppService authorizationService,
-            ObjectMapper objectMapper) {
+            TokenContextProvider tokenContextProvider, ObjectMapper objectMapper) {
         this.settingValueService = settingValueService;
         this.tokenContextProvider = tokenContextProvider;
-        this.authorizationService = authorizationService;
         this.objectMapper = objectMapper;
     }
 
@@ -64,11 +58,9 @@ public class SystemSettingAdminInfraController implements InfrastructureControll
      */
     @Operation(summary = "获取系统级设置值")
     @TraceLog
+    @RequirePermission("api.admin.system-settings.detail")
     @GetMapping("/{key}")
     public ResponseEntity<SettingValueDto> get(@PathVariable String key) {
-        String operatorId = currentOperatorId();
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.system-settings.detail");
-
         SettingAppDto result = settingValueService.getSystemSetting(key);
         return ResponseEntity.ok(SettingValueDto.from(result, parse(result.getValueJson())));
     }
@@ -82,12 +74,11 @@ public class SystemSettingAdminInfraController implements InfrastructureControll
      */
     @Operation(summary = "更新系统级设置值")
     @TraceLog
+    @RequirePermission("api.admin.system-settings.update")
     @PutMapping("/{key}")
     public ResponseEntity<SettingValueDto> update(@PathVariable String key,
             @RequestBody SettingValueInfraRequest request) {
         String operatorId = currentOperatorId();
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.system-settings.update");
-
         String valueJson = request.getValue() == null ? "{}" : request.getValue().toString();
         SettingAppDto result = settingValueService.updateSystemSetting(key, valueJson, operatorId);
         return ResponseEntity.ok(SettingValueDto.from(result, parse(valueJson)));

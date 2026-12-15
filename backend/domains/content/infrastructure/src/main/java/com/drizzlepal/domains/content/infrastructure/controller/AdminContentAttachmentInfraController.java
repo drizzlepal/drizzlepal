@@ -9,12 +9,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.drizzlepal.commons.logging.annotation.TraceLog;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.content.application.dto.AttachmentAppDto;
 import com.drizzlepal.domains.content.application.exception.CurrentUserNotFoundAppException;
+import com.drizzlepal.domains.content.application.port.ContentAuthorizationAppPort;
 import com.drizzlepal.domains.content.application.service.ContentAppService;
 import com.drizzlepal.domains.content.infrastructure.controller.response.AttachmentInfraResult;
 
@@ -58,6 +60,7 @@ public class AdminContentAttachmentInfraController implements InfrastructureCont
      */
     @Operation(summary = "管理端：分页列出所有附件")
     @TraceLog
+    @RequirePermission(ContentAuthorizationAppPort.RESOURCE_ATTACHMENT)
     @GetMapping("/attachments")
     public ResponseEntity<PageResult<AttachmentInfraResult>> listAttachments(
             @Parameter(description = "页码（从 1 开始）") @RequestParam(defaultValue = "1") int page,
@@ -88,6 +91,7 @@ public class AdminContentAttachmentInfraController implements InfrastructureCont
      */
     @Operation(summary = "管理端：清理到期归档附件")
     @TraceLog
+    @RequirePermission(ContentAuthorizationAppPort.RESOURCE_ATTACHMENT)
     @PostMapping("/attachments/purge")
     public ResponseEntity<Map<String, Integer>> purgeArchivedAttachments() {
 

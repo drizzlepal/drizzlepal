@@ -42,16 +42,6 @@ public class AuthorizationAppServiceImpl implements AuthorizationAppService {
     }
 
     @Override
-    public void ensureResourceGranted(String userId, String resourceId) {
-        if (!isResourceGranted(userId, resourceId)) {
-            throw new AccessDeniedException("无权访问资源: " + resourceId);
-        }
-        domainLogger.auditEvent(DomainLogger.EVENT_PERMISSION_GRANTED,
-                Map.of(DomainLogger.FIELD_USER_ID, userId, DomainLogger.FIELD_RESOURCE_ID, resourceId,
-                        DomainLogger.FIELD_RESULT, "granted", DomainLogger.FIELD_REASON, "资源权限检查通过"));
-    }
-
-    @Override
     public boolean isResourceGranted(String userId, String resourceId) {
         Set<ResourceIdDomainValueObj> resourceIds = authQueryRepository
                 .findResourceIdsByUserId(new UserIdDomainValueObj(userId));
@@ -103,7 +93,6 @@ public class AuthorizationAppServiceImpl implements AuthorizationAppService {
 
     @Override
     public void ensureUserScope(String operatorId, String targetUserId, String resourceId) {
-        ensureResourceGranted(operatorId, resourceId);
         DataScopeFilterAppDto filter = resolveDataScopeFilter(operatorId, resourceId);
         if (filter.isSelfOnly() && !operatorId.equals(targetUserId)) {
             throw new AccessDeniedException("仅允许操作自己的用户数据");

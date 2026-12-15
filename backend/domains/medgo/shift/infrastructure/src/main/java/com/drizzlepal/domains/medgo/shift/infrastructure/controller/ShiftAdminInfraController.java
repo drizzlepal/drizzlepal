@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.drizzlepal.commons.logging.annotation.TraceLog;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
@@ -69,6 +70,7 @@ public class ShiftAdminInfraController implements InfrastructureController {
      */
     @Operation(summary = "生成排班")
     @TraceLog
+    @RequirePermission("api.admin.medgo.shift.generate")
     @PostMapping("/generate")
     public ResponseEntity<ShiftGenerateInfraResult> generate(@Valid @RequestBody ShiftGenerateInfraRequest request) {
         requireOperator();
@@ -91,6 +93,7 @@ public class ShiftAdminInfraController implements InfrastructureController {
      */
     @Operation(summary = "分页查询号源排班")
     @TraceLog
+    @RequirePermission("api.admin.medgo.shift.page")
     @GetMapping
     public ResponseEntity<PageInfraResult<ShiftInfraResult>> page(@RequestParam(required = false) String doctorId,
             @RequestParam(required = false) String deptId,
@@ -112,6 +115,7 @@ public class ShiftAdminInfraController implements InfrastructureController {
      */
     @Operation(summary = "更新排班")
     @TraceLog
+    @RequirePermission("api.admin.medgo.shift.update")
     @PutMapping("/{id}")
     public ResponseEntity<ShiftInfraResult> update(@PathVariable String id,
             @Valid @RequestBody ShiftUpdateInfraRequest request) {
@@ -129,6 +133,7 @@ public class ShiftAdminInfraController implements InfrastructureController {
      */
     @Operation(summary = "停诊排班")
     @TraceLog
+    @RequirePermission("api.admin.medgo.shift.close")
     @PutMapping("/{id}/close")
     public ResponseEntity<ShiftInfraResult> close(@PathVariable String id) {
         requireOperator();
@@ -144,6 +149,7 @@ public class ShiftAdminInfraController implements InfrastructureController {
      */
     @Operation(summary = "恢复排班")
     @TraceLog
+    @RequirePermission("api.admin.medgo.shift.open")
     @PutMapping("/{id}/open")
     public ResponseEntity<ShiftInfraResult> open(@PathVariable String id) {
         requireOperator();

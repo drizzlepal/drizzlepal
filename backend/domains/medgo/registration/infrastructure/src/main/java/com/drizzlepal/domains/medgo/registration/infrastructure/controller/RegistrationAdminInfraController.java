@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.drizzlepal.commons.logging.annotation.TraceLog;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
@@ -67,6 +68,7 @@ public class RegistrationAdminInfraController implements InfrastructureControlle
      */
     @Operation(summary = "分页查询挂号单")
     @TraceLog
+    @RequirePermission("api.admin.medgo.registration.page")
     @GetMapping
     public ResponseEntity<PageInfraResult<RegistrationInfraResult>> page(@RequestParam(required = false) String keyword,
             @RequestParam(required = false) RegistrationStatusDomainEnum status,
@@ -88,6 +90,7 @@ public class RegistrationAdminInfraController implements InfrastructureControlle
      */
     @Operation(summary = "完成就诊")
     @TraceLog
+    @RequirePermission("api.admin.medgo.registration.complete")
     @PutMapping("/{id}/complete")
     public ResponseEntity<RegistrationInfraResult> complete(@PathVariable String id) {
         requireOperator();
@@ -103,6 +106,7 @@ public class RegistrationAdminInfraController implements InfrastructureControlle
      */
     @Operation(summary = "停诊退号（释放对应号源）")
     @TraceLog
+    @RequirePermission("api.admin.medgo.registration.refund")
     @PutMapping("/refund-shift/{shiftId}")
     public ResponseEntity<RegistrationRefundInfraResult> refundByShift(@PathVariable String shiftId) {
         requireOperator();

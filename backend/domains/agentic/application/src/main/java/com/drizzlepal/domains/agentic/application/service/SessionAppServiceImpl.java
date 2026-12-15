@@ -8,7 +8,6 @@ import com.drizzlepal.domains.agentic.application.dto.SessionDetailAppDto;
 import com.drizzlepal.domains.agentic.application.dto.SessionPageAppDto;
 import com.drizzlepal.domains.agentic.application.dto.SessionAppDto;
 import com.drizzlepal.domains.agentic.application.dto.UpdateSessionAppDto;
-import com.drizzlepal.domains.agentic.application.port.AgenticAuthorizationAppPort;
 import com.drizzlepal.domains.agentic.domain.exception.SessionNotFoundExceptionDomainException;
 import com.drizzlepal.domains.agentic.domain.model.aggregate.ChatMessageDomainAggregate;
 import com.drizzlepal.domains.agentic.domain.model.aggregate.SessionDomainAggregate;
@@ -35,10 +34,6 @@ public class SessionAppServiceImpl implements SessionAppService {
      */
     private final ChatMessageRepositoryDomainRepository messageRepository;
     /**
-     * 授权端口
-     */
-    private final AgenticAuthorizationAppPort authorizationPort;
-    /**
      * 领域日志
      */
     private final DomainLogger domainLogger;
@@ -47,18 +42,15 @@ public class SessionAppServiceImpl implements SessionAppService {
      * 构造会话管理服务。
      */
     public SessionAppServiceImpl(SessionRepositoryDomainRepository sessionRepository,
-            ChatMessageRepositoryDomainRepository messageRepository, AgenticAuthorizationAppPort authorizationPort,
-            DomainLogger domainLogger) {
+            ChatMessageRepositoryDomainRepository messageRepository, DomainLogger domainLogger) {
         this.sessionRepository = sessionRepository;
         this.messageRepository = messageRepository;
-        this.authorizationPort = authorizationPort;
         this.domainLogger = domainLogger;
     }
 
     @Override
     public SessionAppDto create(CreateSessionAppDto command, String operatorId) {
         long start = System.currentTimeMillis();
-        authorizationPort.ensureResourceGranted(operatorId, "api.agentic.sessions.create");
         SessionDomainAggregate session = SessionDomainAggregate.create(command.getTitle(),
                 new ProviderIdDomainValueObj(UUID.fromString(command.getProviderId())), command.getModel(),
                 command.getUserId());

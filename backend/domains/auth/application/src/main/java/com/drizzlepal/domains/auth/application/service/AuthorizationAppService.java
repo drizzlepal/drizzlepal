@@ -7,9 +7,6 @@ import com.drizzlepal.domains.auth.domain.model.enums.DataScopeTypeDomainEnum;
 
 public interface AuthorizationAppService extends ApplicationService {
 
-    /** 确保资源已授权。 */
-    void ensureResourceGranted(String userId, String resourceId);
-
     /** 判断资源是否已授权。 */
     boolean isResourceGranted(String userId, String resourceId);
 

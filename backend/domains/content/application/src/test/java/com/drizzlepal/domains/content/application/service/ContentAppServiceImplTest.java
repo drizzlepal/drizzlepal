@@ -11,7 +11,7 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.content.application.dto.ContentAppDto;
 import com.drizzlepal.domains.content.application.dto.CreateContentAppDto;
 import com.drizzlepal.domains.content.application.dto.UpdateContentAppDto;
-import com.drizzlepal.domains.content.application.port.ContentAuthorizationAppPort;
+import com.drizzlepal.domains.content.application.port.AnonymousReadGuardAppPort;
 import com.drizzlepal.domains.content.domain.exception.ContentNotFoundExceptionDomainException;
 import com.drizzlepal.domains.content.domain.exception.ContentNotPublishedExceptionDomainException;
 import com.drizzlepal.domains.content.domain.exception.ContentTagNotFoundExceptionDomainException;
@@ -101,12 +101,12 @@ class ContentAppServiceImplTest {
         ObjectStoragePortDomainPort objectStorage = mock(ObjectStoragePortDomainPort.class);
         ContentIndexPortDomainPort contentIndex = mock(ContentIndexPortDomainPort.class);
         TextExtractionPortDomainPort textExtraction = mock(TextExtractionPortDomainPort.class);
-        ContentAuthorizationAppPort authorization = mock(ContentAuthorizationAppPort.class);
+        AnonymousReadGuardAppPort anonymousReadGuard = mock(AnonymousReadGuardAppPort.class);
         ContentAuthorPortDomainPort contentAuthor = mock(ContentAuthorPortDomainPort.class);
         return new ContentAppServiceImpl(repo, mock(ContentRevisionRepositoryDomainRepository.class),
                 mock(ContentAttachmentRepositoryDomainRepository.class),
                 mock(ContentShareRepositoryDomainRepository.class), tagQuery, objectStorage, contentIndex,
-                textExtraction, authorization, contentAuthor, logger);
+                textExtraction, anonymousReadGuard, contentAuthor, logger);
     }
 
     @Test

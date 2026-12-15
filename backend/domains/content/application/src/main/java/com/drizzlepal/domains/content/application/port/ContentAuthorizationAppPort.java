@@ -3,7 +3,12 @@ package com.drizzlepal.domains.content.application.port;
 import com.drizzlepal.domains.common.application.port.ApplicationPort;
 
 /**
- * content 域授权端口：匿名公开只读等功能权限判定由 auth 域 RBAC 提供，经 AuthRpcApi 门面完成校验。
+ * content 域动作级资源码：写操作接口鉴权与前端按钮显示共用同一份编码。
+ *
+ * <p>
+ * 接口侧由 {@code @RequirePermission} 注解完成校验；匿名公开只读主体固定在 {@code anonymous.user}，
+ * 由匿名读守卫以固定主体校验。
+ * </p>
  */
 public interface ContentAuthorizationAppPort extends ApplicationPort {
 
@@ -36,27 +41,5 @@ public interface ContentAuthorizationAppPort extends ApplicationPort {
 
     /** 内容附件管理（上传、删除、归档、恢复、彻底删除）。 */
     String RESOURCE_ATTACHMENT = "api.contents.attachment.manage";
-
-    /**
-     * 校验用户是否拥有指定资源权限，无权限抛
-     * {@link com.drizzlepal.domains.common.application.exception.AccessDeniedException}。
-     *
-     * @param userId
-     *        用户ID
-     * @param resourceId
-     *        资源编码
-     */
-    void ensureResourceGranted(String userId, String resourceId);
-
-    /**
-     * 判定用户是否拥有指定资源权限（不抛异常）。
-     *
-     * @param userId
-     *        用户ID
-     * @param resourceId
-     *        资源编码
-     * @return 是否放行
-     */
-    boolean isResourceGranted(String userId, String resourceId);
 
 }

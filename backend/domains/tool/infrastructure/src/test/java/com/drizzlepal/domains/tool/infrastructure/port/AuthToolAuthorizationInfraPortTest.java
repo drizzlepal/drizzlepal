@@ -10,7 +10,6 @@ import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.auth.api.AuthRpcApi;
 import com.drizzlepal.domains.auth.api.command.ResolveResourceAccessRpcApiCommand;
 import com.drizzlepal.domains.auth.api.result.ResourceAccessRpcApiResult;
-import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 
 /** 工具授权端口测试（Mock auth RPC，反射注入）。 */
 class AuthToolAuthorizationInfraPortTest {
@@ -26,29 +25,6 @@ class AuthToolAuthorizationInfraPortTest {
         field.setAccessible(true);
         field.set(port, authApi);
         return port;
-    }
-
-    @Test
-    void ensureResourceGranted_whenGranted() throws Exception {
-        AuthToolAuthorizationInfraPort port = newPort(true);
-
-        TestIo.input("userId", "user-1");
-        TestIo.input("resourceId", "tool-1");
-        port.ensureResourceGranted("user-1", "tool-1");
-        TestIo.output("granted", true);
-        Assertions.assertTrue(true);
-    }
-
-    @Test
-    void ensureResourceGranted_whenDenied_throws() throws Exception {
-        AuthToolAuthorizationInfraPort port = newPort(false);
-
-        TestIo.input("userId", "user-1");
-        TestIo.input("resourceId", "tool-1");
-        AccessDeniedException ex = Assertions.assertThrows(AccessDeniedException.class,
-                () -> port.ensureResourceGranted("user-1", "tool-1"));
-        TestIo.output("message", ex.getMessage());
-        Assertions.assertTrue(ex.getMessage().contains("无权访问资源"));
     }
 
     @Test

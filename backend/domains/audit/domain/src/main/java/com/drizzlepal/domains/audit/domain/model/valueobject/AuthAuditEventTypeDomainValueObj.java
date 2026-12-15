@@ -27,7 +27,7 @@ public final class AuthAuditEventTypeDomainValueObj implements DomainValueObject
     /** 刷新令牌被拒（过期/吊销/会话失效）。 */
     public static final String REFRESH_REJECT = "REFRESH_REJECT";
 
-    /** 资源权限检查通过（ensureResourceGranted 未抛异常）。 */
+    /** 资源权限检查通过（权限校验未抛异常）。 */
     public static final String PERMISSION_GRANTED = "PERMISSION_GRANTED";
 
     /** 资源访问授权（resolveResourceAccess 返回 granted=true）。 */

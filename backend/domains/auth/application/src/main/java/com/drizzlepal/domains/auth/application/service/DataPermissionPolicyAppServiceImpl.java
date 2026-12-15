@@ -65,7 +65,6 @@ public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyA
     @Override
     public DataPermissionPolicyAppDto create(CreateDataPermissionPolicyAppDto command, String operatorId) {
         long start = System.currentTimeMillis();
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.data-permission-policies.create");
         DataPermissionPolicyIdDomainValueObj id = new DataPermissionPolicyIdDomainValueObj(command.getId());
         DataPermissionPolicyDomainAggregate policy = new DataPermissionPolicyDomainAggregate(id,
                 new RoleIdDomainValueObj(command.getRoleId()), new ResourceIdDomainValueObj(command.getResourceId()),
@@ -80,7 +79,6 @@ public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyA
     @Override
     public DataPermissionPolicyAppDto update(UpdateDataPermissionPolicyAppDto command, String operatorId) {
         long start = System.currentTimeMillis();
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.data-permission-policies.update");
         DataPermissionPolicyIdDomainValueObj id = new DataPermissionPolicyIdDomainValueObj(command.getId());
         DataPermissionPolicyDomainAggregate policy = dataPermissionPolicyRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundAppException("数据权限策略不存在"));
@@ -94,7 +92,6 @@ public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyA
 
     @Override
     public DataPermissionPolicyAppDto findById(String id, String operatorId) {
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.data-permission-policies.detail");
         DataPermissionPolicyIdDomainValueObj policyId = new DataPermissionPolicyIdDomainValueObj(id);
         DataPermissionPolicyDomainAggregate policy = dataPermissionPolicyRepository.findById(policyId)
                 .orElseThrow(() -> new EntityNotFoundAppException("数据权限策略不存在"));
@@ -104,7 +101,6 @@ public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyA
     @Override
     public PageResult<DataPermissionPolicyAppDto> page(Pageable pageable, String roleId, String resourceId,
             String operatorId) {
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.data-permission-policies.page");
         PageResult<DataPermissionPolicyDomainAggregate> policyPage = dataPermissionPolicyRepository
                 .findPage(pageable.getPage(), pageable.getSize(), roleId, resourceId);
         List<DataPermissionPolicyAppDto> records = policyPage.getRecords().stream().map(this::toResult).toList();
@@ -114,7 +110,6 @@ public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyA
     @Override
     public void delete(String id, String operatorId) {
         long start = System.currentTimeMillis();
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.data-permission-policies.delete");
         DataPermissionPolicyIdDomainValueObj policyId = new DataPermissionPolicyIdDomainValueObj(id);
         dataPermissionPolicyRepository.deleteById(policyId);
         permissionCachePort.evictAll();
@@ -125,7 +120,6 @@ public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyA
     public List<DataPermissionPolicyAppDto> importPolicies(ImportDataPermissionPoliciesAppDto command,
             String operatorId) {
         long start = System.currentTimeMillis();
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.data-permission-policies.create");
         if (command == null || command.getPolicies() == null || command.getPolicies().isEmpty()) {
             return List.of();
         }
@@ -149,7 +143,6 @@ public class DataPermissionPolicyAppServiceImpl implements DataPermissionPolicyA
 
     @Override
     public DataPermissionPolicyImpactAppDto previewImpact(String scopeType, String scopeValue, String operatorId) {
-        authorizationService.ensureResourceGranted(operatorId, "api.admin.data-permission-policies.page");
         DataScopeTypeDomainEnum type = parseScopeType(scopeType);
         List<DataPermissionPolicyDomainAggregate> policies = dataPermissionPolicyRepository
                 .findByScopeTypeAndValue(type.name(), scopeValue);

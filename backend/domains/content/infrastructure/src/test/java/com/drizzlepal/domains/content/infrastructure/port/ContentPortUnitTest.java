@@ -14,17 +14,12 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.auth.api.AuthRpcApi;
-import com.drizzlepal.domains.auth.api.command.ResolveResourceAccessRpcApiCommand;
-import com.drizzlepal.domains.auth.api.result.ResourceAccessRpcApiResult;
-import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.content.domain.model.valueobject.TagInfoDomainValueObj;
 import com.drizzlepal.domains.tag.api.TagRpcApi;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -35,7 +30,7 @@ import static org.mockito.Mockito.when;
 
 /**
  * 内容基础设施端口单元测试：覆盖 ObjectStorage/Tika/CommitSync/SpringTransaction/ContentTagQuery/
- * AuthContentAuthor/AuthContentAuthorization 端口的未覆盖方法与分支。
+ * AuthContentAuthor 端口的未覆盖方法与分支。
  */
 class ContentPortUnitTest {
 
@@ -188,75 +183,6 @@ class ContentPortUnitTest {
         result = port.displayNames(List.of());
         TestIo.output("resultSize2", result.size());
         assertTrue(result.isEmpty());
-    }
-
-    // ---------------------------------------------------------------
-    // AuthContentAuthorizationInfraPort: isResourceGranted branches
-    // ---------------------------------------------------------------
-
-    @Test
-    void isResourceGranted_shouldReturnTrueWhenRpcReturnsGranted() throws Exception {
-        AuthRpcApi authApiService = mock(AuthRpcApi.class);
-        AuthContentAuthorizationInfraPort port = new AuthContentAuthorizationInfraPort();
-        setField(port, "authApiService", authApiService);
-
-        ResourceAccessRpcApiResult grantedResult = new ResourceAccessRpcApiResult(true, false, false,
-                List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(),
-                List.of());
-        when(authApiService.resolveResourceAccess(any())).thenReturn(grantedResult);
-
-        TestIo.input("userId", "user-1");
-        TestIo.input("resourceId", "resource-1");
-        boolean granted = port.isResourceGranted("user-1", "resource-1");
-        TestIo.output("granted", granted);
-        assertTrue(granted);
-    }
-
-    @Test
-    void isResourceGranted_shouldReturnFalseWhenRpcThrows() throws Exception {
-        AuthRpcApi authApiService = mock(AuthRpcApi.class);
-        AuthContentAuthorizationInfraPort port = new AuthContentAuthorizationInfraPort();
-        setField(port, "authApiService", authApiService);
-
-        when(authApiService.resolveResourceAccess(any())).thenThrow(new RuntimeException("rpc down"));
-
-        TestIo.input("userId", "user-1");
-        TestIo.input("resourceId", "resource-1");
-        boolean granted = port.isResourceGranted("user-1", "resource-1");
-        TestIo.output("granted", granted);
-        assertFalse(granted);
-    }
-
-    @Test
-    void isResourceGranted_shouldReturnFalseWhenRpcReturnsNull() throws Exception {
-        AuthRpcApi authApiService = mock(AuthRpcApi.class);
-        AuthContentAuthorizationInfraPort port = new AuthContentAuthorizationInfraPort();
-        setField(port, "authApiService", authApiService);
-
-        when(authApiService.resolveResourceAccess(any())).thenReturn(null);
-
-        TestIo.input("userId", "user-1");
-        TestIo.input("resourceId", "resource-1");
-        boolean granted = port.isResourceGranted("user-1", "resource-1");
-        TestIo.output("granted", granted);
-        assertFalse(granted);
-    }
-
-    @Test
-    void ensureResourceGranted_shouldThrowWhenNotGranted() throws Exception {
-        AuthRpcApi authApiService = mock(AuthRpcApi.class);
-        AuthContentAuthorizationInfraPort port = new AuthContentAuthorizationInfraPort();
-        setField(port, "authApiService", authApiService);
-
-        ResourceAccessRpcApiResult notGrantedResult = new ResourceAccessRpcApiResult(false, false, false,
-                List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(),
-                List.of());
-        when(authApiService.resolveResourceAccess(any())).thenReturn(notGrantedResult);
-
-        TestIo.input("userId", "user-1");
-        TestIo.input("resourceId", "resource-1");
-        assertThrows(AccessDeniedException.class, () -> port.ensureResourceGranted("user-1", "resource-1"));
-        TestIo.output("exceptionThrown", true);
     }
 
     // ---------------------------------------------------------------

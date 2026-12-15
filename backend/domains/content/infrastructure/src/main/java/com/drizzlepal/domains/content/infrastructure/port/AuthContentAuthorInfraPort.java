@@ -17,8 +17,8 @@ import com.drizzlepal.domains.auth.api.result.UserBriefRpcApiResult;
 import com.drizzlepal.domains.content.domain.port.ContentAuthorPortDomainPort;
 
 /**
- * 基于 auth 域 AuthRpcApi 门面的内容作者展示名端口实现（单体形态同进程注入本地 bean； 微服务形态可参照
- * {@link AuthContentAuthorizationInfraPort} 补 Profile 化 Dubbo Reference）。
+ * 基于 auth 域 AuthRpcApi 门面的内容作者展示名端口实现（单体形态同进程注入本地 bean； 微服务形态需在本服务
+ * {@code *DubboInfraConfig} 中补 Profile 化 Dubbo Reference）。
  */
 @Component
 public class AuthContentAuthorInfraPort implements ContentAuthorPortDomainPort, InfrastructurePort {

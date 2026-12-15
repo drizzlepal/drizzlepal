@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.drizzlepal.commons.logging.annotation.TraceLog;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
@@ -66,6 +67,7 @@ public class DepartmentAdminInfraController implements InfrastructureController 
      */
     @Operation(summary = "分页查询科室")
     @TraceLog
+    @RequirePermission("api.admin.medgo.department.page")
     @GetMapping
     public ResponseEntity<PageInfraResult<DepartmentInfraResult>> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size) {
@@ -84,6 +86,7 @@ public class DepartmentAdminInfraController implements InfrastructureController 
      */
     @Operation(summary = "创建科室")
     @TraceLog
+    @RequirePermission("api.admin.medgo.department.create")
     @PostMapping
     public ResponseEntity<DepartmentInfraResult> create(@Valid @RequestBody DepartmentCreateInfraRequest request) {
         requireOperator();
@@ -102,6 +105,7 @@ public class DepartmentAdminInfraController implements InfrastructureController 
      */
     @Operation(summary = "更新科室")
     @TraceLog
+    @RequirePermission("api.admin.medgo.department.update")
     @PutMapping("/{id}")
     public ResponseEntity<DepartmentInfraResult> update(@PathVariable String id,
             @Valid @RequestBody DepartmentUpdateInfraRequest request) {
@@ -119,6 +123,7 @@ public class DepartmentAdminInfraController implements InfrastructureController 
      */
     @Operation(summary = "删除科室")
     @TraceLog
+    @RequirePermission("api.admin.medgo.department.delete")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         requireOperator();

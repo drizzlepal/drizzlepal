@@ -23,7 +23,6 @@ import com.drizzlepal.domains.auth.domain.repository.OrganizationRepositoryDomai
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.any;
-import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -133,16 +132,6 @@ class OrganizationAdminServiceImplTest {
         TestIo.output("exception", IllegalStateTransitionException.class.getSimpleName());
         assertThrows(IllegalStateTransitionException.class, () -> service.deactivate("o2", "admin-1"));
         verify(organizationRepository, never()).save(any(OrganizationDomainAggregate.class));
-    }
-
-    @Test
-    void findTreeThrowsWhenNotGranted() {
-        doThrow(new RuntimeException("denied")).when(authorizationService).ensureResourceGranted("admin-1",
-                "api.admin.organizations.tree");
-
-        TestIo.output("denied", true);
-        assertThrows(RuntimeException.class, () -> service.findTree("admin-1"));
-        verify(organizationRepository, never()).findAll();
     }
 
 }

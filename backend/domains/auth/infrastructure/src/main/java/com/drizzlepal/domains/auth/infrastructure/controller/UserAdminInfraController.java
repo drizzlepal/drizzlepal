@@ -28,6 +28,7 @@ import com.drizzlepal.domains.auth.infrastructure.controller.response.UserInfraR
 import com.drizzlepal.commons.logging.annotation.TraceLog;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -59,6 +60,7 @@ public class UserAdminInfraController implements InfrastructureController {
     @Operation(summary = "创建用户")
     @TraceLog
     @PostMapping
+    @RequirePermission("api.admin.users.create")
     public ResponseEntity<UserInfraResult> create(@Valid @RequestBody UserCreateInfraRequest request) {
 
         UserAppDto result = userAdminService.create(new CreateUserAppDto(request.getId(), request.getUsername(),
@@ -76,6 +78,7 @@ public class UserAdminInfraController implements InfrastructureController {
     @Operation(summary = "更新用户")
     @TraceLog
     @PutMapping("/{id}")
+    @RequirePermission("api.admin.users.update")
     public ResponseEntity<UserInfraResult> update(@PathVariable String id,
             @Valid @RequestBody UserUpdateInfraRequest request) {
 
@@ -94,6 +97,7 @@ public class UserAdminInfraController implements InfrastructureController {
     @Operation(summary = "查询用户详情")
     @TraceLog
     @GetMapping("/{id}")
+    @RequirePermission("api.admin.users.detail")
     public ResponseEntity<UserInfraResult> findById(@PathVariable String id) {
 
         UserAppDto result = userAdminService.findById(id, currentUserId());
@@ -111,6 +115,7 @@ public class UserAdminInfraController implements InfrastructureController {
     @Operation(summary = "分页查询用户")
     @TraceLog
     @GetMapping
+    @RequirePermission("api.admin.users.page")
     public ResponseEntity<UserPageInfraResult> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
 
@@ -130,6 +135,7 @@ public class UserAdminInfraController implements InfrastructureController {
     @Operation(summary = "删除用户")
     @TraceLog
     @DeleteMapping("/{id}")
+    @RequirePermission("api.admin.users.delete")
     public ResponseEntity<Void> delete(@PathVariable String id) {
 
         userAdminService.delete(id, currentUserId());
@@ -140,6 +146,7 @@ public class UserAdminInfraController implements InfrastructureController {
     @Operation(summary = "启用用户")
     @TraceLog
     @PostMapping("/{id}/activate")
+    @RequirePermission("api.admin.users.update")
     public ResponseEntity<UserInfraResult> activate(@PathVariable String id) {
 
         return ResponseEntity.ok(toResponse(userAdminService.activate(id, currentUserId())));
@@ -149,6 +156,7 @@ public class UserAdminInfraController implements InfrastructureController {
     @Operation(summary = "停用用户")
     @TraceLog
     @PostMapping("/{id}/deactivate")
+    @RequirePermission("api.admin.users.update")
     public ResponseEntity<UserInfraResult> deactivate(@PathVariable String id) {
 
         return ResponseEntity.ok(toResponse(userAdminService.deactivate(id, currentUserId())));
@@ -158,6 +166,7 @@ public class UserAdminInfraController implements InfrastructureController {
     @Operation(summary = "锁定用户")
     @TraceLog
     @PostMapping("/{id}/lock")
+    @RequirePermission("api.admin.users.update")
     public ResponseEntity<UserInfraResult> lock(@PathVariable String id) {
 
         return ResponseEntity.ok(toResponse(userAdminService.lock(id, currentUserId())));
@@ -167,6 +176,7 @@ public class UserAdminInfraController implements InfrastructureController {
     @Operation(summary = "解锁用户")
     @TraceLog
     @PostMapping("/{id}/unlock")
+    @RequirePermission("api.admin.users.update")
     public ResponseEntity<UserInfraResult> unlock(@PathVariable String id) {
 
         return ResponseEntity.ok(toResponse(userAdminService.unlock(id, currentUserId())));

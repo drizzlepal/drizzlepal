@@ -104,6 +104,9 @@ public class AuditLogOutputStrategy implements LogOutputStrategy {
     /** 事件类型：资源权限检查通过，对应 {@code DomainLogger.EVENT_PERMISSION_GRANTED}。 */
     public static final String EVENT_PERMISSION_GRANTED = "PERMISSION_GRANTED";
 
+    /** 事件类型：资源权限检查拒绝，对应 {@code DomainLogger.EVENT_PERMISSION_DENIED}。 */
+    public static final String EVENT_PERMISSION_DENIED = "PERMISSION_DENIED";
+
     /** 事件类型：资源访问授权，对应 {@code DomainLogger.EVENT_RESOURCE_ACCESS_GRANTED}。 */
     public static final String EVENT_RESOURCE_ACCESS_GRANTED = "RESOURCE_ACCESS_GRANTED";
 

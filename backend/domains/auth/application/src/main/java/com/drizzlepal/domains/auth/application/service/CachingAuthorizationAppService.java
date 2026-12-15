@@ -36,13 +36,6 @@ public class CachingAuthorizationAppService implements AuthorizationAppService {
     }
 
     @Override
-    public void ensureResourceGranted(String userId, String resourceId) {
-        if (!isResourceGranted(userId, resourceId)) {
-            throw new AccessDeniedException("无权访问资源: " + resourceId);
-        }
-    }
-
-    @Override
     public boolean isResourceGranted(String userId, String resourceId) {
         CachedAccessAppModel cached = cachedAccess(userId, resourceId);
         if (cached != null && cached.getGranted() != null) {
@@ -78,7 +71,6 @@ public class CachingAuthorizationAppService implements AuthorizationAppService {
 
     @Override
     public void ensureUserScope(String operatorId, String targetUserId, String resourceId) {
-        ensureResourceGranted(operatorId, resourceId);
         DataScopeTypeDomainEnum dataScopeType = resolveDataScope(operatorId, resourceId);
         if (dataScopeType == DataScopeTypeDomainEnum.SELF && !operatorId.equals(targetUserId)) {
             throw new AccessDeniedException("仅允许操作自己的用户数据");

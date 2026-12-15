@@ -28,6 +28,7 @@ import com.drizzlepal.domains.auth.infrastructure.controller.response.Permission
 import com.drizzlepal.commons.logging.annotation.TraceLog;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -60,6 +61,7 @@ public class PermissionAdminInfraController implements InfrastructureController 
     @Operation(summary = "创建权限")
     @TraceLog
     @PostMapping
+    @RequirePermission("api.admin.permissions.create")
     public ResponseEntity<PermissionInfraResult> create(@Valid @RequestBody PermissionCreateInfraRequest request) {
 
         PermissionAppDto result = permissionAdminService.create(
@@ -78,6 +80,7 @@ public class PermissionAdminInfraController implements InfrastructureController 
     @Operation(summary = "更新权限")
     @TraceLog
     @PutMapping("/{id}")
+    @RequirePermission("api.admin.permissions.update")
     public ResponseEntity<PermissionInfraResult> update(@PathVariable String id,
             @Valid @RequestBody PermissionUpdateInfraRequest request) {
 
@@ -95,6 +98,7 @@ public class PermissionAdminInfraController implements InfrastructureController 
     @Operation(summary = "查询权限详情")
     @TraceLog
     @GetMapping("/{id}")
+    @RequirePermission("api.admin.permissions.detail")
     public ResponseEntity<PermissionInfraResult> findById(@PathVariable String id) {
 
         PermissionAppDto result = permissionAdminService.findById(id, currentUserId());
@@ -109,6 +113,7 @@ public class PermissionAdminInfraController implements InfrastructureController 
     @Operation(summary = "查询所有权限")
     @TraceLog
     @GetMapping("/all")
+    @RequirePermission("api.admin.permissions.all")
     public ResponseEntity<List<PermissionInfraResult>> findAll() {
 
         List<PermissionAppDto> results = permissionAdminService.findAll(currentUserId());
@@ -126,6 +131,7 @@ public class PermissionAdminInfraController implements InfrastructureController 
     @Operation(summary = "分页查询权限")
     @TraceLog
     @GetMapping
+    @RequirePermission("api.admin.permissions.page")
     public ResponseEntity<PermissionPageInfraResult> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
 
@@ -146,6 +152,7 @@ public class PermissionAdminInfraController implements InfrastructureController 
     @Operation(summary = "删除权限")
     @TraceLog
     @DeleteMapping("/{id}")
+    @RequirePermission("api.admin.permissions.delete")
     public ResponseEntity<Void> delete(@PathVariable String id) {
 
         permissionAdminService.delete(id, currentUserId());

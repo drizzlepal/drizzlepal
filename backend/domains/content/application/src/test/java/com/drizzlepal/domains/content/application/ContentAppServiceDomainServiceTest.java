@@ -27,7 +27,7 @@ import com.drizzlepal.domains.content.application.dto.RevisionAppDto;
 import com.drizzlepal.domains.content.application.dto.ShareAppDto;
 import com.drizzlepal.domains.content.application.dto.UpdateContentAppDto;
 import com.drizzlepal.domains.content.application.exception.CurrentUserNotFoundAppException;
-import com.drizzlepal.domains.content.application.port.ContentAuthorizationAppPort;
+import com.drizzlepal.domains.content.application.port.AnonymousReadGuardAppPort;
 import com.drizzlepal.domains.content.application.service.ContentAppService;
 import com.drizzlepal.domains.content.application.service.ContentAppServiceImpl;
 import com.drizzlepal.domains.content.domain.exception.ContentAttachmentNotFoundExceptionDomainException;
@@ -101,7 +101,7 @@ class ContentAppServiceDomainServiceTest implements DomainService {
 
     private StubTextExtractionPort textExtractionPort;
 
-    private ContentAuthorizationAppPort authorizationPort;
+    private AnonymousReadGuardAppPort anonymousReadGuardPort;
 
     private ContentAuthorPortDomainPort contentAuthorPort;
 
@@ -123,7 +123,7 @@ class ContentAppServiceDomainServiceTest implements DomainService {
         tagStore.put("tag-1", new TagInfoDomainValueObj("tag-1", "工作", List.of("cat-1"), "#ff0000", "工作类标签"));
         tagStore.put("tag-2", new TagInfoDomainValueObj("tag-2", "知识", List.of("cat-2"), "#00ff00", "知识类标签"));
         tagQueryPort = new StubTagQueryPort(tagStore);
-        authorizationPort = mock(ContentAuthorizationAppPort.class);
+        anonymousReadGuardPort = mock(AnonymousReadGuardAppPort.class);
         contentAuthorPort = mock(ContentAuthorPortDomainPort.class);
         domainLogger = mock(DomainLogger.class);
 
@@ -132,7 +132,7 @@ class ContentAppServiceDomainServiceTest implements DomainService {
 
         service = new ContentAppServiceImpl(contentRepository, revisionRepository, attachmentRepository,
                 shareRepository, tagQueryPort, objectStoragePort, contentIndexPort,
-                textExtractionPort, authorizationPort, contentAuthorPort, domainLogger);
+                textExtractionPort, anonymousReadGuardPort, contentAuthorPort, domainLogger);
     }
 
     // ==================== create ====================
@@ -360,9 +360,7 @@ class ContentAppServiceDomainServiceTest implements DomainService {
 
     @Test
     void findById_anonymous_shouldRejectWhenAuthorizationDenied() {
-        doThrow(new AccessDeniedException("无权限")).when(authorizationPort).ensureResourceGranted(
-                AuthConstantsDomainValueObj.ANONYMOUS_USER_ID,
-                ContentAuthorizationAppPort.RESOURCE_PUBLIC_READ);
+        doThrow(new AccessDeniedException("无权限")).when(anonymousReadGuardPort).checkAccess();
 
         contentRepository.save(content("content-1", "user-1", "公开标题", ContentStatusDomainEnum.PUBLISHED,
                 VisibilityDomainEnum.PUBLIC));
@@ -610,17 +608,6 @@ class ContentAppServiceDomainServiceTest implements DomainService {
         int indexed = service.reindexAll("user-1");
 
         assertEquals(150, indexed);
-    }
-
-    @Test
-    void reindexAll_shouldRejectUnauthorized() {
-        doThrow(new AccessDeniedException("无权限")).when(authorizationPort).ensureResourceGranted("user-1",
-                ContentAuthorizationAppPort.RESOURCE_INDEX_REBUILD);
-
-        TestIo.input("operatorId", "user-1");
-        TestIo.output("exception", AccessDeniedException.class.getSimpleName());
-
-        assertThrows(AccessDeniedException.class, () -> service.reindexAll("user-1"));
     }
 
     // ==================== delete ====================

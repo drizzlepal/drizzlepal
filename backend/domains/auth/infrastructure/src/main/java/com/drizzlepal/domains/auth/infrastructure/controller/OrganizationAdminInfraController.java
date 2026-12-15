@@ -30,6 +30,7 @@ import com.drizzlepal.domains.auth.infrastructure.controller.response.Organizati
 import com.drizzlepal.commons.logging.annotation.TraceLog;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -62,6 +63,7 @@ public class OrganizationAdminInfraController implements InfrastructureControlle
     @Operation(summary = "创建组织")
     @TraceLog
     @PostMapping
+    @RequirePermission("api.admin.organizations.create")
     public ResponseEntity<OrganizationInfraResult> create(@Valid @RequestBody OrganizationCreateInfraRequest request) {
 
         OrganizationAppDto result = organizationAdminService
@@ -80,6 +82,7 @@ public class OrganizationAdminInfraController implements InfrastructureControlle
     @Operation(summary = "更新组织")
     @TraceLog
     @PutMapping("/{id}")
+    @RequirePermission("api.admin.organizations.update")
     public ResponseEntity<OrganizationInfraResult> update(@PathVariable String id,
             @Valid @RequestBody OrganizationUpdateInfraRequest request) {
 
@@ -98,6 +101,7 @@ public class OrganizationAdminInfraController implements InfrastructureControlle
     @Operation(summary = "查询组织详情")
     @TraceLog
     @GetMapping("/{id}")
+    @RequirePermission("api.admin.organizations.detail")
     public ResponseEntity<OrganizationInfraResult> findById(@PathVariable String id) {
 
         OrganizationAppDto result = organizationAdminService.findById(id, currentUserId());
@@ -112,6 +116,7 @@ public class OrganizationAdminInfraController implements InfrastructureControlle
     @Operation(summary = "查询组织树")
     @TraceLog
     @GetMapping("/tree")
+    @RequirePermission("api.admin.organizations.tree")
     public ResponseEntity<List<OrganizationTreeNodeInfraResult>> findTree() {
 
         List<OrganizationNodeAppDto> tree = organizationAdminService.findTree(currentUserId());
@@ -129,6 +134,7 @@ public class OrganizationAdminInfraController implements InfrastructureControlle
     @Operation(summary = "分页查询组织")
     @TraceLog
     @GetMapping
+    @RequirePermission("api.admin.organizations.page")
     public ResponseEntity<OrganizationPageInfraResult> page(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword) {
 
@@ -149,6 +155,7 @@ public class OrganizationAdminInfraController implements InfrastructureControlle
     @Operation(summary = "删除组织")
     @TraceLog
     @DeleteMapping("/{id}")
+    @RequirePermission("api.admin.organizations.delete")
     public ResponseEntity<Void> delete(@PathVariable String id) {
 
         organizationAdminService.delete(id, currentUserId());
@@ -159,6 +166,7 @@ public class OrganizationAdminInfraController implements InfrastructureControlle
     @Operation(summary = "启用组织")
     @TraceLog
     @PostMapping("/{id}/activate")
+    @RequirePermission("api.admin.organizations.update")
     public ResponseEntity<OrganizationInfraResult> activate(@PathVariable String id) {
 
         return ResponseEntity.ok(toResponse(organizationAdminService.activate(id, currentUserId())));
@@ -168,6 +176,7 @@ public class OrganizationAdminInfraController implements InfrastructureControlle
     @Operation(summary = "停用组织")
     @TraceLog
     @PostMapping("/{id}/deactivate")
+    @RequirePermission("api.admin.organizations.update")
     public ResponseEntity<OrganizationInfraResult> deactivate(@PathVariable String id) {
 
         return ResponseEntity.ok(toResponse(organizationAdminService.deactivate(id, currentUserId())));

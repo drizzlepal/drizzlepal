@@ -25,6 +25,11 @@
             <artifactId>drizzlepal-domains-common-api</artifactId>
             <version>${revision}</version>
         </dependency>
+        <dependency>
+            <groupId>com.drizzlepal.commons</groupId>
+            <artifactId>drizzlepal-commons-security</artifactId>
+            <version>${revision}</version>
+        </dependency>
     </dependencies>
 
 </project>

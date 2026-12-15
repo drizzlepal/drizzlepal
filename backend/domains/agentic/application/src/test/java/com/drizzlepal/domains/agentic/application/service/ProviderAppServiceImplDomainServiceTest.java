@@ -8,7 +8,6 @@ import java.util.UUID;
 import com.drizzlepal.domains.agentic.application.dto.CreateProviderAppDto;
 import com.drizzlepal.domains.agentic.application.dto.ProviderAppDto;
 import com.drizzlepal.domains.agentic.application.dto.UpdateProviderAppDto;
-import com.drizzlepal.domains.agentic.application.port.AgenticAuthorizationAppPort;
 import com.drizzlepal.domains.agentic.domain.exception.ProviderNameDuplicateExceptionDomainException;
 import com.drizzlepal.domains.agentic.domain.exception.ProviderNotFoundExceptionDomainException;
 import com.drizzlepal.domains.agentic.domain.model.aggregate.ProviderDomainAggregate;
@@ -31,9 +30,8 @@ class ProviderAppServiceImplDomainServiceTest {
     @Test
     void shouldCreateAndUpdateAndFind() {
         ProviderRepositoryDomainRepository repo = mock(ProviderRepositoryDomainRepository.class);
-        AgenticAuthorizationAppPort authz = mock(AgenticAuthorizationAppPort.class);
         DomainLogger logger = mock(DomainLogger.class);
-        ProviderAppServiceImpl service = new ProviderAppServiceImpl(repo, authz, logger);
+        ProviderAppServiceImpl service = new ProviderAppServiceImpl(repo, logger);
         when(repo.existsByNameAndIdNot(anyString(), any())).thenReturn(false);
         when(repo.save(any())).thenAnswer(inv -> inv.getArgument(0));
         CreateProviderAppDto createCmd = new CreateProviderAppDto("OpenAI", "https://api.openai.com", "sk-xxx", "gpt-4");
@@ -60,9 +58,8 @@ class ProviderAppServiceImplDomainServiceTest {
     @Test
     void shouldThrowWhenNotFoundOrNameDuplicate() {
         ProviderRepositoryDomainRepository repo = mock(ProviderRepositoryDomainRepository.class);
-        AgenticAuthorizationAppPort authz = mock(AgenticAuthorizationAppPort.class);
         DomainLogger logger = mock(DomainLogger.class);
-        ProviderAppServiceImpl service = new ProviderAppServiceImpl(repo, authz, logger);
+        ProviderAppServiceImpl service = new ProviderAppServiceImpl(repo, logger);
         when(repo.findById(new ProviderIdDomainValueObj(UUID.fromString("550e8400-e29b-41d4-a716-446655440000"))))
                 .thenReturn(Optional.empty());
         TestIo.input("id", "550e8400-e29b-41d4-a716-446655440000");
@@ -79,9 +76,8 @@ class ProviderAppServiceImplDomainServiceTest {
     @Test
     void shouldFindAllAndPageAndDelete() {
         ProviderRepositoryDomainRepository repo = mock(ProviderRepositoryDomainRepository.class);
-        AgenticAuthorizationAppPort authz = mock(AgenticAuthorizationAppPort.class);
         DomainLogger logger = mock(DomainLogger.class);
-        ProviderAppServiceImpl service = new ProviderAppServiceImpl(repo, authz, logger);
+        ProviderAppServiceImpl service = new ProviderAppServiceImpl(repo, logger);
         ProviderDomainAggregate provider = new ProviderDomainAggregate(
                 new ProviderIdDomainValueObj(UUID.fromString("550e8400-e29b-41d4-a716-446655440000")),
                 "OpenAI", "https://api.openai.com", "sk-xxx", "gpt-4", true);

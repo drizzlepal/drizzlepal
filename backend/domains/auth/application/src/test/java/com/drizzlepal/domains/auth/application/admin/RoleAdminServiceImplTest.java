@@ -24,7 +24,6 @@ import com.drizzlepal.domains.auth.domain.repository.RoleRepositoryDomainReposit
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.any;
-import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -85,18 +84,6 @@ class RoleAdminServiceImplTest {
         TestIo.input("name", "管理员");
         TestIo.output("name", result.getName());
         assertEquals("管理员", result.getName());
-    }
-
-    @Test
-    void updateThrowsWhenNotGranted() {
-        doThrow(new RuntimeException("denied")).when(authorizationService).ensureResourceGranted("admin-1",
-                "api.admin.roles.update");
-
-        TestIo.input("roleId", "r1");
-        TestIo.output("denied", true);
-        assertThrows(RuntimeException.class,
-                () -> service.update(new UpdateRoleAppDto("r1", "管理员", new LinkedHashSet<>()), "admin-1"));
-        verify(roleRepository, never()).findById(any(RoleIdDomainValueObj.class));
     }
 
     @Test

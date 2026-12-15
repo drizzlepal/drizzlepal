@@ -63,6 +63,12 @@
         <allow pkg="com.alibaba.fastjson2" />
     </subpackage>
 
+    <!-- commons/security 权限切面使用 AspectJ -->
+    <subpackage name="commons.security">
+        <allow pkg="org.aspectj" />
+        <allow pkg="org.springframework" />
+    </subpackage>
+
     <subpackage name="commons.ai">
         <allow pkg="org.slf4j" />
     </subpackage>

@@ -1,13 +1,7 @@
 package com.drizzlepal.domains.auth.infrastructure.api;
 
-import com.drizzlepal.domains.common.infrastructure.api.InfrastructureApi;
-
-import java.util.List;
-
-import org.apache.dubbo.config.annotation.DubboService;
-import org.springframework.stereotype.Component;
-
 import com.drizzlepal.commons.logging.annotation.TraceLog;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
 import com.drizzlepal.domains.auth.api.AuthRpcApi;
 import com.drizzlepal.domains.auth.api.command.GetAuthenticationInfoRpcApiCommand;
 import com.drizzlepal.domains.auth.api.command.GetUsersByIdsRpcApiCommand;
@@ -22,6 +16,12 @@ import com.drizzlepal.domains.auth.application.dto.GetAuthenticationInfoAppDto;
 import com.drizzlepal.domains.auth.application.dto.ResourceAccessAppDto;
 import com.drizzlepal.domains.auth.domain.model.valueobject.DataAccessScopeDomainValueObj;
 import com.drizzlepal.domains.auth.domain.repository.UserRepositoryDomainRepository;
+import com.drizzlepal.domains.common.infrastructure.api.InfrastructureApi;
+
+import java.util.List;
+
+import org.apache.dubbo.config.annotation.DubboService;
+import org.springframework.stereotype.Component;
 
 @Component
 @DubboService
@@ -58,6 +58,7 @@ public class AuthInfraApi implements AuthRpcApi, InfrastructureApi {
 
     @Override
     @TraceLog
+    @RequirePermission("api.admin.auth.info")
     public AuthenticationInfoRpcApiResult getAuthenticationInfo(GetAuthenticationInfoRpcApiCommand command) {
         AuthenticationInfoAppDto result = authApplicationService
                 .getAuthenticationInfo(new GetAuthenticationInfoAppDto(command.getAccessToken()));
@@ -67,6 +68,7 @@ public class AuthInfraApi implements AuthRpcApi, InfrastructureApi {
 
     @Override
     @TraceLog
+    @RequirePermission("api.admin.auth.authorize")
     public ResourceAccessRpcApiResult resolveResourceAccess(ResolveResourceAccessRpcApiCommand command) {
         ResourceAccessAppDto result = authorizationService.resolveResourceAccess(command.getUserId(),
                 command.getResourceId());
@@ -92,6 +94,7 @@ public class AuthInfraApi implements AuthRpcApi, InfrastructureApi {
      */
     @Override
     @TraceLog
+    @RequirePermission("api.admin.users.detail")
     public List<UserBriefRpcApiResult> getUserBriefs(GetUsersByIdsRpcApiCommand command) {
         List<String> userIds = command.getUserIds() == null ? List.of() : command.getUserIds();
         return userRepository.findByIds(userIds).stream()

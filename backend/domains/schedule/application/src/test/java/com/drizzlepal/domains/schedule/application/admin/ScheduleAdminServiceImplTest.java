@@ -12,11 +12,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
-import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
-import com.drizzlepal.domains.schedule.application.port.ScheduleAuthorizationAppPort;
 import com.drizzlepal.domains.schedule.application.service.ScheduleAdminAppService;
 import com.drizzlepal.domains.schedule.application.service.ScheduleAdminAppServiceImpl;
 import com.drizzlepal.domains.schedule.domain.model.aggregate.ScheduleDomainAggregate;
@@ -53,15 +51,7 @@ class ScheduleAdminServiceImplTest {
                 return List.of();
             }
         };
-        service = new ScheduleAdminAppServiceImpl(scheduleRepository, mock(DomainLogger.class), tagQueryPort,
-                new ScheduleAuthorizationAppPort() {
-                    @Override
-                    public void ensureResourceGranted(String userId, String resourceId) {
-                        if (!"op-granted".equals(userId)) {
-                            throw new AccessDeniedException("无权访问资源: " + resourceId);
-                        }
-                    }
-                });
+        service = new ScheduleAdminAppServiceImpl(scheduleRepository, mock(DomainLogger.class), tagQueryPort);
     }
 
     @Test
@@ -111,25 +101,6 @@ class ScheduleAdminServiceImplTest {
         TestIo.input("scheduleId", "sch-1");
         TestIo.output("exists", scheduleRepository.findById(new ScheduleIdDomainValueObj("sch-1")).isPresent());
         assertTrue(scheduleRepository.findById(new ScheduleIdDomainValueObj("sch-1")).isEmpty());
-    }
-
-    @Test
-    void page_shouldRejectWithoutResourcePermission() {
-        scheduleRepository.save(schedule("sch-1", "user-1", "会议"));
-
-        TestIo.input("operatorId", "op-denied");
-        TestIo.input("resourceId", "api.admin.schedules.page");
-        assertThrows(AccessDeniedException.class,
-                () -> service.page(new Pageable(1, 10), null, null, null, null, null, "op-denied"));
-    }
-
-    @Test
-    void delete_shouldRejectWithoutResourcePermission() {
-        scheduleRepository.save(schedule("sch-1", "user-1", "会议"));
-
-        TestIo.input("operatorId", "op-denied");
-        TestIo.input("resourceId", "api.admin.schedules.delete");
-        assertThrows(AccessDeniedException.class, () -> service.delete("sch-1", "op-denied"));
     }
 
     private ScheduleDomainAggregate schedule(String id, String ownerId, String title) {

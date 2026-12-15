@@ -48,11 +48,8 @@ class AuthorizationScopeAppServiceImplDomainServiceTest {
         TestIo.input("resourceId", RES);
         TestIo.output("granted", service.isResourceGranted(USER, RES));
         assertTrue(service.isResourceGranted(USER, RES));
-        assertDoesNotThrow(() -> service.ensureResourceGranted(USER, RES));
         when(authQuery.findResourceIdsByUserId(new UserIdDomainValueObj("user-2"))).thenReturn(Set.of());
         assertFalse(service.isResourceGranted("user-2", RES));
-        TestIo.output("exception", AccessDeniedException.class.getSimpleName());
-        assertThrows(AccessDeniedException.class, () -> service.ensureResourceGranted("user-2", RES));
     }
 
     @Test

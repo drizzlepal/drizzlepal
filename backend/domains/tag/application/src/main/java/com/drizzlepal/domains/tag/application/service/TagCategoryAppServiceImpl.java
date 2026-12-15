@@ -97,7 +97,6 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService {
     @Override
     public TagCategoryAppDto create(CreateTagCategoryAppDto command, String operatorId) {
         long start = System.currentTimeMillis();
-        tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_CREATE);
         ensureNameUnique(null, command.getName());
         TagCategoryIdDomainValueObj id = new TagCategoryIdDomainValueObj(UUID.randomUUID().toString());
         TagCategoryIdDomainValueObj parentId = toTagCategoryId(blankToNull(command.getParentId()));
@@ -126,7 +125,6 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService {
     @Override
     public TagCategoryAppDto update(UpdateTagCategoryAppDto command, String operatorId) {
         long start = System.currentTimeMillis();
-        tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_UPDATE);
         TagCategoryIdDomainValueObj id = new TagCategoryIdDomainValueObj(command.getId());
         TagCategoryIdDomainValueObj parentId = toTagCategoryId(blankToNull(command.getParentId()));
         TagCategoryDomainAggregate category = tagCategoryRepository.findById(id)
@@ -159,7 +157,6 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService {
 
     @Override
     public TagCategoryAppDto findById(String id, String operatorId) {
-        tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_DETAIL);
         return tagCategoryRepository.findById(new TagCategoryIdDomainValueObj(id)).map(category -> {
             tagAuthorizationPort.ensureTagCategoryInScope(operatorId, category.getId().getValue(),
                     category.getCreatedBy(), RESOURCE_DETAIL);
@@ -169,7 +166,6 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService {
 
     @Override
     public List<TagCategoryNodeAppDto> findTree(String operatorId) {
-        tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_TREE);
         TagDataScopeAppDto scope = tagAuthorizationPort.resolveDataScope(operatorId, RESOURCE_TREE);
         List<TagCategoryDomainAggregate> all = sort(tagCategoryRepository.findAll()).stream()
                 .filter(category -> scope.allowsTagCategory(category.getId().getValue(), category.getCreatedBy()))
@@ -184,7 +180,6 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService {
 
     @Override
     public List<TagCategoryTagNodeAppDto> findTagTree(String operatorId, List<String> categoryIds) {
-        tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_TREE);
         TagDataScopeAppDto scope = tagAuthorizationPort.resolveDataScope(operatorId, RESOURCE_TREE);
         List<TagCategoryDomainAggregate> allCategories = tagCategoryRepository.findAll();
         Set<String> keptCategoryIds = resolveKeptCategoryIds(allCategories, categoryIds);
@@ -238,7 +233,6 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService {
 
     @Override
     public PageResult<TagCategoryAppDto> page(Pageable pageable, String keyword, String operatorId) {
-        tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_PAGE);
         TagDataScopeAppDto scope = tagAuthorizationPort.resolveDataScope(operatorId, RESOURCE_PAGE);
         PageResult<TagCategoryDomainAggregate> categoryPage;
         if (scope != null) {
@@ -256,7 +250,6 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService {
     @Override
     public void delete(String id, String operatorId) {
         long start = System.currentTimeMillis();
-        tagAuthorizationPort.ensureResourceGranted(operatorId, RESOURCE_DELETE);
         TagCategoryIdDomainValueObj categoryId = new TagCategoryIdDomainValueObj(id);
         TagCategoryDomainAggregate category = tagCategoryRepository.findById(categoryId)
                 .orElseThrow(() -> new TagCategoryNotFoundExceptionDomainException(id));
