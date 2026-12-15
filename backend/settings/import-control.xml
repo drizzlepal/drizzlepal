@@ -83,4 +83,12 @@
         <allow pkg="io.micrometer.context" />
         <allow pkg="org.slf4j" />
     </subpackage>
+
+    <!-- flink 域实时计算：Flink API、Kafka、RocksDB、SLF4J -->
+    <subpackage name="flink">
+        <allow pkg="org.apache.flink" />
+        <allow pkg="org.apache.kafka" />
+        <allow pkg="org.rocksdb" />
+        <allow pkg="org.slf4j" />
+    </subpackage>
 </import-control>

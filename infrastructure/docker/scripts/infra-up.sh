@@ -87,7 +87,9 @@ cmd_ps() {
 }
 
 cmd_health() {
-  local fail=0
+  local fail=0 redis_pass
+  # 从统一 env 中读取 redis 密码（脚本本身不 source .env）
+  redis_pass="$(sed -n 's/^REDIS72_PASSWORD=//p' "$ENV_FILE" 2>/dev/null | head -n1)"
   echo "==> 基础设施健康检查"
 
   # PG VIP
@@ -98,8 +100,10 @@ cmd_health() {
     echo "    [FAIL] PostgreSQL HA (15450)"; fail=1
   fi
 
-  # Redis 7.2 cluster
-  if redis-cli -p 17379 cluster info 2>/dev/null | grep -q "cluster_state:ok"; then
+  # Redis 7.2 cluster（宿主机可能未装 redis-cli，回退到容器内执行）
+  if { redis-cli -p 17379 -a "$redis_pass" cluster info 2>/dev/null \
+       || docker exec dev-redis72-node1 redis-cli -p 17379 -a "$redis_pass" cluster info 2>/dev/null; } \
+     | grep -q "cluster_state:ok"; then
     echo "    [OK] Redis 7.2 cluster (17379)"
   else
     echo "    [FAIL] Redis 7.2 cluster (17379)"; fail=1
@@ -120,7 +124,9 @@ cmd_health() {
   fi
 
   # Nacos
-  if curl -s --max-time 5 "http://127.0.0.1:18948/nacos/v1/console/health/readiness" 2>/dev/null | grep -q '"status":"up"'; then
+  # 注意: nacos 3.x 已下线 v1 console 健康检查端点(/v1/console/health/readiness)，
+  # 该路径现返回 410/404；改用各版本均保留的 operator metrics 端点判断存活。
+  if curl -s --max-time 5 "http://127.0.0.1:18948/nacos/v1/ns/operator/metrics" 2>/dev/null | grep -q '"status":"UP"'; then
     echo "    [OK] Nacos (18948)"
   else
     echo "    [WARN] Nacos (18948) 未响应，可先忽略"

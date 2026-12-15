@@ -1,0 +1,116 @@
+# Flink CDC 管道配置（对应 com.drizzlepal.flink.cdc.config.CdcPipelineConfig）
+# 说明：本文件由 CdcPipelineConfig.load(...) 直接解析，不做 Spring 占位符替换；
+# 各环境通过 DolphinScheduler 传入 --config <path> 指向不同配置文件。
+flink:
+  cdc:
+    # PostgreSQL 源配置
+    postgres:
+      hostname: localhost
+      port: 5432
+      username: postgres
+      password: postgres
+      database-name: drizzlepal
+      schema-name: public
+      slot-name: flink_cdc_slot
+      decoding-plugin-name: pgoutput
+      # 并行度
+      scan:
+        parallelism: 4
+      # 启动模式：initial / latest / earliest / snapshot / timestamp:<ms>
+      startup:
+        mode: initial
+
+    # 表白名单（需同步的表，schema.table）
+    tables:
+      - auth.user
+      - auth.organization
+      - auth.role
+      - auth.permission
+      - auth.resource
+      - auth.data_permission_policy
+      - tag.tag
+      - tag.tag_category
+      - tag.tag_category_tag
+      - content.content
+      - content.content_tag
+      - schedule.schedule
+      - schedule.schedule_tag
+      - tool.tool
+      - tool.tool_tag
+      - medgo_staffing.department
+      - medgo_staffing.doctor
+      - medgo_shift.doctor_shift
+      - medgo_registration.registration_order
+
+  # Sink 配置
+  sink:
+    # Doris/StarRocks 写入（MySQL 协议端口，Unique Key 表 INSERT 即 UPSERT）
+    doris:
+      enabled: false
+      fenodes: localhost:8030
+      username: root
+      password: ""
+      database: drizzlepal
+      sink:
+        enable-delete: true
+        label-prefix: flink_cdc
+        batch-size: 1000
+        batch-interval-ms: 5000
+
+    # ClickHouse 写入（ReplacingMergeTree 按 ORDER BY 去重，删除事件跳过）
+    clickhouse:
+      enabled: false
+      jdbc-url: jdbc:clickhouse://localhost:8123/drizzlepal
+      username: default
+      password: ""
+      sink:
+        batch-size: 1000
+        flush-interval-ms: 5000
+
+    # MySQL 写入（INSERT ... ON DUPLICATE KEY UPDATE）
+    mysql:
+      enabled: true
+      jdbc-url: jdbc:mysql://localhost:3306/drizzlepal_sync?useSSL=false&serverTimezone=UTC
+      username: root
+      password: root
+      sink:
+        batch-size: 100
+        flush-interval-ms: 1000
+        parallelism: 4
+
+    # Kafka 写入（主题 = <topic-prefix>.<schema>.<table>）
+    kafka:
+      enabled: false
+      bootstrap-servers: localhost:9092
+      topic-prefix: drizzlepal.cdc
+      sink:
+        key.format: json
+        value.format: json
+        delivery-guarantee: exactly-once
+
+  # Flink 运行配置
+  execution:
+    checkpointing:
+      interval-ms: 60000
+      mode: EXACTLY_ONCE
+      timeout-ms: 600000
+      min-pause-ms: 10000
+      max-concurrent-checkpoints: 1
+      externalized-checkpoint-cleanup: RETAIN_ON_CANCELLATION
+    state:
+      backend: rocksdb
+      rocksdb:
+        memory-managed: true
+        write-buffer-size: 128MB
+        compaction-level-max-size-level-base: 160MB
+    restart-strategy:
+      type: exponential-delay
+      attempts: 10
+      delay-ms: 10000
+      max-delay-ms: 600000
+      reset-backoff-threshold-ms: 3600000
+      max-failures-per-interval: 3
+      failure-rate-interval-ms: 60000
+    parallelism:
+      default: 4
+      max: 16

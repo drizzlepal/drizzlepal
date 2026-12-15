@@ -48,6 +48,7 @@
 | Elasticsearch 8.15 | `elasticsearch-8.15.yml` | 19200-19205 |
 | Nacos 3.1 集群 / 免鉴权单机 | `nacos-3.1-cluster.yml` / `nacos-without-auth.yml` | 18948-18955 / 18840 |
 | Kafka 集群 / Kafka UI | `kafka-cluster.yml` / `kafka-ui.yml` | 29092-29097 / 18083 |
+| Flink 1.19 Session 集群（JobManager + TaskManager） | `flink-cluster.yml` | 18086 (REST/UI) / 18087 (RPC) |
 | RocketMQ 5.3 集群 | `rocketmq.yml` | 9876 / 29009-29015 |
 | MinIO 集群 | `minio-cluster.yml` | 19000-19005 |
 | etcd 3.5 | `etcd-3.5.yml` | 12379-12391 |
@@ -120,6 +121,10 @@ bash infrastructure/docker/scripts/dev.sh down-all
 
 # Redis 集群初始化（容器起来后额外执行）
 bash infrastructure/docker/scripts/redis-cluster-init.sh 7.2
+
+# Flink 1.19 Session 集群（JobManager + TaskManager）
+bash infrastructure/docker/scripts/dev.sh up flink-cluster
+curl -s http://127.0.0.1:18086/overview          # JobManager REST / Web UI
 ```
 
 > **Gotcha**：`dev.sh` 会预渲染模板（`postgres/18-ha/haproxy.cfg.tpl`、`keepalived.conf.tpl`、`mysql/8.0-mgr/proxysql.cnf.tpl`、`nexus3/nexus.properties.tpl`）——这些服务必须通过 `dev.sh` 启动，不能用裸 `docker compose`。`dev.sh` 还会按当前默认路由导出运行时主机 env（`MINIO_HOST_IP`、`KEEPALIVED_IFACE`、`POSTGRES18_HA_VIRTUAL_IP`），WSL 换网段后避免 MinIO grid / keepalived VIP 失效。

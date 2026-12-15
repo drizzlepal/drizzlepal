@@ -1,0 +1,152 @@
+flink:
+  audit:
+    # Kafka 源配置
+    kafka:
+      bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+      consumer-group: ${KAFKA_CONSUMER_GROUP:flink-audit-analytics}
+      topics:
+        - drizzlepal.audit.operation    # 操作审计
+        - drizzlepal.audit.auth         # 认证审计
+        - drizzlepal.audit.runtime      # 运行日志
+        - drizzlepal.risk.events        # 风控事件（关联分析）
+
+    # 状态后端
+    state:
+      backend: rocksdb
+      rocksdb:
+        memory-managed: true
+        write-buffer-size: 128MB
+      ttl:
+        session-window: 3600000       # 会话窗口 1h
+        user-activity: 86400000       # 用户活跃度 24h
+        alert-cache: 3600000          # 告警缓存 1h
+
+    # 窗口聚合配置
+    windows:
+      - name: "10s"
+        size-seconds: 10
+        slide-seconds: 10
+      - name: "1min"
+        size-minutes: 1
+        slide-minutes: 1
+      - name: "5min"
+        size-minutes: 5
+        slide-minutes: 1
+      - name: "15min"
+        size-minutes: 15
+        slide-minutes: 5
+      - name: "1hour"
+        size-hours: 1
+        slide-minutes: 15
+      - name: "1day"
+        size-hours: 24
+        slide-hours: 1
+
+    # 聚合指标配置
+    metrics:
+      # 操作审计指标
+      operation:
+        - qps_by_module_action
+        - latency_p50_p95_p99_by_module
+        - error_rate_by_module
+        - unique_users_by_module
+        - top_operations_by_count
+
+      # 认证审计指标
+      auth:
+        - login_qps
+        - login_success_rate
+        - login_fail_by_reason
+        - mfa_trigger_rate
+        - unique_users_logged_in
+        - geo_distribution
+
+      # 运行日志指标
+      runtime:
+        - log_level_distribution
+        - error_spike_detection
+        - exception_top_n
+        - service_health_score
+
+    # CEP 异常检测
+    cep:
+      # 错误率突增
+      error-spike:
+        pattern: "ERROR{10+} within 1 minute"
+        window-minutes: 1
+        threshold: 10
+        severity: HIGH
+      # 登录失败突增
+      login-fail-spike:
+        pattern: "LOGIN_FAIL{20+} within 5 minutes"
+        window-minutes: 5
+        threshold: 20
+        severity: HIGH
+      # 异常操作模式
+      anomalous-operation:
+        pattern: "OPERATION{50+} from single user within 1 minute"
+        window-minutes: 1
+        threshold: 50
+        severity: MEDIUM
+      # 敏感操作异常
+      sensitive-operation-anomaly:
+        pattern: "DELETE/ADMIN_ACTION from unusual IP/device"
+        severity: HIGH
+
+    # 告警配置
+    alerts:
+      channels:
+        - type: kafka
+          topic: drizzlepal.alerts
+        - type: webhook
+          url: ${ALERT_WEBHOOK_URL:}
+        - type: email
+          enabled: ${ALERT_EMAIL_ENABLED:false}
+      deduplication:
+        window-minutes: 15
+        key-by: alert_type,resource_id
+
+    # Sink 配置
+    sink:
+      # 实时聚合表写入
+      mysql:
+        enabled: ${MYSQL_ENABLED:true}
+        jdbc-url: ${MYSQL_JDBC:jdbc:mysql://localhost:3306/drizzlepal_audit?useSSL=false&serverTimezone=UTC}
+        username: ${MYSQL_USER:root}
+        password: ${MYSQL_PASSWORD:root}
+        tables:
+          - audit_metrics_10s
+          - audit_metrics_1min
+          - audit_metrics_1hour
+          - audit_alerts
+          - audit_sessions
+
+      # 实时仪表盘数据流
+      kafka:
+        enabled: ${KAFKA_ENABLED:true}
+        bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+        topics:
+          metrics: drizzlepal.audit.metrics.realtime
+          alerts: drizzlepal.audit.alerts
+
+      # 离线分析/审计归档
+      doris:
+        enabled: ${DORIS_ENABLED:false}
+        fenodes: ${DORIS_FENODES:localhost:8030}
+        database: drizzlepal_audit
+
+    # Flink 运行配置
+    execution:
+      checkpointing:
+        interval-ms: 60000
+        mode: EXACTLY_ONCE
+        timeout-ms: 600000
+        min-pause-ms: 30000
+      parallelism:
+        default: 4
+        max: 16
+      restart-strategy:
+        type: exponential-delay
+        attempts: 10
+        delay-ms: 30000
+        max-delay-ms: 600000

@@ -1,0 +1,79 @@
+name: dev-flink-cluster
+# Flink 1.19 Session 集群（JobManager + TaskManager，host 网络）
+# 端口（见 developments/.env）：
+#   FLINK_JOBMANAGER_REST_PORT=18086  REST API + Web UI（Flink 两者共用同一端口）
+#   FLINK_JOBMANAGER_RPC_PORT=18087   JobManager RPC（TaskManager 注册 / 作业分发）
+# 启动：bash infrastructure/docker/scripts/dev.sh up flink-cluster
+# 控制台：http://127.0.0.1:18086
+x-flink-common: &flink-common
+  image: flink:1.19.1-scala_2.12-java17
+  env_file: [./.env]
+  network_mode: host
+  restart: "no"
+
+services:
+  flink-jobmanager:
+    <<: *flink-common
+    container_name: dev-flink-jobmanager
+    mem_limit: 2g
+    cpus: 1
+    command: jobmanager
+    environment:
+      - TZ=${TZ}
+      - FLINK_ENV_JAVA_OPTS=-Xms1g -Xmx1g -XX:+UseG1GC
+      - |
+        FLINK_PROPERTIES=
+        jobmanager.rpc.address: ${DEV_HOST_IP}
+        jobmanager.rpc.port: ${FLINK_JOBMANAGER_RPC_PORT}
+        jobmanager.bind-host: 0.0.0.0
+        jobmanager.memory.process.size: 2048m
+        taskmanager.memory.process.size: 4096m
+        parallelism.default: ${FLINK_TASKMANAGER_SLOTS}
+        rest.address: ${DEV_HOST_IP}
+        rest.bind-address: 0.0.0.0
+        rest.port: ${FLINK_JOBMANAGER_REST_PORT}
+        web.submit.enable: false
+        execution.checkpointing.interval: 60s
+        state.backend: hashmap
+        state.checkpoints.dir: file:///opt/flink/checkpoints
+        state.savepoints.dir: file:///opt/flink/savepoints
+    volumes:
+      - ./data/flink/jobmanager/logs:/opt/flink/logs
+      - ./data/flink/checkpoints:/opt/flink/checkpoints
+      - ./data/flink/savepoints:/opt/flink/savepoints
+
+  flink-taskmanager:
+    <<: *flink-common
+    container_name: dev-flink-taskmanager
+    mem_limit: 4g
+    cpus: 2
+    command: taskmanager
+    depends_on:
+      - flink-jobmanager
+    environment:
+      - TZ=${TZ}
+      - FLINK_ENV_JAVA_OPTS=-Xms3g -Xmx3g -XX:+UseG1GC
+      - |
+        FLINK_PROPERTIES=
+        jobmanager.rpc.address: ${DEV_HOST_IP}
+        jobmanager.rpc.port: ${FLINK_JOBMANAGER_RPC_PORT}
+        taskmanager.host: ${DEV_HOST_IP}
+        taskmanager.bind-host: 0.0.0.0
+        taskmanager.numberOfTaskSlots: ${FLINK_TASKMANAGER_SLOTS}
+        taskmanager.memory.process.size: 4096m
+        parallelism.default: ${FLINK_TASKMANAGER_SLOTS}
+        state.backend: hashmap
+        state.checkpoints.dir: file:///opt/flink/checkpoints
+    volumes:
+      - ./data/flink/taskmanager/logs:/opt/flink/logs
+      - ./data/flink/checkpoints:/opt/flink/checkpoints
+
+  # 交互式 SQL 客户端（可选，不随集群默认启动）
+  #   docker compose ... --profile tools run --rm flink-sql-client
+  flink-sql-client:
+    <<: *flink-common
+    container_name: dev-flink-sql-client
+    profiles: ["tools"]
+    mem_limit: 512m
+    cpus: 0.5
+    entrypoint: ["/opt/flink/bin/sql-client.sh"]

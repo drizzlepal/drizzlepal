@@ -121,7 +121,7 @@ class WebFiltersDomainServiceTest {
     @Test
     void anonymousPrincipal_shouldBindOnWriteRequestToo() throws Exception {
         // 读/写由 RBAC 资源码决定，不按请求方法区别对待：POST 同样注入匿名主体，
-        // 未授权的写会在 ensureResourceGranted 处 403，而不是报「当前用户不存在」。
+        // 未授权的写会在 @RequirePermission 切面处 403，而不是报「当前用户不存在」。
         AnonymousPrincipalFilter filter = new AnonymousPrincipalFilter();
         MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/tools/execute");
         String[] captured = new String[1];

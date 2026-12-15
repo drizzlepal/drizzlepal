@@ -1,0 +1,158 @@
+flink:
+  risk:
+    # Kafka 源配置
+    kafka:
+      bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+      consumer-group: ${KAFKA_CONSUMER_GROUP:flink-risk-engine}
+      topics:
+        - drizzlepal.risk.events  # 风控事件流
+        - drizzlepal.audit.operation  # 操作审计流
+        - drizzlepal.auth.login  # 登录事件流
+
+    # 状态后端配置
+    state:
+      backend: rocksdb
+      rocksdb:
+        memory-managed: true
+        write-buffer-size: 256MB
+        compaction-level-max-size-level-base: 512MB
+      ttl:
+        user-profile: 86400000    # 用户画像 24h
+        device-profile: 604800000 # 设备画像 7天
+        ip-profile: 259200000     # IP 画像 3天
+        rule-cache: 3600000       # 规则缓存 1小时
+
+    # 风控规则配置
+    rules:
+      # 登录风控
+      login:
+        # 失败次数限制
+        max-failures:
+          window-minutes: 15
+          threshold: 5
+          action: LOCK_ACCOUNT
+        # 异地登录
+        geo-anomaly:
+          enabled: true
+          action: REQUIRE_MFA
+        # 设备指纹变更
+        device-change:
+          enabled: true
+          action: REQUIRE_MFA
+        # IP 信誉
+        ip-reputation:
+          enabled: true
+          threshold: 0.7
+          action: BLOCK
+
+      # 注册风控
+      register:
+        # 同 IP 短时注册
+        ip-frequency:
+          window-minutes: 60
+          threshold: 10
+          action: BLOCK_IP
+        # 设备指纹复用
+        device-reuse:
+          enabled: true
+          action: FLAG
+
+      # 交易风控
+      transaction:
+        # 大额交易
+        large-amount:
+          threshold: 10000
+          action: REQUIRE_APPROVAL
+        # 高频交易
+        high-frequency:
+          window-minutes: 5
+          threshold: 20
+          action: FLAG
+        # 异常收款方
+        abnormal-payee:
+          enabled: true
+          action: REQUIRE_APPROVAL
+
+    # CEP 模式配置
+    cep:
+      # 登录暴力破解模式
+      brute-force:
+        pattern: "LOGIN_FAIL{5,} within 15 minutes"
+        window-minutes: 15
+        threshold: 5
+      # 凭证填充模式
+      credential-stuffing:
+        pattern: "LOGIN_FAIL{3,} from different IPs within 5 minutes"
+        window-minutes: 5
+        threshold: 3
+      # 会话劫持模式
+      session-hijack:
+        pattern: "SESSION_CREATE followed by IP_CHANGE within 1 minute"
+        window-minutes: 1
+
+    # 特征工程配置
+    features:
+      # 滑动窗口聚合
+      windows:
+        - name: "1min"
+          size-minutes: 1
+          slide-minutes: 1
+        - name: "5min"
+          size-minutes: 5
+          slide-minutes: 1
+        - name: "15min"
+          size-minutes: 15
+          slide-minutes: 5
+        - name: "1hour"
+          size-minutes: 60
+          slide-minutes: 15
+        - name: "1day"
+          size-minutes: 1440
+          slide-minutes: 60
+
+      # 用户画像特征
+      user-profile:
+        - login_count_1m
+        - login_fail_count_15m
+        - unique_ips_1h
+        - unique_devices_1d
+        - last_login_time
+        - last_login_ip
+        - last_login_device
+        - login_success_rate_1d
+
+      # 设备画像特征
+      device-profile:
+        - user_count_1d
+        - login_count_1h
+        - fail_count_15m
+        - ip_count_1h
+        - first_seen
+        - last_seen
+
+      # IP 画像特征
+      ip-profile:
+        - user_count_1d
+        - login_count_1h
+        - fail_count_15m
+        - device_count_1h
+        - country
+        - city
+        - isp
+        - reputation_score
+
+    # Flink 运行配置
+    execution:
+      checkpointing:
+        interval-ms: 30000
+        mode: EXACTLY_ONCE
+        timeout-ms: 300000
+        min-pause-ms: 10000
+      parallelism:
+        default: 8
+        max: 32
+      restart-strategy:
+        type: exponential-delay
+        attempts: 10
+        delay-ms: 10000
+        max-delay-ms: 600000
