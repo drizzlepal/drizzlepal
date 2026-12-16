@@ -488,54 +488,132 @@ public class AuditAnalyticsConfig {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class SinkConfig {
+
+        /** MySQL Sink 配置。 */
         @JsonProperty("mysql")
         private MySqlConfig mysql = new MySqlConfig();
 
+        /** Kafka Sink 配置。 */
         @JsonProperty("kafka")
         private KafkaSinkConfig kafka = new KafkaSinkConfig();
 
+        /** Doris Sink 配置。 */
         @JsonProperty("doris")
         private DorisConfig doris = new DorisConfig();
 
-        public MySqlConfig getMysql() { return mysql; }
-        public KafkaSinkConfig getKafka() { return kafka; }
-        public DorisConfig getDoris() { return doris; }
+        /**
+         * 获取 MySQL Sink 配置。
+         * @return mysql
+         */
+        public MySqlConfig getMysql() {
+            return mysql;
+        }
 
+        /**
+         * 获取 Kafka Sink 配置。
+         * @return kafka
+         */
+        public KafkaSinkConfig getKafka() {
+            return kafka;
+        }
+
+        /**
+         * 获取 Doris Sink 配置。
+         * @return doris
+         */
+        public DorisConfig getDoris() {
+            return doris;
+        }
+
+        /**
+         * 转为 Map，用于 Flink 全局参数传递。
+         * @return 配置 Map
+         */
         public Map<String, Object> toMap() {
             Map<String, Object> map = new HashMap<>();
-            if (mysql != null) map.put("mysql", mysql.toMap());
-            if (kafka != null) map.put("kafka", kafka.toMap());
-            if (doris != null) map.put("doris", doris.toMap());
+            if (mysql != null) {
+                map.put("mysql", mysql.toMap());
+            }
+            if (kafka != null) {
+                map.put("kafka", kafka.toMap());
+            }
+            if (doris != null) {
+                map.put("doris", doris.toMap());
+            }
             return map;
         }
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class MySqlConfig {
+
+        /** 是否启用。 */
         @JsonProperty("enabled")
         private boolean enabled = true;
 
+        /** JDBC URL。 */
         @JsonProperty("jdbc-url")
         private String jdbcUrl = "jdbc:mysql://localhost:3306/drizzlepal_audit?useSSL=false&serverTimezone=UTC";
 
+        /** 用户名。 */
         @JsonProperty("username")
         private String username = "root";
 
+        /** 密码。 */
         @JsonProperty("password")
         private String password = "root";
 
+        /** 目标表列表。 */
         @JsonProperty("tables")
         private List<String> tables = List.of(
                 "audit_metrics_10s", "audit_metrics_1min", "audit_metrics_1hour",
                 "audit_alerts", "audit_sessions"
         );
 
-        public boolean isEnabled() { return enabled; }
-        public String getJdbcUrl() { return jdbcUrl; }
-        public String getUsername() { return username; }
-        public String getPassword() { return password; }
-        public List<String> getTables() { return tables; }
+        /**
+         * 判断是否启用。
+         * @return enabled
+         */
+        public boolean isEnabled() {
+            return enabled;
+        }
 
+        /**
+         * 获取 JDBC URL。
+         * @return jdbcUrl
+         */
+        public String getJdbcUrl() {
+            return jdbcUrl;
+        }
+
+        /**
+         * 获取用户名。
+         * @return username
+         */
+        public String getUsername() {
+            return username;
+        }
+
+        /**
+         * 获取密码。
+         * @return password
+         */
+        public String getPassword() {
+            return password;
+        }
+
+        /**
+         * 获取目标表列表。
+         * @return tables
+         */
+        public List<String> getTables() {
+            return tables;
+        }
+
+        /**
+         * 转为 Map，用于 Flink 全局参数传递。
+         * @return 配置 Map
+         */
         public Map<String, Object> toMap() {
             Map<String, Object> map = new HashMap<>();
             map.put("enabled", enabled);
@@ -549,39 +627,89 @@ public class AuditAnalyticsConfig {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class KafkaSinkConfig {
+
+        /** 是否启用。 */
         @JsonProperty("enabled")
         private boolean enabled = true;
 
+        /** Bootstrap servers 地址。 */
         @JsonProperty("bootstrap-servers")
         private String bootstrapServers = "localhost:9092";
 
+        /** 主题配置。 */
         @JsonProperty("topics")
         private TopicsConfig topics = new TopicsConfig();
 
-        public boolean isEnabled() { return enabled; }
-        public String getBootstrapServers() { return bootstrapServers; }
-        public TopicsConfig getTopics() { return topics; }
+        /**
+         * 判断是否启用。
+         * @return enabled
+         */
+        public boolean isEnabled() {
+            return enabled;
+        }
 
+        /**
+         * 获取 bootstrap servers 地址。
+         * @return bootstrapServers
+         */
+        public String getBootstrapServers() {
+            return bootstrapServers;
+        }
+
+        /**
+         * 获取主题配置。
+         * @return topics
+         */
+        public TopicsConfig getTopics() {
+            return topics;
+        }
+
+        /**
+         * 转为 Map，用于 Flink 全局参数传递。
+         * @return 配置 Map
+         */
         public Map<String, Object> toMap() {
             Map<String, Object> map = new HashMap<>();
             map.put("enabled", enabled);
             map.put("bootstrap-servers", bootstrapServers);
-            if (topics != null) map.put("topics", topics.toMap());
+            if (topics != null) {
+                map.put("topics", topics.toMap());
+            }
             return map;
         }
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class TopicsConfig {
+
+        /** 指标主题。 */
         @JsonProperty("metrics")
         private String metrics = "drizzlepal.audit.metrics.realtime";
 
+        /** 告警主题。 */
         @JsonProperty("alerts")
         private String alerts = "drizzlepal.audit.alerts";
 
-        public String getMetrics() { return metrics; }
-        public String getAlerts() { return alerts; }
+        /**
+         * 获取指标主题。
+         * @return metrics
+         */
+        public String getMetrics() {
+            return metrics;
+        }
 
+        /**
+         * 获取告警主题。
+         * @return alerts
+         */
+        public String getAlerts() {
+            return alerts;
+        }
+
+        /**
+         * 转为 Map，用于 Flink 全局参数传递。
+         * @return 配置 Map
+         */
         public Map<String, Object> toMap() {
             Map<String, Object> map = new HashMap<>();
             map.put("metrics", metrics);
@@ -592,19 +720,47 @@ public class AuditAnalyticsConfig {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class DorisConfig {
+
+        /** 是否启用。 */
         @JsonProperty("enabled")
         private boolean enabled = false;
 
+        /** FE 节点地址。 */
         @JsonProperty("fenodes")
         private String fenodes = "localhost:8030";
 
+        /** 数据库名。 */
         @JsonProperty("database")
         private String database = "drizzlepal_audit";
 
-        public boolean isEnabled() { return enabled; }
-        public String getFenodes() { return fenodes; }
-        public String getDatabase() { return database; }
+        /**
+         * 判断是否启用。
+         * @return enabled
+         */
+        public boolean isEnabled() {
+            return enabled;
+        }
 
+        /**
+         * 获取 FE 节点地址。
+         * @return fenodes
+         */
+        public String getFenodes() {
+            return fenodes;
+        }
+
+        /**
+         * 获取数据库名。
+         * @return database
+         */
+        public String getDatabase() {
+            return database;
+        }
+
+        /**
+         * 转为 Map，用于 Flink 全局参数传递。
+         * @return 配置 Map
+         */
         public Map<String, Object> toMap() {
             Map<String, Object> map = new HashMap<>();
             map.put("enabled", enabled);
@@ -613,7 +769,6 @@ public class AuditAnalyticsConfig {
             return map;
         }
     }
-
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class ExecutionConfig {
 
