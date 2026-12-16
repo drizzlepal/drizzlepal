@@ -21,6 +21,7 @@ INFRA_SERVICES=(
   elasticsearch-8.15
   nacos-3.1-cluster
   kafka-cluster
+  dolphinscheduler
 )
 
 export_runtime_host_env() {
@@ -137,6 +138,13 @@ cmd_health() {
     echo "    [OK] Kafka (29092)"
   else
     echo "    [WARN] Kafka (29092) 未响应，可先忽略"
+  fi
+
+  # DolphinScheduler
+  if curl -s --max-time 10 "http://127.0.0.1:12345/dolphinscheduler/actuator/health" 2>/dev/null | grep -q '"status":"UP"'; then
+    echo "    [OK] DolphinScheduler (12345)"
+  else
+    echo "    [WARN] DolphinScheduler (12345) 未响应，可先忽略"
   fi
 
   # ES 内核参数提示

@@ -1,0 +1,166 @@
+{
+  "version": "3.2.0",
+  "workflows": [
+    {
+      "name": "flink-cdc-pipeline",
+      "description": "Flink CDC 管道：PostgreSQL 变更捕获 → 多表流式 Join → 多端 Sink",
+      "projectName": "drizzlepal-flink",
+      "tenantName": "drizzlepal",
+      "schedule": "0 2 * * *",
+      "timeout": 3600,
+      "retryTimes": 3,
+      "retryInterval": 60,
+      "alertGroup": "drizzlepal-alerts",
+      "warningType": "email,webhook",
+      "warningGroupId": 1,
+      "workerGroup": "default",
+      "environmentCode": "dev",
+      "globalParams": [
+        { "prop": "config", "direct": "application.yml", "type": "VARCHAR" },
+        { "prop": "mode", "direct": "health-check", "type": "VARCHAR" }
+      ],
+      "taskDefinitionList": [
+        {
+          "name": "flink-cdc-health-check",
+          "taskType": "FLINK",
+          "taskParams": {
+            "flinkVersion": "1.19.1",
+            "deployMode": "session",
+            "jobManager": "127.0.0.1:18086",
+            "mainClass": "com.drizzlepal.flink.cdc.CdcPipelineJob",
+            "programArgs": "--config ${config} --mode ${mode}",
+            "jarPath": "s3://drizzlepal-jars/flink-cdc.jar",
+            "programType": "JAVA",
+            "slot": 1,
+            "taskManagerMemory": 1024,
+            "jobManagerMemory": 512
+          },
+          "description": "CDC 管道健康检查（每天 02:00）"
+        }
+      ]
+    },
+    {
+      "name": "flink-risk-engine",
+      "description": "Flink 风控引擎：CEP 复杂事件处理、多维画像状态后端、实时特征计算、毫秒级判定",
+      "projectName": "drizzlepal-flink",
+      "tenantName": "drizzlepal",
+      "schedule": "0 0/5 * * * ?",
+      "timeout": 300,
+      "retryTimes": 3,
+      "retryInterval": 30,
+      "alertGroup": "drizzlepal-alerts",
+      "warningType": "email,webhook,dingtalk",
+      "warningGroupId": 1,
+      "workerGroup": "default",
+      "environmentCode": "dev",
+      "globalParams": [
+        { "prop": "config", "direct": "application.yml", "type": "VARCHAR" },
+        { "prop": "mode", "direct": "health-check", "type": "VARCHAR" }
+      ],
+      "taskDefinitionList": [
+        {
+          "name": "flink-risk-health-check",
+          "taskType": "FLINK",
+          "taskParams": {
+            "flinkVersion": "1.19.1",
+            "deployMode": "session",
+            "jobManager": "127.0.0.1:18086",
+            "mainClass": "com.drizzlepal.flink.risk.RiskEngineJob",
+            "programArgs": "--config ${config} --mode ${mode}",
+            "jarPath": "s3://drizzlepal-jars/flink-risk.jar",
+            "programType": "JAVA",
+            "slot": 1,
+            "taskManagerMemory": 1024,
+            "jobManagerMemory": 512
+          },
+          "description": "风控引擎健康检查（每 5 分钟）"
+        }
+      ],
+      "preTasks": [
+        { "name": "flink-cdc-pipeline", "definitionName": "flink-cdc-pipeline" }
+      ]
+    },
+    {
+      "name": "flink-audit-analytics",
+      "description": "Flink 审计流分析：操作审计/认证审计/运行时日志的实时指标、异常检测与告警",
+      "projectName": "drizzlepal-flink",
+      "tenantName": "drizzlepal",
+      "schedule": "0 0/10 * * * ?",
+      "timeout": 600,
+      "retryTimes": 3,
+      "retryInterval": 60,
+      "alertGroup": "drizzlepal-alerts",
+      "warningType": "email,webhook",
+      "warningGroupId": 1,
+      "workerGroup": "default",
+      "environmentCode": "dev",
+      "globalParams": [
+        { "prop": "config", "direct": "application.yml", "type": "VARCHAR" },
+        { "prop": "mode", "direct": "health-check", "type": "VARCHAR" }
+      ],
+      "taskDefinitionList": [
+        {
+          "name": "flink-audit-health-check",
+          "taskType": "FLINK",
+          "taskParams": {
+            "flinkVersion": "1.19.1",
+            "deployMode": "session",
+            "jobManager": "127.0.0.1:18086",
+            "mainClass": "com.drizzlepal.flink.audit.AuditAnalyticsJob",
+            "programArgs": "--config ${config} --mode ${mode}",
+            "jarPath": "s3://drizzlepal-jars/flink-audit.jar",
+            "programType": "JAVA",
+            "slot": 1,
+            "taskManagerMemory": 1024,
+            "jobManagerMemory": 512
+          },
+          "description": "审计分析健康检查（每 10 分钟）"
+        }
+      ],
+      "preTasks": [
+        { "name": "flink-cdc-pipeline", "definitionName": "flink-cdc-pipeline" },
+        { "name": "flink-risk-engine", "definitionName": "flink-risk-engine" }
+      ]
+    },
+    {
+      "name": "flink-cdc-backfill",
+      "description": "Flink CDC 补录任务：按时间范围回溯同步历史数据",
+      "projectName": "drizzlepal-flink",
+      "tenantName": "drizzlepal",
+      "schedule": null,
+      "timeout": 7200,
+      "retryTimes": 1,
+      "retryInterval": 60,
+      "alertGroup": "drizzlepal-alerts",
+      "warningType": "email,webhook",
+      "warningGroupId": 1,
+      "workerGroup": "default",
+      "environmentCode": "dev",
+      "globalParams": [
+        { "prop": "config", "direct": "application.yml", "type": "VARCHAR" },
+        { "prop": "mode", "direct": "once", "type": "VARCHAR" },
+        { "prop": "startTimestamp", "direct": "", "type": "VARCHAR" },
+        { "prop": "endTimestamp", "direct": "", "type": "VARCHAR" }
+      ],
+      "taskDefinitionList": [
+        {
+          "name": "flink-cdc-once",
+          "taskType": "FLINK",
+          "taskParams": {
+            "flinkVersion": "1.19.1",
+            "deployMode": "session",
+            "jobManager": "127.0.0.1:18086",
+            "mainClass": "com.drizzlepal.flink.cdc.CdcPipelineJob",
+            "programArgs": "--config ${config} --mode ${mode} --start-timestamp ${startTimestamp} --end-timestamp ${endTimestamp}",
+            "jarPath": "s3://drizzlepal-jars/flink-cdc.jar",
+            "programType": "JAVA",
+            "slot": 1,
+            "taskManagerMemory": 1024,
+            "jobManagerMemory": 512
+          },
+          "description": "CDC 单次批量同步（手动触发补录）"
+        }
+      ]
+    }
+  ]
+}

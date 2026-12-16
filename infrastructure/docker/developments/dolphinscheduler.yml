@@ -1,0 +1,80 @@
+name: dev-dolphinscheduler
+# DolphinScheduler 3.2.0 单机模式（Master + Worker + API + Alert + PostgreSQL）
+# 端口（见 developments/.env）：
+#   DOLPHINSCHEDULER_API_PORT=12345   Master/Worker/API 共用端口（3.2+ 合并部署）
+#   DOLPHINSCHEDULER_UI_PORT=12346    Web UI 端口（可选，与 API 同端口时不再单独暴露）
+# 启动：bash infrastructure/docker/scripts/dev.sh up dolphinscheduler
+# 访问：http://127.0.0.1:12346  (admin / dolphinscheduler123)
+
+x-dolphinscheduler-common: &dolphinscheduler-common
+  image: apache/dolphinscheduler:3.2.0
+  env_file: [./.env]
+  network_mode: host
+  restart: "no"
+
+services:
+  # PostgreSQL 单独实例（DS 元数据库），复用现有 MySQL 也可，这里独立部署避免污染
+  dolphinscheduler-postgres:
+    <<: *dolphinscheduler-common
+    image: postgres:16-alpine
+    container_name: dev-dolphinscheduler-postgres
+    mem_limit: 512m
+    cpus: 0.5
+    environment:
+      - TZ=${TZ}
+      - POSTGRES_USER=dolphinscheduler
+      - POSTGRES_PASSWORD=${DOLPHINSCHEDULER_DB_PASSWORD}
+      - POSTGRES_DB=dolphinscheduler
+    ports:
+      - "${DOLPHINSCHEDULER_PG_PORT}:5432"
+    volumes:
+      - ./data/dolphinscheduler/postgres:/var/lib/postgresql/data
+    command: ["postgres", "-c", "max_connections=200"]
+
+  # DolphinScheduler 单机全功能节点（Master + Worker + API + Alert + UI）
+  # 3.2+ 版本 master/worker/api/alert 均在同一进程，配置区分角色
+  dolphinscheduler:
+    <<: *dolphinscheduler-common
+    container_name: dev-dolphinscheduler
+    mem_limit: 2g
+    cpus: 1
+    depends_on:
+      - dolphinscheduler-postgres
+    environment:
+      - TZ=${TZ}
+      # 数据库连接（注意端口为宿主机映射端口 15461，容器内 PG 仍是 5432）
+      - SPRING_PROFILES_ACTIVE=postgresql
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://127.0.0.1:15461/dolphinscheduler
+      - SPRING_DATASOURCE_USERNAME=dolphinscheduler
+      - SPRING_DATASOURCE_PASSWORD=${DOLPHINSCHEDULER_DB_PASSWORD}
+      # Master/Worker/API/Alert 均启用（单机模式）
+      - MASTER_ENABLE=true
+      - WORKER_ENABLE=true
+      - API_ENABLE=true
+      - ALERT_ENABLE=true
+      # 端口（3.2+ 合并端口）
+      - SERVER_PORT=${DOLPHINSCHEDULER_API_PORT}
+      # Registry & 配置中心（单机用数据库，不依赖 ZK）
+      - REGISTRY_TYPE=db
+      # 默认租户/用户（首次启动自动初始化）
+      - SPRING_JACKSON_TIME_ZONE=Asia/Shanghai
+      # JVM
+      - JAVA_OPTS=-Xms1g -Xmx1g -XX:+UseG1GC -Dfile.encoding=UTF-8 -Duser.timezone=Asia/Shanghai
+    volumes:
+      - ./data/dolphinscheduler/logs:/opt/dolphinscheduler/logs
+      - ./data/dolphinscheduler/resources:/opt/dolphinscheduler/resources
+
+  # 可选：独立 UI 前端（3.2+ 前端已合并到 API 模块，通常不需要单独跑）
+  # 如需单独跑前端，取消注释并配置 NGINX 反代
+  # dolphinscheduler-ui:
+  #   <<: *dolphinscheduler-common
+  #   image: nginx:alpine
+  #   container_name: dev-dolphinscheduler-ui
+  #   mem_limit: 128m
+  #   cpus: 0.1
+  #   depends_on:
+  #     - dolphinscheduler
+  #   volumes:
+  #     - ./dolphinscheduler/nginx.conf:/etc/nginx/conf.d/default.conf
+  #   environment:
+  #     - TZ=${TZ}
