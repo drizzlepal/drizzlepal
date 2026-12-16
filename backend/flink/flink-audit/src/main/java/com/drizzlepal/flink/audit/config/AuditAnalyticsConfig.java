@@ -15,6 +15,9 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * 审计流分析作业配置根类，支持从 YAML 文件加载并解析占位符。
+ */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class AuditAnalyticsConfig {
 
@@ -22,6 +25,7 @@ public class AuditAnalyticsConfig {
     private static final Pattern PLACEHOLDER =
             Pattern.compile("\\$\\{([A-Za-z0-9_.-]+)(?::([^}]*))?}");
 
+    /** Flink 运行时配置。 */
     @JsonProperty("flink")
     private FlinkConfig flink;
 
@@ -77,10 +81,20 @@ public class AuditAnalyticsConfig {
         return buffer.toString();
     }
 
+    /**
+     * 获取 Flink 运行时配置。
+     *
+     * @return flink
+     */
     public FlinkConfig getFlink() {
         return flink;
     }
 
+    /**
+     * 转为 Map，用于 Flink 全局参数传递。
+     *
+     * @return 配置 Map
+     */
     public Map<String, Object> toMap() {
         Map<String, Object> map = new HashMap<>();
         if (flink != null) {
@@ -89,79 +103,199 @@ public class AuditAnalyticsConfig {
         return map;
     }
 
+    /**
+     * Flink 运行时配置容器。
+     */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class FlinkConfig {
+
+        /** 审计业务配置。 */
         @JsonProperty("audit")
         private AuditConfig audit;
 
+        /**
+         * 获取审计业务配置。
+         *
+         * @return audit
+         */
         public AuditConfig getAudit() {
             return audit;
         }
 
+        /**
+         * 转为 Map，用于 Flink 全局参数传递。
+         *
+         * @return 配置 Map
+         */
         public Map<String, Object> toMap() {
             Map<String, Object> map = new HashMap<>();
-            if (audit != null) map.put("audit", audit.toMap());
+            if (audit != null) {
+                map.put("audit", audit.toMap());
+            }
             return map;
         }
     }
 
+    /**
+     * 审计业务核心配置。
+     */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class AuditConfig {
+
+        /** Kafka 源/汇配置。 */
         @JsonProperty("kafka")
         private KafkaConfig kafka;
 
+        /** 状态后端配置。 */
         @JsonProperty("state")
         private StateConfig state;
 
+        /** 窗口配置列表。 */
         @JsonProperty("windows")
         private List<WindowConfig> windows;
 
+        /** 指标配置。 */
         @JsonProperty("metrics")
         private MetricsConfig metrics;
 
+        /** CEP 模式配置。 */
         @JsonProperty("cep")
         private CepConfig cep;
 
+        /** 告警配置。 */
         @JsonProperty("alerts")
         private AlertsConfig alerts;
 
+        /** Sink 配置。 */
         @JsonProperty("sink")
         private SinkConfig sink;
 
+        /** 执行环境配置。 */
         @JsonProperty("execution")
         private ExecutionConfig execution;
 
-        public KafkaConfig getKafka() { return kafka; }
-        public StateConfig getState() { return state; }
-        public List<WindowConfig> getWindows() { return windows; }
-        public MetricsConfig getMetrics() { return metrics; }
-        public CepConfig getCep() { return cep; }
-        public AlertsConfig getAlerts() { return alerts; }
-        public SinkConfig getSink() { return sink; }
-        public ExecutionConfig getExecution() { return execution; }
+        /**
+         * 获取 Kafka 配置。
+         *
+         * @return kafka
+         */
+        public KafkaConfig getKafka() {
+            return kafka;
+        }
 
+        /**
+         * 获取状态后端配置。
+         *
+         * @return state
+         */
+        public StateConfig getState() {
+            return state;
+        }
+
+        /**
+         * 获取窗口配置列表。
+         *
+         * @return windows
+         */
+        public List<WindowConfig> getWindows() {
+            return windows;
+        }
+
+        /**
+         * 获取指标配置。
+         *
+         * @return metrics
+         */
+        public MetricsConfig getMetrics() {
+            return metrics;
+        }
+
+        /**
+         * 获取 CEP 配置。
+         *
+         * @return cep
+         */
+        public CepConfig getCep() {
+            return cep;
+        }
+
+        /**
+         * 获取告警配置。
+         *
+         * @return alerts
+         */
+        public AlertsConfig getAlerts() {
+            return alerts;
+        }
+
+        /**
+         * 获取 Sink 配置。
+         *
+         * @return sink
+         */
+        public SinkConfig getSink() {
+            return sink;
+        }
+
+        /**
+         * 获取执行环境配置。
+         *
+         * @return execution
+         */
+        public ExecutionConfig getExecution() {
+            return execution;
+        }
+
+        /**
+         * 转为 Map，用于 Flink 全局参数传递。
+         *
+         * @return 配置 Map
+         */
         public Map<String, Object> toMap() {
             Map<String, Object> map = new HashMap<>();
-            if (kafka != null) map.put("kafka", kafka.toMap());
-            if (state != null) map.put("state", state.toMap());
-            if (windows != null) map.put("windows", windows);
-            if (metrics != null) map.put("metrics", metrics.toMap());
-            if (cep != null) map.put("cep", cep.toMap());
-            if (alerts != null) map.put("alerts", alerts.toMap());
-            if (sink != null) map.put("sink", sink.toMap());
-            if (execution != null) map.put("execution", execution.toMap());
+            if (kafka != null) {
+                map.put("kafka", kafka.toMap());
+            }
+            if (state != null) {
+                map.put("state", state.toMap());
+            }
+            if (windows != null) {
+                map.put("windows", windows);
+            }
+            if (metrics != null) {
+                map.put("metrics", metrics.toMap());
+            }
+            if (cep != null) {
+                map.put("cep", cep.toMap());
+            }
+            if (alerts != null) {
+                map.put("alerts", alerts.toMap());
+            }
+            if (sink != null) {
+                map.put("sink", sink.toMap());
+            }
+            if (execution != null) {
+                map.put("execution", execution.toMap());
+            }
             return map;
         }
     }
 
+    /**
+     * Kafka 消费/生产配置。
+     */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class KafkaConfig {
+
+        /** Bootstrap servers 地址。 */
         @JsonProperty("bootstrap-servers")
         private String bootstrapServers = "localhost:9092";
 
+        /** 消费者组 ID。 */
         @JsonProperty("consumer-group")
         private String consumerGroup = "flink-audit-analytics";
 
+        /** 订阅的主题列表。 */
         @JsonProperty("topics")
         private List<String> topics = List.of(
                 "drizzlepal.audit.operation",
@@ -170,10 +304,38 @@ public class AuditAnalyticsConfig {
                 "drizzlepal.risk.events"
         );
 
-        public String getBootstrapServers() { return bootstrapServers; }
-        public String getConsumerGroup() { return consumerGroup; }
-        public List<String> getTopics() { return topics; }
+        /**
+         * 获取 bootstrap servers 地址。
+         *
+         * @return bootstrapServers
+         */
+        public String getBootstrapServers() {
+            return bootstrapServers;
+        }
 
+        /**
+         * 获取消费者组 ID。
+         *
+         * @return consumerGroup
+         */
+        public String getConsumerGroup() {
+            return consumerGroup;
+        }
+
+        /**
+         * 获取订阅的主题列表。
+         *
+         * @return topics
+         */
+        public List<String> getTopics() {
+            return topics;
+        }
+
+        /**
+         * 转为 Map，用于 Flink 全局参数传递。
+         *
+         * @return 配置 Map
+         */
         public Map<String, Object> toMap() {
             Map<String, Object> map = new HashMap<>();
             map.put("bootstrap-servers", bootstrapServers);
@@ -183,64 +345,178 @@ public class AuditAnalyticsConfig {
         }
     }
 
+    /**
+     * 状态后端配置。
+     */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class StateConfig {
+
+        /** 后端类型（rocksdb / hashmap）。 */
         @JsonProperty("backend")
         private String backend = "rocksdb";
 
+        /** RocksDB 细节配置。 */
         @JsonProperty("rocksdb")
         private RocksDbConfig rocksdb = new RocksDbConfig();
 
+        /** TTL 配置。 */
         @JsonProperty("ttl")
         private TtlConfig ttl = new TtlConfig();
 
-        public String getBackend() { return backend; }
-        public RocksDbConfig getRocksdb() { return rocksdb; }
-        public TtlConfig getTtl() { return ttl; }
+        /**
+         * 获取后端类型。
+         *
+         * @return backend
+         */
+        public String getBackend() {
+            return backend;
+        }
 
+        /**
+         * 获取 RocksDB 配置。
+         *
+         * @return rocksdb
+         */
+        public RocksDbConfig getRocksdb() {
+            return rocksdb;
+        }
+
+        /**
+         * 获取 TTL 配置。
+         *
+         * @return ttl
+         */
+        public TtlConfig getTtl() {
+            return ttl;
+        }
+
+        /**
+         * 转为 Map，用于 Flink 全局参数传递。
+         *
+         * @return 配置 Map
+         */
         public Map<String, Object> toMap() {
             Map<String, Object> map = new HashMap<>();
             map.put("backend", backend);
-            if (rocksdb != null) map.put("rocksdb", rocksdb.toMap());
-            if (ttl != null) map.put("ttl", ttl.toMap());
+            if (rocksdb != null) {
+                map.put("rocksdb", rocksdb.toMap());
+            }
+            if (ttl != null) {
+                map.put("ttl", ttl.toMap());
+            }
             return map;
         }
     }
 
+    /**
+     * RocksDB 状态后端细节配置。
+     */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class RocksDbConfig {
+
+        /** 是否使用托管内存。 */
         @JsonProperty("memory-managed")
         private boolean memoryManaged = true;
 
+        /** 写缓冲区大小。 */
         @JsonProperty("write-buffer-size")
         private String writeBufferSize = "128MB";
 
-        public boolean isMemoryManaged() { return memoryManaged; }
-        public String getWriteBufferSize() { return writeBufferSize; }
+        /** 压缩级别最大尺寸基准。 */
+        @JsonProperty("compaction-level-max-size-level-base")
+        private String compactionLevelMaxSizeLevelBase = "160MB";
 
+        /**
+         * 判断是否使用托管内存。
+         *
+         * @return memoryManaged
+         */
+        public boolean isMemoryManaged() {
+            return memoryManaged;
+        }
+
+        /**
+         * 获取写缓冲区大小。
+         *
+         * @return writeBufferSize
+         */
+        public String getWriteBufferSize() {
+            return writeBufferSize;
+        }
+
+        /**
+         * 获取压缩级别最大尺寸基准。
+         *
+         * @return compactionLevelMaxSizeLevelBase
+         */
+        public String getCompactionLevelMaxSizeLevelBase() {
+            return compactionLevelMaxSizeLevelBase;
+        }
+
+        /**
+         * 转为 Map，用于 Flink 全局参数传递。
+         *
+         * @return 配置 Map
+         */
         public Map<String, Object> toMap() {
             Map<String, Object> map = new HashMap<>();
             map.put("memory-managed", memoryManaged);
             map.put("write-buffer-size", writeBufferSize);
+            map.put("compaction-level-max-size-level-base", compactionLevelMaxSizeLevelBase);
             return map;
         }
     }
 
+    /**
+     * 状态 TTL 配置。
+     */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class TtlConfig {
+
+        /** 会话窗口 TTL（毫秒）。 */
         @JsonProperty("session-window")
         private long sessionWindow = 3600000;
 
+        /** 用户活动 TTL（毫秒）。 */
         @JsonProperty("user-activity")
         private long userActivity = 86400000;
 
+        /** 告警缓存 TTL（毫秒）。 */
         @JsonProperty("alert-cache")
         private long alertCache = 3600000;
 
-        public long getSessionWindow() { return sessionWindow; }
-        public long getUserActivity() { return userActivity; }
-        public long getAlertCache() { return alertCache; }
+        /**
+         * 获取会话窗口 TTL（毫秒）。
+         *
+         * @return sessionWindow
+         */
+        public long getSessionWindow() {
+            return sessionWindow;
+        }
 
+        /**
+         * 获取用户活动 TTL（毫秒）。
+         *
+         * @return userActivity
+         */
+        public long getUserActivity() {
+            return userActivity;
+        }
+
+        /**
+         * 获取告警缓存 TTL（毫秒）。
+         *
+         * @return alertCache
+         */
+        public long getAlertCache() {
+            return alertCache;
+        }
+
+        /**
+         * 转为 Map，用于 Flink 全局参数传递。
+         *
+         * @return 配置 Map
+         */
         public Map<String, Object> toMap() {
             Map<String, Object> map = new HashMap<>();
             map.put("session-window", sessionWindow);
@@ -250,96 +526,223 @@ public class AuditAnalyticsConfig {
         }
     }
 
+    /**
+     * 窗口配置（支持秒/分钟/小时，互斥）。
+     */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class WindowConfig {
+
+        /** 窗口名称。 */
         @JsonProperty("name")
         private String name;
 
+        /** 窗口大小（秒）。 */
         @JsonProperty("size-seconds")
         private Long sizeSeconds;
 
+        /** 窗口大小（分钟）。 */
         @JsonProperty("size-minutes")
         private Integer sizeMinutes;
 
+        /** 窗口大小（小时）。 */
         @JsonProperty("size-hours")
         private Integer sizeHours;
 
+        /** 滑动步长（秒）。 */
         @JsonProperty("slide-seconds")
         private Long slideSeconds;
 
+        /** 滑动步长（分钟）。 */
         @JsonProperty("slide-minutes")
         private Integer slideMinutes;
 
+        /** 滑动步长（小时）。 */
         @JsonProperty("slide-hours")
         private Integer slideHours;
 
-        public WindowConfig() {}
-
-        public static WindowConfig ofSeconds(String name, long sizeSeconds, long slideSeconds) {
-            WindowConfig window = new WindowConfig();
-            window.name = name;
-            window.sizeSeconds = sizeSeconds;
-            window.slideSeconds = slideSeconds;
-            return window;
+        /** 无参构造器（Jackson 反序列化需要）。 */
+        public WindowConfig() {
         }
 
-        public WindowConfig(String name, int sizeMinutes, int slideMinutes) {
+        /**
+         * 构造函数（秒）。
+         *
+         * @param name         窗口名称
+         * @param sizeSeconds  窗口大小（秒）
+         * @param slideSeconds 滑动步长（秒）
+         */
+        public WindowConfig(String name, int sizeSeconds, int slideSeconds) {
             this.name = name;
-            this.sizeMinutes = sizeMinutes;
-            this.slideMinutes = slideMinutes;
+            this.sizeSeconds = (long) sizeSeconds;
+            this.slideSeconds = (long) slideSeconds;
         }
 
+        /**
+         * 构造函数（小时）。
+         *
+         * @param name         窗口名称
+         * @param sizeHours    窗口大小（小时）
+         * @param slideHours   滑动步长（小时）
+         * @param isHours      标记为小时模式（忽略，仅用于重载区分）
+         */
         public WindowConfig(String name, int sizeHours, int slideHours, boolean isHours) {
             this.name = name;
             this.sizeHours = sizeHours;
             this.slideHours = slideHours;
         }
 
-        public String getName() { return name; }
-        public Long getSizeSeconds() { return sizeSeconds; }
-        public Integer getSizeMinutes() { return sizeMinutes; }
-        public Integer getSizeHours() { return sizeHours; }
-        public Long getSlideSeconds() { return slideSeconds; }
-        public Integer getSlideMinutes() { return slideMinutes; }
-        public Integer getSlideHours() { return slideHours; }
+        /**
+         * 获取窗口名称。
+         *
+         * @return name
+         */
+        public String getName() {
+            return name;
+        }
 
+        /**
+         * 获取窗口大小（秒）。
+         *
+         * @return sizeSeconds
+         */
+        public Long getSizeSeconds() {
+            return sizeSeconds;
+        }
+
+        /**
+         * 获取窗口大小（分钟）。
+         *
+         * @return sizeMinutes
+         */
+        public Integer getSizeMinutes() {
+            return sizeMinutes;
+        }
+
+        /**
+         * 获取窗口大小（小时）。
+         *
+         * @return sizeHours
+         */
+        public Integer getSizeHours() {
+            return sizeHours;
+        }
+
+        /**
+         * 获取滑动步长（秒）。
+         *
+         * @return slideSeconds
+         */
+        public Long getSlideSeconds() {
+            return slideSeconds;
+        }
+
+        /**
+         * 获取滑动步长（分钟）。
+         *
+         * @return slideMinutes
+         */
+        public Integer getSlideMinutes() {
+            return slideMinutes;
+        }
+
+        /**
+         * 获取滑动步长（小时）。
+         *
+         * @return slideHours
+         */
+        public Integer getSlideHours() {
+            return slideHours;
+        }
+
+        /**
+         * 转为 Map，用于 Flink 全局参数传递。
+         *
+         * @return 配置 Map
+         */
         public Map<String, Object> toMap() {
             Map<String, Object> map = new HashMap<>();
             map.put("name", name);
-            if (sizeSeconds != null) map.put("size-seconds", sizeSeconds);
-            if (sizeMinutes != null) map.put("size-minutes", sizeMinutes);
-            if (sizeHours != null) map.put("size-hours", sizeHours);
-            if (slideSeconds != null) map.put("slide-seconds", slideSeconds);
-            if (slideMinutes != null) map.put("slide-minutes", slideMinutes);
-            if (slideHours != null) map.put("slide-hours", slideHours);
+            if (sizeSeconds != null) {
+                map.put("size-seconds", sizeSeconds);
+            }
+            if (sizeMinutes != null) {
+                map.put("size-minutes", sizeMinutes);
+            }
+            if (sizeHours != null) {
+                map.put("size-hours", sizeHours);
+            }
+            if (slideSeconds != null) {
+                map.put("slide-seconds", slideSeconds);
+            }
+            if (slideMinutes != null) {
+                map.put("slide-minutes", slideMinutes);
+            }
+            if (slideHours != null) {
+                map.put("slide-hours", slideHours);
+            }
             return map;
         }
     }
 
+    /**
+     * 指标配置：各类别需要聚合的指标列表。
+     */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class MetricsConfig {
+
+        /** 操作审计指标列表。 */
         @JsonProperty("operation")
         private List<String> operation = List.of(
                 "qps_by_module_action", "latency_p50_p95_p99_by_module",
                 "error_rate_by_module", "unique_users_by_module", "top_operations_by_count"
         );
 
+        /** 认证审计指标列表。 */
         @JsonProperty("auth")
         private List<String> auth = List.of(
                 "login_qps", "login_success_rate", "login_fail_by_reason",
                 "mfa_trigger_rate", "unique_users_logged_in", "geo_distribution"
         );
 
+        /** 运行日志指标列表。 */
         @JsonProperty("runtime")
         private List<String> runtime = List.of(
                 "log_level_distribution", "error_spike_detection",
                 "exception_top_n", "service_health_score"
         );
 
-        public List<String> getOperation() { return operation; }
-        public List<String> getAuth() { return auth; }
-        public List<String> getRuntime() { return runtime; }
+        /**
+         * 获取操作审计指标列表。
+         *
+         * @return operation
+         */
+        public List<String> getOperation() {
+            return operation;
+        }
 
+        /**
+         * 获取认证审计指标列表。
+         *
+         * @return auth
+         */
+        public List<String> getAuth() {
+            return auth;
+        }
+
+        /**
+         * 获取运行日志指标列表。
+         *
+         * @return runtime
+         */
+        public List<String> getRuntime() {
+            return runtime;
+        }
+
+        /**
+         * 转为 Map，用于 Flink 全局参数传递。
+         *
+         * @return 配置 Map
+         */
         public Map<String, Object> toMap() {
             Map<String, Object> map = new HashMap<>();
             map.put("operation", operation);
@@ -349,25 +752,69 @@ public class AuditAnalyticsConfig {
         }
     }
 
+    /**
+     * CEP 告警规则配置。
+     */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class CepConfig {
+
+        /** 错误率突增检测配置。 */
         @JsonProperty("error-spike")
         private CepPatternConfig errorSpike = new CepPatternConfig();
 
+        /** 登录失败突增检测配置。 */
         @JsonProperty("login-fail-spike")
         private CepPatternConfig loginFailSpike = new CepPatternConfig();
 
+        /** 异常操作模式检测配置。 */
         @JsonProperty("anomalous-operation")
         private CepPatternConfig anomalousOperation = new CepPatternConfig();
 
+        /** 敏感操作异常检测配置。 */
         @JsonProperty("sensitive-operation-anomaly")
         private CepPatternConfig sensitiveOperationAnomaly = new CepPatternConfig();
 
-        public CepPatternConfig getErrorSpike() { return errorSpike; }
-        public CepPatternConfig getLoginFailSpike() { return loginFailSpike; }
-        public CepPatternConfig getAnomalousOperation() { return anomalousOperation; }
-        public CepPatternConfig getSensitiveOperationAnomaly() { return sensitiveOperationAnomaly; }
+        /**
+         * 获取错误率突增检测配置。
+         *
+         * @return errorSpike
+         */
+        public CepPatternConfig getErrorSpike() {
+            return errorSpike;
+        }
 
+        /**
+         * 获取登录失败突增检测配置。
+         *
+         * @return loginFailSpike
+         */
+        public CepPatternConfig getLoginFailSpike() {
+            return loginFailSpike;
+        }
+
+        /**
+         * 获取异常操作模式检测配置。
+         *
+         * @return anomalousOperation
+         */
+        public CepPatternConfig getAnomalousOperation() {
+            return anomalousOperation;
+        }
+
+        /**
+         * 获取敏感操作异常检测配置。
+         *
+         * @return sensitiveOperationAnomaly
+         */
+        public CepPatternConfig getSensitiveOperationAnomaly() {
+            return sensitiveOperationAnomaly;
+        }
+
+        /**
+         * 转为 Map，用于 Flink 全局参数传递。
+         *
+         * @return 配置 Map
+         */
         public Map<String, Object> toMap() {
             Map<String, Object> map = new HashMap<>();
             map.put("error-spike", errorSpike != null ? errorSpike.toMap() : null);
@@ -378,25 +825,69 @@ public class AuditAnalyticsConfig {
         }
     }
 
+    /**
+     * CEP 单个模式配置。
+     */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class CepPatternConfig {
+
+        /** CEP 模式字符串。 */
         @JsonProperty("pattern")
         private String pattern;
 
+        /** 时间窗口（分钟）。 */
         @JsonProperty("window-minutes")
         private int windowMinutes;
 
+        /** 触发阈值。 */
         @JsonProperty("threshold")
         private int threshold;
 
+        /** 告警严重级别。 */
         @JsonProperty("severity")
         private String severity;
 
-        public String getPattern() { return pattern; }
-        public int getWindowMinutes() { return windowMinutes; }
-        public int getThreshold() { return threshold; }
-        public String getSeverity() { return severity; }
+        /**
+         * 获取 CEP 模式字符串。
+         *
+         * @return pattern
+         */
+        public String getPattern() {
+            return pattern;
+        }
 
+        /**
+         * 获取时间窗口（分钟）。
+         *
+         * @return windowMinutes
+         */
+        public int getWindowMinutes() {
+            return windowMinutes;
+        }
+
+        /**
+         * 获取触发阈值。
+         *
+         * @return threshold
+         */
+        public int getThreshold() {
+            return threshold;
+        }
+
+        /**
+         * 获取告警严重级别。
+         *
+         * @return severity
+         */
+        public String getSeverity() {
+            return severity;
+        }
+
+        /**
+         * 转为 Map，用于 Flink 全局参数传递。
+         *
+         * @return 配置 Map
+         */
         public Map<String, Object> toMap() {
             Map<String, Object> map = new HashMap<>();
             map.put("pattern", pattern);
@@ -407,8 +898,13 @@ public class AuditAnalyticsConfig {
         }
     }
 
+    /**
+     * 告警配置：通道、去重。
+     */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class AlertsConfig {
+
+        /** 通道配置列表。 */
         @JsonProperty("channels")
         private List<AlertChannelConfig> channels = List.of(
                 new AlertChannelConfig("kafka", "drizzlepal.alerts"),
@@ -416,68 +912,176 @@ public class AuditAnalyticsConfig {
                 new AlertChannelConfig("email", "")
         );
 
+        /** 去重配置。 */
         @JsonProperty("deduplication")
         private DeduplicationConfig deduplication = new DeduplicationConfig();
 
-        public List<AlertChannelConfig> getChannels() { return channels; }
-        public DeduplicationConfig getDeduplication() { return deduplication; }
+        /**
+         * 获取通道配置列表。
+         *
+         * @return channels
+         */
+        public List<AlertChannelConfig> getChannels() {
+            return channels;
+        }
 
+        /**
+         * 获取去重配置。
+         *
+         * @return deduplication
+         */
+        public DeduplicationConfig getDeduplication() {
+            return deduplication;
+        }
+
+        /**
+         * 转为 Map，用于 Flink 全局参数传递。
+         *
+         * @return 配置 Map
+         */
         public Map<String, Object> toMap() {
             Map<String, Object> map = new HashMap<>();
             map.put("channels", channels);
-            if (deduplication != null) map.put("deduplication", deduplication.toMap());
+            if (deduplication != null) {
+                map.put("deduplication", deduplication.toMap());
+            }
             return map;
         }
     }
 
+    /**
+     * 告警通道配置。
+     */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class AlertChannelConfig {
+
+        /** 通道类型（kafka / webhook / email）。 */
         @JsonProperty("type")
         private String type;
 
+        /** Kafka 主题（type=kafka 时使用）。 */
         @JsonProperty("topic")
         private String topic;
 
+        /** Webhook URL（type=webhook 时使用）。 */
         @JsonProperty("url")
         private String url;
 
+        /** 是否启用。 */
         @JsonProperty("enabled")
         private boolean enabled = true;
 
-        public AlertChannelConfig() {}
-
-        public AlertChannelConfig(String type, String target) {
-            this.type = type;
-            if ("kafka".equals(type)) this.topic = target;
-            else if ("webhook".equals(type)) this.url = target;
+        /** 无参构造器。 */
+        public AlertChannelConfig() {
         }
 
-        public String getType() { return type; }
-        public String getTopic() { return topic; }
-        public String getUrl() { return url; }
-        public boolean isEnabled() { return enabled; }
+        /**
+         * 构造函数。
+         *
+         * @param type   通道类型
+         * @param target 目标（topic 或 url）
+         */
+        public AlertChannelConfig(String type, String target) {
+            this.type = type;
+            if ("kafka".equals(type)) {
+                this.topic = target;
+            } else if ("webhook".equals(type)) {
+                this.url = target;
+            }
+        }
 
+        /**
+         * 获取通道类型。
+         *
+         * @return type
+         */
+        public String getType() {
+            return type;
+        }
+
+        /**
+         * 获取 Kafka 主题。
+         *
+         * @return topic
+         */
+        public String getTopic() {
+            return topic;
+        }
+
+        /**
+         * 获取 Webhook URL。
+         *
+         * @return url
+         */
+        public String getUrl() {
+            return url;
+        }
+
+        /**
+         * 判断是否启用。
+         *
+         * @return enabled
+         */
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        /**
+         * 转为 Map，用于 Flink 全局参数传递。
+         *
+         * @return 配置 Map
+         */
         public Map<String, Object> toMap() {
             Map<String, Object> map = new HashMap<>();
             map.put("type", type);
-            if (topic != null) map.put("topic", topic);
-            if (url != null) map.put("url", url);
+            if (topic != null) {
+                map.put("topic", topic);
+            }
+            if (url != null) {
+                map.put("url", url);
+            }
             map.put("enabled", enabled);
             return map;
         }
     }
 
+    /**
+     * 告警去重配置。
+     */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class DeduplicationConfig {
+
+        /** 去重窗口（分钟）。 */
         @JsonProperty("window-minutes")
         private int windowMinutes = 15;
 
+        /** 去重键（字段名，逗号分隔）。 */
         @JsonProperty("key-by")
         private String keyBy = "alert_type,resource_id";
 
-        public int getWindowMinutes() { return windowMinutes; }
-        public String getKeyBy() { return keyBy; }
+        /**
+         * 获取去重窗口（分钟）。
+         *
+         * @return windowMinutes
+         */
+        public int getWindowMinutes() {
+            return windowMinutes;
+        }
 
+        /**
+         * 获取去重键。
+         *
+         * @return keyBy
+         */
+        public String getKeyBy() {
+            return keyBy;
+        }
+
+        /**
+         * 转为 Map，用于 Flink 全局参数传递。
+         *
+         * @return 配置 Map
+         */
         public Map<String, Object> toMap() {
             Map<String, Object> map = new HashMap<>();
             map.put("window-minutes", windowMinutes);
@@ -486,6 +1090,9 @@ public class AuditAnalyticsConfig {
         }
     }
 
+    /**
+     * Sink 配置容器。
+     */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class SinkConfig {
 
@@ -503,6 +1110,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 获取 MySQL Sink 配置。
+         *
          * @return mysql
          */
         public MySqlConfig getMysql() {
@@ -511,6 +1119,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 获取 Kafka Sink 配置。
+         *
          * @return kafka
          */
         public KafkaSinkConfig getKafka() {
@@ -519,6 +1128,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 获取 Doris Sink 配置。
+         *
          * @return doris
          */
         public DorisConfig getDoris() {
@@ -527,6 +1137,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 转为 Map，用于 Flink 全局参数传递。
+         *
          * @return 配置 Map
          */
         public Map<String, Object> toMap() {
@@ -544,6 +1155,9 @@ public class AuditAnalyticsConfig {
         }
     }
 
+    /**
+     * MySQL Sink 配置。
+     */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class MySqlConfig {
 
@@ -572,6 +1186,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 判断是否启用。
+         *
          * @return enabled
          */
         public boolean isEnabled() {
@@ -580,6 +1195,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 获取 JDBC URL。
+         *
          * @return jdbcUrl
          */
         public String getJdbcUrl() {
@@ -588,6 +1204,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 获取用户名。
+         *
          * @return username
          */
         public String getUsername() {
@@ -596,6 +1213,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 获取密码。
+         *
          * @return password
          */
         public String getPassword() {
@@ -604,6 +1222,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 获取目标表列表。
+         *
          * @return tables
          */
         public List<String> getTables() {
@@ -612,6 +1231,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 转为 Map，用于 Flink 全局参数传递。
+         *
          * @return 配置 Map
          */
         public Map<String, Object> toMap() {
@@ -625,6 +1245,9 @@ public class AuditAnalyticsConfig {
         }
     }
 
+    /**
+     * Kafka Sink 配置。
+     */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class KafkaSinkConfig {
 
@@ -642,6 +1265,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 判断是否启用。
+         *
          * @return enabled
          */
         public boolean isEnabled() {
@@ -650,6 +1274,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 获取 bootstrap servers 地址。
+         *
          * @return bootstrapServers
          */
         public String getBootstrapServers() {
@@ -658,6 +1283,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 获取主题配置。
+         *
          * @return topics
          */
         public TopicsConfig getTopics() {
@@ -666,6 +1292,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 转为 Map，用于 Flink 全局参数传递。
+         *
          * @return 配置 Map
          */
         public Map<String, Object> toMap() {
@@ -679,6 +1306,9 @@ public class AuditAnalyticsConfig {
         }
     }
 
+    /**
+     * Kafka 主题配置。
+     */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class TopicsConfig {
 
@@ -692,6 +1322,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 获取指标主题。
+         *
          * @return metrics
          */
         public String getMetrics() {
@@ -700,6 +1331,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 获取告警主题。
+         *
          * @return alerts
          */
         public String getAlerts() {
@@ -708,6 +1340,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 转为 Map，用于 Flink 全局参数传递。
+         *
          * @return 配置 Map
          */
         public Map<String, Object> toMap() {
@@ -718,6 +1351,9 @@ public class AuditAnalyticsConfig {
         }
     }
 
+    /**
+     * Doris Sink 配置。
+     */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class DorisConfig {
 
@@ -735,6 +1371,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 判断是否启用。
+         *
          * @return enabled
          */
         public boolean isEnabled() {
@@ -743,6 +1380,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 获取 FE 节点地址。
+         *
          * @return fenodes
          */
         public String getFenodes() {
@@ -751,6 +1389,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 获取数据库名。
+         *
          * @return database
          */
         public String getDatabase() {
@@ -759,6 +1398,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 转为 Map，用于 Flink 全局参数传递。
+         *
          * @return 配置 Map
          */
         public Map<String, Object> toMap() {
@@ -769,6 +1409,10 @@ public class AuditAnalyticsConfig {
             return map;
         }
     }
+
+    /**
+     * 执行环境配置。
+     */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class ExecutionConfig {
 
@@ -786,6 +1430,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 获取检查点配置。
+         *
          * @return checkpointing
          */
         public CheckpointingConfig getCheckpointing() {
@@ -794,6 +1439,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 获取并行度配置。
+         *
          * @return parallelism
          */
         public ParallelismConfig getParallelism() {
@@ -802,6 +1448,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 获取重启策略配置。
+         *
          * @return restartStrategy
          */
         public RestartStrategyConfig getRestartStrategy() {
@@ -810,6 +1457,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 转为 Map，用于 Flink 全局参数传递。
+         *
          * @return 配置 Map
          */
         public Map<String, Object> toMap() {
@@ -827,6 +1475,9 @@ public class AuditAnalyticsConfig {
         }
     }
 
+    /**
+     * 检查点配置。
+     */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class CheckpointingConfig {
 
@@ -848,6 +1499,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 获取检查点间隔（毫秒）。
+         *
          * @return intervalMs
          */
         public long getIntervalMs() {
@@ -856,6 +1508,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 获取检查点模式。
+         *
          * @return mode
          */
         public String getMode() {
@@ -864,6 +1517,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 获取检查点超时（毫秒）。
+         *
          * @return timeoutMs
          */
         public long getTimeoutMs() {
@@ -872,6 +1526,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 获取最小暂停间隔（毫秒）。
+         *
          * @return minPauseMs
          */
         public long getMinPauseMs() {
@@ -880,6 +1535,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 转为 Map，用于 Flink 全局参数传递。
+         *
          * @return 配置 Map
          */
         public Map<String, Object> toMap() {
@@ -892,6 +1548,9 @@ public class AuditAnalyticsConfig {
         }
     }
 
+    /**
+     * 并行度配置。
+     */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class ParallelismConfig {
 
@@ -905,6 +1564,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 获取默认并行度。
+         *
          * @return defaultParallelism
          */
         public int getDefault() {
@@ -913,6 +1573,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 获取最大并行度。
+         *
          * @return maxParallelism
          */
         public int getMax() {
@@ -921,6 +1582,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 转为 Map，用于 Flink 全局参数传递。
+         *
          * @return 配置 Map
          */
         public Map<String, Object> toMap() {
@@ -931,6 +1593,9 @@ public class AuditAnalyticsConfig {
         }
     }
 
+    /**
+     * 重启策略配置。
+     */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class RestartStrategyConfig {
 
@@ -956,6 +1621,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 获取重启策略类型。
+         *
          * @return type
          */
         public String getType() {
@@ -964,6 +1630,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 获取最大重启尝试次数。
+         *
          * @return attempts
          */
         public int getAttempts() {
@@ -972,6 +1639,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 获取初始延迟（毫秒）。
+         *
          * @return delayMs
          */
         public long getDelayMs() {
@@ -980,6 +1648,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 获取最大延迟（毫秒）。
+         *
          * @return maxDelayMs
          */
         public long getMaxDelayMs() {
@@ -988,6 +1657,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 获取退避重置阈值（毫秒）。
+         *
          * @return resetBackoffThresholdMs
          */
         public long getResetBackoffThresholdMs() {
@@ -996,6 +1666,7 @@ public class AuditAnalyticsConfig {
 
         /**
          * 转为 Map，用于 Flink 全局参数传递。
+         *
          * @return 配置 Map
          */
         public Map<String, Object> toMap() {

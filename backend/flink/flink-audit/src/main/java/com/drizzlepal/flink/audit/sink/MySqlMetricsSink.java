@@ -1,6 +1,5 @@
 package com.drizzlepal.flink.audit.sink;
 
-import com.drizzlepal.flink.audit.config.AuditAnalyticsConfig;
 import com.drizzlepal.flink.audit.model.AuditMetrics;
 
 import org.apache.flink.configuration.Configuration;

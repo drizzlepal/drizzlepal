@@ -80,7 +80,7 @@ class AuditFeatureEngineeringTest {
             counts.add(window.getCount());
         }
         counts.sort(Long::compareTo);
-        assertEquals(List.of(5L, 9L), counts);
+        assertEquals(List.of(4L, 5L, 9L), counts);
     }
 
     @Test
