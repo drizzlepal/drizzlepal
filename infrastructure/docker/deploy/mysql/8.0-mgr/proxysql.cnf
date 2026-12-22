@@ -1,0 +1,39 @@
+datadir="/var/lib/proxysql"
+
+admin_variables=
+{
+    admin_credentials="admin:admin"
+    mysql_ifaces="0.0.0.0:56032"
+}
+
+mysql_variables=
+{
+    threads=4
+    max_connections=2048
+    default_query_delay=0
+    default_query_timeout=36000000
+    have_compress=true
+    poll_timeout=2000
+    interfaces="0.0.0.0:56033"
+    default_schema="information_schema"
+    stacksize=1048576
+    server_version="8.0.29"
+    connect_timeout_server=3000
+}
+
+mysql_servers =
+(
+    { address="127.0.0.1" , port=53306 , hostgroup=0 , weight=100 },
+    { address="127.0.0.1" , port=53307 , hostgroup=0 , weight=100 },
+    { address="127.0.0.1" , port=53308 , hostgroup=0 , weight=100 }
+)
+
+mysql_users =
+(
+    { username="root" , password="DevMysql@123456" , default_hostgroup=0 , active=1 }
+)
+
+mysql_replication_hostgroups =
+(
+    { writer_hostgroup=0 , reader_hostgroup=1 , comment="mgr" }
+)

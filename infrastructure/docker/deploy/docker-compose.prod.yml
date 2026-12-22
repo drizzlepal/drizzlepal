@@ -1,0 +1,630 @@
+name: prod-backend-infra
+networks: {}
+
+# =============================================================================
+# 共享扩展字段（轻量化资源，与 developments 配置端口/密码保持一致）
+# =============================================================================
+x-mysql-common: &mysql-common
+  image: mysql:8.0
+  env_file: [./.env.prod]
+  network_mode: host
+  mem_limit: 512m
+  cpus: 0.25
+  environment:
+    TZ: ${TZ}
+    MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    MYSQL_USER: devuser
+    MYSQL_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    MYSQL_DATABASE: devdb
+  restart: "no"
+
+x-nacos-common: &nacos-common
+  image: nacos/nacos-server:v3.1.0
+  env_file:
+    - ./.env.prod
+    - ./nacos/nacos-cluster.env
+  network_mode: host
+  mem_limit: 512m
+  cpus: 0.25
+  environment:
+    - TZ=${TZ}
+  restart: "no"
+
+x-pg-common: &pg-common
+  image: postgres:18.1
+  env_file: [./.env.prod]
+  network_mode: host
+  mem_limit: 512m
+  cpus: 0.5
+  environment:
+    TZ: ${TZ}
+    POSTGRES_USER: ${POSTGRES18_HA_USER}
+    POSTGRES_PASSWORD: ${POSTGRES18_HA_PASSWORD}
+    POSTGRES_DB: devdb
+  restart: "no"
+
+x-redis-common: &redis-common
+  image: redis:7.2
+  env_file: [./.env.prod]
+  network_mode: host
+  mem_limit: 256m
+  cpus: 0.25
+  environment:
+    - TZ=${TZ}
+  restart: "no"
+
+x-minio-common: &minio-common
+  image: minio/minio:RELEASE.2024-06-13T22-53-53Z
+  env_file: [./.env.prod]
+  network_mode: host
+  mem_limit: 512m
+  cpus: 0.25
+  environment:
+    TZ: ${TZ}
+    MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+    MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+  restart: "no"
+
+x-es-common: &es-common
+  image: docker.elastic.co/elasticsearch/elasticsearch:8.15.0
+  env_file: [./.env.prod]
+  network_mode: host
+  mem_limit: 512m
+  cpus: 0.25
+  environment:
+    - TZ=${TZ}
+  ulimits:
+    memlock:
+      soft: -1
+      hard: -1
+  restart: "no"
+
+services:
+  # =============================================================================
+  # MySQL 8.0 MGR 集群（3 节点）+ ProxySQL —— Nacos 配置存储依赖
+  # mysql: 53306/53307/53308, mgr-comm: 53326/53327/53328,
+  # proxysql admin: 56032 / mysql: 56033
+  # =============================================================================
+  prod-mysql-mgr-node1:
+    <<: *mysql-common
+    container_name: prod-mysql-mgr-node1
+    environment:
+      NODE_INDEX: "1"
+      MYSQL_PORT: ${MYSQL_MGR_NODE1_PORT}
+      MYSQL_XPORT: 53336
+      MYSQL_COMM_PORT: ${MYSQL_MGR_NODE1_COMM_PORT}
+      MYSQL_ROOT_USER: root
+    command: ["bash", "/entrypoint-override.sh"]
+    volumes:
+      - ./mysql/8.0-mgr/my.cnf.node1:/etc/mysql/my.cnf.node1:ro
+      - ./mysql/8.0-mgr/entrypoint.sh:/entrypoint-override.sh:ro
+      - ./data/mysql-mgr/node1:/var/lib/mysql
+
+  prod-mysql-mgr-node2:
+    <<: *mysql-common
+    container_name: prod-mysql-mgr-node2
+    environment:
+      NODE_INDEX: "2"
+      MYSQL_PORT: ${MYSQL_MGR_NODE2_PORT}
+      MYSQL_XPORT: 53337
+      MYSQL_COMM_PORT: ${MYSQL_MGR_NODE2_COMM_PORT}
+      MYSQL_ROOT_USER: root
+    command: ["bash", "/entrypoint-override.sh"]
+    volumes:
+      - ./mysql/8.0-mgr/my.cnf.node2:/etc/mysql/my.cnf.node2:ro
+      - ./mysql/8.0-mgr/entrypoint.sh:/entrypoint-override.sh:ro
+      - ./data/mysql-mgr/node2:/var/lib/mysql
+
+  prod-mysql-mgr-node3:
+    <<: *mysql-common
+    container_name: prod-mysql-mgr-node3
+    environment:
+      NODE_INDEX: "3"
+      MYSQL_PORT: ${MYSQL_MGR_NODE3_PORT}
+      MYSQL_XPORT: 53338
+      MYSQL_COMM_PORT: ${MYSQL_MGR_NODE3_COMM_PORT}
+      MYSQL_ROOT_USER: root
+    command: ["bash", "/entrypoint-override.sh"]
+    volumes:
+      - ./mysql/8.0-mgr/my.cnf.node3:/etc/mysql/my.cnf.node3:ro
+      - ./mysql/8.0-mgr/entrypoint.sh:/entrypoint-override.sh:ro
+      - ./data/mysql-mgr/node3:/var/lib/mysql
+
+  prod-mysql-proxysql:
+    image: proxysql/proxysql:2.7.3
+    container_name: prod-mysql-proxysql
+    mem_limit: 256m
+    cpus: 0.25
+    env_file: [./.env.prod]
+    network_mode: host
+    environment:
+      TZ: ${TZ}
+    volumes:
+      - ./mysql/8.0-mgr/proxysql.cnf:/etc/proxysql.cnf:ro
+      - ./data/proxysql:/var/lib/proxysql
+    restart: "no"
+
+  # =============================================================================
+  # Nacos 3.1 集群（3 节点，带认证）—— 服务注册发现与配置中心
+  # 主端口: 58958/58968/58978, console: 58858/58868/58878
+  # 依赖 MySQL MGR + ProxySQL（56033）作为配置存储
+  # =============================================================================
+  prod-nacos-node1:
+    <<: *nacos-common
+    container_name: prod-nacos-node1
+    environment:
+      NACOS_APPLICATION_PORT: ${NACOS_CLUSTER_NODE1_PORT}
+      NACOS_CONSOLE_PORT: ${NACOS_CLUSTER_NODE1_CONSOLE_PORT}
+
+  prod-nacos-node2:
+    <<: *nacos-common
+    container_name: prod-nacos-node2
+    environment:
+      NACOS_APPLICATION_PORT: ${NACOS_CLUSTER_NODE2_PORT}
+      NACOS_CONSOLE_PORT: ${NACOS_CLUSTER_NODE2_CONSOLE_PORT}
+
+  prod-nacos-node3:
+    <<: *nacos-common
+    container_name: prod-nacos-node3
+    environment:
+      NACOS_APPLICATION_PORT: ${NACOS_CLUSTER_NODE3_PORT}
+      NACOS_CONSOLE_PORT: ${NACOS_CLUSTER_NODE3_CONSOLE_PORT}
+
+  # =============================================================================
+  # PostgreSQL 18 HA（2 节点流复制 + haproxy 读写分离 + keepalived VIP）
+  # pg 节点: 55440 / 55441
+  # haproxy: 55450（读写）/ 55451（只读）
+  # =============================================================================
+  prod-pg18-ha-node1:
+    <<: *pg-common
+    container_name: prod-pg18-ha-node1
+    environment:
+      POSTGRES_USER: ${POSTGRES18_HA_USER}
+      POSTGRES_PASSWORD: ${POSTGRES18_HA_PASSWORD}
+      POSTGRES_DB: devdb
+    command:
+      - docker-entrypoint.sh
+      - postgres
+      - -c
+      - wal_level=logical
+      - -c
+      - max_wal_senders=10
+      - -c
+      - max_replication_slots=10
+      - -c
+      - hot_standby=on
+      - -c
+      - listen_addresses=0.0.0.0
+      - -p
+      - "${POSTGRES18_HA_NODE1_PORT}"
+    volumes:
+      - ./data/pg18-ha/node1:/var/lib/postgresql
+      - ./postgres/18-ha/primary-init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+
+  prod-pg18-ha-node2:
+    <<: *pg-common
+    container_name: prod-pg18-ha-node2
+    environment:
+      POSTGRES_USER: ${POSTGRES18_HA_USER}
+      POSTGRES_PASSWORD: ${POSTGRES18_HA_PASSWORD}
+      POSTGRES_DB: devdb
+      DEV_HOST_IP: ${DEV_HOST_IP}
+      POSTGRES18_HA_NODE1_PORT: ${POSTGRES18_HA_NODE1_PORT}
+      POSTGRES18_HA_REPL_PASSWORD: ${POSTGRES18_HA_REPL_PASSWORD}
+    command:
+      - bash
+      - /standby-entrypoint.sh
+    volumes:
+      - ./data/pg18-ha/node2:/var/lib/postgresql
+      - ./postgres/18-ha/standby-entrypoint.sh:/standby-entrypoint.sh:ro
+
+  prod-pg18-ha-haproxy:
+    image: haproxy:2.9
+    container_name: prod-pg18-ha-haproxy
+    mem_limit: 128m
+    cpus: 0.25
+    env_file: [./.env.prod]
+    network_mode: host
+    environment:
+      TZ: ${TZ}
+    volumes:
+      - ./postgres/18-ha/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    restart: "no"
+
+  prod-pg18-ha-keepalived:
+    image: osixia/keepalived:2.0.20
+    container_name: prod-pg18-ha-keepalived
+    mem_limit: 64m
+    cpus: 0.25
+    env_file: [./.env.prod]
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+      - NET_BROADCAST
+      - NET_RAW
+    environment:
+      TZ: ${TZ}
+      KEEPALIVED_AUTOCONF: "false"
+      KEEPALIVED_VIRTUAL_IP: ${POSTGRES18_HA_VIRTUAL_IP}
+    volumes:
+      - ./postgres/18-ha/keepalived.conf:/usr/local/etc/keepalived/keepalived.conf:ro
+    restart: "no"
+
+  # =============================================================================
+  # Redis 7.2 集群（6 节点：3 主 + 3 从）
+  # data: 55379 ~ 55384 / bus: 65379 ~ 65384
+  # =============================================================================
+  prod-redis72-node1:
+    <<: *redis-common
+    container_name: prod-redis72-node1
+    command:
+      - --port
+      - "${REDIS72_NODE1_PORT}"
+      - --cluster-enabled
+      - "yes"
+      - --cluster-config-file
+      - nodes-1.conf
+      - --cluster-node-timeout
+      - "5000"
+      - --cluster-announce-ip
+      - "${DEV_HOST_IP}"
+      - --cluster-announce-port
+      - "${REDIS72_NODE1_PORT}"
+      - --cluster-announce-bus-port
+      - "${REDIS72_NODE1_BUS_PORT}"
+      - --appendonly
+      - "yes"
+      - --requirepass
+      - "${REDIS72_PASSWORD}"
+      - --masterauth
+      - "${REDIS72_PASSWORD}"
+      - --bind
+      - 0.0.0.0
+    volumes:
+      - ./data/redis72/node1:/data
+
+  prod-redis72-node2:
+    <<: *redis-common
+    container_name: prod-redis72-node2
+    command:
+      - --port
+      - "${REDIS72_NODE2_PORT}"
+      - --cluster-enabled
+      - "yes"
+      - --cluster-config-file
+      - nodes-2.conf
+      - --cluster-node-timeout
+      - "5000"
+      - --cluster-announce-ip
+      - "${DEV_HOST_IP}"
+      - --cluster-announce-port
+      - "${REDIS72_NODE2_PORT}"
+      - --cluster-announce-bus-port
+      - "${REDIS72_NODE2_BUS_PORT}"
+      - --appendonly
+      - "yes"
+      - --requirepass
+      - "${REDIS72_PASSWORD}"
+      - --masterauth
+      - "${REDIS72_PASSWORD}"
+      - --bind
+      - 0.0.0.0
+    volumes:
+      - ./data/redis72/node2:/data
+
+  prod-redis72-node3:
+    <<: *redis-common
+    container_name: prod-redis72-node3
+    command:
+      - --port
+      - "${REDIS72_NODE3_PORT}"
+      - --cluster-enabled
+      - "yes"
+      - --cluster-config-file
+      - nodes-3.conf
+      - --cluster-node-timeout
+      - "5000"
+      - --cluster-announce-ip
+      - "${DEV_HOST_IP}"
+      - --cluster-announce-port
+      - "${REDIS72_NODE3_PORT}"
+      - --cluster-announce-bus-port
+      - "${REDIS72_NODE3_BUS_PORT}"
+      - --appendonly
+      - "yes"
+      - --requirepass
+      - "${REDIS72_PASSWORD}"
+      - --masterauth
+      - "${REDIS72_PASSWORD}"
+      - --bind
+      - 0.0.0.0
+    volumes:
+      - ./data/redis72/node3:/data
+
+  prod-redis72-node4:
+    <<: *redis-common
+    container_name: prod-redis72-node4
+    command:
+      - --port
+      - "${REDIS72_NODE4_PORT}"
+      - --cluster-enabled
+      - "yes"
+      - --cluster-config-file
+      - nodes-4.conf
+      - --cluster-node-timeout
+      - "5000"
+      - --cluster-announce-ip
+      - "${DEV_HOST_IP}"
+      - --cluster-announce-port
+      - "${REDIS72_NODE4_PORT}"
+      - --cluster-announce-bus-port
+      - "${REDIS72_NODE4_BUS_PORT}"
+      - --appendonly
+      - "yes"
+      - --requirepass
+      - "${REDIS72_PASSWORD}"
+      - --masterauth
+      - "${REDIS72_PASSWORD}"
+      - --bind
+      - 0.0.0.0
+    volumes:
+      - ./data/redis72/node4:/data
+
+  prod-redis72-node5:
+    <<: *redis-common
+    container_name: prod-redis72-node5
+    command:
+      - --port
+      - "${REDIS72_NODE5_PORT}"
+      - --cluster-enabled
+      - "yes"
+      - --cluster-config-file
+      - nodes-5.conf
+      - --cluster-node-timeout
+      - "5000"
+      - --cluster-announce-ip
+      - "${DEV_HOST_IP}"
+      - --cluster-announce-port
+      - "${REDIS72_NODE5_PORT}"
+      - --cluster-announce-bus-port
+      - "${REDIS72_NODE5_BUS_PORT}"
+      - --appendonly
+      - "yes"
+      - --requirepass
+      - "${REDIS72_PASSWORD}"
+      - --masterauth
+      - "${REDIS72_PASSWORD}"
+      - --bind
+      - 0.0.0.0
+    volumes:
+      - ./data/redis72/node5:/data
+
+  prod-redis72-node6:
+    <<: *redis-common
+    container_name: prod-redis72-node6
+    command:
+      - --port
+      - "${REDIS72_NODE6_PORT}"
+      - --cluster-enabled
+      - "yes"
+      - --cluster-config-file
+      - nodes-6.conf
+      - --cluster-node-timeout
+      - "5000"
+      - --cluster-announce-ip
+      - "${DEV_HOST_IP}"
+      - --cluster-announce-port
+      - "${REDIS72_NODE6_PORT}"
+      - --cluster-announce-bus-port
+      - "${REDIS72_NODE6_BUS_PORT}"
+      - --appendonly
+      - "yes"
+      - --requirepass
+      - "${REDIS72_PASSWORD}"
+      - --masterauth
+      - "${REDIS72_PASSWORD}"
+      - --bind
+      - 0.0.0.0
+    volumes:
+      - ./data/redis72/node6:/data
+
+  # =============================================================================
+  # MinIO 集群（6 节点）—— 对象存储
+  # api: 59000 ~ 59005 / console: 59100 ~ 59105
+  # =============================================================================
+  prod-minio-node1:
+    <<: *minio-common
+    container_name: prod-minio-node1
+    command:
+      - server
+      - http://${MINIO_HOST_IP}:${MINIO_NODE1_API_PORT}/data
+      - http://${MINIO_HOST_IP}:${MINIO_NODE2_API_PORT}/data
+      - http://${MINIO_HOST_IP}:${MINIO_NODE3_API_PORT}/data
+      - http://${MINIO_HOST_IP}:${MINIO_NODE4_API_PORT}/data
+      - http://${MINIO_HOST_IP}:${MINIO_NODE5_API_PORT}/data
+      - http://${MINIO_HOST_IP}:${MINIO_NODE6_API_PORT}/data
+      - --address=:${MINIO_NODE1_API_PORT}
+      - --console-address=:${MINIO_NODE1_CONSOLE_PORT}
+    volumes: [./data/minio/node1:/data]
+
+  prod-minio-node2:
+    <<: *minio-common
+    container_name: prod-minio-node2
+    command:
+      - server
+      - http://${MINIO_HOST_IP}:${MINIO_NODE1_API_PORT}/data
+      - http://${MINIO_HOST_IP}:${MINIO_NODE2_API_PORT}/data
+      - http://${MINIO_HOST_IP}:${MINIO_NODE3_API_PORT}/data
+      - http://${MINIO_HOST_IP}:${MINIO_NODE4_API_PORT}/data
+      - http://${MINIO_HOST_IP}:${MINIO_NODE5_API_PORT}/data
+      - http://${MINIO_HOST_IP}:${MINIO_NODE6_API_PORT}/data
+      - --address=:${MINIO_NODE2_API_PORT}
+      - --console-address=:${MINIO_NODE2_CONSOLE_PORT}
+    volumes: [./data/minio/node2:/data]
+
+  prod-minio-node3:
+    <<: *minio-common
+    container_name: prod-minio-node3
+    command:
+      - server
+      - http://${MINIO_HOST_IP}:${MINIO_NODE1_API_PORT}/data
+      - http://${MINIO_HOST_IP}:${MINIO_NODE2_API_PORT}/data
+      - http://${MINIO_HOST_IP}:${MINIO_NODE3_API_PORT}/data
+      - http://${MINIO_HOST_IP}:${MINIO_NODE4_API_PORT}/data
+      - http://${MINIO_HOST_IP}:${MINIO_NODE5_API_PORT}/data
+      - http://${MINIO_HOST_IP}:${MINIO_NODE6_API_PORT}/data
+      - --address=:${MINIO_NODE3_API_PORT}
+      - --console-address=:${MINIO_NODE3_CONSOLE_PORT}
+    volumes: [./data/minio/node3:/data]
+
+  prod-minio-node4:
+    <<: *minio-common
+    container_name: prod-minio-node4
+    command:
+      - server
+      - http://${MINIO_HOST_IP}:${MINIO_NODE1_API_PORT}/data
+      - http://${MINIO_HOST_IP}:${MINIO_NODE2_API_PORT}/data
+      - http://${MINIO_HOST_IP}:${MINIO_NODE3_API_PORT}/data
+      - http://${MINIO_HOST_IP}:${MINIO_NODE4_API_PORT}/data
+      - http://${MINIO_HOST_IP}:${MINIO_NODE5_API_PORT}/data
+      - http://${MINIO_HOST_IP}:${MINIO_NODE6_API_PORT}/data
+      - --address=:${MINIO_NODE4_API_PORT}
+      - --console-address=:${MINIO_NODE4_CONSOLE_PORT}
+    volumes: [./data/minio/node4:/data]
+
+  prod-minio-node5:
+    <<: *minio-common
+    container_name: prod-minio-node5
+    command:
+      - server
+      - http://${MINIO_HOST_IP}:${MINIO_NODE1_API_PORT}/data
+      - http://${MINIO_HOST_IP}:${MINIO_NODE2_API_PORT}/data
+      - http://${MINIO_HOST_IP}:${MINIO_NODE3_API_PORT}/data
+      - http://${MINIO_HOST_IP}:${MINIO_NODE4_API_PORT}/data
+      - http://${MINIO_HOST_IP}:${MINIO_NODE5_API_PORT}/data
+      - http://${MINIO_HOST_IP}:${MINIO_NODE6_API_PORT}/data
+      - --address=:${MINIO_NODE5_API_PORT}
+      - --console-address=:${MINIO_NODE5_CONSOLE_PORT}
+    volumes: [./data/minio/node5:/data]
+
+  prod-minio-node6:
+    <<: *minio-common
+    container_name: prod-minio-node6
+    command:
+      - server
+      - http://${MINIO_HOST_IP}:${MINIO_NODE1_API_PORT}/data
+      - http://${MINIO_HOST_IP}:${MINIO_NODE2_API_PORT}/data
+      - http://${MINIO_HOST_IP}:${MINIO_NODE3_API_PORT}/data
+      - http://${MINIO_HOST_IP}:${MINIO_NODE4_API_PORT}/data
+      - http://${MINIO_HOST_IP}:${MINIO_NODE5_API_PORT}/data
+      - http://${MINIO_HOST_IP}:${MINIO_NODE6_API_PORT}/data
+      - --address=:${MINIO_NODE6_API_PORT}
+      - --console-address=:${MINIO_NODE6_CONSOLE_PORT}
+    volumes: [./data/minio/node6:/data]
+
+  # =============================================================================
+  # Elasticsearch 8.15 集群（6 节点）—— 全文搜索
+  # http: 59200 ~ 59205 / transport: 59300 ~ 59305
+  # JVM 堆 256m（轻量化）
+  # =============================================================================
+  prod-es-node1:
+    <<: *es-common
+    container_name: prod-es-node1
+    environment:
+      - node.name=es-node1
+      - cluster.name=dev-es
+      - network.host=0.0.0.0
+      - http.port=${ES_NODE1_HTTP_PORT}
+      - transport.port=${ES_NODE1_TRANSPORT_PORT}
+      - discovery.seed_hosts=${DEV_HOST_IP}:${ES_NODE1_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE2_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE3_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE4_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE5_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE6_TRANSPORT_PORT}
+      - cluster.initial_master_nodes=es-node1,es-node2,es-node3
+      - xpack.security.enabled=false
+      - xpack.security.enrollment.enabled=false
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
+      - "ES_JAVA_OPTS=-Xms256m -Xmx256m"
+    volumes: [./data/es/node1:/usr/share/elasticsearch/data]
+
+  prod-es-node2:
+    <<: *es-common
+    container_name: prod-es-node2
+    environment:
+      - node.name=es-node2
+      - cluster.name=dev-es
+      - network.host=0.0.0.0
+      - http.port=${ES_NODE2_HTTP_PORT}
+      - transport.port=${ES_NODE2_TRANSPORT_PORT}
+      - discovery.seed_hosts=${DEV_HOST_IP}:${ES_NODE1_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE2_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE3_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE4_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE5_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE6_TRANSPORT_PORT}
+      - cluster.initial_master_nodes=es-node1,es-node2,es-node3
+      - xpack.security.enabled=false
+      - xpack.security.enrollment.enabled=false
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
+      - "ES_JAVA_OPTS=-Xms256m -Xmx256m"
+    volumes: [./data/es/node2:/usr/share/elasticsearch/data]
+
+  prod-es-node3:
+    <<: *es-common
+    container_name: prod-es-node3
+    environment:
+      - node.name=es-node3
+      - cluster.name=dev-es
+      - network.host=0.0.0.0
+      - http.port=${ES_NODE3_HTTP_PORT}
+      - transport.port=${ES_NODE3_TRANSPORT_PORT}
+      - discovery.seed_hosts=${DEV_HOST_IP}:${ES_NODE1_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE2_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE3_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE4_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE5_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE6_TRANSPORT_PORT}
+      - cluster.initial_master_nodes=es-node1,es-node2,es-node3
+      - xpack.security.enabled=false
+      - xpack.security.enrollment.enabled=false
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
+      - "ES_JAVA_OPTS=-Xms256m -Xmx256m"
+    volumes: [./data/es/node3:/usr/share/elasticsearch/data]
+
+  prod-es-node4:
+    <<: *es-common
+    container_name: prod-es-node4
+    environment:
+      - node.name=es-node4
+      - cluster.name=dev-es
+      - network.host=0.0.0.0
+      - http.port=${ES_NODE4_HTTP_PORT}
+      - transport.port=${ES_NODE4_TRANSPORT_PORT}
+      - discovery.seed_hosts=${DEV_HOST_IP}:${ES_NODE1_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE2_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE3_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE4_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE5_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE6_TRANSPORT_PORT}
+      - cluster.initial_master_nodes=es-node1,es-node2,es-node3
+      - xpack.security.enabled=false
+      - xpack.security.enrollment.enabled=false
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
+      - "ES_JAVA_OPTS=-Xms256m -Xmx256m"
+    volumes: [./data/es/node4:/usr/share/elasticsearch/data]
+
+  prod-es-node5:
+    <<: *es-common
+    container_name: prod-es-node5
+    environment:
+      - node.name=es-node5
+      - cluster.name=dev-es
+      - network.host=0.0.0.0
+      - http.port=${ES_NODE5_HTTP_PORT}
+      - transport.port=${ES_NODE5_TRANSPORT_PORT}
+      - discovery.seed_hosts=${DEV_HOST_IP}:${ES_NODE1_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE2_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE3_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE4_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE5_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE6_TRANSPORT_PORT}
+      - cluster.initial_master_nodes=es-node1,es-node2,es-node3
+      - xpack.security.enabled=false
+      - xpack.security.enrollment.enabled=false
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
+      - "ES_JAVA_OPTS=-Xms256m -Xmx256m"
+    volumes: [./data/es/node5:/usr/share/elasticsearch/data]
+
+  prod-es-node6:
+    <<: *es-common
+    container_name: prod-es-node6
+    environment:
+      - node.name=es-node6
+      - cluster.name=dev-es
+      - network.host=0.0.0.0
+      - http.port=${ES_NODE6_HTTP_PORT}
+      - transport.port=${ES_NODE6_TRANSPORT_PORT}
+      - discovery.seed_hosts=${DEV_HOST_IP}:${ES_NODE1_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE2_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE3_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE4_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE5_TRANSPORT_PORT},${DEV_HOST_IP}:${ES_NODE6_TRANSPORT_PORT}
+      - cluster.initial_master_nodes=es-node1,es-node2,es-node3
+      - xpack.security.enabled=false
+      - xpack.security.enrollment.enabled=false
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
+      - "ES_JAVA_OPTS=-Xms256m -Xmx256m"
+    volumes: [./data/es/node6:/usr/share/elasticsearch/data]
