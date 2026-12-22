@@ -33,6 +33,8 @@ export interface TreeSelectMultipleProps {
   loadingIds?: Set<string>;
   onSearch?: (query: string) => Promise<TreeNodeData[]>;
   searching?: boolean;
+  /** 节点右侧自定义操作区（如新建子节点按钮），点击不会触发节点选中/展开。 */
+  renderNodeActions?: (node: TreeNodeData) => React.ReactNode;
 }
 
 type TreeNodeWithChildren = TreeNodeData & { children: TreeNodeWithChildren[] };
@@ -70,6 +72,7 @@ export function TreeSelectMultiple({
   loadingIds: externalLoadingIds,
   onSearch,
   searching: externalSearching,
+  renderNodeActions,
 }: TreeSelectMultipleProps) {
   const [open, setOpen] = React.useState(false);
   
@@ -84,18 +87,17 @@ export function TreeSelectMultiple({
     return rootIds;
   });
 
-  // 当 data 变化时，重新计算根节点并设置为展开
+  // 当 data 变化时，仅在没有展开状态时初始化根节点，避免刷新数据后折叠用户已展开的分支
   React.useEffect(() => {
-    if (data.length > 0) {
-      const rootIds = new Set<string>();
-      const allIds = new Set(data.map(n => n.id));
-      for (const node of data) {
-        if (!node.parentId || !allIds.has(node.parentId)) {
-          rootIds.add(node.id);
-        }
+    if (data.length === 0) return;
+    const rootIds = new Set<string>();
+    const allIds = new Set(data.map(n => n.id));
+    for (const node of data) {
+      if (!node.parentId || !allIds.has(node.parentId)) {
+        rootIds.add(node.id);
       }
-      setExpandedIds(rootIds);
     }
+    setExpandedIds((prev) => (prev.size > 0 ? prev : rootIds));
   }, [data]);
   const [searchQuery, setSearchQuery] = React.useState("");
   const [internalLoadingIds, setInternalLoadingIds] = React.useState<Set<string>>(new Set());
@@ -218,14 +220,17 @@ export function TreeSelectMultiple({
       collectIds(filteredData);
       setExpandedIds(allIds);
     } else if (!searchQuery.trim()) {
-      const rootIds = new Set<string>();
-      const allIds = new Set(combinedData.map(n => n.id));
-      for (const node of combinedData) {
-        if (!node.parentId || !allIds.has(node.parentId)) {
-          rootIds.add(node.id);
+      setExpandedIds((prev) => {
+        if (prev.size > 0) return prev;
+        const rootIds = new Set<string>();
+        const allIds = new Set(combinedData.map(n => n.id));
+        for (const node of combinedData) {
+          if (!node.parentId || !allIds.has(node.parentId)) {
+            rootIds.add(node.id);
+          }
         }
-      }
-      setExpandedIds(rootIds);
+        return rootIds;
+      });
     }
   }, [searchQuery, filteredData, combinedData]);
 
@@ -432,6 +437,15 @@ export function TreeSelectMultiple({
           )}
 
           <span className="flex-1 truncate">{getLabel(node)}</span>
+
+          {renderNodeActions ? (
+            <span
+              className="flex shrink-0 items-center gap-0.5"
+              onClick={(event) => event.stopPropagation()}
+            >
+              {renderNodeActions(node)}
+            </span>
+          ) : null}
         </div>
 
         {hasChildren && isExpanded && (

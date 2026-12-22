@@ -23,8 +23,8 @@ import { MarkdownEditor } from "@workspace/ui/components/markdown-editor";
 import { RichTextEditor } from "@workspace/ui/components/rich-text-editor";
 import { SourceEditor } from "@workspace/ui/components/source-editor";
 import { ImageUploadDialog } from "@workspace/ui/components/image-upload";
-import { TreeSelectMultiple } from "@workspace/ui/components/tree-select-multiple";
 import type { TreeNodeData } from "@workspace/ui/components/tree-select-multiple";
+import { ContentTagPicker } from "./content-tag-picker";
 import {
   CONTENT_BODY_FORMAT_LABELS,
   CONTENT_TYPES,
@@ -80,6 +80,8 @@ const RequiredMark = () => (
   </span>
 );
 
+const EMPTY_TAG_TREE: TreeNodeData[] = [];
+
 export function ContentFormDialog({
   open,
   onOpenChange,
@@ -90,6 +92,9 @@ export function ContentFormDialog({
 }: ContentFormDialogProps) {
   const [step, setStep] = React.useState<Step>("type");
   const [form, setForm] = React.useState<ContentFormState>(EMPTY_FORM);
+  const [tagTreeData, setTagTreeData] = React.useState<TreeNodeData[]>(
+    tagTree ?? EMPTY_TAG_TREE,
+  );
   const [imageUploadOpen, setImageUploadOpen] = React.useState(false);
   /** 保存按钮门禁：新建走 api.contents.create，编辑走 api.contents.update（后端同码校验）。 */
   const saveResource = editing ? "api.contents.update" : "api.contents.create";
@@ -115,12 +120,14 @@ export function ContentFormDialog({
     }
   }, [open, editing]);
 
+  React.useEffect(() => {
+    setTagTreeData(tagTree ?? EMPTY_TAG_TREE);
+  }, [tagTree]);
+
   const update = <K extends keyof ContentFormState>(
     key: K,
     value: ContentFormState[K],
   ) => setForm((prev) => ({ ...prev, [key]: value }));
-
-  const selectedTagIds = form.tagIds.map((id) => `tag:${id}`);
 
   const allowsBody = typeAllowsBody(form.type);
   const steps = stepsForBodyType(allowsBody);
@@ -265,19 +272,11 @@ export function ContentFormDialog({
               </div>
               <div className="space-y-2">
                 <label className="text-sm font-medium">标签</label>
-                <TreeSelectMultiple
-                  data={tagTree ?? []}
-                  value={selectedTagIds}
-                  onValueChange={(value) =>
-                    update(
-                      "tagIds",
-                      value
-                        .filter((id) => id.startsWith("tag:"))
-                        .map((id) => id.slice("tag:".length)),
-                    )
-                  }
-                  placeholder={tagTree?.length ? "按分类选择标签…" : "暂无可用标签"}
-                  disabled={!tagTree?.length}
+                <ContentTagPicker
+                  tree={tagTreeData}
+                  onTreeChange={setTagTreeData}
+                  value={form.tagIds}
+                  onChange={(tagIds) => update("tagIds", tagIds)}
                 />
               </div>
               {editing ? (
@@ -400,7 +399,7 @@ export function ContentFormDialog({
                 上一步
               </Button>
               <Permission resource={saveResource}>
-                <Button onClick={onSave} disabled={saving || !canSubmit}>
+                <Button onClick={() => onSave(form)} disabled={saving || !canSubmit}>
                   {saving ? "保存中…" : "保存"}
                 </Button>
               </Permission>
