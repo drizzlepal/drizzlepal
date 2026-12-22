@@ -130,6 +130,7 @@ export function ContentTagPicker({
         }
         placeholder={tree.length ? "按分类选择标签…" : "暂无可用标签"}
         disabled={!tree.length}
+        defaultExpandAll
         renderNodeActions={(node) => {
           if (!node.id.startsWith(CATEGORY_PREFIX)) return null;
           const categoryId = node.id.slice(CATEGORY_PREFIX.length);

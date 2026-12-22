@@ -33,6 +33,8 @@ export interface TreeSelectMultipleProps {
   loadingIds?: Set<string>;
   onSearch?: (query: string) => Promise<TreeNodeData[]>;
   searching?: boolean;
+  /** 首次渲染时展开所有节点（含子类别），默认仅展开根节点。 */
+  defaultExpandAll?: boolean;
   /** 节点右侧自定义操作区（如新建子节点按钮），点击不会触发节点选中/展开。 */
   renderNodeActions?: (node: TreeNodeData) => React.ReactNode;
 }
@@ -72,11 +74,15 @@ export function TreeSelectMultiple({
   loadingIds: externalLoadingIds,
   onSearch,
   searching: externalSearching,
+  defaultExpandAll = false,
   renderNodeActions,
 }: TreeSelectMultipleProps) {
   const [open, setOpen] = React.useState(false);
   
   const [expandedIds, setExpandedIds] = React.useState<Set<string>>(() => {
+    if (defaultExpandAll) {
+      return new Set(data.map((node) => node.id));
+    }
     const rootIds = new Set<string>();
     const allIds = new Set(data.map(n => n.id));
     for (const node of data) {
@@ -97,8 +103,13 @@ export function TreeSelectMultiple({
         rootIds.add(node.id);
       }
     }
-    setExpandedIds((prev) => (prev.size > 0 ? prev : rootIds));
-  }, [data]);
+    setExpandedIds((prev) => {
+      if (defaultExpandAll) {
+        return new Set([...prev, ...allIds]);
+      }
+      return prev.size > 0 ? prev : rootIds;
+    });
+  }, [data, defaultExpandAll]);
   const [searchQuery, setSearchQuery] = React.useState("");
   const [internalLoadingIds, setInternalLoadingIds] = React.useState<Set<string>>(new Set());
   const [internalSearching, setInternalSearching] = React.useState(false);

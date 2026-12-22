@@ -107,13 +107,15 @@ class TagCategoryAdminServiceImplTest {
     }
 
     @Test
-    void findTagTree_shouldKeepOnlySelectedCategoriesAndAncestors() {
+    void findTagTree_shouldKeepSelectedCategoriesWithAncestorsAndDescendants() {
         tagCategoryRepository
                 .save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("root"), "系统内置", null, 1, null));
         tagCategoryRepository.save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("cat-perm"), "系统权限",
                 new TagCategoryIdDomainValueObj("root"), 2, null));
         tagCategoryRepository.save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("cat-content"),
                 "内容相关", new TagCategoryIdDomainValueObj("root"), 3, null));
+        tagCategoryRepository.save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("cat-empty"),
+                "消息队列", new TagCategoryIdDomainValueObj("cat-content"), 1, null));
         tagRepository.save(tag("t-api", "接口", "cat-perm"));
         tagRepository.save(tag("t-article", "文章", "cat-content"));
 
@@ -125,9 +127,12 @@ class TagCategoryAdminServiceImplTest {
         assertEquals(1, tree.size());
         assertEquals("系统内置", tree.get(0).getName());
         assertEquals(1, tree.get(0).getChildren().size());
-        assertEquals("内容相关", tree.get(0).getChildren().get(0).getName());
-        assertEquals(1, tree.get(0).getChildren().get(0).getTags().size());
-        assertEquals("文章", tree.get(0).getChildren().get(0).getTags().get(0).getName());
+        var contentNode = tree.get(0).getChildren().get(0);
+        assertEquals("内容相关", contentNode.getName());
+        assertEquals(1, contentNode.getTags().size());
+        assertEquals("文章", contentNode.getTags().get(0).getName());
+        assertEquals(1, contentNode.getChildren().size());
+        assertEquals("消息队列", contentNode.getChildren().get(0).getName());
     }
 
     @Test

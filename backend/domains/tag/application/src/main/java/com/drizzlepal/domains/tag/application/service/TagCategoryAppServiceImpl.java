@@ -1,6 +1,10 @@
 package com.drizzlepal.domains.tag.application.service;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Deque;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -208,7 +212,8 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService {
     }
 
     /**
-     * 计算过滤后需保留的类别 ID 集合：选中类别 + 各自祖先链（保证 TreeBuilder 仍能从根挂接）。
+     * 计算过滤后需保留的类别 ID 集合：选中类别 + 各自祖先链（保证 TreeBuilder 仍能从根挂接）+ 选中类别的全部后代
+     * （保证无标签的子类别也能展示）。
      *
      * @param allCategories 全部类别
      * @param categoryIds   选中的类别 ID 集合；为空返回 null 表示不过滤
@@ -219,13 +224,35 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService {
         if (categoryIds == null || categoryIds.isEmpty()) {
             return null;
         }
-        Map<String, TagCategoryDomainAggregate> byId = allCategories.stream()
-                .collect(Collectors.toMap(category -> category.getId().getValue(), category -> category));
+        Map<String, TagCategoryDomainAggregate> byId = new HashMap<>();
+        Map<String, List<TagCategoryDomainAggregate>> childrenByParentId = new HashMap<>();
+        for (TagCategoryDomainAggregate category : allCategories) {
+            String id = category.getId().getValue();
+            byId.put(id, category);
+            if (category.getParentId() != null) {
+                childrenByParentId.computeIfAbsent(category.getParentId().getValue(), key -> new ArrayList<>())
+                        .add(category);
+            }
+        }
         Set<String> kept = new HashSet<>();
         for (String selected : categoryIds) {
             TagCategoryDomainAggregate current = byId.get(selected);
             while (current != null && kept.add(current.getId().getValue())) {
                 current = current.getParentId() == null ? null : byId.get(current.getParentId().getValue());
+            }
+            if (!byId.containsKey(selected)) {
+                continue;
+            }
+            Deque<String> queue = new ArrayDeque<>();
+            queue.add(selected);
+            while (!queue.isEmpty()) {
+                String parentId = queue.poll();
+                for (TagCategoryDomainAggregate child : childrenByParentId.getOrDefault(parentId, List.of())) {
+                    String childId = child.getId().getValue();
+                    if (kept.add(childId)) {
+                        queue.add(childId);
+                    }
+                }
             }
         }
         return kept;
