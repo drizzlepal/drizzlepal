@@ -229,7 +229,16 @@ Checkstyle 要点：120 列（imports/注释除外）、4 空格缩进、方法 
 - 一键发布（幂等覆盖）到 Nacos：
 
 ```bash
-backend/scripts/nacos-import.sh        # 默认 127.0.0.1:18840，支持 NACOS_SERVER_ADDRS/NAMESPACE/GROUP/鉴权 env
+# prod 基础设施（infrastructure/docker/deploy）
+set -a && source backend/.env.prod && set +a
+backend/scripts/nacos-import.sh        # 幂等：自动初始化 admin/创建命名空间/upsert 全部 DataId
+
+# developments 基础设施
+set -a && source backend/.env && set +a
+backend/scripts/nacos-import.sh
+
+# 也可显式指定环境变量（默认 127.0.0.1:18948，支持 NACOS_SERVER_ADDRS/NAMESPACE/GROUP/鉴权 env）
+NACOS_SERVER_ADDRS=127.0.0.1:58958 NACOS_NAMESPACE=drizzlepal backend/scripts/nacos-import.sh
 ```
 
 - 服务端通过 `application-microservice.yml` 的 `optional:nacos:<DataId>` 导入；Nacos 不可达不阻断启动；`refresh-enabled: true`

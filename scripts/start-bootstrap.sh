@@ -7,12 +7,13 @@
 #   bash scripts/start-bootstrap.sh -d       # 后台启动，输出到 nohup.out
 #   bash scripts/start-bootstrap.sh -k       # 停止后台运行的 Bootstrap 服务
 #   bash scripts/start-bootstrap.sh --check  # 仅检查依赖和端口，不启动
+#   BACKEND_ENV_FILE=backend/.env.prod bash scripts/start-bootstrap.sh -d  # 使用 prod 基础设施配置
 # ======================================================================
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BACKEND_DIR="$ROOT_DIR/backend"
-ENV_FILE="$BACKEND_DIR/.env"
+ENV_FILE="${BACKEND_ENV_FILE:-$BACKEND_DIR/.env}"
 BOOTSTRAP_MODULE="$BACKEND_DIR/bootstrap"
 
 # ---- Java 17 路径（mise 管理的 liberica-17）----
