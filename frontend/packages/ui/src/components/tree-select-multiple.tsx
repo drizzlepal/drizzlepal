@@ -407,10 +407,9 @@ export function TreeSelectMultiple({
           }}
         >
           {hasChildren ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="p-0.5 h-auto w-auto hover:bg-accent"
+            <button
+              type="button"
+              className="inline-flex size-4 shrink-0 items-center justify-center rounded hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
               disabled={isLoading}
               onClick={(e) => {
                 e.stopPropagation();
@@ -424,9 +423,9 @@ export function TreeSelectMultiple({
               ) : (
                 <ChevronRight className="h-3.5 w-3.5 shrink-0" />
               )}
-            </Button>
+            </button>
           ) : (
-            <span className="w-4" />
+            <span className="size-4 shrink-0" />
           )}
 
           <Checkbox
