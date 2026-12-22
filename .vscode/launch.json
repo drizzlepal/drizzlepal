@@ -38,11 +38,27 @@
         },
         {
             "type": "java",
+            "name": "DrizzlepalDomainsAuthBootstrap prod",
+            "request": "launch",
+            "mainClass": "com.drizzlepal.domains.auth.bootstrap.DrizzlepalDomainsAuthBootstrap",
+            "projectName": "drizzlepal-domains-auth-bootstrap",
+            "envFile": "${workspaceFolder}/backend/.env.prod"
+        },
+        {
+            "type": "java",
             "name": "DrizzlepalDomainsTagBootstrap",
             "request": "launch",
             "mainClass": "com.drizzlepal.domains.tag.bootstrap.DrizzlepalDomainsTagBootstrap",
             "projectName": "drizzlepal-domains-tag-bootstrap",
             "envFile": "${workspaceFolder}/backend/.env"
+        },
+        {
+            "type": "java",
+            "name": "DrizzlepalDomainsTagBootstrap prod",
+            "request": "launch",
+            "mainClass": "com.drizzlepal.domains.tag.bootstrap.DrizzlepalDomainsTagBootstrap",
+            "projectName": "drizzlepal-domains-tag-bootstrap",
+            "envFile": "${workspaceFolder}/backend/.env.prod"
         },
         {
             "type": "java",
@@ -54,11 +70,27 @@
         },
         {
             "type": "java",
+            "name": "DrizzlepalDomainsScheduleBootstrap prod",
+            "request": "launch",
+            "mainClass": "com.drizzlepal.domains.schedule.bootstrap.DrizzlepalDomainsScheduleBootstrap",
+            "projectName": "drizzlepal-domains-schedule-bootstrap",
+            "envFile": "${workspaceFolder}/backend/.env.prod"
+        },
+        {
+            "type": "java",
             "name": "DrizzlepalDomainsContentBootstrap",
             "request": "launch",
             "mainClass": "com.drizzlepal.domains.content.bootstrap.DrizzlepalDomainsContentBootstrap",
             "projectName": "drizzlepal-domains-content-bootstrap",
             "envFile": "${workspaceFolder}/backend/.env"
+        },
+        {
+            "type": "java",
+            "name": "DrizzlepalDomainsContentBootstrap prod",
+            "request": "launch",
+            "mainClass": "com.drizzlepal.domains.content.bootstrap.DrizzlepalDomainsContentBootstrap",
+            "projectName": "drizzlepal-domains-content-bootstrap",
+            "envFile": "${workspaceFolder}/backend/.env.prod"
         },
         {
             "type": "java",
@@ -70,6 +102,14 @@
         },
         {
             "type": "java",
+            "name": "DrizzlepalDomainsResumeBootstrap prod",
+            "request": "launch",
+            "mainClass": "com.drizzlepal.domains.resume.bootstrap.DrizzlepalDomainsResumeBootstrap",
+            "projectName": "drizzlepal-domains-resume-bootstrap",
+            "envFile": "${workspaceFolder}/backend/.env.prod"
+        },
+        {
+            "type": "java",
             "name": "GatewayBootstrap",
             "request": "launch",
             "mainClass": "com.drizzlepal.gateway.bootstrap.GatewayBootstrap",
@@ -78,11 +118,28 @@
         },
         {
             "type": "java",
+            "name": "GatewayBootstrap prod",
+            "request": "launch",
+            "mainClass": "com.drizzlepal.gateway.bootstrap.GatewayBootstrap",
+            "projectName": "drizzlepal-gateway",
+            "envFile": "${workspaceFolder}/backend/.env.prod"
+        },
+        {
+            "type": "java",
             "name": "DrizzlepalApplication",
             "request": "launch",
             "mainClass": "com.drizzlepal.bootstrap.DrizzlepalApplication",
             "projectName": "drizzlepal-bootstrap",
             "envFile": "${workspaceFolder}/backend/.env",
+            "vmArgs": "-Dspring.profiles.active=monolith"
+        },
+        {
+            "type": "java",
+            "name": "DrizzlepalApplication prod",
+            "request": "launch",
+            "mainClass": "com.drizzlepal.bootstrap.DrizzlepalApplication",
+            "projectName": "drizzlepal-bootstrap",
+            "envFile": "${workspaceFolder}/backend/.env.prod",
             "vmArgs": "-Dspring.profiles.active=monolith"
         }
     ],
