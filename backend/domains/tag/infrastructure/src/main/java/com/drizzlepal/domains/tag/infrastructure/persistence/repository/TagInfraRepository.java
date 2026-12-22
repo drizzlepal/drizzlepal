@@ -39,7 +39,7 @@ public class TagInfraRepository extends BaseMybatisPlusRepository<TagInfraMapper
     /**
      * 按类别ID查询标签ID的子查询模板。
      */
-    private static final String REL_TAG_SUBQUERY = "SELECT tag_id FROM tag_category_rel WHERE category_id IN (%s)";
+    private static final String REL_TAG_SUBQUERY = "SELECT tag_id FROM tag.tag_category_rel WHERE category_id IN (%s)";
 
     /**
      * 标签装配器。

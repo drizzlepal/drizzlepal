@@ -117,7 +117,7 @@ public class TagAppServiceImpl implements TagAppService {
         tag = tagRepository.save(tag);
         tagCachePort.evictAll();
         domainLogger.trace(start, "创建标签", Map.of("tagId", tag.getId().getValue(), "name", tag.getName(), "slug",
-                tag.getSlug(), "categoryIds", categoryIds.size(), "aliasCount", aliases.size()));
+                String.valueOf(tag.getSlug()), "categoryIds", categoryIds.size(), "aliasCount", aliases.size()));
         return toResult(tag);
     }
 
@@ -147,7 +147,7 @@ public class TagAppServiceImpl implements TagAppService {
         tag = tagRepository.save(tag);
         tagCachePort.evictAll();
         domainLogger.trace(start, "更新标签", Map.of("tagId", tag.getId().getValue(), "name", tag.getName(), "slug",
-                tag.getSlug(), "categoryIds", categoryIds.size(), "aliasCount", aliases.size()));
+                String.valueOf(tag.getSlug()), "categoryIds", categoryIds.size(), "aliasCount", aliases.size()));
         return toResult(tag);
     }
 
