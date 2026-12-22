@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
@@ -85,10 +86,12 @@ public class ContentInfraController implements InfrastructureController {
     @TraceLog
     @PostMapping
     @RequirePermission(ContentAuthorizationAppPort.RESOURCE_CREATE)
-    public ResponseEntity<ContentInfraResult> create(@Valid @RequestBody ContentCreateInfraRequest request) {
+    public ResponseEntity<ContentInfraResult> create(
+            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
+            @Valid @RequestBody ContentCreateInfraRequest request) {
 
-        return ResponseEntity
-                .ok(toContentResponse(contentService.create(toCreateCommand(request), currentUserId()), true));
+        return ResponseEntity.ok(toContentResponse(
+                contentService.create(toCreateCommand(request, idempotencyKey), currentUserId()), true));
     }
 
     /**
@@ -483,10 +486,10 @@ public class ContentInfraController implements InfrastructureController {
         return tokenContextProvider.getUserId().orElseGet(() -> AuthConstantsDomainValueObj.ANONYMOUS_USER_ID);
     }
 
-    private CreateContentAppDto toCreateCommand(ContentCreateInfraRequest request) {
+    private CreateContentAppDto toCreateCommand(ContentCreateInfraRequest request, String idempotencyKey) {
         return new CreateContentAppDto(request.getType(), request.getTitle(), request.getSummary(),
                 request.getBodyFormat(), request.getBody(), request.getVisibility(), request.getCoverObjectKey(),
-                request.getTagIds());
+                request.getTagIds(), idempotencyKey);
     }
 
     private UpdateContentAppDto toUpdateCommand(String id, ContentUpdateInfraRequest request) {

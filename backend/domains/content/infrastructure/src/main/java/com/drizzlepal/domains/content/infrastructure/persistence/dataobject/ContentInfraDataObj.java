@@ -36,6 +36,12 @@ public class ContentInfraDataObj extends BaseAuditDO {
     /** 阅读热度（GET /api/contents/{id} 命中时自增，供公开列表按热度排序）。 */
     private Integer heatScore;
 
+    /** 创建幂等键：同一属主下相同键重复提交时复用已创建内容。 */
+    private String idempotencyKey;
+
+    /** 内容指纹：短时间窗口内相同属主、相同指纹的重复提交复用已创建内容。 */
+    private String contentHash;
+
     /** 获取属主 ID。 */
     public String getOwnerId() {
         return ownerId;
@@ -134,5 +140,25 @@ public class ContentInfraDataObj extends BaseAuditDO {
     /** 设置阅读热度（GET /api/contents/{id} 命中时自增，供公开列表按热度排序）。 */
     public void setHeatScore(Integer heatScore) {
         this.heatScore = heatScore;
+    }
+
+    /** 获取创建幂等键。 */
+    public String getIdempotencyKey() {
+        return idempotencyKey;
+    }
+
+    /** 设置创建幂等键。 */
+    public void setIdempotencyKey(String idempotencyKey) {
+        this.idempotencyKey = idempotencyKey;
+    }
+
+    /** 获取内容指纹。 */
+    public String getContentHash() {
+        return contentHash;
+    }
+
+    /** 设置内容指纹。 */
+    public void setContentHash(String contentHash) {
+        this.contentHash = contentHash;
     }
 }

@@ -32,6 +32,9 @@ public class CreateContentAppDto implements ApplicationDto {
     /** 标签ID列表。 */
     private final List<String> tagIds;
 
+    /** 创建幂等键（可空）：同一属主下相同键重复提交时返回已创建内容。 */
+    private final String idempotencyKey;
+
     /**
      * 构造创建内容命令。
      *
@@ -54,6 +57,33 @@ public class CreateContentAppDto implements ApplicationDto {
      */
     public CreateContentAppDto(ContentTypeDomainEnum type, String title, String summary, String bodyFormat, String body,
             VisibilityDomainEnum visibility, String coverObjectKey, List<String> tagIds) {
+        this(type, title, summary, bodyFormat, body, visibility, coverObjectKey, tagIds, null);
+    }
+
+    /**
+     * 构造带幂等键的创建内容命令。
+     *
+     * @param type
+     *        内容类型
+     * @param title
+     *        标题
+     * @param summary
+     *        摘要
+     * @param bodyFormat
+     *        正文格式
+     * @param body
+     *        正文
+     * @param visibility
+     *        可见性
+     * @param coverObjectKey
+     *        封面对象键
+     * @param tagIds
+     *        标签ID列表
+     * @param idempotencyKey
+     *        创建幂等键（可为空）
+     */
+    public CreateContentAppDto(ContentTypeDomainEnum type, String title, String summary, String bodyFormat, String body,
+            VisibilityDomainEnum visibility, String coverObjectKey, List<String> tagIds, String idempotencyKey) {
         this.type = type;
         this.title = title;
         this.summary = summary;
@@ -62,6 +92,7 @@ public class CreateContentAppDto implements ApplicationDto {
         this.visibility = visibility;
         this.coverObjectKey = coverObjectKey;
         this.tagIds = tagIds;
+        this.idempotencyKey = idempotencyKey;
     }
 
     /** 获取内容类型。 */
@@ -102,6 +133,11 @@ public class CreateContentAppDto implements ApplicationDto {
     /** 获取标签ID列表。 */
     public List<String> getTagIds() {
         return tagIds;
+    }
+
+    /** 获取创建幂等键。 */
+    public String getIdempotencyKey() {
+        return idempotencyKey;
     }
 
 }

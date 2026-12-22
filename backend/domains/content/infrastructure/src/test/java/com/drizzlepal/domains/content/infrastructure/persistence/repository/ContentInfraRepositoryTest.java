@@ -96,6 +96,55 @@ class ContentInfraRepositoryTest {
     }
 
     @Test
+    void saveWithCreateDedupe_shouldReturnRecentDuplicate() {
+        ContentDomainAggregate content = new ContentDomainAggregate(new ContentIdDomainValueObj(ID), OWNER_ID,
+                ContentTypeDomainEnum.NOTE, TITLE, "摘要", "MARKDOWN", "正文", ContentStatusDomainEnum.DRAFT,
+                VisibilityDomainEnum.PRIVATE, null, List.of("tag-1"));
+        content.setContentHash("hash-1");
+        ContentInfraDataObj duplicate = new ContentInfraDataObj();
+        duplicate.setId("content-existing");
+        duplicate.setOwnerId(OWNER_ID);
+        duplicate.setContentHash("hash-1");
+        duplicate.setType(ContentTypeDomainEnum.NOTE.name());
+        duplicate.setTitle(TITLE);
+        duplicate.setSummary("摘要");
+        duplicate.setBodyFormat("MARKDOWN");
+        duplicate.setBody("正文");
+        duplicate.setStatus(ContentStatusDomainEnum.DRAFT.name());
+        duplicate.setVisibility(VisibilityDomainEnum.PRIVATE.name());
+        duplicate.setDeleted(false);
+        when(contentMapper.selectOne(any())).thenReturn(duplicate);
+        when(contentTagMapper.selectTagIdsByContentId("content-existing")).thenReturn(List.of("tag-1"));
+
+        TestIo.input("contentHash", "hash-1");
+        ContentDomainAggregate result = repository.saveWithCreateDedupe(content, NOW.minusSeconds(30));
+
+        assertEquals("content-existing", result.getId().getValue());
+        verify(contentMapper).acquireCreateDedupeLock(OWNER_ID + ":hash-1");
+        verify(contentMapper, org.mockito.Mockito.never()).insert(any(ContentInfraDataObj.class));
+        TestIo.output("reusedId", result.getId().getValue());
+    }
+
+    @Test
+    void saveWithCreateDedupe_shouldInsertWhenNoRecentDuplicate() {
+        ContentDomainAggregate content = new ContentDomainAggregate(new ContentIdDomainValueObj(ID), OWNER_ID,
+                ContentTypeDomainEnum.NOTE, TITLE, "摘要", "MARKDOWN", "正文", ContentStatusDomainEnum.DRAFT,
+                VisibilityDomainEnum.PRIVATE, null, List.of("tag-1"));
+        content.setContentHash("hash-2");
+        when(contentMapper.selectOne(any())).thenReturn(null);
+        when(contentMapper.selectById(ID)).thenReturn(null);
+        when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("admin"));
+
+        TestIo.input("contentHash", "hash-2");
+        ContentDomainAggregate result = repository.saveWithCreateDedupe(content, NOW.minusSeconds(30));
+
+        assertEquals(ID, result.getId().getValue());
+        verify(contentMapper).acquireCreateDedupeLock(OWNER_ID + ":hash-2");
+        verify(contentMapper).insert(any(ContentInfraDataObj.class));
+        TestIo.output("inserted", true);
+    }
+
+    @Test
     void findById_shouldReturnContentWhenExists() {
         ContentInfraDataObj dataObject = new ContentInfraDataObj();
         dataObject.setId(ID);
@@ -236,6 +285,44 @@ class ContentInfraRepositoryTest {
         verify(contentMapper).updateById(any(ContentInfraDataObj.class));
         TestIo.output("softDeleteCalled", true);
         assertTrue(true);
+    }
+
+    @Test
+    void findByOwnerIdAndIdempotencyKey_shouldReturnContentWhenExists() {
+        ContentInfraDataObj dataObject = new ContentInfraDataObj();
+        dataObject.setId(ID);
+        dataObject.setOwnerId(OWNER_ID);
+        dataObject.setIdempotencyKey("idem-1");
+        dataObject.setType(ContentTypeDomainEnum.NOTE.name());
+        dataObject.setTitle(TITLE);
+        dataObject.setSummary("摘要");
+        dataObject.setBodyFormat("MARKDOWN");
+        dataObject.setBody("正文");
+        dataObject.setStatus(ContentStatusDomainEnum.DRAFT.name());
+        dataObject.setVisibility(VisibilityDomainEnum.PRIVATE.name());
+        dataObject.setDeleted(false);
+        when(contentMapper.selectOne(any())).thenReturn(dataObject);
+        when(contentTagMapper.selectTagIdsByContentId(ID)).thenReturn(List.of());
+
+        TestIo.input("idempotencyKey", "idem-1");
+        Optional<ContentDomainAggregate> result = repository.findByOwnerIdAndIdempotencyKey(OWNER_ID, "idem-1");
+
+        assertTrue(result.isPresent());
+        assertEquals(ID, result.get().getId().getValue());
+        assertEquals("idem-1", result.get().getIdempotencyKey());
+        TestIo.output("found", true);
+    }
+
+    @Test
+    void findByOwnerIdAndIdempotencyKey_shouldReturnEmptyWhenMissingOrKeyBlank() {
+        when(contentMapper.selectOne(any())).thenReturn(null);
+
+        TestIo.input("idempotencyKey", "idem-missing");
+        assertTrue(repository.findByOwnerIdAndIdempotencyKey(OWNER_ID, "idem-missing").isEmpty());
+        assertTrue(repository.findByOwnerIdAndIdempotencyKey(null, "idem-missing").isEmpty());
+        assertTrue(repository.findByOwnerIdAndIdempotencyKey(OWNER_ID, null).isEmpty());
+        assertTrue(repository.findByOwnerIdAndIdempotencyKey(OWNER_ID, " ").isEmpty());
+        TestIo.output("empty", true);
     }
 
     @Test

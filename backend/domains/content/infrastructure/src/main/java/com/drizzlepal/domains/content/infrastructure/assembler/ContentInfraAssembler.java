@@ -32,6 +32,8 @@ public class ContentInfraAssembler implements InfrastructureAssembler {
                 ContentStatusDomainEnum.valueOf(dataObject.getStatus()),
                 VisibilityDomainEnum.valueOf(dataObject.getVisibility()), dataObject.getCoverObjectKey());
         content.setHeatScore(dataObject.getHeatScore());
+        content.setIdempotencyKey(dataObject.getIdempotencyKey());
+        content.setContentHash(dataObject.getContentHash());
         content.setCreatedAt(dataObject.getCreatedAt());
         content.setUpdatedAt(dataObject.getUpdatedAt());
         content.setCreatedBy(dataObject.getCreatedBy());
@@ -79,6 +81,8 @@ public class ContentInfraAssembler implements InfrastructureAssembler {
         dataObject.setVisibility(content.getVisibility().name());
         dataObject.setCoverObjectKey(content.getCoverObjectKey());
         dataObject.setHeatScore(content.getHeatScore());
+        dataObject.setIdempotencyKey(content.getIdempotencyKey());
+        dataObject.setContentHash(content.getContentHash());
         return dataObject;
     }
 

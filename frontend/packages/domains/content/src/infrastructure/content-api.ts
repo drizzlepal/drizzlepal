@@ -51,11 +51,16 @@ export function createContentApi(request: ApiRequest) {
 
     fetchContentById: (id: string) => request<Content>(`/api/contents/${id}`),
 
-    createContent: (payload: ContentPayload) =>
-      request<Content>("/api/contents", {
+    createContent: (payload: ContentPayload, idempotencyKey?: string) => {
+      const init: RequestInit = {
         method: "POST",
         body: JSON.stringify(payload),
-      }),
+      };
+      if (idempotencyKey) {
+        init.headers = { "Idempotency-Key": idempotencyKey };
+      }
+      return request<Content>("/api/contents", init);
+    },
 
     updateContent: (id: string, payload: ContentUpdatePayload) =>
       request<Content>(`/api/contents/${id}`, {

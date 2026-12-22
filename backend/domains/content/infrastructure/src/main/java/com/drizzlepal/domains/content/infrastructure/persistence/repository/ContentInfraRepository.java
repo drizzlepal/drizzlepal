@@ -69,6 +69,27 @@ public class ContentInfraRepository extends BaseMybatisPlusRepository<ContentInf
     }
 
     @Override
+    @Transactional
+    public ContentDomainAggregate saveWithCreateDedupe(ContentDomainAggregate content, LocalDateTime duplicateSince) {
+        if (content.getContentHash() != null) {
+            mapper.acquireCreateDedupeLock(content.getOwnerId() + ":" + content.getContentHash());
+            QueryWrapper<ContentInfraDataObj> wrapper = new QueryWrapper<>();
+            wrapper.eq("owner_id", content.getOwnerId());
+            wrapper.eq("content_hash", content.getContentHash());
+            wrapper.eq("deleted", Boolean.FALSE);
+            wrapper.ge("created_at", duplicateSince);
+            wrapper.orderByDesc("created_at");
+            wrapper.last("limit 1");
+            ContentInfraDataObj duplicate = mapper.selectOne(wrapper);
+            if (duplicate != null) {
+                return contentAssembler.toDomain(duplicate,
+                        contentTagMapper.selectTagIdsByContentId(duplicate.getId()));
+            }
+        }
+        return save(content);
+    }
+
+    @Override
     public void increaseHeatScore(ContentIdDomainValueObj id) {
         mapper.incrementHeatScore(id.getValue());
     }
@@ -76,6 +97,23 @@ public class ContentInfraRepository extends BaseMybatisPlusRepository<ContentInf
     @Override
     public Optional<ContentDomainAggregate> findById(ContentIdDomainValueObj id) {
         return findActiveById(id.getValue()).map(dataObject -> contentAssembler.toDomain(dataObject,
+                contentTagMapper.selectTagIdsByContentId(dataObject.getId())));
+    }
+
+    @Override
+    public Optional<ContentDomainAggregate> findByOwnerIdAndIdempotencyKey(String ownerId, String idempotencyKey) {
+        if (ownerId == null || idempotencyKey == null || idempotencyKey.isBlank()) {
+            return Optional.empty();
+        }
+        QueryWrapper<ContentInfraDataObj> wrapper = new QueryWrapper<>();
+        wrapper.eq("owner_id", ownerId);
+        wrapper.eq("idempotency_key", idempotencyKey);
+        wrapper.eq("deleted", Boolean.FALSE);
+        ContentInfraDataObj dataObject = mapper.selectOne(wrapper);
+        if (dataObject == null) {
+            return Optional.empty();
+        }
+        return Optional.of(contentAssembler.toDomain(dataObject,
                 contentTagMapper.selectTagIdsByContentId(dataObject.getId())));
     }
 

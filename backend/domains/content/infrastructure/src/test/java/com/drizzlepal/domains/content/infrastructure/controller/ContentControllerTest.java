@@ -73,6 +73,21 @@ class ContentControllerTest {
     }
 
     @Test
+    void create_shouldPassIdempotencyKey() throws Exception {
+        when(contentService.create(any(), anyString())).thenReturn(contentResult("content-1", "标题"));
+        String body = objectMapper.writeValueAsString(
+                java.util.Map.of("type", "ARTICLE", "title", "标题", "bodyFormat", "MARKDOWN", "body", "正文"));
+
+        TestIo.input("idempotencyKey", "idem-key-1");
+        TestIo.output("status", 200);
+        mockMvc.perform(post("/api/contents").header("Idempotency-Key", "idem-key-1")
+                .contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isOk());
+        org.mockito.Mockito.verify(contentService).create(
+                org.mockito.ArgumentMatchers.argThat(cmd -> "idem-key-1".equals(cmd.getIdempotencyKey())),
+                org.mockito.ArgumentMatchers.eq("user-1"));
+    }
+
+    @Test
     void page_shouldReturnPagedResult() throws Exception {
         when(contentService.page(anyInt(), anyInt(), any(), any(), any(), anyString()))
                 .thenReturn(new PageResult<>(List.of(contentResult("content-1", "标题")), 1, 1, 20));

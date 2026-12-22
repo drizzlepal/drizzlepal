@@ -56,8 +56,28 @@ class ContentAppServiceImplTest {
         }
 
         @Override
+        public ContentDomainAggregate saveWithCreateDedupe(ContentDomainAggregate content,
+                LocalDateTime duplicateSince) {
+            if (saved != null && content.getContentHash() != null
+                    && content.getContentHash().equals(saved.getContentHash())
+                    && content.getOwnerId().equals(saved.getOwnerId())) {
+                return saved;
+            }
+            return save(content);
+        }
+
+        @Override
         public Optional<ContentDomainAggregate> findById(ContentIdDomainValueObj id) {
             return found;
+        }
+
+        @Override
+        public Optional<ContentDomainAggregate> findByOwnerIdAndIdempotencyKey(String ownerId, String idempotencyKey) {
+            if (saved != null && idempotencyKey != null && idempotencyKey.equals(saved.getIdempotencyKey())
+                    && ownerId.equals(saved.getOwnerId())) {
+                return Optional.of(saved);
+            }
+            return Optional.empty();
         }
 
         @Override
@@ -120,6 +140,37 @@ class ContentAppServiceImplTest {
         TestIo.output("title", service.create(cmd, "u1").getTitle());
         assertEquals("标题", service.create(cmd, "u1").getTitle());
         assertNotNull(repo.saved.getId());
+    }
+
+    @Test
+    void shouldReplayCreateWhenIdempotencyKeyRepeated() {
+        FakeContentRepository repo = new FakeContentRepository();
+        ContentAppServiceImpl service = newService(repo);
+        CreateContentAppDto cmd = new CreateContentAppDto(ContentTypeDomainEnum.NOTE, "标题", "摘要", "MARKDOWN", "正文",
+                VisibilityDomainEnum.PUBLIC, null, null, "idem-key-1");
+        TestIo.input("idempotencyKey", "idem-key-1");
+        ContentAppDto first = service.create(cmd, "u1");
+        ContentAppDto second = service.create(cmd, "u1");
+        TestIo.output("firstId", first.getId());
+        TestIo.output("secondId", second.getId());
+        assertEquals(first.getId(), second.getId());
+    }
+
+    @Test
+    void shouldDedupeSameContentWithDifferentIdempotencyKeys() {
+        FakeContentRepository repo = new FakeContentRepository();
+        ContentAppServiceImpl service = newService(repo);
+        CreateContentAppDto firstCmd = new CreateContentAppDto(ContentTypeDomainEnum.NOTE, "标题", "摘要", "MARKDOWN",
+                "正文", VisibilityDomainEnum.PUBLIC, null, null, "idem-key-1");
+        CreateContentAppDto secondCmd = new CreateContentAppDto(ContentTypeDomainEnum.NOTE, "标题", "摘要", "MARKDOWN",
+                "正文", VisibilityDomainEnum.PUBLIC, null, null, "idem-key-2");
+        TestIo.input("firstKey", "idem-key-1");
+        TestIo.input("secondKey", "idem-key-2");
+        ContentAppDto first = service.create(firstCmd, "u1");
+        ContentAppDto second = service.create(secondCmd, "u1");
+        TestIo.output("firstId", first.getId());
+        TestIo.output("secondId", second.getId());
+        assertEquals(first.getId(), second.getId());
     }
 
     @Test

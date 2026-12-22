@@ -71,6 +71,13 @@ interface ContentsClientProps {
   tagTree: TreeNodeData[];
 }
 
+function newIdempotencyKey(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
 export function ContentsClient({
   initialRecords,
   initialTotal,
@@ -117,6 +124,10 @@ export function ContentsClient({
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<Content | null>(null);
   const [saving, setSaving] = React.useState(false);
+  /** 同步防重入锁：避免保存按钮在 React 状态更新前被连续点击触发多次创建。 */
+  const savingRef = React.useRef(false);
+  /** 新建内容幂等键：同一次弹窗会话内网络重试复用，后端按该键去重。 */
+  const createIdempotencyKeyRef = React.useRef<string | null>(null);
   const [viewing, setViewing] = React.useState<Content | null>(null);
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [searchLoading, setSearchLoading] = React.useState(false);
@@ -222,11 +233,13 @@ export function ContentsClient({
 
   const openCreate = React.useCallback(() => {
     setEditing(null);
+    createIdempotencyKeyRef.current = newIdempotencyKey();
     setDialogOpen(true);
   }, []);
 
   const openEdit = React.useCallback((content: Content) => {
     setEditing(content);
+    createIdempotencyKeyRef.current = null;
     setDialogOpen(true);
   }, []);
 
@@ -250,7 +263,8 @@ export function ContentsClient({
       await updateContent(editing.id, payload);
       toast.success("内容已更新");
     } else {
-      await createContent(payload);
+      await createContent(payload, createIdempotencyKeyRef.current ?? undefined);
+      createIdempotencyKeyRef.current = null;
       toast.success("内容已创建");
     }
     setDialogOpen(false);
@@ -434,6 +448,10 @@ export function ContentsClient({
         saving={saving}
         tagTree={tagTree}
         onSave={(form) => {
+          if (savingRef.current) {
+            return;
+          }
+          savingRef.current = true;
           setSaving(true);
           handleSave(form)
             .catch((error) => {
@@ -441,7 +459,10 @@ export function ContentsClient({
                 description: getErrorMessage(error, "请稍后重试"),
               });
             })
-            .finally(() => setSaving(false));
+            .finally(() => {
+              savingRef.current = false;
+              setSaving(false);
+            });
         }}
       />
 

@@ -13,6 +13,17 @@ public interface ContentRepositoryDomainRepository extends DomainRepository {
     /** 保存内容。 */
     ContentDomainAggregate save(ContentDomainAggregate content);
 
+    /**
+     * 创建保存：同一属主、相同内容指纹且在时间窗口内的并发/重复提交复用已存在内容。
+     *
+     * @param content
+     *        待创建内容
+     * @param duplicateSince
+     *        重复判定窗口起点（created_at 不早于该时间视为重复）
+     * @return 新创建的内容，或命中的已有内容
+     */
+    ContentDomainAggregate saveWithCreateDedupe(ContentDomainAggregate content, java.time.LocalDateTime duplicateSince);
+
     /** 原子自增内容热度（阅览计数）：仅更新 heat_score 一列，不整行保存、不触碰 updated_at/updated_by。
      *
      * @param id
@@ -22,6 +33,17 @@ public interface ContentRepositoryDomainRepository extends DomainRepository {
 
     /** 按 ID 查找内容。 */
     Optional<ContentDomainAggregate> findById(ContentIdDomainValueObj id);
+
+    /**
+     * 按属主与创建幂等键查找活跃内容（创建接口幂等重放）。
+     *
+     * @param ownerId
+     *        属主 ID
+     * @param idempotencyKey
+     *        创建幂等键
+     * @return 已创建的内容
+     */
+    Optional<ContentDomainAggregate> findByOwnerIdAndIdempotencyKey(String ownerId, String idempotencyKey);
 
     /** 按 ID 删除内容。 */
     void deleteById(ContentIdDomainValueObj id);

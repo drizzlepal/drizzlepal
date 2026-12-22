@@ -1,11 +1,18 @@
 package com.drizzlepal.domains.content.application.service;
 
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -62,6 +69,9 @@ public class ContentAppServiceImpl implements ContentAppService {
 
     /** 公开分享默认有效天数。 */
     private static final int SHARE_DAYS = 30;
+
+    /** 创建内容短窗口去重时长（秒）：不同客户端使用不同幂等键提交相同内容时也复用已创建记录。 */
+    private static final long CREATE_DEDUPE_WINDOW_SECONDS = 30L;
 
     /** 内容仓储。 */
     private final ContentRepositoryDomainRepository contentRepository;
@@ -124,13 +134,39 @@ public class ContentAppServiceImpl implements ContentAppService {
     @Override
     public ContentAppDto create(CreateContentAppDto command, String ownerId) {
         long start = System.currentTimeMillis();
+        String idempotencyKey = normalizeIdempotencyKey(command.getIdempotencyKey());
+        if (idempotencyKey != null) {
+            Optional<ContentDomainAggregate> existed = contentRepository
+                    .findByOwnerIdAndIdempotencyKey(ownerId, idempotencyKey);
+            if (existed.isPresent()) {
+                return replayCreate(existed.get(), start);
+            }
+        }
         validateBodyCapability(command.getType(), command.getBodyFormat(), command.getBody());
         List<TagInfoDomainValueObj> tags = resolveRequiredTags(command.getTagIds());
         ContentDomainAggregate content = new ContentDomainAggregate(
                 new ContentIdDomainValueObj(UUID.randomUUID().toString()), ownerId, command.getType(),
                 command.getTitle(), command.getSummary(), command.getBodyFormat(), command.getBody(), null,
                 command.getVisibility(), command.getCoverObjectKey(), command.getTagIds());
-        content = contentRepository.save(content);
+        content.setIdempotencyKey(idempotencyKey);
+        content.setContentHash(computeContentHash(content));
+        try {
+            ContentDomainAggregate persisted = contentRepository.saveWithCreateDedupe(content,
+                    LocalDateTime.now().minusSeconds(CREATE_DEDUPE_WINDOW_SECONDS));
+            if (!persisted.getId().getValue().equals(content.getId().getValue())) {
+                return replayCreate(persisted, start);
+            }
+            content = persisted;
+        } catch (RuntimeException e) {
+            if (idempotencyKey != null) {
+                Optional<ContentDomainAggregate> existed = contentRepository
+                        .findByOwnerIdAndIdempotencyKey(ownerId, idempotencyKey);
+                if (existed.isPresent()) {
+                    return replayCreate(existed.get(), start);
+                }
+            }
+            throw e;
+        }
         snapshotCurrent(content, "初始创建", ownerId);
         indexContent(content);
         domainLogger.trace(start, "创建内容", Map.of("contentId", content.getId().getValue(), "ownerId",
@@ -693,6 +729,45 @@ public class ContentAppServiceImpl implements ContentAppService {
             throw new ContentRevisionNotFoundExceptionDomainException(contentId, revNo);
         }
         return revision;
+    }
+
+    private String normalizeIdempotencyKey(String key) {
+        if (key == null) {
+            return null;
+        }
+        String trimmed = key.trim();
+        return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    /**
+     * 计算内容指纹：对影响内容语义的字段做规范化后取 SHA-256。
+     *
+     * @param content 内容聚合
+     * @return 64 位十六进制指纹
+     */
+    private String computeContentHash(ContentDomainAggregate content) {
+        List<String> tagIds = new ArrayList<>(content.getTagIds());
+        Collections.sort(tagIds);
+        String canonical = String.join("\u001f", content.getOwnerId(), content.getType().name(), content.getTitle(),
+                nullToEmpty(content.getSummary()), nullToEmpty(content.getBodyFormat()),
+                nullToEmpty(content.getBody()), content.getVisibility().name(),
+                nullToEmpty(content.getCoverObjectKey()), String.join("\u001e", tagIds));
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            return HexFormat.of().formatHex(digest.digest(canonical.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 算法不可用", e);
+        }
+    }
+
+    private String nullToEmpty(String value) {
+        return value == null ? "" : value;
+    }
+
+    private ContentAppDto replayCreate(ContentDomainAggregate content, long start) {
+        domainLogger.trace(start, "幂等重放创建内容", Map.of("contentId", content.getId().getValue(), "ownerId",
+                content.getOwnerId()));
+        return toResult(content, loadTagIndex(content.getTagIds()), List.of());
     }
 
     private List<TagInfoDomainValueObj> resolveRequiredTags(List<String> tagIds) {

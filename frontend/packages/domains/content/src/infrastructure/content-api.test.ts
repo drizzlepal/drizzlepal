@@ -41,6 +41,19 @@ describe("createContentApi", () => {
     });
   });
 
+  it("passes idempotency key when creating content", async () => {
+    const request = vi.fn(async () => ({}));
+    const api = createContentApi(request as ApiRequest);
+
+    await api.createContent({ title: "标题", type: "NOTE" }, "idem-key-1");
+
+    expect(request).toHaveBeenCalledWith("/api/contents", {
+      method: "POST",
+      body: JSON.stringify({ title: "标题", type: "NOTE" }),
+      headers: { "Idempotency-Key": "idem-key-1" },
+    });
+  });
+
   it("uploads attachments as FormData", async () => {
     const request = vi.fn(async () => ({}));
     const api = createContentApi(request as ApiRequest);

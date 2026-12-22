@@ -1433,8 +1433,34 @@ class ContentAppServiceDomainServiceTest implements DomainService {
         }
 
         @Override
+        public ContentDomainAggregate saveWithCreateDedupe(ContentDomainAggregate content,
+                LocalDateTime duplicateSince) {
+            if (content.getContentHash() != null) {
+                Optional<ContentDomainAggregate> duplicate = store.values().stream()
+                        .filter(it -> content.getOwnerId().equals(it.getOwnerId())
+                                && content.getContentHash().equals(it.getContentHash())
+                                && it.getCreatedAt() != null && !it.getCreatedAt().isBefore(duplicateSince))
+                        .findFirst();
+                if (duplicate.isPresent()) {
+                    return duplicate.get();
+                }
+            }
+            return save(content);
+        }
+
+        @Override
         public Optional<ContentDomainAggregate> findById(ContentIdDomainValueObj id) {
             return Optional.ofNullable(store.get(id.getValue()));
+        }
+
+        @Override
+        public Optional<ContentDomainAggregate> findByOwnerIdAndIdempotencyKey(String ownerId, String idempotencyKey) {
+            if (idempotencyKey == null || idempotencyKey.isBlank()) {
+                return Optional.empty();
+            }
+            return store.values().stream()
+                    .filter(it -> ownerId.equals(it.getOwnerId()) && idempotencyKey.equals(it.getIdempotencyKey()))
+                    .findFirst();
         }
 
         @Override
