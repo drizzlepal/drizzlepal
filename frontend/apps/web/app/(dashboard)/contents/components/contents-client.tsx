@@ -53,8 +53,6 @@ import { ContentShareDialog } from "./content-share-dialog";
 import { ContentRevisionsDialog } from "./content-revisions-dialog";
 import { ContentAttachmentsClient } from "../../components/content-attachments-client";
 import {
-  EMPTY_FORM,
-  toFormState,
   toPayload,
   validateContentBody,
   type ContentFormState,
@@ -119,7 +117,6 @@ export function ContentsClient({
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<Content | null>(null);
   const [saving, setSaving] = React.useState(false);
-  const [form, setForm] = React.useState<ContentFormState>(EMPTY_FORM);
   const [viewing, setViewing] = React.useState<Content | null>(null);
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [searchLoading, setSearchLoading] = React.useState(false);
@@ -225,17 +222,15 @@ export function ContentsClient({
 
   const openCreate = React.useCallback(() => {
     setEditing(null);
-    setForm(EMPTY_FORM);
     setDialogOpen(true);
   }, []);
 
   const openEdit = React.useCallback((content: Content) => {
     setEditing(content);
-    setForm(toFormState(content));
     setDialogOpen(true);
   }, []);
 
-  const handleSave = async () => {
+  const handleSave = async (form: ContentFormState) => {
     const bodyError = validateContentBody(form);
     if (bodyError) {
       toast.error(bodyError);
@@ -332,10 +327,6 @@ export function ContentsClient({
         .catch(() => undefined);
     }
   }, [router, viewing]);
-
-  const canSubmit = Boolean(
-    form.title.trim() && form.summary.trim() && !validateContentBody(form),
-  );
 
   return (
     <div className="flex h-full min-h-0 gap-4 p-4">
@@ -440,14 +431,11 @@ export function ContentsClient({
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         editing={editing}
-        form={form}
-        onFormChange={setForm}
         saving={saving}
-        canSubmit={canSubmit}
         tagTree={tagTree}
-        onSave={() => {
+        onSave={(form) => {
           setSaving(true);
-          handleSave()
+          handleSave(form)
             .catch((error) => {
               toast.error("保存失败", {
                 description: getErrorMessage(error, "请稍后重试"),

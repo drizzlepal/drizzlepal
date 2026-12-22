@@ -36,7 +36,12 @@ import {
   typeAllowsBody,
 } from "@workspace/domains-content/domain";
 import type { Content } from "@workspace/domains-content/domain";
-import type { ContentFormState } from "@workspace/domains-content/application";
+import {
+  EMPTY_FORM,
+  toFormState,
+  validateContentBody,
+  type ContentFormState,
+} from "@workspace/domains-content/application";
 import { toast } from "@workspace/ui/lib/sonner";
 import { uploadContentAttachment, deleteContentAttachment } from "@/lib/content-api";
 import { Permission, useHasResource } from "@/components/permission";
@@ -45,11 +50,8 @@ interface ContentFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   editing: Content | null;
-  form: ContentFormState;
-  onFormChange: (next: ContentFormState) => void;
+  onSave: (form: ContentFormState) => void;
   saving: boolean;
-  canSubmit: boolean;
-  onSave: () => void;
   tagTree?: TreeNodeData[];
 }
 
@@ -82,14 +84,12 @@ export function ContentFormDialog({
   open,
   onOpenChange,
   editing,
-  form,
-  onFormChange,
-  saving,
-  canSubmit,
   onSave,
+  saving,
   tagTree,
 }: ContentFormDialogProps) {
   const [step, setStep] = React.useState<Step>("type");
+  const [form, setForm] = React.useState<ContentFormState>(EMPTY_FORM);
   const [imageUploadOpen, setImageUploadOpen] = React.useState(false);
   /** 保存按钮门禁：新建走 api.contents.create，编辑走 api.contents.update（后端同码校验）。 */
   const saveResource = editing ? "api.contents.update" : "api.contents.create";
@@ -109,13 +109,16 @@ export function ContentFormDialog({
   );
 
   React.useEffect(() => {
-    if (open) setStep("type");
-  }, [open]);
+    if (open) {
+      setStep("type");
+      setForm(editing ? toFormState(editing) : EMPTY_FORM);
+    }
+  }, [open, editing]);
 
   const update = <K extends keyof ContentFormState>(
     key: K,
     value: ContentFormState[K],
-  ) => onFormChange({ ...form, [key]: value });
+  ) => setForm((prev) => ({ ...prev, [key]: value }));
 
   const selectedTagIds = form.tagIds.map((id) => `tag:${id}`);
 
@@ -126,23 +129,26 @@ export function ContentFormDialog({
   const canLeaveTypeStep = Boolean(
     form.title.trim() && form.summary.trim(),
   );
+  const canSubmit = Boolean(
+    form.title.trim() && form.summary.trim() && !validateContentBody(form),
+  );
 
   // 切换类型时按新类型能力重置正文与格式，避免残留不合规值
   const handleTypeChange = (nextType: ContentFormState["type"]) => {
     const nextAllowsBody = typeAllowsBody(nextType);
     const nextFormats = CONTENT_TYPE_BODY_FORMATS[nextType];
-    onFormChange({
-      ...form,
+    setForm((prev) => ({
+      ...prev,
       type: nextType,
       bodyFormat: nextAllowsBody
         ? nextFormats.includes(
-            form.bodyFormat as (typeof nextFormats)[number],
+            prev.bodyFormat as (typeof nextFormats)[number],
           )
-          ? form.bodyFormat
+          ? prev.bodyFormat
           : defaultBodyFormat(nextType)
         : "",
-      body: nextAllowsBody ? form.body : "",
-    });
+      body: nextAllowsBody ? prev.body : "",
+    }));
   };
 
   return (
@@ -378,7 +384,7 @@ export function ContentFormDialog({
                 <Button onClick={() => setStep("body")}>下一步</Button>
               ) : (
                 <Permission resource={saveResource}>
-                  <Button onClick={onSave} disabled={saving || !canSubmit}>
+                  <Button onClick={() => onSave(form)} disabled={saving || !canSubmit}>
                     {saving ? "保存中…" : "保存"}
                   </Button>
                 </Permission>
