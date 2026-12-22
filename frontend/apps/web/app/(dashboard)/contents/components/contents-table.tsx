@@ -94,6 +94,7 @@ export function ContentsTable({
     >
       <TableHeader>
           <TableRow>
+            <TableHead className="w-12 text-center">序号</TableHead>
             <TableHead>标题</TableHead>
             <TableHead>类型</TableHead>
             <TableHead>正文格式</TableHead>
@@ -108,13 +109,16 @@ export function ContentsTable({
         <DataTableState
           loading={loading}
           isEmpty={records.length === 0}
-          colSpan={8}
+          colSpan={9}
           emptyTitle="暂无内容"
           emptyDescription="当前筛选下没有可展示的内容，试试调整条件或新建。"
           emptyIcon={<Inbox className="text-muted-foreground" />}
         >
-          {records.map((content) => (
+          {records.map((content, index) => (
             <TableRow key={content.id}>
+              <TableCell className="text-center text-sm tabular-nums text-muted-foreground">
+                {index + 1}
+              </TableCell>
               <TableCell>
                 <div className="flex min-w-0 max-w-80 flex-col gap-0.5">
                   <HighlightText
