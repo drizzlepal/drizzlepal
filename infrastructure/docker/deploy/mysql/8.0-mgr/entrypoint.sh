@@ -107,7 +107,7 @@ else
       local_gtid=$($MLOCAL -N -e "SELECT @@GLOBAL.gtid_executed;" 2>/dev/null | tail -1 || true)
       if [ "${local_gtid}" != "${group_gtid}" ]; then
         echo "[mgr] local state differs from group, re-provisioning"
-        $MLOCAL -e "DROP DATABASE IF EXISTS devdb; DROP USER IF EXISTS 'devuser'@'%','repl'@'%','monitor'@'%'; RESET MASTER;" \
+        $MLOCAL -e "DROP DATABASE IF EXISTS devdb; DROP DATABASE IF EXISTS nacos; DROP DATABASE IF EXISTS \`default\`; DROP USER IF EXISTS 'devuser'@'%','repl'@'%','monitor'@'%'; RESET MASTER;" \
           || echo "[mgr] WARN: re-provision prep failed"
       fi
     fi
