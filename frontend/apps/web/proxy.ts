@@ -8,6 +8,7 @@ import {
   isAccessTokenExpired,
   refreshTokenCookieOptions,
   refreshTokens,
+  type TokenBundle,
 } from "./src/lib/server/proxy-auth-core";
 import { randomUUID } from "node:crypto";
 
@@ -119,6 +120,45 @@ export async function proxy(req: NextRequest) {
       `drizzlepal_client_ip=${encodeURIComponent(clientIp)}; Path=/; Max-Age=2592000; SameSite=Lax`,
     );
     return response;
+  }
+
+  // 内容附件原文件：浏览器 <img> 经 next.config 重写到后端时无法主动携带
+  // Authorization 头，这里从 httpOnly Cookie 取出访问令牌注入请求头，避免
+  // 草稿/私密内容的属主读取被后端按匿名主体判定为 400。公开内容即使没有
+  // 令牌也照常透传，由后端匿名只读规则决定是否放行。
+  if (/^\/api\/contents\/[^/]+\/attachments\/[^/]+\/raw$/.test(pathname)) {
+    const headers = new Headers(req.headers);
+    const accessToken = req.cookies.get(ACCESS_TOKEN_COOKIE)?.value;
+    let token = accessToken && !isAccessTokenExpired(accessToken) ? accessToken : null;
+    let rotated: TokenBundle | null = null;
+
+    if (!token) {
+      const refreshToken = req.cookies.get(REFRESH_TOKEN_COOKIE)?.value;
+      if (refreshToken) {
+        rotated = await refreshTokens(refreshToken, BACKEND_BASE);
+        if (rotated) {
+          token = rotated.accessToken;
+        }
+      }
+    }
+
+    if (token) {
+      headers.set("authorization", `Bearer ${token}`);
+    }
+    const response = NextResponse.next({ request: { headers } });
+    if (rotated) {
+      response.cookies.set(ACCESS_TOKEN_COOKIE, rotated.accessToken, {
+        ...accessTokenCookieOptions(),
+        maxAge: cookieMaxAgeSeconds(rotated.accessTokenExpiresAt),
+      });
+      if (rotated.refreshToken) {
+        response.cookies.set(REFRESH_TOKEN_COOKIE, rotated.refreshToken, {
+          ...refreshTokenCookieOptions(),
+          maxAge: cookieMaxAgeSeconds(rotated.refreshTokenExpiresAt),
+        });
+      }
+    }
+    return setTraceIdAndUA(response);
   }
 
   if (!isProtectedPath(pathname)) {
