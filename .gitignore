@@ -42,3 +42,4 @@ deploy/*
 
 # 个人简历等隐私资料，不纳入版本管理
 /doc/career/
+/doc/content/
