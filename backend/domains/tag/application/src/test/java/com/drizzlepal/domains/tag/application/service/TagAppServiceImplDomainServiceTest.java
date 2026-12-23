@@ -20,6 +20,7 @@ import com.drizzlepal.domains.tag.application.port.TagReferenceAppPort;
 import com.drizzlepal.domains.tag.domain.exception.TagAliasDuplicateExceptionDomainException;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryNotFoundExceptionDomainException;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryNotProvidedExceptionDomainException;
+import com.drizzlepal.domains.tag.domain.exception.TagColorDuplicateExceptionDomainException;
 import com.drizzlepal.domains.tag.domain.exception.TagNameDuplicateExceptionDomainException;
 import com.drizzlepal.domains.tag.domain.exception.TagNotFoundExceptionDomainException;
 import com.drizzlepal.domains.tag.domain.exception.TagReferencedExceptionDomainException;
@@ -68,6 +69,37 @@ class TagAppServiceImplDomainServiceTest {
         TestIo.input("name", "标签一");
         TestIo.output("exception", TagNameDuplicateExceptionDomainException.class.getSimpleName());
         assertThrows(TagNameDuplicateExceptionDomainException.class, () -> service.create(cmd, "admin"));
+    }
+
+    @Test
+    void shouldRejectDuplicateColorOnCreateAndUpdate() {
+        TagRepositoryDomainRepository tagRepo = mock(TagRepositoryDomainRepository.class);
+        TagCategoryRepositoryDomainRepository catRepo = mock(TagCategoryRepositoryDomainRepository.class);
+        TagCachePortDomainPort cache = mock(TagCachePortDomainPort.class);
+        DomainLogger logger = mock(DomainLogger.class);
+        TagAuthorizationAppPort authz = mock(TagAuthorizationAppPort.class);
+        TagReferenceAppPort ref = mock(TagReferenceAppPort.class);
+        TagAppServiceImpl service = new TagAppServiceImpl(tagRepo, catRepo, cache, logger, authz, ref);
+        when(catRepo.findById(new TagCategoryIdDomainValueObj("cat-1"))).thenReturn(Optional.of(
+                new com.drizzlepal.domains.tag.domain.model.aggregate.TagCategoryDomainAggregate(
+                        new TagCategoryIdDomainValueObj("cat-1"), "心内科", null, 1, null)));
+        when(tagRepo.findColorsByIdNot(null)).thenReturn(List.of("#3b82f6"));
+        CreateTagAppDto createCmd = new CreateTagAppDto("标签一", "tag-1", List.of("cat-1"),
+                "rgba(59, 130, 246, 1)", "描述", null);
+        TestIo.input("color", "rgba(59, 130, 246, 1)");
+        TestIo.output("exception", TagColorDuplicateExceptionDomainException.class.getSimpleName());
+        assertThrows(TagColorDuplicateExceptionDomainException.class, () -> service.create(createCmd, "admin"));
+
+        TagDomainAggregate tag = new TagDomainAggregate(new TagIdDomainValueObj("tag-1"), "标签一", "tag-1",
+                "#ff0000", "描述", Set.of(new TagCategoryIdDomainValueObj("cat-1")));
+        tag.setCreatedBy("admin");
+        when(tagRepo.findById(new TagIdDomainValueObj("tag-1"))).thenReturn(Optional.of(tag));
+        when(tagRepo.findColorsByIdNot(new TagIdDomainValueObj("tag-1"))).thenReturn(List.of("#10B981"));
+        UpdateTagAppDto updateCmd = new UpdateTagAppDto("tag-1", "标签一", "tag-1", List.of("cat-1"),
+                " rgb(16, 185, 129) ", "描述", null);
+        TestIo.input("color", " rgb(16, 185, 129) ");
+        TestIo.output("exception", TagColorDuplicateExceptionDomainException.class.getSimpleName());
+        assertThrows(TagColorDuplicateExceptionDomainException.class, () -> service.update(updateCmd, "admin"));
     }
 
     @Test

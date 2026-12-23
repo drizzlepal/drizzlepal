@@ -536,6 +536,13 @@ class TagAdminServiceImplTest {
                     it -> slug != null && slug.equals(it.getSlug()) && (id == null || !id.equals(it.getId())));
         }
 
+        public List<String> findColorsByIdNot(TagIdDomainValueObj id) {
+            return store.stream()
+                    .filter(it -> it.getColor() != null && !it.getColor().isBlank()
+                            && (id == null || !id.equals(it.getId())))
+                    .map(TagDomainAggregate::getColor).toList();
+        }
+
         public boolean existsByAnyCategoryId(TagCategoryIdDomainValueObj categoryId) {
             return store.stream().anyMatch(it -> it.belongsToCategory(categoryId));
         }

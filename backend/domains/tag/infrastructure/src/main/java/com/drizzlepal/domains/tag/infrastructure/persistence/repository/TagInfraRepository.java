@@ -141,6 +141,19 @@ public class TagInfraRepository extends BaseMybatisPlusRepository<TagInfraMapper
     }
 
     @Override
+    public List<String> findColorsByIdNot(TagIdDomainValueObj id) {
+        LambdaQueryWrapper<TagInfraDataObj> wrapper = new LambdaQueryWrapper<TagInfraDataObj>()
+                .select(TagInfraDataObj::getColor)
+                .isNotNull(TagInfraDataObj::getColor)
+                .ne(TagInfraDataObj::getColor, "")
+                .eq(TagInfraDataObj::getDeleted, Boolean.FALSE);
+        if (id != null) {
+            wrapper.ne(TagInfraDataObj::getId, id.getValue());
+        }
+        return mapper.selectList(wrapper).stream().map(TagInfraDataObj::getColor).toList();
+    }
+
+    @Override
     public boolean existsByAnyCategoryId(TagCategoryIdDomainValueObj categoryId) {
         return tagCategoryRelMapper.countByCategoryId(categoryId.getValue()) > 0;
     }

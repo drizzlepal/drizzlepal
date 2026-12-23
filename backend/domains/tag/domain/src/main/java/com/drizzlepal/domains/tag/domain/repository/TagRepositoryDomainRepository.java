@@ -33,6 +33,9 @@ public interface TagRepositoryDomainRepository extends DomainRepository {
     /** 判断别名是否已存在（排除指定 ID）。 */
     boolean existsByAliasAndIdNot(String alias, TagIdDomainValueObj id);
 
+    /** 查询除指定 ID 外所有标签已使用的颜色（不含空值）。 */
+    List<String> findColorsByIdNot(TagIdDomainValueObj id);
+
     /** 按别名查找标签。 */
     Optional<TagDomainAggregate> findByAlias(String alias);
 

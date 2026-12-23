@@ -21,6 +21,7 @@ import com.drizzlepal.domains.tag.application.port.TagReferenceAppPort;
 import com.drizzlepal.domains.tag.domain.exception.TagAliasDuplicateExceptionDomainException;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryNotFoundExceptionDomainException;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryNotProvidedExceptionDomainException;
+import com.drizzlepal.domains.tag.domain.exception.TagColorDuplicateExceptionDomainException;
 import com.drizzlepal.domains.tag.domain.exception.TagNameDuplicateExceptionDomainException;
 import com.drizzlepal.domains.tag.domain.exception.TagNotFoundExceptionDomainException;
 import com.drizzlepal.domains.tag.domain.exception.TagReferencedExceptionDomainException;
@@ -108,6 +109,7 @@ public class TagAppServiceImpl implements TagAppService {
         });
         ensureNameUnique(null, command.getName());
         ensureSlugUnique(null, command.getSlug());
+        ensureColorUnique(null, command.getColor());
         Set<String> aliases = resolveAliases(null, command.getAliases());
         TagDomainAggregate tag = new TagDomainAggregate(new TagIdDomainValueObj(UUID.randomUUID().toString()),
                 command.getName(), blankToNull(command.getSlug()), command.getColor(), command.getDescription(),
@@ -137,6 +139,7 @@ public class TagAppServiceImpl implements TagAppService {
         });
         ensureNameUnique(tagId, command.getName());
         ensureSlugUnique(tagId, command.getSlug());
+        ensureColorUnique(tagId, command.getColor());
         Set<String> aliases = resolveAliases(tagId, command.getAliases());
         tag.rename(command.getName());
         tag.changeSlug(blankToNull(command.getSlug()));
@@ -309,6 +312,59 @@ public class TagAppServiceImpl implements TagAppService {
         if (tagRepository.existsBySlugAndIdNot(slug, id)) {
             throw new TagSlugDuplicateExceptionDomainException(slug);
         }
+    }
+
+    private void ensureColorUnique(TagIdDomainValueObj id, String color) {
+        if (color == null || color.isBlank()) {
+            return;
+        }
+        String normalized = normalizeColor(color);
+        boolean conflict = tagRepository.findColorsByIdNot(id).stream()
+                .map(TagAppServiceImpl::normalizeColor).anyMatch(normalized::equals);
+        if (conflict) {
+            throw new TagColorDuplicateExceptionDomainException(color);
+        }
+    }
+
+    /**
+     * 归一化颜色值用于比较：十六进制与 rgb/rgba 统一转为小写 8 位十六进制（不透明时省略 alpha）。
+     */
+    private static String normalizeColor(String color) {
+        String trimmed = color == null ? "" : color.trim().toLowerCase();
+        if (trimmed.startsWith("#")) {
+            String hex = trimmed.substring(1);
+            if (hex.matches("[0-9a-f]{3}") || hex.matches("[0-9a-f]{4}")) {
+                StringBuilder expanded = new StringBuilder();
+                for (char c : hex.toCharArray()) {
+                    expanded.append(c).append(c);
+                }
+                hex = expanded.toString();
+            }
+            if (hex.matches("[0-9a-f]{6}")) {
+                return "#" + hex;
+            }
+            if (hex.matches("[0-9a-f]{8}")) {
+                return hex.endsWith("ff") ? "#" + hex.substring(0, 6) : "#" + hex;
+            }
+            return trimmed;
+        }
+        java.util.regex.Matcher rgb = java.util.regex.Pattern
+                .compile("^rgba?\\(\\s*(\\d{1,3})\\s*,\\s*(\\d{1,3})\\s*,\\s*(\\d{1,3})"
+                        + "\\s*(?:,\\s*([\\d.]+)\\s*)?\\)$")
+                .matcher(trimmed);
+        if (rgb.matches()) {
+            int r = Math.min(255, Integer.parseInt(rgb.group(1)));
+            int g = Math.min(255, Integer.parseInt(rgb.group(2)));
+            int b = Math.min(255, Integer.parseInt(rgb.group(3)));
+            double alpha = rgb.group(4) == null ? 1d : Double.parseDouble(rgb.group(4));
+            String base = String.format("#%02x%02x%02x", r, g, b);
+            if (alpha >= 1d) {
+                return base;
+            }
+            int alphaByte = (int) Math.round(Math.max(0d, alpha) * 255);
+            return base + String.format("%02x", alphaByte);
+        }
+        return trimmed;
     }
 
     private TagCategoryDomainAggregate ensureCategoryExists(TagCategoryIdDomainValueObj categoryId) {
