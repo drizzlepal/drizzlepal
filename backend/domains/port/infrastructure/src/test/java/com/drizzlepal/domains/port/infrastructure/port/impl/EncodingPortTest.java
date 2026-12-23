@@ -11,6 +11,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** {@link EncodingInfraPort} 单元测试：Base64/Hex/URL/Plain 编解码互转。 */
 class EncodingPortTest {
@@ -118,5 +119,33 @@ class EncodingPortTest {
         EncodingInfraPort port = port();
         assertEquals("encoding.transform", port.getCode());
         assertEquals("编码转换", port.getName());
+    }
+
+    @Test
+    void getDescription_shouldReturnExpected() {
+        EncodingInfraPort port = port();
+        assertEquals("Base64/Hex/URL/Plain 编解码互转，支持 UTF-8/UTF-16/GBK 字符集", port.getDescription());
+    }
+
+    @Test
+    void getConfigSchema_shouldReturnValidJson() {
+        EncodingInfraPort port = port();
+        String schema = port.getConfigSchema();
+        assertNotNull(schema);
+        assertTrue(schema.contains("inputEncoding"));
+        assertTrue(schema.contains("outputEncoding"));
+        assertTrue(schema.contains("charset"));
+    }
+
+    @Test
+    void getCategory_shouldReturnEncoding() {
+        EncodingInfraPort port = port();
+        assertEquals(com.drizzlepal.domains.port.domain.model.enums.PortCategoryDomainEnum.ENCODING, port.getCategory());
+    }
+
+    @Test
+    void getType_shouldReturnInternal() {
+        EncodingInfraPort port = port();
+        assertEquals(com.drizzlepal.domains.port.domain.model.enums.PortTypeDomainEnum.INTERNAL, port.getType());
     }
 }
