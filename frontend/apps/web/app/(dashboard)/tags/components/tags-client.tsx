@@ -255,12 +255,18 @@ export function TagsClient({
       confirmText: "删除",
     });
     if (!ok) return;
-    await deleteTagCategory(category.id);
-    toast.success("标签分类已删除");
-    if (selectedCategoryKey === category.id) {
-      updateParams({ category: null, page: 1 });
-    } else {
-      refresh();
+    try {
+      await deleteTagCategory(category.id);
+      toast.success("标签分类已删除");
+      if (selectedCategoryKey === category.id) {
+        updateParams({ category: null, page: 1 });
+      } else {
+        refresh();
+      }
+    } catch (error) {
+      toast.error("删除失败", {
+        description: getErrorMessage(error, "请稍后重试"),
+      });
     }
   };
 
@@ -294,9 +300,15 @@ export function TagsClient({
       confirmText: "删除",
     });
     if (!ok) return;
-    await deleteTag(tag.id);
-    toast.success("标签已删除");
-    refresh();
+    try {
+      await deleteTag(tag.id);
+      toast.success("标签已删除");
+      refresh();
+    } catch (error) {
+      toast.error("删除失败", {
+        description: getErrorMessage(error, "请稍后重试"),
+      });
+    }
   };
 
   const openMergeTag = React.useCallback((tag: TagModel) => {
