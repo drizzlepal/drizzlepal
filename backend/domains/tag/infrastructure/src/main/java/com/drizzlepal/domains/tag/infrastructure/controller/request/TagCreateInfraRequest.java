@@ -29,6 +29,7 @@ public class TagCreateInfraRequest implements InfrastructureRequest {
     /**
      * 标签颜色。
      */
+    @NotBlank
     private String color;
 
     /**

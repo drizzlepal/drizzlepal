@@ -22,6 +22,7 @@ import com.drizzlepal.domains.tag.domain.exception.TagAliasDuplicateExceptionDom
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryNotFoundExceptionDomainException;
 import com.drizzlepal.domains.tag.domain.exception.TagCategoryNotProvidedExceptionDomainException;
 import com.drizzlepal.domains.tag.domain.exception.TagColorDuplicateExceptionDomainException;
+import com.drizzlepal.domains.tag.domain.exception.TagColorRequiredExceptionDomainException;
 import com.drizzlepal.domains.tag.domain.exception.TagNameDuplicateExceptionDomainException;
 import com.drizzlepal.domains.tag.domain.exception.TagNotFoundExceptionDomainException;
 import com.drizzlepal.domains.tag.domain.exception.TagReferencedExceptionDomainException;
@@ -316,7 +317,7 @@ public class TagAppServiceImpl implements TagAppService {
 
     private void ensureColorUnique(TagIdDomainValueObj id, String color) {
         if (color == null || color.isBlank()) {
-            return;
+            throw new TagColorRequiredExceptionDomainException();
         }
         String normalized = normalizeColor(color);
         boolean conflict = tagRepository.findColorsByIdNot(id).stream()
