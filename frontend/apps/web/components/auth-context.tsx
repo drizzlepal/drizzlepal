@@ -4,7 +4,7 @@ import * as React from "react";
 import { ANONYMOUS_USER_ID, type AuthUser } from "@workspace/domains-auth/domain";
 import { fetchSessionAuthInfo } from "@/lib/session-auth-info";
 import { getDeviceFingerprint } from "@/lib/fingerprint";
-import { encryptPassword } from "@workspace/commons/crypto";
+import { clearPublicKeyCache, encryptPassword } from "@workspace/commons/crypto";
 
 interface AuthContextValue {
   user: AuthUser | null;
@@ -81,14 +81,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const login = React.useCallback(async (identifier: string, password: string) => {
     const deviceFingerprint = await getDeviceFingerprint();
 
-    // 加密密码
-    const encryptedPassword = await encryptPassword(password);
+    // 加密密码；若后端重启导致密钥轮换，清缓存重试一次
+    const sendLogin = async () => {
+      const encryptedPassword = await encryptPassword(password);
+      return fetch("/api/session/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier, encryptedPassword, deviceFingerprint }),
+      });
+    };
 
-    const res = await fetch("/api/session/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ identifier, encryptedPassword, deviceFingerprint }),
-    });
+    let res = await sendLogin();
+    if (!res.ok) {
+      const json = await res.json().catch(() => null);
+      const message = (json as { message?: string })?.message || "";
+      // 后端重启后 RSA 密钥对会轮换，旧公钥解密失败时表现为通用的内部错误
+      if (message.includes("服务器内部错误") || message.includes("解密失败")) {
+        clearPublicKeyCache();
+        res = await sendLogin();
+      } else {
+        throw new Error(message || "用户名或密码错误");
+      }
+    }
 
     if (!res.ok) {
       const json = await res.json().catch(() => null);
