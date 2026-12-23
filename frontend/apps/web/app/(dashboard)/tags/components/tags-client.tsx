@@ -17,6 +17,7 @@ import {
   mergeTags,
   updateTag,
   updateTagCategory,
+  fetchTagCategoryTree,
 } from "@/lib/tag-api";
 import type { Tag as TagModel, TagCategory, TagCategoryTreeNode } from "@workspace/domains-tag/domain";
 import { CategoryTree } from "./category-tree";
@@ -39,6 +40,8 @@ import {
   type TagFormState,
   parseAliases,
 } from "@workspace/domains-tag/application";
+import { flattenTagCategoryTree } from "@workspace/business-ui/lib/tag-tree";
+import { TagCategoryPickerApi } from "@workspace/business-ui/components/tag-category-picker";
 
 interface TagsClientProps {
   tree: TagCategoryTreeNode[];
@@ -173,6 +176,28 @@ export function TagsClient({
       ? options.filter((option) => option.value !== editingCategory.id)
       : options;
   }, [categoryOptions, editingCategory]);
+
+  // 转换为 TreeNodeData[] 供 TagCategoryPicker 使用（仅类别，无标签）
+  const tagTree = React.useMemo(
+    () => flattenTagCategoryTree(tree),
+    [tree],
+  );
+
+  // 重新加载标签树（用于分类选择器刷新）
+  const reloadTagTree = React.useCallback(async () => {
+    const freshTree = await fetchTagCategoryTree();
+    return flattenTagCategoryTree(freshTree);
+  }, []);
+
+  // 标签类别管理 API（供 TagCategoryPicker 使用）
+  const categoryApi: TagCategoryPickerApi = React.useMemo(
+    () => ({
+      createTagCategory,
+      updateTagCategory,
+      deleteTagCategory,
+    }),
+    [],
+  );
 
   const openCreateCategory = React.useCallback(
     (parentId?: string) => {
@@ -428,6 +453,9 @@ export function TagsClient({
         saving={tagSaving}
         canSubmit={canSubmitTag}
         hasResource={hasResource}
+        tagTree={tagTree}
+        reloadTagTree={reloadTagTree}
+        categoryApi={categoryApi}
         onSave={() => {
           setTagSaving(true);
           handleSaveTag()

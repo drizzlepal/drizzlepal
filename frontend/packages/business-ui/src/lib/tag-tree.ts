@@ -2,6 +2,7 @@ import type { TreeNodeData } from "@workspace/ui/components/tree-select-multiple
 
 export const CATEGORY_PREFIX = "cat:";
 export const TAG_PREFIX = "tag:";
+export const ROOT_VALUE = "";
 
 export interface TagTreeCategoryLike<TTag> {
   id: string;
@@ -17,6 +18,20 @@ export interface TagTreeTagLike {
   id: string;
   name: string;
   color?: string | null;
+}
+
+export interface TagCategoryTreeNodeLike {
+  id: string;
+  name: string;
+  parentId?: string | null;
+  sort?: number;
+  description?: string | null;
+  color?: string | null;
+  slug?: string;
+  builtIn?: boolean;
+  createdAt?: Date;
+  updatedAt?: Date;
+  children: TagCategoryTreeNodeLike[];
 }
 
 /** 把域标签类别树（含标签）展开为 TreeSelectMultiple 使用的扁平节点数组。 */
@@ -46,6 +61,28 @@ export function flattenTagTree<TTag extends TagTreeTagLike>(
         data: { kind: "tag" },
       });
     }
+  }
+  return result;
+}
+
+/** 仅扁平化标签类别树（不含标签），适用于后端 /admin/tag-categories/tree 接口。 */
+export function flattenTagCategoryTree(
+  nodes: TagCategoryTreeNodeLike[],
+  parentId?: string,
+): TreeNodeData[] {
+  const result: TreeNodeData[] = [];
+  for (const node of nodes) {
+    result.push({
+      id: `${CATEGORY_PREFIX}${node.id}`,
+      name: node.name,
+      parentId: parentId ? `${CATEGORY_PREFIX}${parentId}` : undefined,
+      data: {
+        kind: "category",
+        sort: node.sort ?? 0,
+        description: node.description ?? "",
+      },
+    });
+    result.push(...flattenTagCategoryTree(node.children, node.id));
   }
   return result;
 }
