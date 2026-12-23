@@ -3,6 +3,7 @@ import * as React from "react";
 import { headers } from "next/headers";
 
 import { fetchEffectiveSetting } from "@/lib/settings-api";
+import { CopyrightYear } from "./copyright-year";
 
 /** 网站页脚：所有页面共用，展示备案信息与版权。备案信息从后端系统设置 `site.icp.record` 读取，
  * 支持在系统设置页面中配置修改。客户端 IP 取请求头 `X-Forwarded-For`（代理链中最左侧一跳）。 */
@@ -40,7 +41,7 @@ export async function SiteFooter() {
           </span>
         )}
         <span>
-          © 2026 Drizzlepal. All rights reserved.
+          © <CopyrightYear /> Drizzlepal. All rights reserved.
         </span>
         <p className="mt-2 md:mt-0">
           IP FROM：<strong className="font-mono">{clientIp}</strong>
