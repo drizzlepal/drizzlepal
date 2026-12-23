@@ -57,7 +57,7 @@ class TagAdminControllerTest {
         when(tokenContextProvider.getUserId()).thenReturn(Optional.of("user-1"));
         when(tagAdminService.create(any(), any())).thenReturn(new TagAppDto("t1", "Java", null, List.of("c1"),
                 "#fff000", "desc", null, 0, "admin", "admin", CREATED_AT, UPDATED_AT, false));
-        String body = objectMapper.writeValueAsString(java.util.Map.of("name", "Java", "categoryIds", List.of("c1")));
+        String body = objectMapper.writeValueAsString(java.util.Map.of("name", "Java", "categoryIds", List.of("c1"), "color", "#ff0000"));
 
         TestIo.input("body", body);
         TestIo.output("status", 200);

@@ -42,7 +42,7 @@ public interface ScheduleTagInfraMapper extends InfrastructureMapper<Object> {
     /** 按标签ID统计数量。 */
     @Select("""
             select count(*) from schedule.schedule_tag st
-            join schedule s on s.id = st.schedule_id and s.deleted = false
+            join schedule.schedule s on s.id = st.schedule_id and s.deleted = false
             where st.tag_id = #{tagId}
             """)
     long countByTagId(@Param("tagId") String tagId);

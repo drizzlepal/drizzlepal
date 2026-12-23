@@ -42,7 +42,7 @@ public interface ToolTagInfraMapper extends InfrastructureMapper<Object> {
     /** 按标签ID统计数量。 */
     @Select("""
             select count(*) from tool.tool_tag tt
-            join tool t on t.id = tt.tool_id and t.deleted = false
+            join tool.tool t on t.id = tt.tool_id and t.deleted = false
             where tt.tag_id = #{tagId}
             """)
     long countByTagId(@Param("tagId") String tagId);
