@@ -66,7 +66,7 @@ public class TestTagInfrastructureApplication {
         return port;
     }
 
-    @MockBean
+    @Bean
     public TagCategoryInfraMapper tagCategoryInfraMapper() {
         TagCategoryInfraMapper mapper = mock(TagCategoryInfraMapper.class);
         when(mapper.selectDescendantCategoryIds(anyString())).thenReturn(Set.of("test-category"));
