@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { EMPTY_CATEGORY_FORM, EMPTY_TAG_FORM, isValidTagColor, parseAliases } from "./index";
+import {
+  DEFAULT_TAG_COLOR,
+  EMPTY_CATEGORY_FORM,
+  EMPTY_TAG_FORM,
+  isValidTagColor,
+  parseAliases,
+  resolveTagColor,
+} from "./index";
 
 describe("tag application defaults", () => {
   it("provides empty tag form defaults", () => {
@@ -53,5 +60,16 @@ describe("isValidTagColor", () => {
     expect(isValidTagColor("rgba(300, 0, 0, 1)")).toBe(false);
     expect(isValidTagColor("rgba(59, 130, 246, 0)")).toBe(false);
     expect(isValidTagColor("#12")).toBe(false);
+  });
+});
+
+describe("resolveTagColor", () => {
+  it("keeps valid colors and falls back to the default color when unset or invalid", () => {
+    expect(resolveTagColor(" #ff0000 ")).toBe("#ff0000");
+    expect(resolveTagColor("rgba(239, 68, 68, 1)")).toBe("rgba(239, 68, 68, 1)");
+    expect(resolveTagColor("")).toBe(DEFAULT_TAG_COLOR);
+    expect(resolveTagColor("   ")).toBe(DEFAULT_TAG_COLOR);
+    expect(resolveTagColor("invalid")).toBe(DEFAULT_TAG_COLOR);
+    expect(resolveTagColor("rgba(59, 130, 246, 0)")).toBe(DEFAULT_TAG_COLOR);
   });
 });

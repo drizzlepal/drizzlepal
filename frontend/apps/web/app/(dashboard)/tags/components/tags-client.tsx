@@ -34,8 +34,9 @@ import {
   type CategoryFormState,
 } from "@workspace/domains-tag/application";
 import {
+  DEFAULT_TAG_COLOR,
   EMPTY_TAG_FORM,
-  isValidTagColor,
+  resolveTagColor,
   type TagFormState,
   parseAliases,
 } from "@workspace/domains-tag/application";
@@ -201,6 +202,7 @@ export function TagsClient({
     setEditingTag(null);
     setTagForm({
       ...EMPTY_TAG_FORM,
+      color: DEFAULT_TAG_COLOR,
       categoryIds:
         selectedCategoryKey !== ALL_CATEGORIES
           ? [selectedCategoryKey]
@@ -217,7 +219,7 @@ export function TagsClient({
       name: tag.name,
       slug: tag.slug ?? "",
       categoryIds: [...tag.categoryIds],
-      color: tag.color ?? "",
+      color: tag.color || DEFAULT_TAG_COLOR,
       description: tag.description ?? "",
       aliases: (tag.aliases ?? []).join("\n"),
     });
@@ -267,7 +269,7 @@ export function TagsClient({
       name: tagForm.name,
       slug: tagForm.slug || null,
       categoryIds: tagForm.categoryIds,
-      color: tagForm.color || null,
+      color: resolveTagColor(tagForm.color),
       description: tagForm.description || null,
       aliases: parseAliases(tagForm.aliases),
     };
@@ -318,9 +320,7 @@ export function TagsClient({
 
   const canSubmitCategory = Boolean(categoryForm.name.trim());
   const canSubmitTag = Boolean(
-    tagForm.name.trim() &&
-      tagForm.categoryIds.length > 0 &&
-      isValidTagColor(tagForm.color),
+    tagForm.name.trim() && tagForm.categoryIds.length > 0,
   );
 
   return (

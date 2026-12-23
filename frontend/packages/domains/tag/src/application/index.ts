@@ -69,6 +69,9 @@ export const EMPTY_TAG_FORM: TagFormState = {
   aliases: "",
 };
 
+/** 标签默认颜色（未选择颜色时使用，与 ColorPicker 默认蓝色一致）。 */
+export const DEFAULT_TAG_COLOR = "rgba(59, 130, 246, 1)";
+
 /** 校验标签颜色是否为有效的非透明 CSS 颜色（#hex / rgb[a] / hsl[a]）。 */
 export function isValidTagColor(value: string): boolean {
   const color = value.trim();
@@ -93,6 +96,11 @@ export function isValidTagColor(value: string): boolean {
     return h >= 0 && h <= 360 && s >= 0 && s <= 100 && l >= 0 && l <= 100 && a > 0 && a <= 1;
   }
   return false;
+}
+
+/** 解析最终提交的标签颜色：未选择或格式无效时回退为默认颜色。 */
+export function resolveTagColor(value: string): string {
+  return isValidTagColor(value) ? value.trim() : DEFAULT_TAG_COLOR;
 }
 
 /** 把别名文本（每行一个，或逗号分隔）解析为去空去重的别名数组。 */
