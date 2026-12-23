@@ -131,7 +131,7 @@
             "mainClass": "com.drizzlepal.bootstrap.DrizzlepalApplication",
             "projectName": "drizzlepal-bootstrap",
             "envFile": "${workspaceFolder}/backend/.env",
-            "vmArgs": "-Dspring.profiles.active=monolith"
+            "vmArgs": "-Dspring.profiles.active=monolith -XX:TieredStopAtLevel=1"
         },
         {
             "type": "java",
@@ -140,7 +140,7 @@
             "mainClass": "com.drizzlepal.bootstrap.DrizzlepalApplication",
             "projectName": "drizzlepal-bootstrap",
             "envFile": "${workspaceFolder}/backend/.env.prod",
-            "vmArgs": "-Dspring.profiles.active=monolith"
+            "vmArgs": "-Dspring.profiles.active=monolith -XX:TieredStopAtLevel=1"
         }
     ],
     "compounds": [
