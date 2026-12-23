@@ -36,6 +36,7 @@ import {
   unpublishContent,
   archiveContent,
   unarchiveContent,
+  uploadContentAttachment,
 } from "@/lib/content-api";
 import type { Content, ContentAttachment, ContentTagTreeNode, ContentType } from "@workspace/domains-content/domain";
 import { CONTENT_TYPES, CONTENT_TYPE_LABELS } from "@workspace/domains-content/domain";
@@ -46,7 +47,10 @@ import {
 } from "@/components/tag-filter-sidebar";
 import { Permission, useHasResource } from "@/components/permission";
 import { ContentsTable, type ContentTransition } from "./contents-table";
-import { ContentFormDialog } from "./content-form-dialog";
+import {
+  ContentFormDialog,
+  type PendingImageUpload,
+} from "./content-form-dialog";
 import { ContentDetailDialog } from "./content-detail-dialog";
 import { ContentSearchDialog } from "./content-search-dialog";
 import { ContentShareDialog } from "./content-share-dialog";
@@ -243,7 +247,10 @@ export function ContentsClient({
     setDialogOpen(true);
   }, []);
 
-  const handleSave = async (form: ContentFormState) => {
+  const handleSave = async (
+    form: ContentFormState,
+    pendingUploads: PendingImageUpload[] = [],
+  ) => {
     const bodyError = validateContentBody(form);
     if (bodyError) {
       toast.error(bodyError);
@@ -258,12 +265,39 @@ export function ContentsClient({
       }
     }
     const payload = toPayload(form, Boolean(editing));
+    const referencedPending = pendingUploads.filter((item) =>
+      (payload.body ?? "").includes(item.placeholderUrl),
+    );
+    const resolvePendingImages = async (
+      contentId: string,
+      body: string,
+    ): Promise<string> => {
+      let resolvedBody = body;
+      for (const item of referencedPending) {
+        const attachment = await uploadContentAttachment(contentId, item.file);
+        const rawUrl = `/api/contents/${contentId}/attachments/${attachment.id}/raw`;
+        resolvedBody = resolvedBody.split(item.placeholderUrl).join(rawUrl);
+      }
+      return resolvedBody;
+    };
 
     if (editing) {
-      await updateContent(editing.id, payload);
+      const resolvedBody = await resolvePendingImages(editing.id, payload.body ?? "");
+      await updateContent(editing.id, { ...payload, body: resolvedBody });
       toast.success("内容已更新");
     } else {
-      await createContent(payload, createIdempotencyKeyRef.current ?? undefined);
+      // 先创建内容拿到 contentId，再把新建时暂存的图片上传为附件并回写正文
+      const created = await createContent(
+        payload,
+        createIdempotencyKeyRef.current ?? undefined,
+      );
+      if (referencedPending.length > 0) {
+        const resolvedBody = await resolvePendingImages(
+          created.id,
+          payload.body ?? "",
+        );
+        await updateContent(created.id, { ...payload, body: resolvedBody });
+      }
       createIdempotencyKeyRef.current = null;
       toast.success("内容已创建");
     }
@@ -447,13 +481,13 @@ export function ContentsClient({
         editing={editing}
         saving={saving}
         tagTree={tagTree}
-        onSave={(form) => {
+        onSave={(form, pendingUploads) => {
           if (savingRef.current) {
             return;
           }
           savingRef.current = true;
           setSaving(true);
-          handleSave(form)
+          handleSave(form, pendingUploads)
             .catch((error) => {
               toast.error("保存失败", {
                 description: getErrorMessage(error, "请稍后重试"),

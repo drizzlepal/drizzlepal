@@ -22,7 +22,6 @@ import { Textarea } from "@workspace/ui/components/textarea";
 import { MarkdownEditor } from "@workspace/ui/components/markdown-editor";
 import { RichTextEditor } from "@workspace/ui/components/rich-text-editor";
 import { SourceEditor } from "@workspace/ui/components/source-editor";
-import { ImageUploadDialog } from "@workspace/ui/components/image-upload";
 import type { TreeNodeData } from "@workspace/ui/components/tree-select-multiple";
 import { ContentTagPicker } from "./content-tag-picker";
 import {
@@ -42,15 +41,20 @@ import {
   validateContentBody,
   type ContentFormState,
 } from "@workspace/domains-content/application";
-import { toast } from "@workspace/ui/lib/sonner";
-import { uploadContentAttachment, deleteContentAttachment } from "@/lib/content-api";
+import { uploadContentAttachment } from "@/lib/content-api";
 import { Permission, useHasResource } from "@/components/permission";
+
+/** 新建内容尚未落库时暂存的图片：先用 blob URL 占位预览，保存时随内容一起上传并替换为正式附件地址。 */
+export interface PendingImageUpload {
+  placeholderUrl: string;
+  file: File;
+}
 
 interface ContentFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   editing: Content | null;
-  onSave: (form: ContentFormState) => void;
+  onSave: (form: ContentFormState, pendingUploads: PendingImageUpload[]) => void;
   saving: boolean;
   tagTree?: TreeNodeData[];
 }
@@ -95,20 +99,23 @@ export function ContentFormDialog({
   const [tagTreeData, setTagTreeData] = React.useState<TreeNodeData[]>(
     tagTree ?? EMPTY_TAG_TREE,
   );
-  const [imageUploadOpen, setImageUploadOpen] = React.useState(false);
   /** 保存按钮门禁：新建走 api.contents.create，编辑走 api.contents.update（后端同码校验）。 */
   const saveResource = editing ? "api.contents.update" : "api.contents.create";
   /** 正文插图走附件上传，需 api.contents.attachment.manage；无权限时不挂载上传入口。 */
   const canManageAttachments = useHasResource("api.contents.attachment.manage");
   /** 把图片上传到当前内容的 MinIO 附件，返回站内相对路径（渲染时由后端 302 到预签名直链，永不过期）。 */
+  const pendingUploadsRef = React.useRef<PendingImageUpload[]>([]);
+
   const handleImageUpload = React.useCallback(
     async (file: File): Promise<string> => {
-      if (!editing?.id) {
-        toast.error("请先保存内容，再插入图片");
-        throw new Error("内容尚未保存，无法上传图片");
+      const contentId = editing?.id;
+      if (!contentId) {
+        const placeholderUrl = URL.createObjectURL(file);
+        pendingUploadsRef.current.push({ placeholderUrl, file });
+        return placeholderUrl;
       }
-      const attachment = await uploadContentAttachment(editing.id, file);
-      return `/api/contents/${editing.id}/attachments/${attachment.id}/raw`;
+      const attachment = await uploadContentAttachment(contentId, file);
+      return `/api/contents/${contentId}/attachments/${attachment.id}/raw`;
     },
     [editing?.id],
   );
@@ -117,6 +124,11 @@ export function ContentFormDialog({
     if (open) {
       setStep("type");
       setForm(editing ? toFormState(editing) : EMPTY_FORM);
+    } else {
+      for (const item of pendingUploadsRef.current) {
+        URL.revokeObjectURL(item.placeholderUrl);
+      }
+      pendingUploadsRef.current = [];
     }
   }, [open, editing]);
 
@@ -157,6 +169,13 @@ export function ContentFormDialog({
       body: nextAllowsBody ? prev.body : "",
     }));
   };
+
+  const handleSubmit = React.useCallback(() => {
+    const referenced = pendingUploadsRef.current.filter((item) =>
+      form.body.includes(item.placeholderUrl),
+    );
+    onSave(form, referenced);
+  }, [form, onSave]);
 
   return (
     <>
@@ -345,6 +364,9 @@ export function ContentFormDialog({
                       onChange={(body) => update("body", body)}
                       className="h-full min-h-80"
                       placeholder="输入或粘贴 HTML 内容…"
+                      onImageUpload={
+                        canManageAttachments ? handleImageUpload : undefined
+                      }
                     />
                   ) : (
                     <SourceEditor
@@ -383,7 +405,7 @@ export function ContentFormDialog({
                 <Button onClick={() => setStep("body")}>下一步</Button>
               ) : (
                 <Permission resource={saveResource}>
-                  <Button onClick={() => onSave(form)} disabled={saving || !canSubmit}>
+                  <Button onClick={handleSubmit} disabled={saving || !canSubmit}>
                     {saving ? "保存中…" : "保存"}
                   </Button>
                 </Permission>
@@ -399,7 +421,7 @@ export function ContentFormDialog({
                 上一步
               </Button>
               <Permission resource={saveResource}>
-                <Button onClick={() => onSave(form)} disabled={saving || !canSubmit}>
+                <Button onClick={handleSubmit} disabled={saving || !canSubmit}>
                   {saving ? "保存中…" : "保存"}
                 </Button>
               </Permission>

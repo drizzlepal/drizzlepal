@@ -114,8 +114,9 @@ export function ImageUploadDialog({
         onInsert(url, altText || selectedFile.name);
       }
       handleClose();
-    } catch {
-      setError("上传失败，请重试");
+    } catch (err) {
+      const message = err instanceof Error ? err.message.trim() : "";
+      setError(message || "上传失败，请重试");
     } finally {
       setUploading(false);
     }
