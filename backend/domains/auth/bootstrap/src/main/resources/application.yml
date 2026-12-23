@@ -18,8 +18,8 @@ spring:
     redis:
       password: ${REDIS_PASSWORD:}
       timeout: 5s
-      cluster:
-        nodes: ${REDIS_7_2_ADDRS:}
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
   liquibase:
     enabled: true
     change-log: classpath:/db/changelog/auth/db.changelog-master.xml

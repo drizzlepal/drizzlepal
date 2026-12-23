@@ -30,8 +30,8 @@ spring:
     redis:
       password: ${REDIS_PASSWORD:}
       timeout: 5s
-      cluster:
-        nodes: ${REDIS_7_2_ADDRS:}
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
   servlet:
     multipart:
       # 系统数据备份导入上传压缩包上限（默认与导出压缩包规模匹配）
