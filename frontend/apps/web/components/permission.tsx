@@ -22,6 +22,18 @@ export function useHasResource(resourceId?: string): boolean {
   return hasResourceAccess(user, resourceId);
 }
 
+/** 返回稳定的资源码判定函数，供非 Hook 上下文（如公共业务组件回调）按需判断权限。 */
+export function useResourceChecker(): (resourceId?: string) => boolean {
+  const { user } = useAuth();
+  return React.useCallback(
+    (resourceId?: string) => {
+      if (!resourceId) return true;
+      return hasResourceAccess(user, resourceId);
+    },
+    [user],
+  );
+}
+
 /**
  * 权限包裹组件：仅当当前用户具备指定动作级资源码时渲染 children。
  */

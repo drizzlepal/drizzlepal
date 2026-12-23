@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import { Checkbox } from "@workspace/ui/components/checkbox";
 import { DateTimePicker } from "@workspace/ui/components/date-time-picker";
 import {
@@ -26,6 +27,8 @@ import type { Schedule } from "@workspace/domains-schedule/domain";
 import type { ScheduleFormState } from "@workspace/domains-schedule/application";
 import { ScheduleTagPicker } from "./schedule-tag-picker";
 
+const EMPTY_TAG_TREE: TreeNodeData[] = [];
+
 interface ScheduleFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -49,6 +52,14 @@ export function ScheduleFormDialog({
   onSave,
   tagTree,
 }: ScheduleFormDialogProps) {
+  const [tagTreeData, setTagTreeData] = React.useState<TreeNodeData[]>(
+    tagTree ?? EMPTY_TAG_TREE,
+  );
+
+  React.useEffect(() => {
+    setTagTreeData(tagTree ?? EMPTY_TAG_TREE);
+  }, [tagTree]);
+
   const update = <K extends keyof ScheduleFormState>(
     key: K,
     value: ScheduleFormState[K],
@@ -172,10 +183,10 @@ export function ScheduleFormDialog({
           </div>
           <div className="space-y-2">
             <ScheduleTagPicker
-              open={open}
+              tree={tagTreeData}
+              onTreeChange={setTagTreeData}
               value={form.tagIds}
               onChange={(tagIds) => update("tagIds", tagIds)}
-              initialTree={tagTree}
             />
           </div>
           <div className="space-y-2">

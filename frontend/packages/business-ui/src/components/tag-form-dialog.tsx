@@ -13,10 +13,9 @@ import {
 import { MultiSelect } from "@workspace/ui/components/multi-select";
 import { ColorPicker } from "@workspace/ui/components/color-picker";
 import { Textarea } from "@workspace/ui/components/textarea";
-import { DialogFooterActions } from "@workspace/business-ui/components/dialog-footer-actions";
+import { DialogFooterActions } from "./dialog-footer-actions";
 import type { Tag as TagModel } from "@workspace/domains-tag/domain";
 import type { TagFormState } from "@workspace/domains-tag/application";
-import { useHasResource } from "@/components/permission";
 
 interface TagFormDialogProps {
   open: boolean;
@@ -28,6 +27,8 @@ interface TagFormDialogProps {
   saving: boolean;
   canSubmit: boolean;
   onSave: () => void;
+  /** 资源码判定函数；未授权时只保留取消按钮。默认全部放行。 */
+  hasResource?: (resourceId?: string) => boolean;
 }
 
 export function TagFormDialog({
@@ -40,6 +41,7 @@ export function TagFormDialog({
   saving,
   canSubmit,
   onSave,
+  hasResource = () => true,
 }: TagFormDialogProps) {
   const update = <K extends keyof TagFormState>(
     key: K,
@@ -47,7 +49,7 @@ export function TagFormDialog({
   ) => onFormChange({ ...form, [key]: value });
 
   // 新建走 api.admin.tags.create，编辑走 api.admin.tags.update；未授权时只保留取消按钮
-  const canWrite = useHasResource(
+  const canWrite = hasResource(
     editing ? "api.admin.tags.update" : "api.admin.tags.create",
   );
 

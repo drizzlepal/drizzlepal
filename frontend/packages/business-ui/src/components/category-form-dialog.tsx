@@ -18,11 +18,9 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select";
 import { Textarea } from "@workspace/ui/components/textarea";
-import { DialogFooterActions } from "@workspace/business-ui/components/dialog-footer-actions";
-import type { TagCategory } from "@workspace/domains-tag/domain";
-import { ROOT_VALUE } from "./tree-utils";
+import { DialogFooterActions } from "./dialog-footer-actions";
+import { ROOT_VALUE, type TagCategory } from "@workspace/domains-tag/domain";
 import type { CategoryFormState } from "@workspace/domains-tag/application";
-import { useHasResource } from "@/components/permission";
 
 interface CategoryFormDialogProps {
   open: boolean;
@@ -36,6 +34,8 @@ interface CategoryFormDialogProps {
   onSave: () => void;
   /** 是否允许选择「无上级（根节点）」；限定子树管理时传 false。默认 true。 */
   allowRoot?: boolean;
+  /** 资源码判定函数；未授权时只保留取消按钮。默认全部放行。 */
+  hasResource?: (resourceId?: string) => boolean;
 }
 
 export function CategoryFormDialog({
@@ -49,6 +49,7 @@ export function CategoryFormDialog({
   canSubmit,
   onSave,
   allowRoot = true,
+  hasResource = () => true,
 }: CategoryFormDialogProps) {
   const update = <K extends keyof CategoryFormState>(
     key: K,
@@ -57,7 +58,7 @@ export function CategoryFormDialog({
 
   // 新建走 api.admin.tag-categories.create，编辑走 api.admin.tag-categories.update；
   // 未授权时只保留取消按钮
-  const canWrite = useHasResource(
+  const canWrite = hasResource(
     editing
       ? "api.admin.tag-categories.update"
       : "api.admin.tag-categories.create",

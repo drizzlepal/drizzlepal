@@ -8,7 +8,7 @@ import { getErrorMessage } from "@workspace/commons/errors";
 import { Pagination } from "@workspace/ui/components/pagination";
 import { useConfirm } from "@workspace/ui/components/confirm";
 import { AdminToolbar } from "@workspace/business-ui/components/admin-toolbar";
-import { useHasResource } from "@/components/permission";
+import { useResourceChecker } from "@/components/permission";
 import {
   createTag,
   createTagCategory,
@@ -21,8 +21,7 @@ import {
 import type { Tag as TagModel, TagCategory, TagCategoryTreeNode } from "@workspace/domains-tag/domain";
 import { CategoryTree } from "./category-tree";
 import { TagsTable } from "./tags-table";
-import { CategoryFormDialog } from "./category-form-dialog";
-import { TagFormDialog } from "./tag-form-dialog";
+import { CategoryFormDialog, TagFormDialog } from "@workspace/business-ui/components";
 import { TagMergeDialog } from "./tag-merge-dialog";
 import {
   ALL_CATEGORIES,
@@ -92,7 +91,8 @@ export function TagsClient({
   const { confirm, ConfirmDialog } = useConfirm();
 
   // 新建标签需 api.admin.tags.create 资源码，未授权时不渲染工具条上的新建按钮
-  const canCreateTags = useHasResource("api.admin.tags.create");
+  const hasResource = useResourceChecker();
+  const canCreateTags = hasResource("api.admin.tags.create");
 
   React.useEffect(() => {
     setKeywordInput(keyword);
@@ -393,6 +393,7 @@ export function TagsClient({
         availableParentOptions={availableParentOptions}
         saving={categorySaving}
         canSubmit={canSubmitCategory}
+        hasResource={hasResource}
         onSave={() => {
           setCategorySaving(true);
           handleSaveCategory()
@@ -414,6 +415,7 @@ export function TagsClient({
         categoryOptions={categoryOptions}
         saving={tagSaving}
         canSubmit={canSubmitTag}
+        hasResource={hasResource}
         onSave={() => {
           setTagSaving(true);
           handleSaveTag()
