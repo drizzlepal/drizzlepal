@@ -40,7 +40,7 @@ export async function SiteFooter() {
           </span>
         )}
         <span>
-          © {new Date().getFullYear()} Drizzlepal. All rights reserved.
+          © 2026 Drizzlepal. All rights reserved.
         </span>
         <p className="mt-2 md:mt-0">
           IP FROM：<strong className="font-mono">{clientIp}</strong>
