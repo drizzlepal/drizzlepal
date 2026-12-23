@@ -69,6 +69,32 @@ export const EMPTY_TAG_FORM: TagFormState = {
   aliases: "",
 };
 
+/** 校验标签颜色是否为有效的非透明 CSS 颜色（#hex / rgb[a] / hsl[a]）。 */
+export function isValidTagColor(value: string): boolean {
+  const color = value.trim();
+  if (!color) return false;
+  if (/^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(color)) {
+    return true;
+  }
+  const rgb = /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*(0|1|0?\.\d+)\s*)?\)$/i.exec(color);
+  if (rgb) {
+    const r = Number(rgb[1]);
+    const g = Number(rgb[2]);
+    const b = Number(rgb[3]);
+    const a = rgb[4] === undefined ? 1 : Number(rgb[4]);
+    return r <= 255 && g <= 255 && b <= 255 && a > 0 && a <= 1;
+  }
+  const hsl = /^hsla?\(\s*([\d.]+)\s*,\s*([\d.]+)%\s*,\s*([\d.]+)%\s*(?:,\s*(0|1|0?\.\d+)\s*)?\)$/i.exec(color);
+  if (hsl) {
+    const h = Number(hsl[1]);
+    const s = Number(hsl[2]);
+    const l = Number(hsl[3]);
+    const a = hsl[4] === undefined ? 1 : Number(hsl[4]);
+    return h >= 0 && h <= 360 && s >= 0 && s <= 100 && l >= 0 && l <= 100 && a > 0 && a <= 1;
+  }
+  return false;
+}
+
 /** 把别名文本（每行一个，或逗号分隔）解析为去空去重的别名数组。 */
 export function parseAliases(value: string): string[] {
   const seen = new Set<string>();

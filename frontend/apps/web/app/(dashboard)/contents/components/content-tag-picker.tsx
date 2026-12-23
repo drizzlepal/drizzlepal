@@ -11,6 +11,7 @@ import {
 import {
   EMPTY_CATEGORY_FORM,
   EMPTY_TAG_FORM,
+  isValidTagColor,
   parseAliases,
   type CategoryFormState,
   type TagFormState,
@@ -189,7 +190,9 @@ export function ContentTagPicker({
 
   const canSubmitCategory = Boolean(categoryForm.name.trim());
   const canSubmitTag = Boolean(
-    tagForm.name.trim() && tagForm.categoryIds.length > 0,
+    tagForm.name.trim() &&
+      tagForm.categoryIds.length > 0 &&
+      isValidTagColor(tagForm.color),
   );
 
   const selectedTagKeys = value.map((id) => `tag:${id}`);

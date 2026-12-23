@@ -35,6 +35,7 @@ import {
 } from "@workspace/domains-tag/application";
 import {
   EMPTY_TAG_FORM,
+  isValidTagColor,
   type TagFormState,
   parseAliases,
 } from "@workspace/domains-tag/application";
@@ -317,7 +318,9 @@ export function TagsClient({
 
   const canSubmitCategory = Boolean(categoryForm.name.trim());
   const canSubmitTag = Boolean(
-    tagForm.name.trim() && tagForm.categoryIds.length > 0,
+    tagForm.name.trim() &&
+      tagForm.categoryIds.length > 0 &&
+      isValidTagColor(tagForm.color),
   );
 
   return (
