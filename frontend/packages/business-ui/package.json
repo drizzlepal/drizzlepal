@@ -10,15 +10,16 @@
     "format:check": "prettier --check \"src/**/*.{ts,tsx}\""
   },
   "dependencies": {
-    "@workspace/ui": "workspace:*",
-    "@workspace/domains-tag": "workspace:*",
-    "@workspace/domains-schedule": "workspace:*",
-    "@workspace/domains-content": "workspace:*",
     "@workspace/domains-auth": "workspace:*",
+    "@workspace/domains-content": "workspace:*",
+    "@workspace/domains-schedule": "workspace:*",
+    "@workspace/domains-tag": "workspace:*",
+    "@workspace/ui": "workspace:*",
     "highlight.js": "^11.10.0",
     "lucide-react": "^0.563.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
+    "react-pdf": "^11.1.0",
     "reveal.js": "^5.1.0"
   },
   "devDependencies": {

@@ -20,6 +20,8 @@ import {
   projectPeriod,
 } from "@workspace/domains-resume/domain";
 import type { Resume, TemplateItem } from "@/lib/resume-api";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
+// import { ResumeFileViewer } from "@workspace/business-ui/components"; // 后续启用附件预览时取消注释
 
 interface ResumePreviewDialogProps {
   resume: Resume;
@@ -146,38 +148,55 @@ export function ResumePreviewDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="max-h-[65vh] overflow-y-auto rounded-dp-md border border-border/60 bg-background p-6">
-          <header
-            className="mb-4 border-b-2 pb-3"
-            style={{ borderColor: accent }}
-          >
-            <h2 className="text-dp-lg font-semibold" style={{ color: accent }}>
-              {profile.fullName || resume.name}
-            </h2>
-            {resume.targetPosition && (
-              <p className="mt-0.5 text-dp-sm text-muted-foreground">
-                求职意向：{resume.targetPosition}
-              </p>
-            )}
-          </header>
+        <div className="flex flex-col h-[65vh]">
+          <Tabs defaultValue="preview" className="flex-1">
+            <TabsList className="border-b border-border">
+              <TabsTrigger value="preview">结构化预览</TabsTrigger>
+              <TabsTrigger value="file" disabled>原文件预览</TabsTrigger>
+            </TabsList>
 
-          <div className="flex flex-col gap-5">
-            {layout.sections.map((sectionKey) => {
-              const node = sections[sectionKey];
-              if (!node) return null;
-              return (
-                <div key={sectionKey} title={sectionKey}>
-                  {node}
+            <TabsContent value="preview" className="flex-1 overflow-hidden">
+              <div className="max-h-[65vh] overflow-y-auto rounded-dp-md border border-border/60 bg-background p-6">
+                <header
+                  className="mb-4 border-b-2 pb-3"
+                  style={{ borderColor: accent }}
+                >
+                  <h2 className="text-dp-lg font-semibold" style={{ color: accent }}>
+                    {profile.fullName || resume.name}
+                  </h2>
+                  {resume.targetPosition && (
+                    <p className="mt-0.5 text-dp-sm text-muted-foreground">
+                      求职意向：{resume.targetPosition}
+                    </p>
+                  )}
+                </header>
+
+                <div className="flex flex-col gap-5">
+                  {layout.sections.map((sectionKey) => {
+                    const node = sections[sectionKey];
+                    if (!node) return null;
+                    return (
+                      <div key={sectionKey} title={sectionKey}>
+                        {node}
+                      </div>
+                    );
+                  })}
+                  {layout.sections.length === 0 && (
+                    <p className="text-dp-sm text-muted-foreground">
+                      当前模板未配置任何章节（可用章节：
+                      {Object.keys(TEMPLATE_SECTION_LABELS).join("、")}）
+                    </p>
+                  )}
                 </div>
-              );
-            })}
-            {layout.sections.length === 0 && (
-              <p className="text-dp-sm text-muted-foreground">
-                当前模板未配置任何章节（可用章节：
-                {Object.keys(TEMPLATE_SECTION_LABELS).join("、")}）
-              </p>
-            )}
-          </div>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="file" className="flex-1 overflow-hidden">
+              <div className="flex items-center justify-center h-full text-muted-foreground">
+                暂无简历附件（后续支持上传 PDF/Word 后将在此预览）
+              </div>
+            </TabsContent>
+          </Tabs>
         </div>
       </DialogContent>
     </Dialog>

@@ -25,3 +25,4 @@ export {
   WeatherHourlyForecastSection,
   WeatherDailyTrendSection,
 } from "./weather";
+export { ResumeFileViewer } from "./resume-file-viewer";
