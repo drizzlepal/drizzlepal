@@ -269,13 +269,13 @@ public class TagAppServiceImpl implements TagAppService {
     }
 
     private void ensureNameUniqueAfterMerge(TagDomainAggregate target, TagDomainAggregate source) {
-        // 合并时源标签的名称/别名会消失，仅需检查目标名称不会与既有其他标签冲突
+        // 合并后保留目标标签，源标签会被删除；仅需检查目标标签的名称与 slug 不与既有其他标签冲突
         if (tagRepository.existsByNameAndIdNot(target.getName(), target.getId())) {
             throw new TagNameDuplicateExceptionDomainException(target.getName());
         }
-        if (source.getSlug() != null && !source.getSlug().isBlank()
-                && tagRepository.existsBySlugAndIdNot(source.getSlug(), target.getId())) {
-            throw new TagSlugDuplicateExceptionDomainException(source.getSlug());
+        if (target.getSlug() != null && !target.getSlug().isBlank()
+                && tagRepository.existsBySlugAndIdNot(target.getSlug(), target.getId())) {
+            throw new TagSlugDuplicateExceptionDomainException(target.getSlug());
         }
     }
 
