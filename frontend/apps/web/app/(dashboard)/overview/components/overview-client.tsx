@@ -9,6 +9,7 @@ import type {
   AuditStats,
 } from "@workspace/domains-audit/infrastructure";
 import type { OperationLog, RuntimeLog } from "@workspace/domains-audit/domain";
+import { auditPollingApi } from "@workspace/domains-audit/infrastructure";
 import type { AuditPollingApi } from "@workspace/domains-audit/infrastructure";
 
 import { ConsoleTopBar } from "./console-top-bar";
@@ -59,14 +60,14 @@ export function OverviewClient({
   initialOperations,
   initialRuntimeLogs,
   initialPeriod,
-  pollingApi,
+  pollingApi = auditPollingApi,
 }: {
   initialStats: AuditStats | null;
   initialRegionStats: AuditRegionStat[];
   initialOperations: OperationLog[];
   initialRuntimeLogs: RuntimeLog[];
   initialPeriod: string;
-  pollingApi: AuditPollingApi;
+  pollingApi?: AuditPollingApi;
 }) {
   const router = useRouter();
   const pathname = usePathname();
