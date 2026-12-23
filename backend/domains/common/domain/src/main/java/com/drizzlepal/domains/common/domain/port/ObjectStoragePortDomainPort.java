@@ -1,6 +1,4 @@
-package com.drizzlepal.domains.content.domain.port;
-
-import com.drizzlepal.domains.common.domain.port.DomainPort;
+package com.drizzlepal.domains.common.domain.port;
 
 import java.io.InputStream;
 
@@ -22,12 +20,12 @@ public interface ObjectStoragePortDomainPort extends DomainPort {
     /**
      * 构建附件后端代理访问 URL（相对路径，前端浏览器基于当前页面域名自动补全协议/host/端口）。
      *
-     * @param contentId
-     *        内容 ID
+     * @param ownerId
+     *        所有者 ID（如内容 ID、简历 ID 等）
      * @param attachmentId
      *        附件 ID
      * @return 附件代理访问路径（如 /api/contents/{id}/attachments/{attachmentId}/raw）
      */
-    String buildAttachmentProxyUrl(String contentId, String attachmentId);
+    String buildAttachmentProxyUrl(String ownerId, String attachmentId);
 
 }

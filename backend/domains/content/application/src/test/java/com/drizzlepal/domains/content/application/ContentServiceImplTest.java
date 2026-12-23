@@ -41,7 +41,7 @@ import com.drizzlepal.domains.content.domain.port.ContentIndexPortDomainPort;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentSearchCriteriaDomainValueObj;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentSearchHighlightDomainValueObj;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentSearchOutcomeDomainValueObj;
-import com.drizzlepal.domains.content.domain.port.ObjectStoragePortDomainPort;
+import com.drizzlepal.domains.content.domain.port.ContentObjectStoragePortDomainPort;
 import com.drizzlepal.domains.content.domain.port.TagQueryPortDomainPort;
 import com.drizzlepal.domains.content.domain.port.TextExtractionPortDomainPort;
 import com.drizzlepal.domains.content.domain.repository.ContentAttachmentRepositoryDomainRepository;
@@ -496,7 +496,7 @@ class ContentServiceImplTest {
         }
     }
 
-    private static class InMemoryObjectStoragePort implements ObjectStoragePortDomainPort {
+    private static class InMemoryObjectStoragePort implements ContentObjectStoragePortDomainPort {
 
         private final Map<String, byte[]> objects = new HashMap<>();
 

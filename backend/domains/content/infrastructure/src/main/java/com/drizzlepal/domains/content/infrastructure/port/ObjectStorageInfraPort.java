@@ -8,7 +8,7 @@ import java.util.concurrent.TimeUnit;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import com.drizzlepal.domains.content.domain.port.ObjectStoragePortDomainPort;
+import com.drizzlepal.domains.content.domain.port.ContentObjectStoragePortDomainPort;
 
 import io.minio.BucketExistsArgs;
 import io.minio.GetObjectArgs;
@@ -21,7 +21,7 @@ import io.minio.http.Method;
 
 /** 对象存储端口 MinIO 实现。 */
 @Component
-public class ObjectStorageInfraPort implements ObjectStoragePortDomainPort, InfrastructurePort {
+public class ObjectStorageInfraPort implements ContentObjectStoragePortDomainPort, InfrastructurePort {
 
     /** MinIO 客户端。 */
     private final MinioClient minioClient;

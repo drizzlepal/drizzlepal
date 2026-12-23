@@ -57,7 +57,7 @@ import com.drizzlepal.domains.content.domain.model.valueobject.TagCategoryNodeDo
 import com.drizzlepal.domains.content.domain.model.valueobject.TagInfoDomainValueObj;
 import com.drizzlepal.domains.content.domain.port.ContentAuthorPortDomainPort;
 import com.drizzlepal.domains.content.domain.port.ContentIndexPortDomainPort;
-import com.drizzlepal.domains.content.domain.port.ObjectStoragePortDomainPort;
+import com.drizzlepal.domains.content.domain.port.ContentObjectStoragePortDomainPort;
 import com.drizzlepal.domains.content.domain.port.TagQueryPortDomainPort;
 import com.drizzlepal.domains.content.domain.port.TextExtractionPortDomainPort;
 import com.drizzlepal.domains.content.domain.repository.ContentAttachmentRepositoryDomainRepository;
@@ -1676,7 +1676,7 @@ class ContentAppServiceDomainServiceTest implements DomainService {
         }
     }
 
-    private static class StubObjectStoragePort implements ObjectStoragePortDomainPort {
+    private static class StubObjectStoragePort implements ContentObjectStoragePortDomainPort {
 
         private boolean throwOnDelete;
 

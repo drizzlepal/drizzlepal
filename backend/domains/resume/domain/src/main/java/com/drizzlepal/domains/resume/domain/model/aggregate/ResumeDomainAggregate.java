@@ -6,6 +6,7 @@ import java.util.Objects;
 import com.drizzlepal.domains.common.domain.model.aggregate.AbstractAuditableAggregate;
 import com.drizzlepal.domains.resume.domain.model.enums.ResumeStatusDomainEnum;
 import com.drizzlepal.domains.resume.domain.exception.ResumeNotBelongToUserExceptionDomainException;
+import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeAttachmentDomainValueObj;
 import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeIdDomainValueObj;
 
 /** 简历聚合：个人简历主档，引用技能与项目经历并携带模板标识与档案 JSON。 */
@@ -57,6 +58,11 @@ public class ResumeDomainAggregate extends AbstractAuditableAggregate {
     private List<String> projectIds;
 
     /**
+     * 附件列表
+     */
+    private List<ResumeAttachmentDomainValueObj> attachments;
+
+    /**
      * 构造简历聚合。
      *
      * @param id
@@ -90,6 +96,7 @@ public class ResumeDomainAggregate extends AbstractAuditableAggregate {
         this.profileJson = profileJson;
         this.skillIds = normalizeIds(skillIds);
         this.projectIds = normalizeIds(projectIds);
+        this.attachments = List.of();
     }
 
     /** 获取简历标识。 */
@@ -170,6 +177,32 @@ public class ResumeDomainAggregate extends AbstractAuditableAggregate {
     /** 设置项目经历标识列表。 */
     public void setProjectIds(List<String> projectIds) {
         this.projectIds = normalizeIds(projectIds);
+    }
+
+    /** 获取附件列表。 */
+    public List<ResumeAttachmentDomainValueObj> getAttachments() {
+        return attachments;
+    }
+
+    /** 设置附件列表。 */
+    public void setAttachments(List<ResumeAttachmentDomainValueObj> attachments) {
+        this.attachments = attachments == null ? List.of() : attachments;
+    }
+
+    /** 添加附件。 */
+    public void addAttachment(ResumeAttachmentDomainValueObj attachment) {
+        if (attachment == null) return;
+        if (this.attachments == null) {
+            this.attachments = new java.util.ArrayList<>();
+        }
+        this.attachments.add(attachment);
+    }
+
+    /** 移除附件。 */
+    public void removeAttachment(String attachmentId) {
+        if (this.attachments != null) {
+            this.attachments.removeIf(a -> a.getId().equals(attachmentId));
+        }
     }
 
     /**

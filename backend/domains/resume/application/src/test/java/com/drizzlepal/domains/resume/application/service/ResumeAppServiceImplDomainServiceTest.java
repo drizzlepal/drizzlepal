@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
+import com.drizzlepal.domains.common.domain.port.ObjectStoragePortDomainPort;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.resume.application.dto.CreateResumeAppDto;
 import com.drizzlepal.domains.resume.application.dto.ResumeAppDto;
@@ -19,6 +20,8 @@ import com.drizzlepal.domains.resume.application.support.InMemorySkillRepository
 import com.drizzlepal.domains.resume.domain.exception.ResumeNotFoundExceptionDomainException;
 import com.drizzlepal.domains.resume.domain.model.enums.ResumeStatusDomainEnum;
 import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeTemplateIdDomainValueObj;
+import com.drizzlepal.domains.resume.domain.repository.ResumeAttachmentRepositoryDomainRepository;
+import com.drizzlepal.domains.common.domain.port.ObjectStoragePortDomainPort;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -46,6 +49,8 @@ class ResumeAppServiceImplDomainServiceTest implements com.drizzlepal.domains.co
         projectRepository = new InMemoryProjectExperienceRepository();
         templateRepository = new InMemoryResumeTemplateRepository();
         service = new ResumeAppServiceImpl(resumeRepository, skillRepository, projectRepository, templateRepository,
+                mock(ResumeAttachmentRepositoryDomainRepository.class),
+                mock(ObjectStoragePortDomainPort.class),
                 mock(DomainLogger.class));
     }
 

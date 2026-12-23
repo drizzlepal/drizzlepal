@@ -26,7 +26,7 @@ import com.drizzlepal.domains.content.domain.model.valueobject.ContentRevisionDo
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentShareDomainValueObj;
 import com.drizzlepal.domains.content.domain.model.valueobject.TagInfoDomainValueObj;
 import com.drizzlepal.domains.content.domain.port.ContentAuthorPortDomainPort;
-import com.drizzlepal.domains.content.domain.port.ObjectStoragePortDomainPort;
+import com.drizzlepal.domains.content.domain.port.ContentObjectStoragePortDomainPort;
 import com.drizzlepal.domains.content.domain.port.ContentIndexPortDomainPort;
 import com.drizzlepal.domains.content.domain.port.TagQueryPortDomainPort;
 import com.drizzlepal.domains.content.domain.port.TextExtractionPortDomainPort;
@@ -118,7 +118,7 @@ class ContentAppServiceImplTest {
     private ContentAppServiceImpl newService(FakeContentRepository repo) {
         DomainLogger logger = mock(DomainLogger.class);
         TagQueryPortDomainPort tagQuery = mock(TagQueryPortDomainPort.class);
-        ObjectStoragePortDomainPort objectStorage = mock(ObjectStoragePortDomainPort.class);
+        ContentObjectStoragePortDomainPort objectStorage = mock(ContentObjectStoragePortDomainPort.class);
         ContentIndexPortDomainPort contentIndex = mock(ContentIndexPortDomainPort.class);
         TextExtractionPortDomainPort textExtraction = mock(TextExtractionPortDomainPort.class);
         AnonymousReadGuardAppPort anonymousReadGuard = mock(AnonymousReadGuardAppPort.class);

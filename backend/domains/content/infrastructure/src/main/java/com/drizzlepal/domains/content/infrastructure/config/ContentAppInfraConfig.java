@@ -14,7 +14,7 @@ import com.drizzlepal.domains.content.application.service.ContentAppService;
 import com.drizzlepal.domains.content.application.service.ContentAppServiceImpl;
 import com.drizzlepal.domains.content.domain.port.ContentAuthorPortDomainPort;
 import com.drizzlepal.domains.content.domain.port.ContentIndexPortDomainPort;
-import com.drizzlepal.domains.content.domain.port.ObjectStoragePortDomainPort;
+import com.drizzlepal.domains.content.domain.port.ContentObjectStoragePortDomainPort;
 import com.drizzlepal.domains.content.domain.port.TagQueryPortDomainPort;
 import com.drizzlepal.domains.content.domain.port.TextExtractionPortDomainPort;
 import com.drizzlepal.domains.content.domain.repository.ContentAttachmentRepositoryDomainRepository;
@@ -31,7 +31,7 @@ public class ContentAppInfraConfig implements InfrastructureConfig {
             ContentRevisionRepositoryDomainRepository revisionRepository,
             ContentAttachmentRepositoryDomainRepository attachmentRepository,
             ContentShareRepositoryDomainRepository shareRepository, TagQueryPortDomainPort tagQueryPort,
-            ObjectStoragePortDomainPort objectStoragePort, ContentIndexPortDomainPort contentIndexPort,
+            ContentObjectStoragePortDomainPort objectStoragePort, ContentIndexPortDomainPort contentIndexPort,
             TextExtractionPortDomainPort textExtractionPort, AnonymousReadGuardAppPort anonymousReadGuardPort,
             ContentAuthorPortDomainPort contentAuthorPort, DomainLogger domainLogger) {
         return new ContentAppServiceImpl(contentRepository, revisionRepository, attachmentRepository, shareRepository,

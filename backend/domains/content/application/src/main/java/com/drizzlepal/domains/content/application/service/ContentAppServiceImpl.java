@@ -54,7 +54,7 @@ import com.drizzlepal.domains.content.domain.port.ContentIndexPortDomainPort;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentSearchCriteriaDomainValueObj;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentSearchHighlightDomainValueObj;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentSearchOutcomeDomainValueObj;
-import com.drizzlepal.domains.content.domain.port.ObjectStoragePortDomainPort;
+import com.drizzlepal.domains.content.domain.port.ContentObjectStoragePortDomainPort;
 import com.drizzlepal.domains.content.domain.port.TagQueryPortDomainPort;
 import com.drizzlepal.domains.content.domain.port.TextExtractionPortDomainPort;
 import com.drizzlepal.domains.content.domain.repository.ContentAttachmentRepositoryDomainRepository;
@@ -84,7 +84,7 @@ public class ContentAppServiceImpl implements ContentAppService {
     /** 标签查询端口。 */
     private final TagQueryPortDomainPort tagQueryPort;
     /** 对象存储端口。 */
-    private final ObjectStoragePortDomainPort objectStoragePort;
+    private final ContentObjectStoragePortDomainPort objectStoragePort;
     /** 内容索引端口。 */
     private final ContentIndexPortDomainPort contentIndexPort;
     /** 文本提取端口。 */
@@ -115,7 +115,7 @@ public class ContentAppServiceImpl implements ContentAppService {
             ContentRevisionRepositoryDomainRepository revisionRepository,
             ContentAttachmentRepositoryDomainRepository attachmentRepository,
             ContentShareRepositoryDomainRepository shareRepository, TagQueryPortDomainPort tagQueryPort,
-            ObjectStoragePortDomainPort objectStoragePort, ContentIndexPortDomainPort contentIndexPort,
+            ContentObjectStoragePortDomainPort objectStoragePort, ContentIndexPortDomainPort contentIndexPort,
             TextExtractionPortDomainPort textExtractionPort, AnonymousReadGuardAppPort anonymousReadGuardPort,
             ContentAuthorPortDomainPort contentAuthorPort, DomainLogger domainLogger) {
         this.contentRepository = contentRepository;
