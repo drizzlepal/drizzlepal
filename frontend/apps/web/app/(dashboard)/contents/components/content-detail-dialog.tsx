@@ -28,6 +28,8 @@ import {
   unpublishContent,
   archiveContent,
   unarchiveContent,
+  restoreContentAttachment,
+  purgeContentAttachment,
 } from "@/lib/content-api";
 import type { Content, ContentAttachment } from "@workspace/domains-content/domain";
 import { ContentBodyFormatBadge as BodyFormatBadge, ContentStatusBadge as StatusBadge, ContentTypeBadge as TypeBadge, ContentVisibilityBadge as VisibilityBadge } from "@workspace/business-ui/components/content-badges";
@@ -54,6 +56,7 @@ export function ContentDetailDialog({
   const { confirm, ConfirmDialog } = useConfirm();
   const [uploading, setUploading] = React.useState(false);
   const [deletingId, setDeletingId] = React.useState<string | null>(null);
+  const [purgingId, setPurgingId] = React.useState<string | null>(null);
   const [loadingAttachments, setLoadingAttachments] = React.useState(false);
   const [attachments, setAttachments] = React.useState<ContentAttachment[]>([]);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
@@ -108,6 +111,8 @@ export function ContentDetailDialog({
     setLoadingAttachments(true);
     try {
       const items = await fetchContentAttachments(content.id);
+      // 详情弹窗展示所有附件（含已归档），归档态以视觉区分；
+      // 已归档的附件仍可访问（正文里若仍引用 URL），故不隐藏。
       const resolved = await Promise.all(
         items.map(async (attachment) => {
           try {
@@ -154,7 +159,7 @@ export function ContentDetailDialog({
     if (!content) return;
     const ok = await confirm({
       title: "删除附件",
-      description: `确定要删除附件「${attachment.fileName}」吗？`,
+      description: `确定要删除附件「${attachment.fileName}」吗？（归档，30 天后彻底删除）`,
       confirmVariant: "destructive",
       confirmText: "删除",
     });
@@ -162,8 +167,9 @@ export function ContentDetailDialog({
     setDeletingId(attachment.id);
     try {
       await deleteContentAttachment(content.id, attachment.id);
+      setAttachments((prev) => prev.filter((item) => item.id !== attachment.id));
       await loadAttachments();
-      toast.success("附件已删除");
+      toast.success("附件已归档");
       onChanged?.();
     } catch (error) {
       toast.error("删除失败", {
@@ -171,6 +177,60 @@ export function ContentDetailDialog({
       });
     } finally {
       setDeletingId(null);
+    }
+  };
+
+  const handleRestore = async (attachment: {
+    id: string;
+    fileName: string;
+  }) => {
+    if (!content) return;
+    const ok = await confirm({
+      title: "恢复附件",
+      description: `确定要恢复附件「${attachment.fileName}」吗？`,
+      confirmText: "恢复",
+    });
+    if (!ok) return;
+    setDeletingId(attachment.id); // reuse loading state
+    try {
+      await restoreContentAttachment(content.id, attachment.id);
+      await loadAttachments();
+      toast.success("附件已恢复");
+      onChanged?.();
+    } catch (error) {
+      toast.error("恢复失败", {
+        description: getErrorMessage(error, "请稍后重试"),
+      });
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const handlePurge = async (attachment: {
+    id: string;
+    fileName: string;
+  }) => {
+    if (!content) return;
+    const ok = await confirm({
+      title: "彻底删除附件",
+      description: `确定要彻底删除附件「${attachment.fileName}」吗？此操作不可撤销，MinIO 对象也会被清理。`,
+      confirmVariant: "destructive",
+      confirmText: "彻底删除",
+    });
+    if (!ok) return;
+    setPurgingId(attachment.id);
+    try {
+      await purgeContentAttachment(content.id, attachment.id);
+      setAttachments((prev) => prev.filter((item) => item.id !== attachment.id));
+      await loadAttachments();
+      toast.success("附件已彻底删除");
+      onChanged?.();
+    } catch (error) {
+      toast.error("彻底删除失败", {
+        description: getErrorMessage(error, "请稍后重试"),
+      });
+    } finally {
+      setPurgingId(null);
     }
   };
 
@@ -283,36 +343,84 @@ export function ContentDetailDialog({
                 </Permission>
               </div>
               <div className="space-y-2">
-                {attachments.map((attachment) => (
-                  <div key={attachment.id} className="flex items-start gap-1">
-                    <AttachmentPreview
-                      url={attachment.url}
-                      fileName={attachment.fileName}
-                      mimeType={attachment.mimeType}
-                      sizeBytes={attachment.sizeBytes}
-                      className="min-w-0 flex-1"
-                    />
-                    <Permission resource="api.contents.attachment.manage">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        className="h-(--control-h-sm) w-(--control-h-sm) shrink-0 p-0 text-muted-foreground hover:text-destructive"
-                        title="删除附件"
-                        disabled={deletingId === attachment.id}
-                        onClick={() => {
-                          handleDelete(attachment).catch(() => undefined);
-                        }}
-                      >
-                        {deletingId === attachment.id ? (
-                          <Loader2 className="size-4 animate-spin" />
+                {attachments.map((attachment) => {
+                  const isArchived = Boolean(attachment.archived);
+                  const isDeleting = deletingId === attachment.id;
+                  const isPurging = purgingId === attachment.id;
+                  return (
+                    <div
+                      key={attachment.id}
+                      className={`flex items-start gap-1 ${isArchived ? "opacity-50" : ""}`}
+                    >
+                      <AttachmentPreview
+                        url={attachment.url}
+                        fileName={attachment.fileName}
+                        mimeType={attachment.mimeType}
+                        sizeBytes={attachment.sizeBytes}
+                        className="min-w-0 flex-1"
+                      />
+                      <Permission resource="api.contents.attachment.manage">
+                        {!isArchived ? (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="h-(--control-h-sm) w-(--control-h-sm) shrink-0 p-0 text-muted-foreground hover:text-destructive"
+                            title="归档附件（软删除，30 天后彻底删除）"
+                            disabled={isDeleting || isPurging}
+                            onClick={() => {
+                              handleDelete(attachment).catch(() => undefined);
+                            }}
+                          >
+                            {isDeleting ? (
+                              <Loader2 className="size-4 animate-spin" />
+                            ) : (
+                              <Trash2 className="size-4" />
+                            )}
+                          </Button>
                         ) : (
-                          <Trash2 className="size-4" />
+                          <div className="flex items-center gap-1">
+                            <span className="text-xs text-muted-foreground shrink-0">已归档</span>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              className="h-(--control-h-sm) w-(--control-h-sm) shrink-0 p-0 text-muted-foreground hover:text-green-600"
+                              title="恢复附件"
+                              disabled={isDeleting || isPurging}
+                              onClick={() => {
+                                handleRestore(attachment).catch(() => undefined);
+                              }}
+                            >
+                              {isDeleting ? (
+                                <Loader2 className="size-4 animate-spin" />
+                              ) : (
+                                <ArchiveRestore className="size-4" />
+                              )}
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              className="h-(--control-h-sm) w-(--control-h-sm) shrink-0 p-0 text-muted-foreground hover:text-destructive"
+                              title="彻底删除附件（不可撤销）"
+                              disabled={isDeleting || isPurging}
+                              onClick={() => {
+                                handlePurge(attachment).catch(() => undefined);
+                              }}
+                            >
+                              {isPurging ? (
+                                <Loader2 className="size-4 animate-spin" />
+                              ) : (
+                                <Trash2 className="size-4" />
+                              )}
+                            </Button>
+                          </div>
                         )}
-                      </Button>
-                    </Permission>
-                  </div>
-                ))}
+                      </Permission>
+                    </div>
+                  );
+                })}
                 {loadingAttachments ? (
                   <p className="text-sm text-muted-foreground">正在加载附件…</p>
                 ) : null}
