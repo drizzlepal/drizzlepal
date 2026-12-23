@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -27,6 +28,7 @@ import com.drizzlepal.domains.tag.domain.model.valueobject.TagIdDomainValueObj;
 import com.drizzlepal.domains.tag.infrastructure.assembler.TagInfraAssembler;
 import com.drizzlepal.domains.tag.infrastructure.persistence.dataobject.TagInfraDataObj;
 import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagAliasInfraMapper;
+import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagCategoryInfraMapper;
 import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagCategoryRelInfraMapper;
 import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagInfraMapper;
 
@@ -38,6 +40,7 @@ class TagInfraRepositoryTest {
     private TokenContextProvider tokenContextProvider;
     private TagCategoryRelInfraMapper tagCategoryRelMapper;
     private TagAliasInfraMapper tagAliasMapper;
+    private com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagCategoryInfraMapper tagCategoryMapper;
     private TagInfraRepository repository;
 
     private static final String ID = "tag-1";
@@ -54,8 +57,10 @@ class TagInfraRepositoryTest {
         tokenContextProvider = mock(TokenContextProvider.class);
         tagCategoryRelMapper = mock(TagCategoryRelInfraMapper.class);
         tagAliasMapper = mock(TagAliasInfraMapper.class);
-        repository = new TagInfraRepository(tagMapper, tagAssembler, tokenContextProvider, tagCategoryRelMapper,
-                tagAliasMapper);
+        TagCategoryInfraMapper mockTagCategoryMapper = mock(TagCategoryInfraMapper.class);
+        when(mockTagCategoryMapper.selectDescendantCategoryIds(anyString())).thenReturn(Set.of("test-cat"));
+        repository = new TagInfraRepository(tagMapper, tagAssembler, tokenContextProvider, mockTagCategoryMapper,
+                tagCategoryRelMapper, tagAliasMapper);
     }
 
     @Test

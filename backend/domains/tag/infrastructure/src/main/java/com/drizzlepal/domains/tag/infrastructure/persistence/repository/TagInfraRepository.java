@@ -27,6 +27,7 @@ import com.drizzlepal.domains.tag.infrastructure.persistence.dataobject.TagAlias
 import com.drizzlepal.domains.tag.infrastructure.persistence.dataobject.TagCategoryRelInfraDataObj;
 import com.drizzlepal.domains.tag.infrastructure.persistence.dataobject.TagInfraDataObj;
 import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagAliasInfraMapper;
+import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagCategoryInfraMapper;
 import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagCategoryRelInfraMapper;
 import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagInfraMapper;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
@@ -50,6 +51,10 @@ public class TagInfraRepository extends BaseMybatisPlusRepository<TagInfraMapper
      */
     private final TokenContextProvider tokenContextProvider;
     /**
+     * 标签类别 Mapper。
+     */
+    private final TagCategoryInfraMapper tagCategoryMapper;
+    /**
      * 标签类别关联 Mapper。
      */
     private final TagCategoryRelInfraMapper tagCategoryRelMapper;
@@ -64,15 +69,17 @@ public class TagInfraRepository extends BaseMybatisPlusRepository<TagInfraMapper
      * @param tagMapper            标签 Mapper
      * @param tagAssembler         标签装配器
      * @param tokenContextProvider 令牌上下文提供者
+     * @param tagCategoryMapper    标签类别 Mapper
      * @param tagCategoryRelMapper 标签类别关联 Mapper
      * @param tagAliasMapper       标签别名 Mapper
      */
     public TagInfraRepository(TagInfraMapper tagMapper, TagInfraAssembler tagAssembler,
-            TokenContextProvider tokenContextProvider, TagCategoryRelInfraMapper tagCategoryRelMapper,
-            TagAliasInfraMapper tagAliasMapper) {
+            TokenContextProvider tokenContextProvider, TagCategoryInfraMapper tagCategoryMapper,
+            TagCategoryRelInfraMapper tagCategoryRelMapper, TagAliasInfraMapper tagAliasMapper) {
         super(tagMapper);
         this.tagAssembler = tagAssembler;
         this.tokenContextProvider = tokenContextProvider;
+        this.tagCategoryMapper = tagCategoryMapper;
         this.tagCategoryRelMapper = tagCategoryRelMapper;
         this.tagAliasMapper = tagAliasMapper;
     }
@@ -322,7 +329,9 @@ public class TagInfraRepository extends BaseMybatisPlusRepository<TagInfraMapper
             wrapper.like("name", keyword);
         }
         if (categoryId != null) {
-            wrapper.inSql("id", String.format(REL_TAG_SUBQUERY, quote(categoryId.getValue())));
+            // 获取指定类别及其所有后代类别的 ID 集合（包含自身），用于查询关联标签
+            Set<String> categoryIds = tagCategoryMapper.selectDescendantCategoryIds(categoryId.getValue());
+            wrapper.inSql("id", String.format(REL_TAG_SUBQUERY, quoteAll(categoryIds)));
         }
         applyScope(wrapper, selfOnly, operatorId, blackCategoryIds, whiteCategoryIds, blackTagIds, whiteTagIds);
         wrapper.orderByAsc("created_at");

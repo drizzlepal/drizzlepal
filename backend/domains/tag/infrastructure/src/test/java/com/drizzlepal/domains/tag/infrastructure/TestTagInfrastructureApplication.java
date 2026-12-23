@@ -15,7 +15,10 @@ import com.drizzlepal.commons.security.JwtTokenCodec;
 import com.drizzlepal.commons.security.TokenCodec;
 import com.drizzlepal.domains.tag.application.port.TagAuthorizationAppPort;
 import com.drizzlepal.domains.tag.application.port.TagReferenceAppPort;
+import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagCategoryInfraMapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
+import java.util.Set;
 
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -61,6 +64,13 @@ public class TestTagInfrastructureApplication {
         when(port.count(anyString())).thenReturn(0L);
         when(port.remap(anyString(), anyString())).thenReturn(0L);
         return port;
+    }
+
+    @MockBean
+    public TagCategoryInfraMapper tagCategoryInfraMapper() {
+        TagCategoryInfraMapper mapper = mock(TagCategoryInfraMapper.class);
+        when(mapper.selectDescendantCategoryIds(anyString())).thenReturn(Set.of("test-category"));
+        return mapper;
     }
 
 }
