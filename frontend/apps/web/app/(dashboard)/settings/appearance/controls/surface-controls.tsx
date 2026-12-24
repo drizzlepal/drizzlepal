@@ -132,7 +132,7 @@ const SURFACE_LAYER_ROWS: ColorRowDef[] = [
     group: "surface",
     path: ["tableRowHover"],
     varName: "--dp-table-row-hover",
-    light: "rgba(255, 255, 255, 0.42)",
+    light: "rgba(15, 23, 42, 0.06)",
     dark: "rgba(255, 255, 255, 0.06)",
   },
 ];
