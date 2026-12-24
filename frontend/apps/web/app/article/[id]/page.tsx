@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { CalendarDays, Clock, Flame, User } from "lucide-react";
 import { Badge } from "@workspace/ui/components/badge";
 import Link from "next/link";
-import { MarkdownContent } from "@workspace/ui/components/markdown-content";
+import { MarkdownImageViewer } from "@workspace/ui/components/markdown-image-viewer";
 import { CodeHighlighter } from "@workspace/ui/components/code-highlighter";
 import { fetchContentById } from "@/lib/content-api";
 import { ArticleToc } from "@/components/article-toc";
@@ -182,7 +182,7 @@ export default async function ContentDetailPage({
           <div className="border-t border-border/70 pt-8">
             {content.body ? (
               bodyFormat === "MARKDOWN" ? (
-                <MarkdownContent value={content.body} theme={serverTheme} />
+                <MarkdownImageViewer value={content.body} theme={serverTheme} />
               ) : (
                 <pre className="whitespace-pre-wrap break-words font-mono text-sm leading-6 text-foreground">
                   {content.body}

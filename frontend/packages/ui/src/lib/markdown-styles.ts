@@ -42,7 +42,7 @@ const baseStyles = `
   .markdown-body table th, .markdown-body table td { padding: 0.375rem 0.875rem; border: 0.0625rem solid #d0d7de; }
   .markdown-body table th { font-weight: 600; background-color: #f6f8fa; }
   .markdown-body table tr:nth-child(2n) { background-color: #f6f8fa; }
-  .markdown-body img { max-width: 100%; height: auto; border-radius: 0.375rem; }
+  .markdown-body img { max-width: 100%; height: auto; border-radius: 0.375rem; cursor: zoom-in; }
 `;
 
 const darkStyles = `

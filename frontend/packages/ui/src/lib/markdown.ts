@@ -68,7 +68,7 @@ function parseInline(text: string): string {
   result = result.replace(/~~(.+?)~~/g, "<del>$1</del>");
 
   result = result.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, url) => {
-    return `<img src="${convertImageUrl(url)}" alt="${alt}" />`;
+    return `<img src="${convertImageUrl(url)}" alt="${alt}" class="markdown-image" loading="lazy" />`;
   });
   result = result.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
 
