@@ -12,6 +12,48 @@ const MIN_SCALE = 0.5;
 const MAX_SCALE = 3;
 const MINIMAP_SIZE = { w: 150, h: 112 };
 
+const ImageLightboxContent = React.forwardRef<
+  HTMLDivElement,
+  React.ComponentProps<typeof DialogPrimitive.Content> & {
+    className?: string;
+  }
+>(({ className, children, ...props }, ref) => {
+  const contentRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    const animation = animateIfAllowed(contentRef.current, {
+      opacity: [0, 1],
+      scale: [0.95, 1],
+      duration: 240,
+      ease: "out(4)",
+    });
+
+    return () => stopAnimation(animation);
+  }, []);
+
+  // 同时暴露内部 DialogPrimitive.Content 的 ref 和外部传入的 ref
+  React.useImperativeHandle(ref, () => contentRef.current!);
+
+  return (
+    <DialogPrimitive.Content
+      ref={contentRef}
+      data-slot="dialog-content"
+      data-testid="dialog-content"
+      className={cn(
+        "fixed inset-0 z-50 flex items-center justify-center p-2 outline-none bg-transparent border-none shadow-none data-open:animate-in data-closed:animate-out",
+        className,
+      )}
+      {...props}
+    >
+      {/* 无障碍标题：供屏幕阅读器识别，视觉上隐藏 */}
+      <DialogPrimitive.Title className="sr-only">图片预览</DialogPrimitive.Title>
+      {children}
+    </DialogPrimitive.Content>
+  );
+});
+
+ImageLightboxContent.displayName = "ImageLightboxContent";
+
 function ImageLightboxOverlay({
   className,
   ...props
@@ -39,44 +81,6 @@ function ImageLightboxOverlay({
       )}
       {...props}
     />
-  );
-}
-
-function ImageLightboxContent({
-  className,
-  children,
-  ...props
-}: React.ComponentProps<typeof DialogPrimitive.Content> & {
-  className?: string;
-}) {
-  const contentRef = React.useRef<HTMLDivElement>(null);
-
-  React.useEffect(() => {
-    const animation = animateIfAllowed(contentRef.current, {
-      opacity: [0, 1],
-      scale: [0.95, 1],
-      duration: 240,
-      ease: "out(4)",
-    });
-
-    return () => stopAnimation(animation);
-  }, []);
-
-  return (
-    <DialogPrimitive.Content
-      ref={contentRef}
-      data-slot="dialog-content"
-      data-testid="dialog-content"
-      className={cn(
-        "fixed inset-0 z-50 flex items-center justify-center p-2 outline-none bg-transparent border-none shadow-none data-open:animate-in data-closed:animate-out",
-        className,
-      )}
-      {...props}
-    >
-      {/* 无障碍标题：供屏幕阅读器识别，视觉上隐藏 */}
-      <DialogPrimitive.Title className="sr-only">图片预览</DialogPrimitive.Title>
-      {children}
-    </DialogPrimitive.Content>
   );
 }
 
@@ -136,43 +140,32 @@ export function ImageLightbox({
     return () => cancelAnimationFrame(raf);
   }, [open, scale, translate.x, translate.y]);
 
-  const onMouseDown = (e: React.MouseEvent) => {
+  // 仅在图片上绑定拖动事件，避免按钮误触
+  const onImgMouseDown = (e: React.MouseEvent) => {
     if (e.button !== 0) return;
     e.preventDefault();
+    e.stopPropagation();
     isDragging.current = true;
     startPos.current = { x: e.clientX, y: e.clientY };
     startTranslate.current = { ...translateRef.current };
-    if (imgRef.current) {
-      imgRef.current.style.cursor = "grabbing";
-    }
+    imgRef.current?.style.setProperty("cursor", "grabbing");
   };
 
-  const onMouseMove = (e: MouseEvent) => {
-    if (!isDragging.current) return;
-    const dx = e.clientX - startPos.current.x;
-    const dy = e.clientY - startPos.current.y;
-    setTranslate({
-      x: startTranslate.current.x + dx,
-      y: startTranslate.current.y + dy,
-    });
-  };
-
-  const onMouseUp = () => {
+  const onImgMouseUp = () => {
     isDragging.current = false;
-    if (imgRef.current) {
-      imgRef.current.style.cursor = "grab";
-    }
+    imgRef.current?.style.setProperty("cursor", "grab");
   };
 
-  const onTouchStart = (e: React.TouchEvent) => {
+  const onImgTouchStart = (e: React.TouchEvent) => {
     const touch = e.touches[0];
     if (!touch) return;
+    e.stopPropagation();
     isDragging.current = true;
     startPos.current = { x: touch.clientX, y: touch.clientY };
     startTranslate.current = { ...translateRef.current };
   };
 
-  const onTouchMove = (e: React.TouchEvent) => {
+  const onImgTouchMove = (e: React.TouchEvent) => {
     if (!isDragging.current) return;
     const touch = e.touches[0];
     if (!touch) return;
@@ -185,14 +178,26 @@ export function ImageLightbox({
     });
   };
 
-  const onTouchEnd = () => {
+  const onImgTouchEnd = () => {
     isDragging.current = false;
   };
 
+  // 全局监听鼠标移动和释放，确保在弹出层外移动也能正确结束拖动
   React.useEffect(() => {
     if (!isDragging.current) return undefined;
-    const handleMove = (e: MouseEvent) => onMouseMove(e);
-    const handleUp = () => onMouseUp();
+    const handleMove = (e: MouseEvent) => {
+      if (!isDragging.current) return;
+      const dx = e.clientX - startPos.current.x;
+      const dy = e.clientY - startPos.current.y;
+      setTranslate({
+        x: startTranslate.current.x + dx,
+        y: startTranslate.current.y + dy,
+      });
+    };
+    const handleUp = () => {
+      isDragging.current = false;
+      imgRef.current?.style.setProperty("cursor", "grab");
+    };
     window.addEventListener("mousemove", handleMove);
     window.addEventListener("mouseup", handleUp);
     return () => {
@@ -223,7 +228,6 @@ export function ImageLightbox({
     const relY = (my - mapImgY) / mapImgH;
 
     // 计算图片在该位置时，视口应居中的 translate
-    // 图片显示尺寸（已含 scale）
     const viewW = containerRect.width;
     const viewH = containerRect.height;
     const imgW = imgRect.width;
@@ -232,13 +236,6 @@ export function ImageLightbox({
     // 目标位置：图片中 relX, relY 处应居中于视口
     const targetImgX = relX * imgW;
     const targetImgY = relY * imgH;
-    // 当前图片中心在容器中的位置（translate 相对于中心的偏移）
-    // 我们希望把图片的 targetImgX, targetImgY 移到容器中心
-    // translate 新值 = 当前 translate + (容器中心 - 目标点在当前视图中的位置)
-    // 目标点在当前视图中的位置 = targetImgX - (当前图片左上角在容器中的位置)
-    // 当前图片左上角在容器中的位置 = (viewW - imgW) / 2 + translate.x
-    // 所以目标点在视图中的偏移 = targetImgX - (viewW - imgW) / 2 - translate.x
-    // 要让目标点居中，需要 translate 新值 = translate.x + (viewW/2 - targetImgX)
     setTranslate({
       x: viewW / 2 - targetImgX,
       y: viewH / 2 - targetImgY,
@@ -257,16 +254,13 @@ export function ImageLightbox({
     const mapImgX = (MINIMAP_SIZE.w - mapImgW) / 2;
     const mapImgY = (MINIMAP_SIZE.h - mapImgH) / 2;
 
-    // 视口在图片中的占比
     const vpW = Math.min(containerRect.width, imgRect.width);
     const vpH = Math.min(containerRect.height, imgRect.height);
 
-    // 视口左上角在图片坐标中的位置
-    // 图片中心对齐容器中心，translate(x,y) 是图片中心相对于容器中心的偏移
-    // 图片左上角在容器中的位置 = ((viewW - imgW) / 2 + translate.x, (viewH - imgH) / 2 + translate.y)
-    // 视口（容器）左上角在图片坐标中的位置 = -图片左上角在容器中的位置
-    const imgLeftInContainer = (containerRect.width - imgRect.width) / 2 + translate.x;
-    const imgTopInContainer = (containerRect.height - imgRect.height) / 2 + translate.y;
+    const imgLeftInContainer =
+      (containerRect.width - imgRect.width) / 2 + translate.x;
+    const imgTopInContainer =
+      (containerRect.height - imgRect.height) / 2 + translate.y;
     const vpLeftInImg = -imgLeftInContainer;
     const vpTopInImg = -imgTopInContainer;
 
@@ -303,8 +297,6 @@ export function ImageLightbox({
             onClick={zoomOut}
             aria-label="缩小"
             disabled={scale <= MIN_SCALE}
-            onMouseDown={onMouseDown}
-            onMouseUp={onMouseUp}
             className={cn(
               "w-9 h-9 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80 transition-colors backdrop-blur-sm disabled:opacity-50 disabled:cursor-not-allowed",
               scale <= MIN_SCALE && "opacity-50 cursor-not-allowed",
@@ -318,8 +310,6 @@ export function ImageLightbox({
             onClick={zoomIn}
             aria-label="放大"
             disabled={scale >= MAX_SCALE}
-            onMouseDown={onMouseDown}
-            onMouseUp={onMouseUp}
             className={cn(
               "w-9 h-9 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80 transition-colors backdrop-blur-sm disabled:opacity-50 disabled:cursor-not-allowed",
               scale >= MAX_SCALE && "opacity-50 cursor-not-allowed",
@@ -332,8 +322,6 @@ export function ImageLightbox({
             type="button"
             onClick={resetView}
             aria-label="重置缩放和位置"
-            onMouseDown={onMouseDown}
-            onMouseUp={onMouseUp}
             className="w-9 h-9 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80 transition-colors backdrop-blur-sm"
           >
             <RotateCcwIcon className="size-5" />
@@ -351,20 +339,16 @@ export function ImageLightbox({
           className="max-w-[90vw] max-h-[90vh] object-contain rounded-md shadow-2xl transition-transform duration-200 cursor-grab"
           style={{ transform, cursor: "grab" }}
           aria-label={alt}
-          onMouseDown={onMouseDown}
-          onMouseUp={onMouseUp}
-          onTouchStart={onTouchStart}
-          onTouchMove={onTouchMove}
-          onTouchEnd={onTouchEnd}
+          onMouseDown={onImgMouseDown}
+          onMouseUp={onImgMouseUp}
+          onTouchStart={onImgTouchStart}
+          onTouchMove={onImgTouchMove}
+          onTouchEnd={onImgTouchEnd}
         />
 
         {/* 右下角：迷你地图（显示当前视口位置） */}
         {showMinimap && imgRect && containerRect && (
-          <div
-            className="absolute bottom-4 right-4 z-20 flex flex-col items-end gap-1"
-            onMouseDown={onMouseDown}
-            onMouseUp={onMouseUp}
-          >
+          <div className="absolute bottom-4 right-4 z-20 flex flex-col items-end gap-1">
             <div
               onClick={onMinimapClick}
               onMouseDown={(e) => e.stopPropagation()}
