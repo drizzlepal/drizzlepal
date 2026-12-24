@@ -165,9 +165,15 @@ export function TagPicker({
     [tree, categoryIds],
   );
 
+  // 用 ref 存储最新的 scopedTree，让 onSearch 引用永远稳定，
+  // 避免 TreeSelectMultiple 内部 useEffect([searchQuery, onSearch])
+  // 因为 onSearch 引用变化而反复触发导致 Maximum update depth exceeded
+  const scopedTreeRef = React.useRef(scopedTree);
+  scopedTreeRef.current = scopedTree;
+
   const onSearch = React.useCallback(async (query: string): Promise<TreeNodeData[]> => {
-    return filterTreeBySearch(scopedTree, query);
-  }, [scopedTree]);
+    return filterTreeBySearch(scopedTreeRef.current, query);
+  }, []);
 
   const categoryOptions = React.useMemo(
     () => flattenTagCategoryOptions(scopedTree),
