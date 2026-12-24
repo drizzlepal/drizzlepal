@@ -384,6 +384,7 @@ export function ContentsClient({
         onToggle={handleFilterToggle}
         onClear={handleClearTags}
         defaultExpandLevel={3}
+        resizable
         title="内容标签"
         description="按标签类别或标签筛选（多选为并集）"
         ariaLabel="内容标签树"
