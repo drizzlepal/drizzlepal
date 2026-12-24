@@ -14,8 +14,6 @@ import {
   type ContentStatus,
   type ContentType,
 } from "@workspace/domains-content/domain";
-import { getAppearanceSettingFromCookie } from "@/lib/server/appearance-session";
-import { resolveAppearanceServerMode } from "@/lib/appearance";
 
 // Cache Components：本页读取运行时/未缓存数据，显式声明允许阻塞。
 // 页面状态保持（类似 keep-alive）由 React <Activity> 提供，不依赖静态外壳。
@@ -57,27 +55,30 @@ export default async function ContentDetailPage({
 }: ContentDetailPageProps) {
   const { id } = await params;
 
-  const [content, appearance] = await Promise.all([
-    fetchContentById(id),
-    getAppearanceSettingFromCookie(),
-  ]);
+  const content = await fetchContentById(id);
   if (!content) {
     notFound();
   }
 
-  const serverTheme = appearance
-    ? resolveAppearanceServerMode(appearance)
-    : undefined;
   const bodyFormat = (content.bodyFormat ?? "MARKDOWN").toUpperCase();
+
+  // 摘要与正文首段重复（生成摘要时直接截断正文）→ 不展示摘要，
+  // 避免「正文第一段又把摘要重复一遍」且截断处没有省略号的观感。
+  const summary = content.summary?.trim() ?? "";
+  const bodyHead = (content.body ?? "").replace(/\s+/g, " ").slice(0, 600);
+  const summaryHead = summary.replace(/\s+/g, " ").slice(0, 30);
+  const summaryDuplicated =
+    summaryHead.length >= 12 && bodyHead.includes(summaryHead);
 
   return (
     <main className="min-h-full bg-background text-foreground w-full">
-      <div className="mx-auto w-full max-w-3xl px-6 py-12">
+      <div className="mx-auto w-full max-w-[52rem] px-6 py-12">
         <article className="flex flex-col gap-6">
-          {/* 吸顶块：返回首页 + 元信息条，整体吸附在顶部导航（h-16）正下方 */}
+          {/* 吸顶块：返回首页 + 元信息条，整体吸附在顶部导航（h-16）正下方。
+              背景必须不透明：半透明 + backdrop-blur 会透出滚过的正文。 */}
           <div
             data-article-sticky
-            className="sticky top-16 z-30 -mx-6 border-b border-border/70 bg-background/95 px-6 backdrop-blur-sm"
+            className="sticky top-16 z-30 -mx-6 border-b border-border/70 bg-background px-6"
           >
             <Link
               href="/"
@@ -132,9 +133,9 @@ export default async function ContentDetailPage({
             <h1 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
               {content.title}
             </h1>
-            {content.summary ? (
+            {summary && !summaryDuplicated ? (
               <p className="text-base leading-7 text-muted-foreground">
-                {content.summary}
+                {summary}
               </p>
             ) : null}
           </header>
@@ -145,7 +146,11 @@ export default async function ContentDetailPage({
           <div className="border-t border-border/70 pt-8">
             {content.body ? (
               bodyFormat === "MARKDOWN" ? (
-                <MarkdownImageViewer value={content.body} theme={serverTheme} />
+                /* 不传 theme：MarkdownContent 走 markdownStylesAuto（.dark .markdown-body
+                   祖先选择器），跟随根节点 html 的 dark 类（theme-init 首帧前设置）。
+                   此前传外观 cookie 解析出的 serverTheme，不含导航栏实时切换的主题，
+                   「系统暗色 + 站点亮色」时会把正文错渲染成暗色。 */
+                <MarkdownImageViewer value={content.body} />
               ) : (
                 <pre className="whitespace-pre-wrap break-words font-mono text-sm leading-6 text-foreground">
                   {content.body}

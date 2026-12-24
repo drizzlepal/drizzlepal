@@ -43,6 +43,12 @@ const baseStyles = `
   .markdown-body table th { font-weight: 600; background-color: #f6f8fa; }
   .markdown-body table tr:nth-child(2n) { background-color: #f6f8fa; }
   .markdown-body img { max-width: 100%; height: auto; border-radius: 0.375rem; cursor: zoom-in; }
+  /* 代码块横向滚动条：亮色浅灰底（#f6f8fa）配深灰半透明滑块，
+     与页面全局滚动条的浅色样式区分开，避免深色代码块上出现突兀的浅色条。 */
+  .markdown-body pre { scrollbar-width: thin; scrollbar-color: rgba(9,30,66,0.25) transparent; }
+  .markdown-body pre::-webkit-scrollbar { height: 0.375rem; }
+  .markdown-body pre::-webkit-scrollbar-thumb { background: rgba(9,30,66,0.25); border-radius: 0.1875rem; }
+  .markdown-body pre::-webkit-scrollbar-track { background: transparent; }
 `;
 
 const darkStyles = `
@@ -62,6 +68,9 @@ const darkStyles = `
   .markdown-body.dark table th { background-color: #161b22; }
   .markdown-body.dark table tr:nth-child(2n) { background-color: #161b22; }
   .markdown-body.dark .task-list-item input[type="checkbox"] { accent-color: #58a6ff; }
+  /* 暗色代码块（#161b22 深底）滚动条改用浅灰半透明，全局浅色滚动条在深底上很突兀。 */
+  .markdown-body.dark pre { scrollbar-color: rgba(110,118,129,0.4) transparent; }
+  .markdown-body.dark pre::-webkit-scrollbar-thumb { background: rgba(110,118,129,0.4); }
 `;
 
 const lightCodeStyles = `
