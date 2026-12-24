@@ -22,7 +22,7 @@ const CHECK_ICON = `
 `;
 
 const BTN_BASE =
-  "dp-code-copy absolute top-2 right-2 z-20 w-8 h-8 rounded-md flex items-center justify-center text-white transition-all opacity-0 group-hover:opacity-100 border border-white/10";
+  "dp-code-copy absolute top-2 right-2 z-20 w-8 h-8 rounded-md flex items-center justify-center text-white transition-all opacity-60 hover:opacity-100 border border-white/10";
 
 export function CodeHighlighter({ selector = ".markdown-body" }: { selector?: string }) {
   useEffect(() => {
