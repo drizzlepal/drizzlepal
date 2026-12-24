@@ -9,7 +9,6 @@ import { animateIfAllowed, stopAnimation } from "../lib/motion";
 
 const SCALE_STEP = 0.25;
 const MIN_SCALE = 0.5;
-const MAX_SCALE = 3;
 const MINIMAP_SIZE = { w: 150, h: 112 };
 
 const ImageLightboxContent = React.forwardRef<
@@ -116,7 +115,7 @@ export function ImageLightbox({
   translateRef.current = translate;
 
   const zoomIn = () => {
-    setScale((prev) => Math.min(prev + SCALE_STEP, MAX_SCALE));
+    setScale((prev) => prev + SCALE_STEP);
   };
 
   const zoomOut = () => {
@@ -309,11 +308,7 @@ export function ImageLightbox({
             type="button"
             onClick={zoomIn}
             aria-label="放大"
-            disabled={scale >= MAX_SCALE}
-            className={cn(
-              "w-9 h-9 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80 transition-colors backdrop-blur-sm disabled:opacity-50 disabled:cursor-not-allowed",
-              scale >= MAX_SCALE && "opacity-50 cursor-not-allowed",
-            )}
+            className="w-9 h-9 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80 transition-colors backdrop-blur-sm"
           >
             <ZoomInIcon className="size-5" />
             <span className="sr-only">放大</span>
