@@ -20,6 +20,7 @@
   python3 scripts/import-content-items.py --recalc-usage  # 导入后让后端重算标签使用次数
 
 标签默认行为：库里没有的标签自动创建（带颜色与描述），已有标签缺颜色/描述时补齐；
+颜色会自动避开库里已占用的值（后端要求标签颜色唯一）；
 `--no-create-tags` / `--no-fix-tag-meta` 可分别关掉。
 
 环境变量：
@@ -31,6 +32,7 @@
 from __future__ import annotations
 
 import argparse
+import colorsys
 import getpass
 import json
 import mimetypes
@@ -187,6 +189,24 @@ def tag_color(name: str) -> str:
     return TAG_PALETTE[sum(ord(ch) for ch in name) % len(TAG_PALETTE)]
 
 
+def unused_color(preferred: str, used: set[str]) -> str:
+    """挑一个未被占用的颜色：先 preferred，再扫调色板，最后沿色轮生成。
+
+    后端要求标签颜色唯一；标签库变大后固定调色板必然撞色（HTTP 400 TagColorDuplicate），
+    所以新建与补色都要避开在用颜色。
+    """
+    for color in (preferred, *TAG_PALETTE):
+        if color.lower() not in used:
+            return color
+    for i in range(360):
+        hue = (i * 17) % 360 / 360
+        red, green, blue = colorsys.hls_to_rgb(hue, 0.42, 0.62)
+        color = "#%02x%02x%02x" % (round(red * 255), round(green * 255), round(blue * 255))
+        if color not in used:
+            return color
+    raise RuntimeError("找不到未被占用的标签颜色，请人工指定后再导入")
+
+
 def tag_slug(name: str) -> str:
     slug = "".join(ch if ch.isalnum() else "-" for ch in name.lower()).strip("-")
     return slug or "tag"
@@ -249,6 +269,7 @@ def ensure_tags(
     """
     tags = list_tags(client)
     print(f"标签库：{len(tags)} 个")
+    used_colors = {meta["color"].lower() for meta in tags.values() if meta["color"]}
 
     category_id = None
     if create_missing or backfill_meta:
@@ -264,7 +285,7 @@ def ensure_tags(
             payload: dict[str, Any] = {
                 "name": name,
                 "slug": tag_slug(name),
-                "color": tag_color(name),
+                "color": unused_color(tag_color(name), used_colors),
                 "description": default_tag_description(name),
             }
             if category_id:
@@ -272,6 +293,7 @@ def ensure_tags(
             created_tag = unwrap(client.request("POST", "/api/admin/tags", payload))
             tag_id = (created_tag or {}).get("id")
             if tag_id:
+                used_colors.add(payload["color"].lower())
                 tags[name] = {"id": tag_id, "color": payload["color"], "description": payload["description"]}
                 created += 1
             continue
@@ -282,7 +304,7 @@ def ensure_tags(
             payload: dict[str, Any] = {
                 "name": name,
                 "slug": meta["slug"] or tag_slug(name),
-                "color": meta["color"] or tag_color(name),
+                "color": meta["color"] or unused_color(tag_color(name), used_colors),
                 "description": meta["description"] or default_tag_description(name),
             }
             if meta["categoryIds"]:
@@ -292,6 +314,7 @@ def ensure_tags(
             unwrap(client.request("PUT", f"/api/admin/tags/{meta['id']}", payload))
             meta["color"] = payload["color"]
             meta["description"] = payload["description"]
+            used_colors.add(payload["color"].lower())
             filled += 1
 
     if created:
