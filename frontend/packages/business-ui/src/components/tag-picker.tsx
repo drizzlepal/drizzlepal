@@ -165,6 +165,10 @@ export function TagPicker({
     [tree, categoryIds],
   );
 
+  const onSearch = React.useCallback((query: string) => {
+    return Promise.resolve(filterTreeBySearch(scopedTree, query));
+  }, [scopedTree]);
+
   const categoryOptions = React.useMemo(
     () => flattenTagCategoryOptions(scopedTree),
     [scopedTree],
@@ -355,11 +359,7 @@ export function TagPicker({
     <TreeSelectMultiple
       data={scopedTree}
       value={selectedTagKeys}
-      onSearch={(query) =>
-        Promise.resolve(
-          filterTreeBySearch(scopedTree, query),
-        )
-      }
+      onSearch={onSearch}
       onValueChange={(next) => {
         const selected = next
           .filter((id) => id.startsWith(TAG_PREFIX))
