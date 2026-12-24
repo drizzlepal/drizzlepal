@@ -2,14 +2,13 @@
 
 import * as React from "react";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import { XIcon, ZoomInIcon, ZoomOutIcon, RotateCcwIcon, Minimize2Icon } from "lucide-react";
+import { XIcon, ZoomInIcon, ZoomOutIcon, RotateCcwIcon } from "lucide-react";
 
 import { cn } from "../lib/utils";
 import { animateIfAllowed, stopAnimation } from "../lib/motion";
 
 const SCALE_STEP = 0.25;
 const MIN_SCALE = 0.5;
-const MINIMAP_SIZE = { w: 150, h: 112 };
 
 const ImageLightboxContent = React.forwardRef<
   HTMLDivElement,
@@ -30,7 +29,6 @@ const ImageLightboxContent = React.forwardRef<
     return () => stopAnimation(animation);
   }, []);
 
-  // 同时暴露内部 DialogPrimitive.Content 的 ref 和外部传入的 ref
   React.useImperativeHandle(ref, () => contentRef.current!);
 
   return (
@@ -44,7 +42,6 @@ const ImageLightboxContent = React.forwardRef<
       )}
       {...props}
     >
-      {/* 无障碍标题：供屏幕阅读器识别，视觉上隐藏 */}
       <DialogPrimitive.Title className="sr-only">图片预览</DialogPrimitive.Title>
       {children}
     </DialogPrimitive.Content>
@@ -102,7 +99,6 @@ export function ImageLightbox({
 }: ImageLightboxProps) {
   const [scale, setScale] = React.useState(1);
   const [translate, setTranslate] = React.useState({ x: 0, y: 0 });
-  const [showMinimap, setShowMinimap] = React.useState(true);
   const imgRef = React.useRef<HTMLImageElement>(null);
   const contentRef = React.useRef<HTMLDivElement>(null);
   const [imgRect, setImgRect] = React.useState<DOMRect | null>(null);
@@ -111,8 +107,9 @@ export function ImageLightbox({
   const startPos = React.useRef({ x: 0, y: 0 });
   const startTranslate = React.useRef({ x: 0, y: 0 });
 
-  const translateRef = React.useRef(translate);
-  translateRef.current = translate;
+  // 用 ref 存储当前平移值，拖动时直接操作 DOM style，避免 React state 重渲染导致的跟手延迟
+  const currentTranslate = React.useRef({ x: 0, y: 0 });
+  currentTranslate.current = { ...translate };
 
   const zoomIn = () => {
     setScale((prev) => prev + SCALE_STEP);
@@ -125,9 +122,39 @@ export function ImageLightbox({
   const resetView = () => {
     setScale(1);
     setTranslate({ x: 0, y: 0 });
+    currentTranslate.current = { x: 0, y: 0 };
+    if (imgRef.current) {
+      imgRef.current.style.transform = "scale(1) translate(0px, 0px)";
+    }
   };
 
-  // 当缩放/平移/打开状态变化时，重新测量图片和容器尺寸
+  const applyTransform = (s: number, tx: number, ty: number) => {
+    if (imgRef.current) {
+      imgRef.current.style.transform = `scale(${s}) translate(${tx}px, ${ty}px)`;
+    }
+  };
+
+  // 计算拖动边界：图片中心始终在容器范围内，确保图片不会完全拖出屏幕
+  const clampTranslate = (tx: number, ty: number, imgW: number, imgH: number, viewW: number, viewH: number) => {
+    // 图片中心在容器中的位置 = viewW/2 + tx, viewH/2 + ty
+    // 限制图片中心在容器内：|tx| <= imgW/2, |ty| <= imgH/2
+    // 当图片比容器小时（imgW <= viewW），不限制拖动（图片本身就小，无需拖动）
+    let nx = tx;
+    let ny = ty;
+    if (imgW > viewW) {
+      nx = Math.max(Math.min(tx, imgW / 2), -imgW / 2);
+    } else {
+      nx = 0;
+    }
+    if (imgH > viewH) {
+      ny = Math.max(Math.min(ty, imgH / 2), -imgH / 2);
+    } else {
+      ny = 0;
+    }
+    return { x: nx, y: ny };
+  };
+
+  // 当缩放/打开状态变化时，重新测量图片和容器尺寸
   React.useEffect(() => {
     if (!open) return;
     const img = imgRef.current;
@@ -137,29 +164,43 @@ export function ImageLightbox({
       if (container) setContainerRect(container.getBoundingClientRect());
     });
     return () => cancelAnimationFrame(raf);
-  }, [open, scale, translate.x, translate.y]);
+  }, [open, scale]);
 
-  // 图片鼠标按下：开始拖动，直接注册全局监听器（ref 变化不会触发 useEffect，所以不能依赖 effect 来添加监听器）
+  // 初始化：将当前 translate 应用到 img 元素
+  React.useEffect(() => {
+    applyTransform(scale, translate.x, translate.y);
+    currentTranslate.current = { ...translate };
+  }, [scale, translate.x, translate.y]);
+
+  // 图片鼠标按下：开始拖动，直接操作 DOM style 实时跟随鼠标
   const onImgMouseDown = (e: React.MouseEvent) => {
     if (e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();
+    if (!imgRect || !containerRect) return;
     isDragging.current = true;
     startPos.current = { x: e.clientX, y: e.clientY };
-    startTranslate.current = { ...translateRef.current };
+    startTranslate.current = { ...currentTranslate.current };
     imgRef.current?.style.setProperty("cursor", "grabbing");
 
     const handleMove = (ev: MouseEvent) => {
       if (!isDragging.current) return;
       const dx = ev.clientX - startPos.current.x;
       const dy = ev.clientY - startPos.current.y;
-      setTranslate({
-        x: startTranslate.current.x + dx,
-        y: startTranslate.current.y + dy,
-      });
+      const clamped = clampTranslate(
+        startTranslate.current.x + dx,
+        startTranslate.current.y + dy,
+        imgRect.width,
+        imgRect.height,
+        containerRect.width,
+        containerRect.height,
+      );
+      currentTranslate.current = clamped;
+      applyTransform(scale, clamped.x, clamped.y);
     };
     const handleUp = () => {
       isDragging.current = false;
+      setTranslate(currentTranslate.current);
       imgRef.current?.style.setProperty("cursor", "grab");
       window.removeEventListener("mousemove", handleMove);
       window.removeEventListener("mouseup", handleUp);
@@ -176,10 +217,11 @@ export function ImageLightbox({
   const onImgTouchStart = (e: React.TouchEvent) => {
     const touch = e.touches[0];
     if (!touch) return;
+    if (!imgRect || !containerRect) return;
     e.stopPropagation();
     isDragging.current = true;
     startPos.current = { x: touch.clientX, y: touch.clientY };
-    startTranslate.current = { ...translateRef.current };
+    startTranslate.current = { ...currentTranslate.current };
 
     const handleMove = (ev: Event) => {
       if (!isDragging.current) return;
@@ -188,97 +230,51 @@ export function ImageLightbox({
       ev.preventDefault();
       const dx = t.clientX - startPos.current.x;
       const dy = t.clientY - startPos.current.y;
-      setTranslate({
-        x: startTranslate.current.x + dx,
-        y: startTranslate.current.y + dy,
-      });
+      const clamped = clampTranslate(
+        startTranslate.current.x + dx,
+        startTranslate.current.y + dy,
+        imgRect.width,
+        imgRect.height,
+        containerRect.width,
+        containerRect.height,
+      );
+      currentTranslate.current = clamped;
+      applyTransform(scale, clamped.x, clamped.y);
     };
     const handleEnd = () => {
       isDragging.current = false;
-      window.removeEventListener("touchmove", handleMove as EventListener, false);
-      window.removeEventListener("touchend", handleEnd as EventListener, false);
+      setTranslate(currentTranslate.current);
+      window.removeEventListener(
+        "touchmove",
+        handleMove as unknown as EventListener,
+        false,
+      );
+      window.removeEventListener(
+        "touchend",
+        handleEnd as unknown as EventListener,
+        false,
+      );
     };
-    window.addEventListener("touchmove", handleMove as unknown as EventListener, false);
-    window.addEventListener("touchend", handleEnd as unknown as EventListener, false);
+    window.addEventListener(
+      "touchmove",
+      handleMove as unknown as EventListener,
+      false,
+    );
+    window.addEventListener(
+      "touchend",
+      handleEnd as unknown as EventListener,
+      false,
+    );
   };
 
   const onImgTouchMove = (e: React.TouchEvent) => {
-    // 触摸移动由全局监听器处理，这里仅保留防止 React 警告
+    // 触摸移动由全局监听器处理
   };
 
   const onImgTouchEnd = () => {
     isDragging.current = false;
   };
 
-  // 全局监听器已在 onImgMouseDown / onImgTouchStart 中直接注册，无需 useEffect
-
-  // 点击 mini-map 跳转到对应位置
-  const onMinimapClick = (e: React.MouseEvent) => {
-    if (!imgRect || !containerRect) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const mx = e.clientX - rect.left;
-    const my = e.clientY - rect.top;
-
-    // mini-map 中图片的实际显示尺寸（object-contain）
-    const mapScale = Math.min(
-      MINIMAP_SIZE.w / imgRect.width,
-      MINIMAP_SIZE.h / imgRect.height,
-    );
-    const mapImgW = imgRect.width * mapScale;
-    const mapImgH = imgRect.height * mapScale;
-    const mapImgX = (MINIMAP_SIZE.w - mapImgW) / 2;
-    const mapImgY = (MINIMAP_SIZE.h - mapImgH) / 2;
-
-    // 点击位置相对于 mini-map 中图片的位置
-    const relX = (mx - mapImgX) / mapImgW;
-    const relY = (my - mapImgY) / mapImgH;
-
-    // 计算图片在该位置时，视口应居中的 translate
-    const viewW = containerRect.width;
-    const viewH = containerRect.height;
-    const imgW = imgRect.width;
-    const imgH = imgRect.height;
-
-    // 目标位置：图片中 relX, relY 处应居中于视口
-    const targetImgX = relX * imgW;
-    const targetImgY = relY * imgH;
-    setTranslate({
-      x: viewW / 2 - targetImgX,
-      y: viewH / 2 - targetImgY,
-    });
-  };
-
-  // 计算 mini-map 中视口指示器的位置和大小
-  let minimapViewport = { x: 0, y: 0, w: 0, h: 0 };
-  if (imgRect && containerRect) {
-    const mapScale = Math.min(
-      MINIMAP_SIZE.w / imgRect.width,
-      MINIMAP_SIZE.h / imgRect.height,
-    );
-    const mapImgW = imgRect.width * mapScale;
-    const mapImgH = imgRect.height * mapScale;
-    const mapImgX = (MINIMAP_SIZE.w - mapImgW) / 2;
-    const mapImgY = (MINIMAP_SIZE.h - mapImgH) / 2;
-
-    const vpW = Math.min(containerRect.width, imgRect.width);
-    const vpH = Math.min(containerRect.height, imgRect.height);
-
-    const imgLeftInContainer =
-      (containerRect.width - imgRect.width) / 2 + translate.x;
-    const imgTopInContainer =
-      (containerRect.height - imgRect.height) / 2 + translate.y;
-    const vpLeftInImg = -imgLeftInContainer;
-    const vpTopInImg = -imgTopInContainer;
-
-    minimapViewport = {
-      x: mapImgX + vpLeftInImg * mapScale,
-      y: mapImgY + vpTopInImg * mapScale,
-      w: vpW * mapScale,
-      h: vpH * mapScale,
-    };
-  }
-
-  const transform = `scale(${scale}) translate(${translate.x}px, ${translate.y}px)`;
   const percent = Math.round(scale * 100);
 
   return (
@@ -338,8 +334,8 @@ export function ImageLightbox({
           ref={imgRef}
           src={src}
           alt={alt ?? ""}
-          className="max-w-[90vw] max-h-[90vh] object-contain rounded-md shadow-2xl transition-transform duration-200 cursor-grab"
-          style={{ transform, cursor: "grab" }}
+          className="max-w-[90vw] max-h-[90vh] object-contain rounded-md shadow-2xl cursor-grab"
+          style={{ cursor: "grab" }}
           aria-label={alt}
           onMouseDown={onImgMouseDown}
           onMouseUp={onImgMouseUp}
@@ -347,43 +343,6 @@ export function ImageLightbox({
           onTouchMove={onImgTouchMove}
           onTouchEnd={onImgTouchEnd}
         />
-
-        {/* 右下角：迷你地图（显示当前视口位置） */}
-        {showMinimap && imgRect && containerRect && (
-          <div className="absolute bottom-4 right-4 z-20 flex flex-col items-end gap-1">
-            <div
-              onClick={onMinimapClick}
-              onMouseDown={(e) => e.stopPropagation()}
-              className="relative w-[150px] h-[112px] rounded-md bg-black/60 border border-white/20 backdrop-blur-sm overflow-hidden"
-            >
-              <img
-                src={src}
-                alt="缩略图"
-                className="w-full h-full object-contain"
-                aria-hidden="true"
-              />
-              {/* 视口指示器 */}
-              <div
-                className="absolute border-2 border-white pointer-events-none"
-                style={{
-                  left: minimapViewport.x,
-                  top: minimapViewport.y,
-                  width: minimapViewport.w,
-                  height: minimapViewport.h,
-                }}
-              />
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowMinimap(false)}
-              aria-label="隐藏迷你地图"
-              className="w-6 h-6 rounded-full bg-black/60 text-white flex items-center justify-center text-[0.55rem] hover:bg-black/80 transition-colors"
-            >
-              <Minimize2Icon className="size-3.5" />
-              <span className="sr-only">隐藏迷你地图</span>
-            </button>
-          </div>
-        )}
       </ImageLightboxContent>
     </DialogPrimitive.Root>
   );
