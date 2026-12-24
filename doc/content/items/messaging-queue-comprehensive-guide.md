@@ -19,17 +19,7 @@
 
 ### 1.2 发展里程碑
 
-```mermaid
-timeline
-    title 消息队列演进史
-    1980s : IBM MQSeries (商业闭源) : 金融/电信核心系统
-    2000s : JMS 规范统一 Java 生态 : ActiveMQ, WebSphere MQ
-    2007  : RabbitMQ (Erlang/AMQP 0-9-1) : 复杂路由、延迟队列、死信交换机
-    2011  : Kafka (LinkedIn/Scala) : 高吞吐、日志存储、流处理一体化
-    2012  : RocketMQ (阿里/纯 Java) : 事务消息、顺序消息、亿级堆积
-    2016  : Pulsar (Yahoo/分层架构) : 计算存储分离、多租户、Geo-replication
-    2020+ : 云原生化 : Kafka KRaft、RocketMQ 5.0 控制平面分离、Serverless MQ
-```
+![消息队列演进时间线](assets/mq-01-evolution.drawio.svg)
 
 > **核心趋势**：从「功能丰富」→「极致吞吐」→「存算分离、云原生、统一流批」。
 
@@ -46,6 +36,8 @@ timeline
 | 适用场景 | 任务分发、命令下发、负载均衡 | 事件通知、日志收集、流式计算、多下游同步 |
 | 顺序保证 | 单队列天然有序 | 分区有序，全局无序（Key 级有序） |
 | 回溯能力 | 通常不支持（ACK 即删除） | Offset 管理，支持任意回溯/重消费 |
+
+![队列模型与发布订阅模型对比](assets/mq-02-models.drawio.svg)
 
 > **RocketMQ 独特**：Topic + Queue（分区）双层模型，兼具队列竞争消费与发布订阅广播消费。
 
@@ -86,30 +78,7 @@ timeline
 
 ### 3.2 选型决策树（按场景一键定型）
 
-```mermaid
-flowchart TD
-    Start[开始选型] --> Q1{核心诉求？}
-    Q1 -->|复杂路由/延迟队列/死信/低延迟/中小吞吐| RabbitMQ[🥇 RabbitMQ]
-    Q1 -->|海量日志/流式计算/高吞吐/回溯重消费/Exactly-Once| Kafka[🥇 Kafka]
-    Q1 -->|事务消息/顺序消息/定时消息/金融级可靠/中文社区| RocketMQ[🥇 RocketMQ]
-    Q1 -->|多租户/Geo-Replication/存算分离/Serverless/统一流批| Pulsar[🥇 Pulsar]
-    
-    RabbitMQ --> Check[二次确认]
-    Kafka --> Check
-    RocketMQ --> Check
-    Pulsar --> Check
-    
-    Check --> Q2{团队技术栈？}
-    Q2 -->|Java/Go/Python 全栈| OK[任选均可]
-    Q2 -->|Erlang 运维能力弱| AvoidRabbit[避开 RabbitMQ]
-    Q2 -->|JVM 调优经验不足| AvoidKafka[谨慎 Kafka]
-    Q2 -->|需要国产化/信创| PreferRocket[首选 RocketMQ]
-    
-    Check --> Q3{基础设施现状？}
-    Q3 -->|已有 ZooKeeper/Etcd 集群| OK2[Kafka/Pulsar 复用]
-    Q3 -->|裸金属/K8s 无状态偏好| PulsarWin[Pulsar 存算分离优势]
-    Q3 -->|云厂商托管 MQ| Managed[直接用云托管版]
-```
+![消息队列选型决策树](assets/mq-03-selection.drawio.svg)
 
 ---
 
@@ -164,6 +133,8 @@ flowchart TD
 | **Broker 端** | 刷盘前宕机、主从切换数据未同步 | `flush.disk.type=SYNC_FLUSH` (RocketMQ) / `min.insync.replicas≥2` (Kafka) / BookKeeper 多副本 (Pulsar) |
 | **消费端** | 自动提交 Offset 后业务处理失败 | **关闭自动提交**，业务成功后手动 `commitSync` / 事务型消费 (Kafka EOS) / 幂等设计兜底 |
 
+![消息不丢的三段兜底](assets/mq-04-loss-chain.drawio.svg)
+
 > **黄金法则**：**生产者可靠发送 + Broker 持久化 + 消费者幂等消费 + 手动 ACK** = 端到端不丢失。
 
 ### 5.2 消息重复消费 —— 幂等设计四板斧
@@ -188,6 +159,8 @@ public void consume(Message msg) {
 // 方案 4：Token 机制（适合 RPC 场景）
 // 生产端生成全局唯一 Token，消费端记录 Token 去重表
 ```
+
+![幂等设计四板斧](assets/mq-05-idempotent.drawio.svg)
 
 ### 5.3 消息积压/消费延迟 —— 分层排查与治理
 
@@ -271,20 +244,7 @@ public class OrderTransactionListener implements RocketMQLocalTransactionListene
 
 ### 6.2 推荐监控栈
 
-```
-┌─────────────┐     ┌─────────────┐     ┌─────────────┐     ┌─────────────┐
-│  MQ Exporter │────▶│ Prometheus  │────▶│ Alertmanager│────▶│  Feishu/    │
-│  (JMX/HTTP)  │     │  (存储/查询) │     │  (告警路由)  │     │  DingTalk/  │
-└─────────────┘     └─────────────┘     └─────────────┘     │  PagerDuty  │
-                                                          └─────────────┘
-       │                   │                   │
-       ▼                   ▼                   ▼
-┌─────────────┐     ┌─────────────┐     ┌─────────────┐
-│  Grafana    │     │  链路追踪    │     │  日志平台   │
-│  仪表盘     │     │  SkyWalking │     │  ELK/Loki   │
-│  (可视化)   │     │  / Zipkin   │     │  (排查)     │
-└─────────────┘     └─────────────┘     └─────────────┘
-```
+![消息队列观测体系](assets/mq-06-observability.drawio.svg)
 
 **关键仪表盘模板**：
 - **集群总览**：Broker 存活、Topic/Queue 分布、总流量、磁盘水位
@@ -306,30 +266,11 @@ public class OrderTransactionListener implements RocketMQLocalTransactionListene
 
 > **代表**：Pulsar (BookKeeper)、Kafka Tiered Storage (S3)、RocketMQ 5.0 (Controller + Proxy + 存储分层)、AutoMQ (S3 原生)。
 
+![存算分离架构](assets/mq-07-storage-compute.drawio.svg)
+
 ### 7.2 统一流批一体 —— 一套引擎跑通离线+实时
 
-```
-┌────────────────────────────────────────────────────────────┐
-│                    Unified Streaming & Batch                │
-├────────────────────────────────────────────────────────────┤
-│  数据源: Kafka / Pulsar / RocketMQ / MySQL CDC / S3        │
-│                      │                                      │
-│         ┌────────────┴────────────┐                         │
-│         ▼                         ▼                         │
-│  ┌─────────────┐           ┌─────────────┐                 │
-│  │ Flink SQL   │           │ Spark       │                 │
-│  │ (流/批统一) │           │ Structured  │                 │
-│  └──────┬──────┘           │ Streaming   │                 │
-│         │                  └──────┬──────┘                 │
-│         └──────────────┬─────────┘                          │
-│                        ▼                                     │
-│               ┌─────────────────┐                            │
-│               │  统一存储层      │                            │
-│               │  (Iceberg/      │                            │
-│               │   Hudi/Delta)   │                            │
-│               └─────────────────┘                            │
-└────────────────────────────────────────────────────────────┘
-```
+![流批一体架构](assets/mq-08-stream-batch.drawio.svg)
 
 ### 7.3 Serverless MQ —— 极致弹性、按量付费
 
