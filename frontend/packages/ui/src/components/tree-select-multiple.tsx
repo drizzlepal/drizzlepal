@@ -237,7 +237,12 @@ export function TreeSelectMultiple({
         }
       };
       collectIds(filteredData);
-      setExpandedIds(allIds);
+      setExpandedIds((prev) => {
+        if (prev.size === allIds.size && [...allIds].every((id) => prev.has(id))) {
+          return prev;
+        }
+        return allIds;
+      });
     } else if (!searchQuery.trim()) {
       setExpandedIds((prev) => {
         if (prev.size > 0) return prev;
