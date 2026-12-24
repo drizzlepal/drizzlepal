@@ -45,6 +45,8 @@ do {
 | 缓存锁（现代 CPU 的常规路径） | 目标数据在一个缓存行内时，核心通过缓存一致性协议（MESI）取得该缓存行的独占状态，操作期间其他核心不能访问这一行，不需要锁总线 |
 | 总线锁（兜底） | 数据跨缓存行（未对齐），或内存类型不支持缓存锁时，退化为锁总线，所有核访问内存都被阻塞，代价很高 |
 
+![x86 lock cmpxchg 指令流：缓存锁与总线锁](assets/cas-01-x86-cmpxchg.drawio.svg)
+
 另外，x86 上带 `lock` 前缀的指令本身就是全内存屏障，所以 CAS 同时带来了可见性和有序性。
 
 HotSpot 还有个小优化：只有多处理器时才加 `lock` 前缀，单核机器上一条指令本来就不会被其他核打断。
@@ -78,6 +80,8 @@ AtomicInteger.compareAndSet(expect, update)
         → lock cmpxchg 指令                                        CPU 完成原子比较交换
 ```
 
+![Unsafe 调用链：从 Java 层到 CPU 指令](assets/cas-02-unsafe-callchain.drawio.svg)
+
 CAS 在 Java 层没有任何算法，Java 代码只负责把`「哪个对象的哪个字段"`告诉 JVM。
 
 ### 2. 对象 + 偏移量
@@ -98,6 +102,8 @@ public class AtomicInteger {
     }
 }
 ```
+
+![对象引用 + 字段偏移量 = 实际内存地址](assets/cas-03-object-offset.drawio.svg)
 
 实际操作的内存地址 = 对象地址 + 偏移量。偏移量在类加载后固定，所以缓存在 `static final` 里；数组元素则用 `arrayBaseOffset` 和 `arrayIndexScale` 计算。
 
@@ -201,6 +207,8 @@ int x = (int) INT_BE.get(buf, 0);
 | Acquire / Release | `getAcquire` / `setRelease` | 单向屏障：`release` 写之前的读写不能重排到它之后，`acquire` 读之后的读写不能重排到它之前；配对使用可发布数据 |
 | Volatile | `getVolatile` / `setVolatile`、`compareAndSet` | 最强，顺序一致 |
 
+![VarHandle 四档访问模式：Plain / Opaque / Acquire-Release / Volatile](assets/cas-04-varhandle-modes.drawio.svg)
+
 `Acquire/Release` 与 `Volatile` 的差别，在于 `Store-Load` 这一对：`Release/Acquire` 不提供最贵的 `StoreLoad`，所以两个线程各自`「先 release 写、再 acquire 读对方"`的写法，仍可能都读到旧值；`Volatile` 则不会。
 
 选择原则：拿不准就用 `Volatile`（`compareAndSet`、`getVolatile`），正确性第一；只有写并发框架、并且有性能数据证明瓶颈时才降档，降档后的代码很难靠普通测试发现问题，要用 `jcstress` 之类的工具验证。
@@ -253,6 +261,8 @@ int stamp = stampHolder[0];
 boolean ok = ref.compareAndSet(cur, cur - 10, stamp, stamp + 1);
 ```
 
+![ABA 问题与版本号解决方案](assets/cas-05-aba-problem.drawio.svg)
+
 | 方案 | 说明 |
 |------|------|
 | `AtomicStampedReference` | 值 + 版本号 |
@@ -272,6 +282,8 @@ boolean ok = ref.compareAndSet(cur, cur - 10, stamp, stamp + 1);
 | 退避 | 失败多次后 `Thread.onSpinWait()`（JDK 9+，对应 x86 pause）、`Thread.yield()`，或指数退避、随机退避 |
 | 超限降级为锁 | 先 CAS 重试若干次，仍失败就用锁让线程挂起，`synchronized` 的锁升级就是这个思路 |
 | 减少冲突本身 | 分片、线程本地累积后批量提交、缩短 CAS 循环里的计算 |
+
+![LongAdder 分片机制：base 与 Cell 数组](assets/cas-06-longadder-sharding.drawio.svg)
 
 ### 3. 只能保证单个变量的原子性
 
