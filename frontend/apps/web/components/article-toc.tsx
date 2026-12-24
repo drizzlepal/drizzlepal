@@ -111,7 +111,7 @@ export function ArticleToc() {
       className="fixed left-[calc(50%-40.5rem)] top-40 z-20 hidden w-60 2xl:block"
     >
       <p className="mb-2 px-1.5 text-xs font-medium text-muted-foreground">文章大纲</p>
-      <ul className="max-h-[calc(100vh-13rem)] space-y-0.5 overflow-y-auto pb-4">
+      <ul className="toc-scrollbar max-h-[calc(100vh-13rem)] space-y-0.5 overflow-y-auto pb-4">
         {headings.map((heading) => (
           <li key={heading.id}>
             <button
