@@ -37,9 +37,10 @@ export async function generateMetadata({ params }: ContentDetailPageProps) {
   const { id } = await params;
   try {
     const content = await fetchContentById(id);
-    return { title: `${content.title} · 内容中心 · Drizzlepal`, description: content.summary };
+    // 站点后缀由根布局 title.template 统一拼接（内容标题 · Drizzlepal）
+    return { title: content.title, description: content.summary };
   } catch {
-    return { title: "内容详情 · Drizzlepal" };
+    return { title: "内容详情" };
   }
 }
 

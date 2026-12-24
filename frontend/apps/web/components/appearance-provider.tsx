@@ -6,6 +6,7 @@ import { useTheme } from "@workspace/ui/components/theme-provider";
 
 import {
   APPEARANCE_VAR_NAMES,
+  BRANDING_DEFAULTS,
   buildAppearanceCssVars,
   normalizeZoom,
   rootFontSizeForZoom,
@@ -82,8 +83,38 @@ export function AppearanceProvider({
     apply('link[rel="icon"][sizes="16x16"]', branding.icons.icon16);
     apply('link[rel="shortcut icon"]', branding.icons.ico);
     apply('link[rel="apple-touch-icon"]', branding.icons.iconApple);
-    // 标签页标题同样以品牌配置为准（覆盖 SSR 默认，上传/修改后即时生效）
-    if (branding.title) document.title = branding.title;
+  }, [appearance]);
+
+  // 标签页标题：品牌站点名作为后缀与页面标题组合（SSR 模板为「页面标题 · Drizzlepal」），
+  // 而不是整体覆盖——否则会抹掉各路由通过 metadata 设置的页面标题。
+  // 监听 <title> 变化：客户端导航时 Next.js 会写入静态模板标题，这里把后缀
+  // 重新替换为当前品牌站点名（上传/修改品牌后即时生效，导航后也不丢失）。
+  React.useEffect(() => {
+    const branding = resolveBranding(appearance);
+    if (!branding.title) return;
+    const titleEl = document.head.querySelector("title");
+    if (!titleEl) return;
+    const SEP = " · ";
+    const compose = () => {
+      const current = titleEl.textContent ?? "";
+      const idx = current.lastIndexOf(SEP);
+      // 去掉现有站点后缀，保留页面部分；纯站点名（首页）视为无页面部分
+      let pagePart = idx > 0 ? current.slice(0, idx) : "";
+      if (
+        !pagePart &&
+        current !== branding.title &&
+        current !== BRANDING_DEFAULTS.title
+      ) {
+        pagePart = current;
+      }
+      const next = pagePart ? `${pagePart}${SEP}${branding.title}` : branding.title;
+      // 幂等：仅在实际变化时写入，避免 observer 自触发造成循环
+      if (next !== current) document.title = next;
+    };
+    compose();
+    const observer = new MutationObserver(compose);
+    observer.observe(titleEl, { childList: true });
+    return () => observer.disconnect();
   }, [appearance]);
 
   React.useEffect(() => {

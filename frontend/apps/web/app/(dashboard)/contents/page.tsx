@@ -7,6 +7,7 @@ import { flattenTagTree } from "@workspace/business-ui/lib/tag-tree";
 // Cache Components：本页读取运行时/未缓存数据，显式声明允许阻塞。
 // 页面状态保持（类似 keep-alive）由 React <Activity> 提供，不依赖静态外壳。
 export const instant = false;
+export const metadata = { title: "内容管理" };
 
 interface PageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;

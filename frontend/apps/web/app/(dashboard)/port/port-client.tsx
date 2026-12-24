@@ -18,6 +18,10 @@ import { createPort, updatePort, deletePort, invokePort } from "@/lib/port-api";
 import { cn } from "@workspace/ui/lib/utils";
 import { Label } from "@workspace/ui/components/label";
 
+// 下拉「全部」选项的哨兵值：Radix Select 禁止 SelectItem 使用空字符串 value
+// （空串被保留用于清空选择、显示 placeholder），此前空串导致页面水合崩溃。
+const PORT_ALL_VALUE = "__all__";
+
 // ==================== Types ====================
 
 type Tab = "list" | "test";
@@ -90,46 +94,46 @@ function PortList({
             }}
             className="w-64"
           />
-          <Select value={type} onValueChange={(v) => {
+          <Select value={type || PORT_ALL_VALUE} onValueChange={(v) => {
             const params = new URLSearchParams(window.location.search);
-            if (v) params.set("type", v);
+            if (v !== PORT_ALL_VALUE) params.set("type", v);
             else params.delete("type");
             params.set("page", "1");
             window.location.search = params.toString();
           }}>
             <SelectTrigger className="w-40"><SelectValue placeholder="类型" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="">全部</SelectItem>
+              <SelectItem value={PORT_ALL_VALUE}>全部</SelectItem>
               <SelectItem value="INTERNAL">内部</SelectItem>
               <SelectItem value="EXTERNAL">外部</SelectItem>
             </SelectContent>
           </Select>
-          <Select value={category} onValueChange={(v) => {
+          <Select value={category || PORT_ALL_VALUE} onValueChange={(v) => {
             const params = new URLSearchParams(window.location.search);
-            if (v) params.set("category", v);
+            if (v !== PORT_ALL_VALUE) params.set("category", v);
             else params.delete("category");
             params.set("page", "1");
             window.location.search = params.toString();
           }}>
             <SelectTrigger className="w-40"><SelectValue placeholder="分类" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="">全部</SelectItem>
+              <SelectItem value={PORT_ALL_VALUE}>全部</SelectItem>
               <SelectItem value="CRYPTO">加密</SelectItem>
               <SelectItem value="ENCODING">编码</SelectItem>
               <SelectItem value="HTTP">HTTP</SelectItem>
               <SelectItem value="CRAWLER">爬虫</SelectItem>
             </SelectContent>
           </Select>
-          <Select value={enabled === undefined ? "" : String(enabled)} onValueChange={(v) => {
+          <Select value={enabled === undefined ? PORT_ALL_VALUE : String(enabled)} onValueChange={(v) => {
             const params = new URLSearchParams(window.location.search);
-            if (v) params.set("enabled", v);
+            if (v !== PORT_ALL_VALUE) params.set("enabled", v);
             else params.delete("enabled");
             params.set("page", "1");
             window.location.search = params.toString();
           }}>
             <SelectTrigger className="w-32"><SelectValue placeholder="状态" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="">全部</SelectItem>
+              <SelectItem value={PORT_ALL_VALUE}>全部</SelectItem>
               <SelectItem value="true">启用</SelectItem>
               <SelectItem value="false">禁用</SelectItem>
             </SelectContent>

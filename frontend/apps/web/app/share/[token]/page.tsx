@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { fetchSharedContent } from "@/lib/content-api";
 import { SharedContentView } from "./shared-content-view";
 
@@ -7,6 +8,23 @@ export const instant = false;
 
 interface SharePageProps {
   params: Promise<{ token: string }>;
+}
+
+// 分享页标题体现被分享内容的标题（走根布局模板：内容标题 · Drizzlepal）
+export async function generateMetadata({
+  params,
+}: SharePageProps): Promise<Metadata> {
+  const { token } = await params;
+  try {
+    const content = await fetchSharedContent(token);
+    if (!content) return {};
+    return {
+      title: content.title,
+      description: content.summary ?? undefined,
+    };
+  } catch {
+    return {};
+  }
 }
 
 export default async function SharePage({ params }: SharePageProps) {

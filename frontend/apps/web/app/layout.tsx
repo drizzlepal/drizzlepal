@@ -65,8 +65,13 @@ export const instant = false;
 // 站点元信息：静态导出。Cache Components 下 generateMetadata 读 cookie 会让每条路由
 // 都被判定「元数据阻塞」，因此这里只给默认值；品牌标题/图标由 AppearanceProvider
 // 在客户端按 ui.appearance.branding 覆盖（上传/修改后即时生效）。
+// title.template：子路由各自的 metadata.title 会拼成「页面标题 · Drizzlepal」，
+// 首页不设 title 时走 default（纯站点名）。
 export const metadata: Metadata = {
-  title: BRANDING_DEFAULTS.title,
+  title: {
+    default: BRANDING_DEFAULTS.title,
+    template: `%s · ${BRANDING_DEFAULTS.title}`,
+  },
   // 图标不放在 metadata：品牌图标需按用户/外观解析（含 att: 预签名），
   // 由布局内渲染的 <link> 提供（React 19 自动提升到 <head>）。
   manifest: "/site.webmanifest",
