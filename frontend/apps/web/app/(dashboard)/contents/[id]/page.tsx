@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { CalendarDays, Clock, User } from "lucide-react";
 import { Badge } from "@workspace/ui/components/badge";
-import { MarkdownPreview } from "@workspace/ui/components/markdown-preview";
+import { MarkdownArticleView } from "@workspace/business-ui/components/markdown-article-view";
 import { fetchContentById } from "@/lib/content-api";
 import { ContentReturnLink } from "./ContentReturnLink";
 import {
@@ -106,7 +106,7 @@ export default async function ContentDetailPage({ params }: ContentDetailPagePro
           <div className="border-t border-border/70 pt-8">
             {content.body ? (
               bodyFormat === "MARKDOWN" ? (
-                <MarkdownPreview value={content.body} />
+                <MarkdownArticleView value={content.body} />
               ) : (
                 <pre className="whitespace-pre-wrap break-words font-mono text-sm leading-6 text-foreground">
                   {content.body}

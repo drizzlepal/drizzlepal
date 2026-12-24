@@ -15,7 +15,7 @@ import {
 } from "@workspace/ui/components/dialog";
 import { Button } from "@workspace/ui/components/button";
 import { useConfirm } from "@workspace/ui/components/confirm";
-import { MarkdownPreview } from "@workspace/ui/components/markdown-preview";
+import { MarkdownArticleView } from "@workspace/business-ui/components/markdown-article-view";
 import { HtmlPreview } from "@workspace/ui/components/html-preview";
 import { AttachmentPreview } from "@workspace/ui/components/attachment-preview";
 import { getErrorMessage } from "@workspace/commons/errors";
@@ -291,12 +291,11 @@ export function ContentDetailDialog({
                     <BodyFormatBadge bodyFormat={content.bodyFormat} />
                   </div>
                   {content.bodyFormat === "MARKDOWN" ? (
+                    /* MarkdownArticleView：与文章详情页共用的正文展示封装
+                       （图片灯箱 + 代码复制按钮 + 亮暗自动跟随 html.dark），
+                       不再各自解析主题，避免弹窗与文章页观感不一致。 */
                     <div className="max-h-[24rem] overflow-auto rounded-md border bg-card p-4">
-                      <MarkdownPreview
-                        value={content.body}
-                        theme={theme}
-                        className="h-full"
-                      />
+                      <MarkdownArticleView value={content.body} />
                     </div>
                   ) : content.bodyFormat === "HTML" ? (
                     <HtmlPreview

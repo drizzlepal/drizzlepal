@@ -48,7 +48,7 @@ import {
   DialogTitle,
 } from "@workspace/ui/components/dialog";
 import { Input } from "@workspace/ui/components/input";
-import { MarkdownPreview } from "@workspace/ui/components/markdown-preview";
+import { MarkdownArticleView } from "@workspace/business-ui/components/markdown-article-view";
 import { Pagination } from "@workspace/ui/components/pagination";
 import {
   Select,
@@ -464,8 +464,8 @@ export function ContentAttachmentsClient(_props: ContentAttachmentsClientProps) 
             <div className="py-2 text-sm text-muted-foreground">{viewingContent.summary}</div>
           )}
           {viewingContent?.body && (
-            <div className="py-4 max-h-[30rem] overflow-y-auto">
-              <MarkdownPreview value={viewingContent.body} />
+            <div className="max-h-[30rem] overflow-y-auto py-4">
+              <MarkdownArticleView value={viewingContent.body} />
             </div>
           )}
           <DialogFooter>

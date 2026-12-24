@@ -2,8 +2,7 @@ import { notFound } from "next/navigation";
 import { CalendarDays, Clock, Flame, User } from "lucide-react";
 import { Badge } from "@workspace/ui/components/badge";
 import Link from "next/link";
-import { MarkdownImageViewer } from "@workspace/ui/components/markdown-image-viewer";
-import { CodeHighlighter } from "@workspace/ui/components/code-highlighter";
+import { MarkdownArticleView } from "@workspace/business-ui/components/markdown-article-view";
 import { fetchContentById } from "@/lib/content-api";
 import { ArticleToc } from "@/components/article-toc";
 import { LazyComments } from "@/app/components/lazy-comments";
@@ -129,8 +128,10 @@ export default async function ContentDetailPage({
             </div>
           </div>
 
-          <header className="flex flex-col gap-4">
-            <h1 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
+          {/* 主标题收紧版心内的上下留白：-mt-3/-mb-3 在 article gap-6 基础上各收 12px，
+              标题更贴近上方标签栏与下方分隔线。 */}
+          <header className="-mt-3 -mb-3 flex flex-col gap-4">
+            <h1 className="text-xl font-semibold leading-snug tracking-[-0.03em] md:text-2xl">
               {content.title}
             </h1>
             {summary && !summaryDuplicated ? (
@@ -140,17 +141,15 @@ export default async function ContentDetailPage({
             ) : null}
           </header>
 
-          {/* 代码高亮是纯增强：正文 HTML 已在服务端渲染好，这里水合后按需加载 hljs */}
-          <CodeHighlighter />
-
           <div className="border-t border-border/70 pt-8">
             {content.body ? (
               bodyFormat === "MARKDOWN" ? (
-                /* 不传 theme：MarkdownContent 走 markdownStylesAuto（.dark .markdown-body
-                   祖先选择器），跟随根节点 html 的 dark 类（theme-init 首帧前设置）。
-                   此前传外观 cookie 解析出的 serverTheme，不含导航栏实时切换的主题，
-                   「系统暗色 + 站点亮色」时会把正文错渲染成暗色。 */
-                <MarkdownImageViewer value={content.body} />
+                /* MarkdownArticleView：公共正文展示封装（渲染 + 图片灯箱 + 代码复制按钮），
+                   样式走 markdownStylesAuto（.dark .markdown-body 祖先选择器），跟随根节点
+                   html 的 dark 类（theme-init 首帧前设置）。此前传外观 cookie 解析出的
+                   serverTheme，不含导航栏实时切换的主题，「系统暗色 + 站点亮色」时会把
+                   正文错渲染成暗色。 */
+                <MarkdownArticleView value={content.body} />
               ) : (
                 <pre className="whitespace-pre-wrap break-words font-mono text-sm leading-6 text-foreground">
                   {content.body}
