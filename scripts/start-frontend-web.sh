@@ -162,7 +162,9 @@ start_frontend_web() {
   log "启动 Next.js dev server (port=${FRONTEND_PORT}) ..."
 
   if [ "$MODE" = "daemon" ]; then
-    nohup pnpm --filter web dev:test \
+    # -C 锚定 frontend 工作区：仓库根目录下执行时，pnpm 会把 deploy/web/standalone
+    # 里同名 web 包也匹配进 --filter，导致 recursive run 失败（那里没有 node_modules）
+    nohup pnpm -C "$ROOT_DIR/frontend" --filter web dev:test \
       > "$LOG_FILE" 2>&1 &
     echo $! > "$PID_FILE"
     log "已后台启动 (PID=$(cat "$PID_FILE")), 日志: $LOG_FILE"
@@ -170,7 +172,7 @@ start_frontend_web() {
   fi
 
   # 前台启动
-  exec pnpm --filter web dev:test
+  exec pnpm -C "$ROOT_DIR/frontend" --filter web dev:test
 }
 
 # ======================================================================
