@@ -1,25 +1,20 @@
 package com.drizzlepal.commons.utils;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * 进程执行工具：提供 LibreOffice 等外部命令的调用封装。
  */
 public final class ProcessUtils {
 
+    /** LibreOffice 可执行命令，取环境变量 LIBREOFFICE_CMD，缺省 libreoffice。 */
     private static final String LIBREOFFICE_CMD = System.getenv().getOrDefault("LIBREOFFICE_CMD", "libreoffice");
+    /** LibreOffice 转换超时秒数。 */
     private static final int CONVERT_TIMEOUT_SECONDS = 120;
 
     private ProcessUtils() {
@@ -35,6 +30,22 @@ public final class ProcessUtils {
      * @throws InterruptedException  进程被中断
      */
     public static byte[] convertToPdf(byte[] inputBytes, String originalName) throws IOException, InterruptedException {
+        return convertToPdf(LIBREOFFICE_CMD, inputBytes, originalName, CONVERT_TIMEOUT_SECONDS);
+    }
+
+    /**
+     * 指定命令与超时的转换实现，供单测注入假命令验证各失败分支。
+     *
+     * @param command        LibreOffice 可执行命令
+     * @param inputBytes     输入文档字节数组
+     * @param originalName   原始文件名（用于推断格式）
+     * @param timeoutSeconds 转换超时秒数
+     * @return PDF 字节数组
+     * @throws IOException          进程执行失败
+     * @throws InterruptedException 进程被中断
+     */
+    static byte[] convertToPdf(String command, byte[] inputBytes, String originalName, int timeoutSeconds)
+            throws IOException, InterruptedException {
         Path tempDir = Files.createTempDirectory("libreoffice-convert-");
         try {
             // 写入临时输入文件
@@ -44,7 +55,7 @@ public final class ProcessUtils {
 
             // 执行 LibreOffice 转换
             List<String> cmd = new ArrayList<>();
-            cmd.add(LIBREOFFICE_CMD);
+            cmd.add(command);
             cmd.add("--headless");
             cmd.add("--nologo");
             cmd.add("--nofirststartwizard");
@@ -61,10 +72,10 @@ public final class ProcessUtils {
             // 读取输出（防止缓冲区满阻塞）
             String output = readProcessOutput(process);
 
-            boolean finished = process.waitFor(CONVERT_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+            boolean finished = process.waitFor(timeoutSeconds, TimeUnit.SECONDS);
             if (!finished) {
                 process.destroyForcibly();
-                throw new IOException("LibreOffice 转换超时 (" + CONVERT_TIMEOUT_SECONDS + "s)");
+                throw new IOException("LibreOffice 转换超时 (" + timeoutSeconds + "s)");
             }
             if (process.exitValue() != 0) {
                 throw new IOException("LibreOffice 转换失败 (exit=" + process.exitValue() + "): " + output);

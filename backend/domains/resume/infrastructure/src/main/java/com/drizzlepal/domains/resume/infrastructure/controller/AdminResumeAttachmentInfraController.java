@@ -2,7 +2,6 @@ package com.drizzlepal.domains.resume.infrastructure.controller;
 
 import java.io.InputStream;
 import java.util.List;
-import java.util.Set;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -20,6 +19,7 @@ import com.drizzlepal.commons.security.annotation.RequirePermission;
 import com.drizzlepal.domains.resume.application.dto.ResumeAttachmentAppDto;
 import com.drizzlepal.domains.resume.application.service.ResumeAppService;
 import com.drizzlepal.domains.resume.infrastructure.controller.response.ResumeAttachmentInfraResult;
+import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -30,11 +30,14 @@ import java.io.IOException;
 @Tag(name = "简历附件管理")
 @RestController
 @RequestMapping("/api/admin/resumes/{resumeId}/attachments")
-public class AdminResumeAttachmentInfraController {
+public class AdminResumeAttachmentInfraController implements InfrastructureController {
 
+    /** 简历应用服务。 */
     private final ResumeAppService resumeAppService;
+    /** 令牌上下文提供器（取当前登录人）。 */
     private final TokenContextProvider tokenContextProvider;
 
+    /** 注入应用服务与令牌上下文。 */
     public AdminResumeAttachmentInfraController(ResumeAppService resumeAppService,
             TokenContextProvider tokenContextProvider) {
         this.resumeAppService = resumeAppService;

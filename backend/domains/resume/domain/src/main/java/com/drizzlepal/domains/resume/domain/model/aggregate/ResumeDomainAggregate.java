@@ -191,7 +191,9 @@ public class ResumeDomainAggregate extends AbstractAuditableAggregate {
 
     /** 添加附件。 */
     public void addAttachment(ResumeAttachmentDomainValueObj attachment) {
-        if (attachment == null) return;
+        if (attachment == null) {
+            return;
+        }
         if (this.attachments == null) {
             this.attachments = new java.util.ArrayList<>();
         }

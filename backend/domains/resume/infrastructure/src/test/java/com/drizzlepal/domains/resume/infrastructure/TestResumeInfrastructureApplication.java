@@ -13,7 +13,10 @@ import com.drizzlepal.commons.security.AccessToken;
 import com.drizzlepal.commons.security.CurrentAccessTokenProvider;
 import com.drizzlepal.commons.security.JwtTokenCodec;
 import com.drizzlepal.commons.security.TokenCodec;
+import com.drizzlepal.domains.common.domain.port.ObjectStoragePortDomainPort;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
+import static org.mockito.Mockito.mock;
 
 @SpringBootConfiguration
 @ComponentScan(basePackages = "com.drizzlepal.domains.resume.infrastructure",
@@ -34,6 +37,15 @@ public class TestResumeInfrastructureApplication {
         String token = tokenCodec.issue(new AccessToken("operator-1", "session-1", "tester", LocalDateTime.now(),
                 LocalDateTime.now().plusHours(1)));
         return () -> "Bearer " + token;
+    }
+
+    /**
+     * 测试上下文没有真实对象存储：resumeService 装配依赖 ObjectStoragePortDomainPort，
+     * 统一注入 Mockito 桩，避免各集成测试类重复声明 @MockitoBean。
+     */
+    @Bean
+    public ObjectStoragePortDomainPort objectStoragePortDomainPort() {
+        return mock(ObjectStoragePortDomainPort.class);
     }
 
 }

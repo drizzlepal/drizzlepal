@@ -3,9 +3,6 @@ package com.drizzlepal.domains.resume.infrastructure.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.commons.security.annotation.RequirePermission;
-import com.drizzlepal.commons.security.TokenCodec;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.domain.port.ObjectStoragePortDomainPort;
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
@@ -28,7 +25,6 @@ import com.drizzlepal.domains.resume.domain.repository.ResumeAttachmentRepositor
 import com.drizzlepal.domains.resume.infrastructure.assembler.ResumeAttachmentInfraAssembler;
 import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.ResumeAttachmentInfraMapper;
 import com.drizzlepal.domains.resume.infrastructure.persistence.repository.ResumeAttachmentInfraRepository;
-import com.drizzlepal.domains.common.domain.port.ObjectStoragePortDomainPort;
 
 /** 简历应用装配配置：以 {@code @Bean} 手动构造各应用服务（不用 {@code @Service}）。 */
 @Configuration

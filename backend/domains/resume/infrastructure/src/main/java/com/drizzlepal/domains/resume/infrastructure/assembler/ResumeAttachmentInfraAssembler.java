@@ -1,14 +1,14 @@
 package com.drizzlepal.domains.resume.infrastructure.assembler;
 
-import java.time.LocalDateTime;
-
 import com.drizzlepal.domains.resume.domain.model.enums.ResumeAttachmentKindDomainEnum;
 import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeAttachmentDomainValueObj;
 import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.ResumeAttachmentInfraDataObj;
+import com.drizzlepal.domains.common.infrastructure.assembler.InfrastructureAssembler;
 
 /** 简历附件基础设施组装器：DO 与领域对象互转。 */
-public class ResumeAttachmentInfraAssembler {
+public class ResumeAttachmentInfraAssembler implements InfrastructureAssembler {
 
+    /** 无状态组装器，供 Spring 实例化。 */
     public ResumeAttachmentInfraAssembler() {
     }
 

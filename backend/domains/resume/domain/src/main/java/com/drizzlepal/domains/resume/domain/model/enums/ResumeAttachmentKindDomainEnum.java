@@ -20,16 +20,19 @@ public enum ResumeAttachmentKindDomainEnum implements DomainEnum {
     /** 其他 */
     OTHER("其他");
 
+    /** 类型描述文案。 */
     private final String description;
 
     ResumeAttachmentKindDomainEnum(String description) {
         this.description = description;
     }
 
+    /** 枚举编码（枚举名字面量）。 */
     public String getCode() {
         return name();
     }
 
+    /** 类型描述文案。 */
     public String getDescription() {
         return description;
     }

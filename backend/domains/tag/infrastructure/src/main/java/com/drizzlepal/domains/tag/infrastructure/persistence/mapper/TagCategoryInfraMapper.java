@@ -3,7 +3,6 @@ package com.drizzlepal.domains.tag.infrastructure.persistence.mapper;
 import com.drizzlepal.domains.common.infrastructure.persistence.mapper.InfrastructureMapper;
 import com.drizzlepal.domains.tag.infrastructure.persistence.dataobject.TagCategoryInfraDataObj;
 
-import java.util.List;
 import java.util.Set;
 
 import org.apache.ibatis.annotations.Mapper;

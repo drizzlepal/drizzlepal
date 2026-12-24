@@ -5,13 +5,13 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import com.drizzlepal.domains.common.domain.repository.DomainRepository;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeAttachmentDomainValueObj;
-import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeIdDomainValueObj;
 
 /** 简历附件仓储契约。 */
-public interface ResumeAttachmentRepositoryDomainRepository {
+public interface ResumeAttachmentRepositoryDomainRepository extends DomainRepository {
 
     /**
      * 保存简历附件元数据。

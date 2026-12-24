@@ -1,7 +1,6 @@
 package com.drizzlepal.domains.resume.application.service;
 
 import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDateTime;
@@ -10,7 +9,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -273,7 +271,7 @@ public class ResumeAppServiceImpl implements ResumeAppService {
     public ResumeAttachmentAppDto uploadAttachment(String resumeId, String ownerId, String fileName, String contentType,
             long size, InputStream inputStream) {
         long start = System.currentTimeMillis();
-        ResumeDomainAggregate resume = requireOwnedResume(resumeId, ownerId);
+        requireOwnedResume(resumeId, ownerId);
 
         // 确定附件类型
         ResumeAttachmentKindDomainEnum kind = resolveKind(contentType);
@@ -331,7 +329,7 @@ public class ResumeAppServiceImpl implements ResumeAppService {
 
     @Override
     public String getAttachmentUrl(String resumeId, String attachmentId, String ownerId) {
-        ResumeDomainAggregate resume = requireOwnedResume(resumeId, ownerId);
+        requireOwnedResume(resumeId, ownerId);
         requireAttachment(resumeId, attachmentId);
         return objectStoragePort.buildAttachmentProxyUrl(resumeId, attachmentId);
     }
@@ -340,7 +338,7 @@ public class ResumeAppServiceImpl implements ResumeAppService {
     public void deleteAttachment(String resumeId, String attachmentId, String ownerId) {
         long start = System.currentTimeMillis();
         requireOwnedResume(resumeId, ownerId);
-        ResumeAttachmentDomainValueObj attachment = requireAttachment(resumeId, attachmentId);
+        requireAttachment(resumeId, attachmentId);
         attachmentRepository.deleteById(attachmentId);
         domainLogger.trace(start, "删除简历附件",
                 Map.of("resumeId", resumeId, "attachmentId", attachmentId));

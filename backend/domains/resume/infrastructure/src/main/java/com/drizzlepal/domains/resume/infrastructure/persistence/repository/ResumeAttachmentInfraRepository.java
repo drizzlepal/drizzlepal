@@ -7,12 +7,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.drizzlepal.commons.utils.CollectionUtils;
 import com.drizzlepal.domains.resume.domain.model.valueobject.ResumeAttachmentDomainValueObj;
 import com.drizzlepal.domains.resume.domain.repository.ResumeAttachmentRepositoryDomainRepository;
 import com.drizzlepal.domains.resume.infrastructure.assembler.ResumeAttachmentInfraAssembler;
@@ -20,19 +15,17 @@ import com.drizzlepal.domains.resume.infrastructure.persistence.dataobject.Resum
 import com.drizzlepal.domains.resume.infrastructure.persistence.mapper.ResumeAttachmentInfraMapper;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
-
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.drizzlepal.domains.common.infrastructure.persistence.repository.InfrastructureRepository;
 
 @Repository
-public class ResumeAttachmentInfraRepository implements ResumeAttachmentRepositoryDomainRepository {
+public class ResumeAttachmentInfraRepository implements ResumeAttachmentRepositoryDomainRepository, InfrastructureRepository {
 
+    /** 简历附件表 Mapper。 */
     private final ResumeAttachmentInfraMapper attachmentMapper;
+    /** 附件 DO 与领域对象转换器。 */
     private final ResumeAttachmentInfraAssembler assembler;
 
+    /** 注入 Mapper 与组装器。 */
     public ResumeAttachmentInfraRepository(ResumeAttachmentInfraMapper attachmentMapper,
             ResumeAttachmentInfraAssembler assembler) {
         this.attachmentMapper = attachmentMapper;
