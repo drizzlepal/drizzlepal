@@ -139,7 +139,7 @@ export function ImageLightbox({
     return () => cancelAnimationFrame(raf);
   }, [open, scale, translate.x, translate.y]);
 
-  // 仅在图片上绑定拖动事件，避免按钮误触
+  // 图片鼠标按下：开始拖动，直接注册全局监听器（ref 变化不会触发 useEffect，所以不能依赖 effect 来添加监听器）
   const onImgMouseDown = (e: React.MouseEvent) => {
     if (e.button !== 0) return;
     e.preventDefault();
@@ -148,6 +148,24 @@ export function ImageLightbox({
     startPos.current = { x: e.clientX, y: e.clientY };
     startTranslate.current = { ...translateRef.current };
     imgRef.current?.style.setProperty("cursor", "grabbing");
+
+    const handleMove = (ev: MouseEvent) => {
+      if (!isDragging.current) return;
+      const dx = ev.clientX - startPos.current.x;
+      const dy = ev.clientY - startPos.current.y;
+      setTranslate({
+        x: startTranslate.current.x + dx,
+        y: startTranslate.current.y + dy,
+      });
+    };
+    const handleUp = () => {
+      isDragging.current = false;
+      imgRef.current?.style.setProperty("cursor", "grab");
+      window.removeEventListener("mousemove", handleMove);
+      window.removeEventListener("mouseup", handleUp);
+    };
+    window.addEventListener("mousemove", handleMove);
+    window.addEventListener("mouseup", handleUp);
   };
 
   const onImgMouseUp = () => {
@@ -162,48 +180,37 @@ export function ImageLightbox({
     isDragging.current = true;
     startPos.current = { x: touch.clientX, y: touch.clientY };
     startTranslate.current = { ...translateRef.current };
+
+    const handleMove = (ev: Event) => {
+      if (!isDragging.current) return;
+      const t = (ev as TouchEvent).touches[0];
+      if (!t) return;
+      ev.preventDefault();
+      const dx = t.clientX - startPos.current.x;
+      const dy = t.clientY - startPos.current.y;
+      setTranslate({
+        x: startTranslate.current.x + dx,
+        y: startTranslate.current.y + dy,
+      });
+    };
+    const handleEnd = () => {
+      isDragging.current = false;
+      window.removeEventListener("touchmove", handleMove as EventListener, false);
+      window.removeEventListener("touchend", handleEnd as EventListener, false);
+    };
+    window.addEventListener("touchmove", handleMove as unknown as EventListener, false);
+    window.addEventListener("touchend", handleEnd as unknown as EventListener, false);
   };
 
   const onImgTouchMove = (e: React.TouchEvent) => {
-    if (!isDragging.current) return;
-    const touch = e.touches[0];
-    if (!touch) return;
-    e.preventDefault();
-    const dx = touch.clientX - startPos.current.x;
-    const dy = touch.clientY - startPos.current.y;
-    setTranslate({
-      x: startTranslate.current.x + dx,
-      y: startTranslate.current.y + dy,
-    });
+    // 触摸移动由全局监听器处理，这里仅保留防止 React 警告
   };
 
   const onImgTouchEnd = () => {
     isDragging.current = false;
   };
 
-  // 全局监听鼠标移动和释放，确保在弹出层外移动也能正确结束拖动
-  React.useEffect(() => {
-    if (!isDragging.current) return undefined;
-    const handleMove = (e: MouseEvent) => {
-      if (!isDragging.current) return;
-      const dx = e.clientX - startPos.current.x;
-      const dy = e.clientY - startPos.current.y;
-      setTranslate({
-        x: startTranslate.current.x + dx,
-        y: startTranslate.current.y + dy,
-      });
-    };
-    const handleUp = () => {
-      isDragging.current = false;
-      imgRef.current?.style.setProperty("cursor", "grab");
-    };
-    window.addEventListener("mousemove", handleMove);
-    window.addEventListener("mouseup", handleUp);
-    return () => {
-      window.removeEventListener("mousemove", handleMove);
-      window.removeEventListener("mouseup", handleUp);
-    };
-  }, [isDragging.current]);
+  // 全局监听器已在 onImgMouseDown / onImgTouchStart 中直接注册，无需 useEffect
 
   // 点击 mini-map 跳转到对应位置
   const onMinimapClick = (e: React.MouseEvent) => {
