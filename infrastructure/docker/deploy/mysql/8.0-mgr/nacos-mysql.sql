@@ -14,6 +14,11 @@
  * limitations under the License.
  */
 
+-- 建库并切换库名：供 prod-mysql 首次初始化（/docker-entrypoint-initdb.d）自动执行，
+-- 也可手动执行：mysql -uroot -p < mysql/8.0-mgr/nacos-mysql.sql
+CREATE DATABASE IF NOT EXISTS `nacos` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE `nacos`;
+
 /******************************************/
 /*   表名称 = config_info                  */
 /******************************************/

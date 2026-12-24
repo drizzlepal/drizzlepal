@@ -94,6 +94,7 @@ services:
     volumes:
       - ./mysql/8.0-mgr/my.cnf.node1:/etc/mysql/my.cnf:ro
       - ./data/mysql/single:/var/lib/mysql
+      - ./mysql/8.0-mgr/nacos-mysql.sql:/docker-entrypoint-initdb.d/01-nacos.sql:ro
 
   # =============================================================================
   # Nacos 3.1 单节点 —— 服务注册发现与配置中心

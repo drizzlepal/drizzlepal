@@ -21,6 +21,9 @@ DATA_DIR="${DEPLOY_DIR}/data"
 # 需要权限穿越的父目录（非 root 容器用户需要 r-x）
 PARENT_DIRS=(
   "data"
+  "data/mysql"
+  "data/postgres"
+  "data/redis"
   "data/mysql-mgr"
   "data/proxysql"
   "data/pg18-ha"
@@ -59,6 +62,12 @@ SPECS=(
   "es/node4|1000|"
   "es/node5|1000|"
   "es/node6|1000|"
+  # 单节点 deploy compose（docker-compose.prod.yml）使用的数据目录
+  "mysql/single|999|"
+  "postgres/single|-|"
+  "redis/single|999|"
+  "minio/single|-|"
+  "es/single|1000|"
 )
 
 usage() {
