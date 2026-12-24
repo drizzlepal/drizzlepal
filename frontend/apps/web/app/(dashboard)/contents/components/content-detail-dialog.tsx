@@ -530,7 +530,7 @@ export function ContentDetailDialog({
             </Button>
             <Button
               variant="outline"
-              onClick={() => content && window.open(`/contents/${content.id}`, '_blank')}
+              onClick={() => content && window.open(`/article/${content.id}`, '_blank')}
               title="在新标签页打开内容详情页"
             >
               <ExternalLink className="size-4" />

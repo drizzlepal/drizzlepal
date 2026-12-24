@@ -472,7 +472,7 @@ export function ContentAttachmentsClient(_props: ContentAttachmentsClientProps) 
             <Button variant="outline" onClick={handleCloseView}>
               关闭
             </Button>
-            <Button onClick={() => viewingContent?.id && window.open(`/contents/${viewingContent.id}`, '_blank')}>
+            <Button onClick={() => viewingContent?.id && window.open(`/article/${viewingContent.id}`, '_blank')}>
               打开详情页 <Link2 className="ml-1 size-4" />
             </Button>
           </DialogFooter>
