@@ -132,23 +132,14 @@ export function ImageLightbox({
     }
   };
 
-  // 计算拖动边界：图片中心始终在容器范围内，确保图片不会完全拖出屏幕
+  // 计算拖动边界：始终允许拖动，但不允许图片完全拖出屏幕外
   const clampTranslate = (tx: number, ty: number, imgW: number, imgH: number, viewW: number, viewH: number) => {
-    // 图片中心在容器中的位置 = viewW/2 + tx, viewH/2 + ty
-    // 限制图片中心在容器内：|tx| <= imgW/2, |ty| <= imgH/2
-    // 当图片比容器小时（imgW <= viewW），不限制拖动（图片本身就小，无需拖动）
-    let nx = tx;
-    let ny = ty;
-    if (imgW > viewW) {
-      nx = Math.max(Math.min(tx, imgW / 2), -imgW / 2);
-    } else {
-      nx = 0;
-    }
-    if (imgH > viewH) {
-      ny = Math.max(Math.min(ty, imgH / 2), -imgH / 2);
-    } else {
-      ny = 0;
-    }
+    // 图片中心在容器中的位置由 tx, ty 决定
+    // 限制：图片至少要有一部分在容器内可见，即图片中心不能离开容器太远
+    // tx 的合理范围：[-viewW/2 - imgW/2, viewW/2 + imgW/2]
+    // 此时图片左/右边缘刚好贴到容器左/右边缘
+    let nx = Math.max(Math.min(tx, viewW / 2 + imgW / 2), -viewW / 2 - imgW / 2);
+    let ny = Math.max(Math.min(ty, viewH / 2 + imgH / 2), -viewH / 2 - imgH / 2);
     return { x: nx, y: ny };
   };
 
