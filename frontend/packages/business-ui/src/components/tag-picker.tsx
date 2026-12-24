@@ -165,8 +165,8 @@ export function TagPicker({
     [tree, categoryIds],
   );
 
-  const onSearch = React.useCallback((query: string) => {
-    return Promise.resolve(filterTreeBySearch(scopedTree, query));
+  const onSearch = React.useCallback(async (query: string): Promise<TreeNodeData[]> => {
+    return filterTreeBySearch(scopedTree, query);
   }, [scopedTree]);
 
   const categoryOptions = React.useMemo(
