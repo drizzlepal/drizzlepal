@@ -105,6 +105,14 @@ export function TreeSelectMultiple({
     }
     setExpandedIds((prev) => {
       if (defaultExpandAll) {
+        // 若 prev 已包含所有节点 ID，则保持不变，避免 data 引用变化
+        //（但内容不变）时触发不必要的状态更新导致无限重新渲染
+        if (
+          prev.size === allIds.size &&
+          [...allIds].every((id) => prev.has(id))
+        ) {
+          return prev;
+        }
         return new Set([...prev, ...allIds]);
       }
       return prev.size > 0 ? prev : rootIds;
