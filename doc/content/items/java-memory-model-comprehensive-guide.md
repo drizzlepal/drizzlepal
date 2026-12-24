@@ -49,7 +49,7 @@ x = b;                 y = a;
 
 看起来 `x = b` 一定读到 0，`y = a` 也一定读到 0？恰恰相反：如果线程 1 和线程 2 的两次写都还停在自己的写缓冲区里，就去执行后面的读了，那么 **`x == 0` 且 `y == 0` 完全可能发生**。从另一个线程的视角看，这就像是 Store 被重排到了后面的 Load 之后。这种 **Store-Load 重排序**，连内存模型较强的 x86 也会发生。
 
-![可见性与有序性的硬件根源：缓存、写缓冲区与重排序](assets/jmm-01-hardware-visibility.drawio.svg)
+![可见性与有序性的硬件根源：缓存、写缓冲区与重排序](assets/jmm-01-hardware-visibility.png)
 
 > 一句话记住：**缓存导致「看不到」，写缓冲区导致「写延迟可见」，重排序导致「顺序被打乱」**。JMM 要做的，就是给这些优化划定边界。
 
@@ -65,7 +65,7 @@ x = b;                 y = a;
 | **② 指令级并行重排序** | CPU 乱序执行、投机执行，没有数据依赖的指令并行执行 | 现代超标量处理器同时发射多条指令；分支预测失败后回滚 |
 | **③ 内存系统重排序** | 写缓冲区延迟写入、缓存一致性协议异步生效 | Store 被延迟到后续 Load 之后，即 Store-Load 重排序 |
 
-![重排序的三层来源与 as-if-serial 边界](assets/jmm-02-reorder-layers.drawio.svg)
+![重排序的三层来源与 as-if-serial 边界](assets/jmm-02-reorder-layers.png)
 
 单线程里这一切都是透明的：规范要求不管怎么重排，**单线程的执行结果必须和按代码顺序执行一致**，这就是 **as-if-serial** 语义。编译器、JVM、CPU 都只能在这个前提下优化——所以你在单线程里察觉不到重排序的存在。
 
@@ -90,7 +90,7 @@ JMM 用「**主内存 + 工作内存**」来描述线程之间的通信：
 - **线程之间不能直接访问对方的工作内存**，通信必须经过主内存。
 - **局部变量、方法参数在栈上**，线程私有，不存在共享，也就不受 JMM 约束。
 
-![JMM 抽象模型：线程间通信必须经过主内存](assets/jmm-03-jmm-abstraction.drawio.svg)
+![JMM 抽象模型：线程间通信必须经过主内存](assets/jmm-03-jmm-abstraction.png)
 
 需要强调：这是**抽象概念**。「工作内存」并不真实存在，它概括了 CPU 缓存、寄存器、写缓冲区和编译器优化的综合效果。JMM 不绑定某一种硬件实现，而是给出所有平台都必须遵守的语义规范。
 
@@ -180,7 +180,7 @@ JMM 是规范，不是实现。JVM 要在具体 CPU 上兑现规范，靠的主�
 | **LoadStore** | 屏障前的读，必须先于屏障后的写完成 |
 | **StoreLoad** | 屏障前的写，必须先于屏障后的读完成；**开销最大**，兼具其他三种屏障的效果 |
 
-![内存屏障的四种类型与不同 CPU 的差异](assets/jmm-04-memory-barriers.drawio.svg)
+![内存屏障的四种类型与不同 CPU 的差异](assets/jmm-04-memory-barriers.png)
 
 可以把屏障想象成一条「不许越过」的线：**线前的操作必须全部做完，才能做线后的操作**。对编译器来说，屏障是禁止跨越的优化边界；对 CPU 来说，屏障会刷新写缓冲区或等待内存操作完成。
 
@@ -223,7 +223,7 @@ JMM 是规范，不是实现。JVM 要在具体 CPU 上兑现规范，靠的主�
 | **JVM 兑现** | 限制编译器重排 + 插入内存屏障 + 缓存刷新 / 失效 + 生成带内存序的指令 | JVM / JIT 编译器 |
 | **底层硬件** | CPU 内存模型（x86 / ARM / POWER）+ 缓存一致性协议 | CPU 硬件 |
 
-![happens-before 的三个常见误解、八条规则与传递性推导链](assets/jmm-05-happens-before.drawio.svg)
+![happens-before 的三个常见误解、八条规则与传递性推导链](assets/jmm-05-happens-before.png)
 
 ### 5.2 八条 happens-before 规则
 
@@ -316,7 +316,7 @@ JVM 对 volatile 的屏障插入采用**保守策略**——宁可多插，不�
 | volatile 写**之后** | StoreLoad | 这次写对后续读写可见，防止与后面的 volatile 读写重排 |
 | volatile 读**之后** | LoadLoad + LoadStore | 后面的读写不能提前到这次读之前 |
 
-![volatile 的保证与屏障插入策略](assets/jmm-06-volatile-barriers.drawio.svg)
+![volatile 的保证与屏障插入策略](assets/jmm-06-volatile-barriers.png)
 
 在 x86 上，实际只有 **volatile 写之后的 StoreLoad** 会落成真正的指令（带 `lock` 前缀的指令，如 `lock addl $0x0, (%rsp)` 或 `mfence`），其余三种主要起约束编译器的作用；因此在这类架构上，**volatile 写通常比 volatile 读更贵**。在弱内存模型（ARM / POWER）上，读侧也可能需要真实的屏障指令来保证顺序。
 
@@ -430,7 +430,7 @@ public class Singleton {
 
 没有 volatile 时，**2 和 3 可能被重排成 1 → 3 → 2**：引用先被赋值，构造方法还没执行完。此时另一个线程在锁外的第一次检查看到 `instance != null`，直接返回了一个**还没初始化完成的对象**，后续访问字段就可能读到默认值（0 / null），甚至触发异常。
 
-![DCL 单例：没有 volatile 时的重排风险与加上 volatile 后的语义](assets/jmm-07-dcl-singleton.drawio.svg)
+![DCL 单例：没有 volatile 时的重排风险与加上 volatile 后的语义](assets/jmm-07-dcl-singleton.png)
 
 加上 `volatile` 之后：
 
@@ -502,7 +502,7 @@ JMM 对数据竞争程序的约束非常弱：可能出现违反直觉的结果�
 | **Acquire / Release** | 单向屏障，配对使用时可以建立 happens-before（`setRelease` 写 + `getAcquire` 读） |
 | **Volatile** | 最强，顺序一致（与 volatile 变量语义一致） |
 
-![JDK 9+ VarHandle 的四种内存序模式](assets/jmm-09-varhandle-memory-modes.drawio.svg)
+![JDK 9+ VarHandle 的四种内存序模式](assets/jmm-09-varhandle-memory-modes.png)
 
 ```java
 VarHandle vh = MethodHandles.lookup()
@@ -519,7 +519,7 @@ int x = (int) vh.getAcquire(this);  // acquire 读，与 setRelease 配对可建
 
 ## 十一、一张图看清：三大特性 vs 各手段
 
-![并发三大特性与 volatile、synchronized、final、Atomic 的保障矩阵](assets/jmm-08-guarantee-matrix.drawio.svg)
+![并发三大特性与 volatile、synchronized、final、Atomic 的保障矩阵](assets/jmm-08-guarantee-matrix.png)
 
 | 手段 | 原子性 | 可见性 | 有序性 | 备注 |
 |------|:------:|:------:|:------:|------|
