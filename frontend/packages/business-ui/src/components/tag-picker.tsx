@@ -88,9 +88,42 @@ function resolveErrorMessage(error: unknown, fallback: string): string {
     typeof (error as { message?: unknown }).message === "string" &&
     (error as { message: string }).message
   ) {
-    return (error as { message: string }).message;
+    return (error as { message?: string }).message ?? fallback;
   }
   return fallback;
+}
+
+/**
+ * 前端对标签树进行模糊搜索过滤。
+ * 匹配节点名称包含 query 的节点，并保留其所有祖先节点以维持树结构。
+ */
+function filterTreeBySearch(nodes: TreeNodeData[], query: string): TreeNodeData[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return nodes;
+
+  const matchedIds = new Set<string>();
+  const idToNode = new Map(nodes.map((n) => [n.id, n]));
+  const allIds = new Set(idToNode.keys());
+
+  // 第一步：找出名称匹配的节点
+  for (const node of nodes) {
+    if (node.name.toLowerCase().includes(q)) {
+      matchedIds.add(node.id);
+    }
+  }
+
+  // 第二步：收集所有匹配节点的祖先，以维持树结构
+  const collectAncestors = (id: string) => {
+    const node = idToNode.get(id);
+    if (node?.parentId && allIds.has(node.parentId) && !matchedIds.has(node.parentId)) {
+      matchedIds.add(node.parentId);
+      collectAncestors(node.parentId);
+    }
+  };
+
+  matchedIds.forEach((id) => collectAncestors(id));
+
+  return nodes.filter((n) => matchedIds.has(n.id));
 }
 
 export function TagPicker({
@@ -322,6 +355,11 @@ export function TagPicker({
     <TreeSelectMultiple
       data={scopedTree}
       value={selectedTagKeys}
+      onSearch={(query) =>
+        Promise.resolve(
+          filterTreeBySearch(scopedTree, query),
+        )
+      }
       onValueChange={(next) => {
         const selected = next
           .filter((id) => id.startsWith(TAG_PREFIX))
