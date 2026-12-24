@@ -101,8 +101,6 @@ export function ImageLightbox({
   const [translate, setTranslate] = React.useState({ x: 0, y: 0 });
   const imgRef = React.useRef<HTMLImageElement>(null);
   const contentRef = React.useRef<HTMLDivElement>(null);
-  const [imgRect, setImgRect] = React.useState<DOMRect | null>(null);
-  const [containerRect, setContainerRect] = React.useState<DOMRect | null>(null);
   const isDragging = React.useRef(false);
   const startPos = React.useRef({ x: 0, y: 0 });
   const startTranslate = React.useRef({ x: 0, y: 0 });
@@ -154,18 +152,6 @@ export function ImageLightbox({
     return { x: nx, y: ny };
   };
 
-  // 当缩放/打开状态变化时，重新测量图片和容器尺寸
-  React.useEffect(() => {
-    if (!open) return;
-    const img = imgRef.current;
-    const container = contentRef.current;
-    const raf = requestAnimationFrame(() => {
-      if (img) setImgRect(img.getBoundingClientRect());
-      if (container) setContainerRect(container.getBoundingClientRect());
-    });
-    return () => cancelAnimationFrame(raf);
-  }, [open, scale]);
-
   // 初始化：将当前 translate 应用到 img 元素
   React.useEffect(() => {
     applyTransform(scale, translate.x, translate.y);
@@ -177,11 +163,16 @@ export function ImageLightbox({
     if (e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();
-    if (!imgRect || !containerRect) return;
+    const img = imgRef.current;
+    const container = contentRef.current;
+    if (!img || !container) return;
     isDragging.current = true;
     startPos.current = { x: e.clientX, y: e.clientY };
     startTranslate.current = { ...currentTranslate.current };
-    imgRef.current?.style.setProperty("cursor", "grabbing");
+    img.style.setProperty("cursor", "grabbing");
+
+    const imgRect = img.getBoundingClientRect();
+    const containerRect = container.getBoundingClientRect();
 
     const handleMove = (ev: MouseEvent) => {
       if (!isDragging.current) return;
@@ -201,7 +192,7 @@ export function ImageLightbox({
     const handleUp = () => {
       isDragging.current = false;
       setTranslate(currentTranslate.current);
-      imgRef.current?.style.setProperty("cursor", "grab");
+      img.style.setProperty("cursor", "grab");
       window.removeEventListener("mousemove", handleMove);
       window.removeEventListener("mouseup", handleUp);
     };
@@ -217,11 +208,16 @@ export function ImageLightbox({
   const onImgTouchStart = (e: React.TouchEvent) => {
     const touch = e.touches[0];
     if (!touch) return;
-    if (!imgRect || !containerRect) return;
+    const img = imgRef.current;
+    const container = contentRef.current;
+    if (!img || !container) return;
     e.stopPropagation();
     isDragging.current = true;
     startPos.current = { x: touch.clientX, y: touch.clientY };
     startTranslate.current = { ...currentTranslate.current };
+
+    const imgRect = img.getBoundingClientRect();
+    const containerRect = container.getBoundingClientRect();
 
     const handleMove = (ev: Event) => {
       if (!isDragging.current) return;
