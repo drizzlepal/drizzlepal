@@ -908,4 +908,36 @@
         </rollback>
     </changeSet>
 
+    <!-- 内容域动作级资源：ContentAuthorizationAppPort 定义、前端按钮与 @RequirePermission 接口鉴权共用。
+         此前漏种：RBAC 生效后（重登返回真实 resourceIds）内容管理页的新建/编辑/删除/发布/归档/附件
+         按钮全部消失。绑定 super.admin.permission，与 api.admin.tags.* 等管理端动作保持一致。 -->
+    <changeSet id="auth-0009-content-action-resources" author="songyu">
+        <sql dbms="postgresql"> INSERT INTO auth.resources (id, type, name, tag_id, built_in,
+            deleted, created_at, updated_at) VALUES ('api.contents.create', 'API', '新建内容',
+            't-api', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP), ('api.contents.update',
+            'API', '编辑内容', 't-api', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+            ('api.contents.delete', 'API', '删除内容', 't-api', true, false, CURRENT_TIMESTAMP,
+            CURRENT_TIMESTAMP), ('api.contents.publish', 'API', '发布内容', 't-api', true, false,
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP), ('api.contents.archive', 'API', '归档内容',
+            't-api', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+            ('api.contents.attachment.manage', 'API', '内容附件管理', 't-api', true, false,
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO
+            auth.permission_resources (permission_id, resource_id, created_at) VALUES
+            ('super.admin.permission', 'api.contents.create', CURRENT_TIMESTAMP),
+            ('super.admin.permission', 'api.contents.update', CURRENT_TIMESTAMP),
+            ('super.admin.permission', 'api.contents.delete', CURRENT_TIMESTAMP),
+            ('super.admin.permission', 'api.contents.publish', CURRENT_TIMESTAMP),
+            ('super.admin.permission', 'api.contents.archive', CURRENT_TIMESTAMP),
+            ('super.admin.permission', 'api.contents.attachment.manage', CURRENT_TIMESTAMP) ON
+            CONFLICT(permission_id, resource_id) DO NOTHING; </sql>
+        <rollback>
+            <sql dbms="postgresql"> DELETE FROM auth.permission_resources WHERE permission_id =
+            'super.admin.permission' AND resource_id IN ('api.contents.create',
+            'api.contents.update', 'api.contents.delete', 'api.contents.publish',
+            'api.contents.archive', 'api.contents.attachment.manage'); DELETE FROM auth.resources
+            WHERE id IN ('api.contents.create', 'api.contents.update', 'api.contents.delete',
+            'api.contents.publish', 'api.contents.archive', 'api.contents.attachment.manage'); </sql>
+        </rollback>
+    </changeSet>
+
 </databaseChangeLog>
