@@ -79,6 +79,7 @@ export function TagMergeDialog({
             onChange={handleTargetIdChange}
             api={api}
             categoryIds={sourceCategoryIds.length ? sourceCategoryIds : undefined}
+            maxSelect={1}
             hasResource={() => false}
             allowDelete={false}
             showHeaderActions={false}
