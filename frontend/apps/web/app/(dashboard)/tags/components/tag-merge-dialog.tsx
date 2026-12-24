@@ -8,23 +8,22 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@workspace/ui/components/select";
 import { DialogFooterActions } from "@workspace/business-ui/components/dialog-footer-actions";
 import { Button } from "@workspace/ui/components/button";
 import type { Tag as TagModel } from "@workspace/domains-tag/domain";
 import { useHasResource } from "@/components/permission";
+import { TagPicker } from "@workspace/business-ui/components/tag-picker";
+import type { TreeNodeData } from "@workspace/ui/components/tree-select-multiple";
+import type { TagPickerApi } from "@workspace/business-ui/components/tag-picker";
 
 interface TagMergeDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   source: TagModel | null;
-  candidates: TagModel[];
+  tree: TreeNodeData[];
+  api: TagPickerApi;
+  reloadTree: () => Promise<TreeNodeData[]>;
+  onTreeChange: (tree: TreeNodeData[]) => void;
   targetId: string;
   onTargetIdChange: (value: string) => void;
   saving: boolean;
@@ -36,7 +35,10 @@ export function TagMergeDialog({
   open,
   onOpenChange,
   source,
-  candidates,
+  tree,
+  api,
+  reloadTree,
+  onTreeChange,
   targetId,
   onTargetIdChange,
   saving,
@@ -60,18 +62,19 @@ export function TagMergeDialog({
         </DialogHeader>
         <div className="space-y-2">
           <label className="text-sm font-medium">目标标签</label>
-          <Select value={targetId} onValueChange={onTargetIdChange}>
-            <SelectTrigger>
-              <SelectValue placeholder="选择目标标签" />
-            </SelectTrigger>
-            <SelectContent>
-              {candidates.map((tag) => (
-                <SelectItem key={tag.id} value={tag.id}>
-                  {tag.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <TagPicker
+            tree={tree}
+            onTreeChange={onTreeChange}
+            reloadTree={reloadTree}
+            value={targetId ? [targetId] : []}
+            onChange={(ids) => onTargetIdChange(ids[0] ?? "")}
+            api={api}
+            hasResource={() => false}
+            allowDelete={false}
+            showHeaderActions={false}
+            placeholder="选择目标标签…"
+            defaultExpandAll
+          />
         </div>
         <DialogFooter>
           {canWrite ? (

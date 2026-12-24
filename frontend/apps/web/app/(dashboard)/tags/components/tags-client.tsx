@@ -14,11 +14,13 @@ import {
   createTagCategory,
   deleteTag,
   deleteTagCategory,
+  fetchTag,
+  fetchTagCategoryTree,
   mergeTags,
   updateTag,
   updateTagCategory,
-  fetchTagCategoryTree,
 } from "@/lib/tag-api";
+import { tagPickerApi } from "@/lib/tag-picker-api";
 import type { Tag as TagModel, TagCategory, TagCategoryTreeNode } from "@workspace/domains-tag/domain";
 import { CategoryTree } from "./category-tree";
 import { TagsTable } from "./tags-table";
@@ -40,7 +42,13 @@ import {
   type TagFormState,
   parseAliases,
 } from "@workspace/domains-tag/application";
-import { flattenTagCategoryTree } from "@workspace/business-ui/lib/tag-tree";
+import {
+  CATEGORY_PREFIX,
+  TAG_PREFIX,
+  flattenTagCategoryTree,
+} from "@workspace/business-ui/lib/tag-tree";
+import type { TreeNodeData } from "@workspace/ui/components/tree-select-multiple";
+import type { TagPickerApi } from "@workspace/business-ui/components/tag-picker";
 import { TagCategoryPickerApi } from "@workspace/business-ui/components/tag-category-picker";
 
 interface TagsClientProps {
@@ -183,11 +191,41 @@ export function TagsClient({
     [tree],
   );
 
+  // 转换为包含标签节点的 TreeNodeData[] 供 TagPicker 使用（合并标签目标选择）
+  const buildTagTree = React.useCallback(
+    (rawTree: TagCategoryTreeNode[]): TreeNodeData[] => {
+      const categoryNodes = flattenTagCategoryTree(rawTree);
+      const tagNodes: TreeNodeData[] = allTags.map((tag) => {
+        const categoryId = tag.categoryIds?.[0] || "";
+        return {
+          id: `${TAG_PREFIX}${tag.id}`,
+          name: tag.name,
+          parentId: categoryId ? `${CATEGORY_PREFIX}${categoryId}` : undefined,
+          color: tag.color ?? "",
+          data: { kind: "tag" },
+        };
+      });
+      return [...categoryNodes, ...tagNodes];
+    },
+    [allTags],
+  );
+
+  const tagTreeWithTags = React.useMemo(
+    () => buildTagTree(tree),
+    [tree, buildTagTree],
+  );
+
   // 重新加载标签树（用于分类选择器刷新）
   const reloadTagTree = React.useCallback(async () => {
     const freshTree = await fetchTagCategoryTree();
     return flattenTagCategoryTree(freshTree);
   }, []);
+
+  // 重新加载标签树（用于 TagPicker 刷新，包含标签节点）
+  const reloadMergeTree = React.useCallback(async () => {
+    const freshTree = await fetchTagCategoryTree();
+    return buildTagTree(freshTree);
+  }, [buildTagTree]);
 
   // 标签类别管理 API（供 TagCategoryPicker 使用）
   const categoryApi: TagCategoryPickerApi = React.useMemo(
@@ -198,6 +236,9 @@ export function TagsClient({
     }),
     [],
   );
+
+  // 标签选择器 API（供 TagPicker 使用）
+  const mergeApi: TagPickerApi = React.useMemo(() => tagPickerApi, []);
 
   const openCreateCategory = React.useCallback(
     (parentId?: string) => {
@@ -342,11 +383,6 @@ export function TagsClient({
     setMergeDialogOpen(true);
   }, []);
 
-  const mergeCandidates = React.useMemo(
-    () => allTags.filter((tag) => tag.id !== mergeSource?.id),
-    [allTags, mergeSource],
-  );
-
   const handleMergeTag = async () => {
     if (!mergeSource || !mergeTargetId) return;
     await mergeTags({ sourceId: mergeSource.id, targetId: mergeTargetId });
@@ -472,7 +508,12 @@ export function TagsClient({
         open={mergeDialogOpen}
         onOpenChange={setMergeDialogOpen}
         source={mergeSource}
-        candidates={mergeCandidates}
+        tree={tagTreeWithTags}
+        api={mergeApi}
+        reloadTree={reloadMergeTree}
+        onTreeChange={() => {
+          // TagPicker 树变化时不需要额外处理，合并只关心目标标签 ID
+        }}
         targetId={mergeTargetId}
         onTargetIdChange={setMergeTargetId}
         saving={mergeSaving}
