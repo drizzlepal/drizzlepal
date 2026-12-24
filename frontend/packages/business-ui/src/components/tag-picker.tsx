@@ -60,6 +60,8 @@ export interface TagPickerProps {
   reloadTree: () => Promise<TreeNodeData[]>;
   value: string[];
   onChange: (tagIds: string[]) => void;
+  /** 最多可选择标签个数，0 表示不限制 */
+  maxSelect?: number;
   /** 外部传入的限定根类别 ID 数组；仅展示/管理这些类别子树下的内容。 */
   categoryIds?: string[];
   /** 标签管理 API 集合。 */
@@ -99,6 +101,7 @@ export function TagPicker({
   onChange,
   categoryIds,
   api,
+  maxSelect = 0,
   hasResource = () => true,
   allowDelete = false,
   showHeaderActions = false,
@@ -319,13 +322,19 @@ export function TagPicker({
     <TreeSelectMultiple
       data={scopedTree}
       value={selectedTagKeys}
-      onValueChange={(next) =>
-        onChange(
-          next
-            .filter((id) => id.startsWith(TAG_PREFIX))
-            .map((id) => id.slice(TAG_PREFIX.length)),
-        )
-      }
+      onValueChange={(next) => {
+        const selected = next
+          .filter((id) => id.startsWith(TAG_PREFIX))
+          .map((id) => id.slice(TAG_PREFIX.length));
+        if (maxSelect > 0 && selected.length > maxSelect) {
+          // 超出限制，自动取消选择头部（最早选择）的标签，保留最后选中的 maxSelect 个
+          const truncated = selected.slice(selected.length - maxSelect);
+          toast.error(`最多只能选择 ${maxSelect} 个标签`);
+          onChange(truncated);
+        } else {
+          onChange(selected);
+        }
+      }}
       placeholder={
         scopedTree.length
           ? placeholder
