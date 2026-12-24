@@ -138,6 +138,25 @@ export default async function ContentDetailPage({
             ) : null}
           </header>
 
+          {/* 代码高亮是纯增强：正文 HTML 已在服务端渲染好，这里水合后按需加载 hljs */}
+          <CodeHighlighter />
+
+          <div className="border-t border-border/70 pt-8">
+            {content.body ? (
+              bodyFormat === "MARKDOWN" ? (
+                <MarkdownImageViewer value={content.body} theme={serverTheme} />
+              ) : (
+                <pre className="whitespace-pre-wrap break-words font-mono text-sm leading-6 text-foreground">
+                  {content.body}
+                </pre>
+              )
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                本文没有正文内容。
+              </p>
+            )}
+          </div>
+
           {content.attachments && content.attachments.length > 0 && (
             <div className="border-t border-border/70 pt-6 pb-4">
               <h2 className="text-sm font-semibold text-muted-foreground mb-3">
@@ -175,25 +194,6 @@ export default async function ContentDetailPage({
               </ul>
             </div>
           )}
-
-          {/* 代码高亮是纯增强：正文 HTML 已在服务端渲染好，这里水合后按需加载 hljs */}
-          <CodeHighlighter />
-
-          <div className="border-t border-border/70 pt-8">
-            {content.body ? (
-              bodyFormat === "MARKDOWN" ? (
-                <MarkdownImageViewer value={content.body} theme={serverTheme} />
-              ) : (
-                <pre className="whitespace-pre-wrap break-words font-mono text-sm leading-6 text-foreground">
-                  {content.body}
-                </pre>
-              )
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                本文没有正文内容。
-              </p>
-            )}
-          </div>
 
           {/* 左侧悬浮大纲导航（fixed 定位不占流内空间） */}
           <ArticleToc />
