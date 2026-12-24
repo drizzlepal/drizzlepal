@@ -73,6 +73,8 @@ function ImageLightboxContent({
       )}
       {...props}
     >
+      {/* 无障碍标题：供屏幕阅读器识别，视觉上隐藏 */}
+      <DialogPrimitive.Title className="sr-only">图片预览</DialogPrimitive.Title>
       {children}
     </DialogPrimitive.Content>
   );
