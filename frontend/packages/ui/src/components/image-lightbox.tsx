@@ -174,6 +174,10 @@ export function ImageLightbox({
     const imgRect = img.getBoundingClientRect();
     const containerRect = container.getBoundingClientRect();
 
+    // 视觉上的放大后尺寸（getBoundingClientRect 不包含 transform 影响）
+    const visualImgW = imgRect.width * scale;
+    const visualImgH = imgRect.height * scale;
+
     const handleMove = (ev: MouseEvent) => {
       if (!isDragging.current) return;
       const dx = ev.clientX - startPos.current.x;
@@ -181,8 +185,8 @@ export function ImageLightbox({
       const clamped = clampTranslate(
         startTranslate.current.x + dx,
         startTranslate.current.y + dy,
-        imgRect.width,
-        imgRect.height,
+        visualImgW,
+        visualImgH,
         containerRect.width,
         containerRect.height,
       );
@@ -219,6 +223,10 @@ export function ImageLightbox({
     const imgRect = img.getBoundingClientRect();
     const containerRect = container.getBoundingClientRect();
 
+    // 视觉上的放大后尺寸（getBoundingClientRect 不包含 transform 影响）
+    const visualImgW = imgRect.width * scale;
+    const visualImgH = imgRect.height * scale;
+
     const handleMove = (ev: Event) => {
       if (!isDragging.current) return;
       const t = (ev as TouchEvent).touches[0];
@@ -229,8 +237,8 @@ export function ImageLightbox({
       const clamped = clampTranslate(
         startTranslate.current.x + dx,
         startTranslate.current.y + dy,
-        imgRect.width,
-        imgRect.height,
+        visualImgW,
+        visualImgH,
         containerRect.width,
         containerRect.height,
       );
