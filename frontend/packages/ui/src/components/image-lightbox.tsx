@@ -71,10 +71,8 @@ function ImageLightboxOverlay({
       ref={overlayRef}
       data-slot="dialog-overlay"
       data-testid="dialog-overlay"
-      className={cn(
-        "ui-overlay fixed inset-0 isolate z-50 duration-150 data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 bg-black/85",
-        className,
-      )}
+      className="fixed inset-0 isolate z-50 duration-150 data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0"
+      style={{ backgroundColor: "rgba(0, 0, 0, 0.85)" }}
       {...props}
     />
   );
