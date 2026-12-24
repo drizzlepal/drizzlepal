@@ -49,6 +49,15 @@ export function TagMergeDialog({
   // 未授权时只保留取消按钮
   const canWrite = useHasResource("api.admin.tags.update");
 
+  // 目标标签只能选择源标签所属类别下的其他标签，不能选自己
+  const sourceCategoryIds = source?.categoryIds ?? [];
+
+  const handleTargetIdChange = (tagIds: string[]) => {
+    const next = tagIds[0] ?? "";
+    if (source && next === source.id) return;
+    onTargetIdChange(next);
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
@@ -67,8 +76,9 @@ export function TagMergeDialog({
             onTreeChange={onTreeChange}
             reloadTree={reloadTree}
             value={targetId ? [targetId] : []}
-            onChange={(ids) => onTargetIdChange(ids[0] ?? "")}
+            onChange={handleTargetIdChange}
             api={api}
+            categoryIds={sourceCategoryIds.length ? sourceCategoryIds : undefined}
             hasResource={() => false}
             allowDelete={false}
             showHeaderActions={false}
@@ -82,7 +92,7 @@ export function TagMergeDialog({
               onCancel={() => onOpenChange(false)}
               onSave={onSave}
               saving={saving}
-              canSubmit={canSubmit}
+              canSubmit={canSubmit && targetId !== (source?.id ?? "")}
             />
           ) : (
             <Button variant="outline" onClick={() => onOpenChange(false)}>
