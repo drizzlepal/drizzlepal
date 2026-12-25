@@ -20,9 +20,11 @@ interface FeedLoadMoreProps {
   total: number;
   tagIds: string[];
   keyword?: string;
+  /** 与首屏一致的排序策略（费曼学习法等，追加页必须保持同序）。 */
+  sort?: "HEAT" | "LATEST" | "FEYNMAN";
 }
 
-export function FeedLoadMore({ initialPage, initialCount, size, total, tagIds, keyword }: FeedLoadMoreProps) {
+export function FeedLoadMore({ initialPage, initialCount, size, total, tagIds, keyword, sort }: FeedLoadMoreProps) {
   const initialTotalPages = Math.ceil(total / size);
   const [appended, setAppended] = useState<ArticleCard[]>([]);
   const [nextPage, setNextPage] = useState<number | null>(
@@ -47,6 +49,7 @@ export function FeedLoadMore({ initialPage, initialCount, size, total, tagIds, k
         scope: "public",
         ...(keyword ? { keyword, search: true } : {}),
         ...(tagIds.length ? { tagIds } : {}),
+        ...(sort && sort !== "HEAT" ? { sort } : {}),
       });
       setAppended((prev) => [...prev, ...result.records.filter(isPublished).map(toArticleCard)]);
       const totalPages = Math.ceil(result.total / result.size);
@@ -57,7 +60,7 @@ export function FeedLoadMore({ initialPage, initialCount, size, total, tagIds, k
     } finally {
       setLoading(false);
     }
-  }, [nextPage, loading, size, tagIds, keyword]);
+  }, [nextPage, loading, size, tagIds, keyword, sort]);
 
   useEffect(() => {
     const sentinel = sentinelRef.current;

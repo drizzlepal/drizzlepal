@@ -34,6 +34,7 @@ export function createContentApi(request: ApiRequest) {
           ...(query?.search ? { search: "true" } : {}),
           ...(query?.scope ? { scope: query.scope } : {}),
           ...(query?.withBody === false ? { withBody: "false" } : {}),
+          ...(query?.sort && query.sort !== "HEAT" ? { sort: query.sort } : {}),
         })}`,
       ),
 

@@ -45,6 +45,11 @@ export interface ContentQuery {
    * 后端就不把正文序列化出去（100 条正文约 1.3MB，直接把首页 TTFB 拖到 1 秒）。
    */
   withBody?: boolean;
+  /**
+   * 公开内容排序策略：HEAT 热度（默认）/ LATEST 最新 /
+   * FEYNMAN 费曼学习法（该用户对内容的阅读次数 + 内容标签数之和，需登录，未登录后端回退热度）。
+   */
+  sort?: "HEAT" | "LATEST" | "FEYNMAN";
 }
 
 /** 附件管理页：附件分页查询响应（后端返回 PageResult<AttachmentResponse>）。 */

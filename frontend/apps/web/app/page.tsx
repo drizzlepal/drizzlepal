@@ -1,11 +1,11 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { Search, SearchX, X } from "lucide-react";
 import { BlogShell } from "@/components/blog-shell";
 import { fetchContentPage } from "@/lib/content-api";
 import { isPublished, toArticleCard, toTagPills } from "@/lib/article-card";
 import { FeedCard } from "@/app/components/feed-card";
 import { FeedLoadMore } from "@/app/components/feed-load-more";
+import { HomeSortSelect } from "@/app/components/home-sort-select";
 import { HomeTagCloud } from "@/app/components/home-tag-cloud";
 import { WeatherWidget } from "@/app/components/weather-widget";
 
@@ -41,6 +41,12 @@ function parseKeyword(raw: string | string[] | undefined): string {
   return (Array.isArray(raw) ? raw[0] : raw)?.trim() ?? "";
 }
 
+/** 解析 ?sort=：HEAT 缺省；LATEST/FEYNMAN 需显式传入（FEYNMAN 未登录时后端回退热度）。 */
+function parseSort(raw: string | string[] | undefined): "HEAT" | "LATEST" | "FEYNMAN" {
+  const value = (Array.isArray(raw) ? raw[0] : raw)?.trim().toUpperCase() ?? "";
+  return value === "LATEST" || value === "FEYNMAN" ? value : "HEAT";
+}
+
 export default async function HomePage({
   searchParams,
 }: {
@@ -50,6 +56,7 @@ export default async function HomePage({
   const params = await searchParams;
   const keyword = parseKeyword(params.q);
   const tagIds = parseTagIds(params.tags);
+  const sort = parseSort(params.sort);
   const searching = keyword.length > 0;
 
   // 标签云按全站公开口径聚合：withBody=false 只做投影，不序列化正文（100 条约 108KB）。
@@ -75,6 +82,7 @@ export default async function HomePage({
           size: PAGE_SIZE,
           scope: "public",
           ...(tagIds.length ? { tagIds } : {}),
+          ...(sort !== "HEAT" ? { sort } : {}),
         },
   );
   const articles = mapArticles(result.records);
@@ -116,6 +124,12 @@ export default async function HomePage({
                 searching={searching}
               />
 
+              {!searching && (
+                <Suspense fallback={null}>
+                  <HomeSortSelect />
+                </Suspense>
+              )}
+
               {searching ? (
                 articles.length === 0 ? (
                   <div className="flex flex-col items-center gap-2 py-16 text-center text-sm text-muted-foreground">
@@ -155,6 +169,7 @@ export default async function HomePage({
                       size={result.size}
                       total={result.total}
                       tagIds={tagIds}
+                      sort={sort}
                     />
                   ) : (
                     <div className="py-8 text-center text-sm text-muted-foreground">

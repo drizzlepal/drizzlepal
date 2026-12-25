@@ -25,6 +25,19 @@ describe("createContentApi", () => {
     expect(request).toHaveBeenCalledWith("/api/contents?page=1&size=10&scope=public");
   });
 
+  it("passes sort option and omits the default heat sort", async () => {
+    const request = vi.fn(async () => ({ records: [], total: 0, page: 1, size: 20 }));
+    const api = createContentApi(request as ApiRequest);
+
+    await api.fetchContentPage({ page: 1, size: 10, scope: "public", sort: "FEYNMAN" });
+    await api.fetchContentPage({ page: 1, size: 10, scope: "public", sort: "LATEST" });
+    await api.fetchContentPage({ page: 1, size: 10, scope: "public", sort: "HEAT" });
+
+    expect(request).toHaveBeenNthCalledWith(1, "/api/contents?page=1&size=10&scope=public&sort=FEYNMAN");
+    expect(request).toHaveBeenNthCalledWith(2, "/api/contents?page=1&size=10&scope=public&sort=LATEST");
+    expect(request).toHaveBeenNthCalledWith(3, "/api/contents?page=1&size=10&scope=public");
+  });
+
   it("posts payloads and passes anonymous token for shared content", async () => {
     const request = vi.fn(async () => ({}));
     const api = createContentApi(request as ApiRequest);
