@@ -1,8 +1,8 @@
 "use client";
 
 // 首页内容排序选择器。「费曼学习法」仅对登录用户展示：
-// 排序 = 该用户对内容的阅读次数 + 内容标签数之和（后端 sort=FEYNMAN），
-// 未登录访问该参数时后端自动回退热度排序，这里直接隐藏入口。
+// 优先展示你还没读过或读得少、但内容丰富的文章（标签多 = 概念多），已读多的排后面。
+// 后端 sort=FEYNMAN；未登录访问该参数时后端自动回退热度排序，这里直接隐藏入口。
 
 import * as React from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -66,7 +66,7 @@ export function HomeSortSelect() {
         </button>
       ))}
       {user && active === "FEYNMAN" && (
-        <span className="ml-1 text-xs text-muted-foreground">按你的阅读次数 + 内容标签数排序</span>
+        <span className="ml-1 text-xs text-muted-foreground">你没读过或读得少的排前面，标签丰富的优先</span>
       )}
     </div>
   );

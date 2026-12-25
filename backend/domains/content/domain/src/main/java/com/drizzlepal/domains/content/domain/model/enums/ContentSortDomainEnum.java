@@ -9,7 +9,7 @@ public enum ContentSortDomainEnum implements DomainEnum {
     HEAT,
     /** 最新优先（更新时间倒序）。 */
     LATEST,
-    /** 费曼学习法：登录用户阅览次数与内容标签数之和优先。 */
+    /** 费曼学习法：未读或读得少的内容优先（需要学习巩固的排前面），同阅读次数下标签丰富者优先。 */
     FEYNMAN
 
 }

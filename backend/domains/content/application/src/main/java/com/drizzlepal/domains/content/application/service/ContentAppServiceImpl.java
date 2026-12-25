@@ -736,7 +736,7 @@ public class ContentAppServiceImpl implements ContentAppService {
         return detailResult(content).withAuthor(authorName);
     }
 
-    /** 登录用户阅览计数（「费曼学习法」排序的个性化指标）：匿名阅览不记录。 */
+    /** 登录用户阅览计数（「费曼学习法」排序的个性化指标）：匿名阅览不记录。读得越少越靠前，已掌握的内容排后面。 */
     private void recordUserRead(String id, String ownerId) {
         if (ownerId != null && !AuthConstantsDomainValueObj.ANONYMOUS_USER_ID.equals(ownerId)) {
             contentRepository.increaseUserRead(new ContentIdDomainValueObj(id), ownerId);

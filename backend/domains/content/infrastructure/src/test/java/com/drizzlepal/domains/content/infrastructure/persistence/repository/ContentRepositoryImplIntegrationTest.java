@@ -105,10 +105,10 @@ class ContentRepositoryImplIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void findPublicPage_shouldPreferReadContentInFeynmanOrder() {
-        // A：登录用户读 2 次 + 1 标签 = 3 分；B：未读 + 1 标签 = 1 分 → A 必须排在 B 前
-        contentRepository.save(content("feynman-a", "user-1", "费曼高分内容", List.of("tag-1")));
-        contentRepository.save(content("feynman-b", "user-1", "费曼低分内容", List.of("tag-1")));
+    void findPublicPage_shouldPreferUnreadContentInFeynmanOrder() {
+        // A：用户已读 2 次（已掌握，排后面）；B：未读 + 1 标签（需要学习，排前面） → B 在 A 前
+        contentRepository.save(content("feynman-a", "user-1", "费曼已读内容", List.of("tag-1")));
+        contentRepository.save(content("feynman-b", "user-1", "费曼未读内容", List.of("tag-1")));
         contentRepository.increaseUserRead(new ContentIdDomainValueObj("feynman-a"), "user-9");
         contentRepository.increaseUserRead(new ContentIdDomainValueObj("feynman-a"), "user-9");
 
@@ -122,7 +122,7 @@ class ContentRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         TestIo.output("positionB", ids.indexOf("feynman-b"));
         assertTrue(ids.contains("feynman-a"));
         assertTrue(ids.contains("feynman-b"));
-        assertTrue(ids.indexOf("feynman-a") < ids.indexOf("feynman-b"), "读过的内容应排在未读内容之前");
+        assertTrue(ids.indexOf("feynman-b") < ids.indexOf("feynman-a"), "未读的内容应排在已读内容之前");
     }
 
     @Test

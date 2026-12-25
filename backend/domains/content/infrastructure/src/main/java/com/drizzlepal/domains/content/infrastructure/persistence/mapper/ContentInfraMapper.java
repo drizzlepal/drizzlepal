@@ -60,7 +60,8 @@ public interface ContentInfraMapper extends InfrastructureMapper<ContentInfraDat
     int upsertUserRead(@Param("userId") String userId, @Param("contentId") String contentId);
 
     /**
-     * 「费曼学习法」排序的公开内容分页：按「用户阅览次数 + 内容标签数」之和降序，同分按更新时间倒序。
+     * 「费曼学习法」排序的公开内容分页：优先展示「未读或读得少、但内容丰富」的内容。
+     * 阅读次数升序（越没看过越靠前），标签数降序（概念越丰富越靠前），同分按更新时间倒序。
      *
      * @param page       分页参数（由 MyBatis-Plus 分页插件拦截）
      * @param userId     当前登录用户（阅览次数按此维度统计）
@@ -86,7 +87,7 @@ public interface ContentInfraMapper extends InfrastructureMapper<ContentInfraDat
                 and c.id in
                 <foreach collection="contentIds" item="cid" open="(" separator="," close=")">#{cid}</foreach>
             </if>
-            order by (coalesce(ur.read_count, 0) + coalesce(ct.tag_count, 0)) desc, c.updated_at desc
+            order by coalesce(ur.read_count, 0) asc, coalesce(ct.tag_count, 0) desc, c.updated_at desc
             </script>
             """)
     IPage<ContentInfraDataObj> selectPublicPageFeynman(Page<ContentInfraDataObj> page,
