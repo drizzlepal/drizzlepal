@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -26,6 +27,7 @@ import com.drizzlepal.domains.content.application.dto.ContentAppDto;
 import com.drizzlepal.domains.content.application.dto.CreateContentAppDto;
 import com.drizzlepal.domains.content.application.dto.RevisionAppDto;
 import com.drizzlepal.domains.content.application.dto.ShareAppDto;
+import com.drizzlepal.domains.content.domain.model.enums.ContentSortDomainEnum;
 import com.drizzlepal.domains.content.application.dto.UpdateContentAppDto;
 import com.drizzlepal.domains.content.application.port.AnonymousReadGuardAppPort;
 import com.drizzlepal.domains.content.domain.exception.ContentAttachmentNotFoundExceptionDomainException;
@@ -207,8 +209,10 @@ public class ContentAppServiceImpl implements ContentAppService {
         if (content != null && content.getStatus() == ContentStatusDomainEnum.PUBLISHED
                 && content.getVisibility() == VisibilityDomainEnum.PUBLIC) {
             // 公开内容（PUBLISHED + PUBLIC）对登录用户开放只读，属主之外也可访问
+            recordUserRead(id, ownerId);
             return detailWithAuthor(content);
         }
+        recordUserRead(id, ownerId);
         return detailWithAuthor(requireOwnedContent(id, ownerId));
     }
 
@@ -217,7 +221,8 @@ public class ContentAppServiceImpl implements ContentAppService {
             String ownerId) {
         if (AuthConstantsDomainValueObj.ANONYMOUS_USER_ID.equals(ownerId)) {
             ensureAnonymousReadGranted();
-            return contentDetailPage(contentRepository.findPublicPage(page, size, keyword, type, tagIds));
+            return contentDetailPage(contentRepository.findPublicPage(page, size, keyword, type, tagIds,
+                    ContentSortDomainEnum.HEAT, null));
         }
         PageResult<ContentDomainAggregate> result = contentRepository.findPage(page, size, keyword, type, tagIds,
                 ownerId);
@@ -235,8 +240,33 @@ public class ContentAppServiceImpl implements ContentAppService {
      * @return 公开内容分页结果（含作者展示名）
      */
     @Override
-    public PageResult<ContentAppDto> publicPage(int page, int size, String keyword, String type, List<String> tagIds) {
-        return enrichWithAuthor(contentDetailPage(contentRepository.findPublicPage(page, size, keyword, type, tagIds)));
+    public PageResult<ContentAppDto> publicPage(int page, int size, String keyword, String type, List<String> tagIds,
+            String sort, String readerId) {
+        ContentSortDomainEnum sortPolicy = resolvePublicSort(sort);
+        String reader = normalizeReaderId(readerId);
+        return enrichWithAuthor(contentDetailPage(contentRepository
+                .findPublicPage(page, size, keyword, type, tagIds, sortPolicy, reader)));
+    }
+
+    /** 解析公开列表排序策略：未指定或非法值回退热度优先。 */
+    private ContentSortDomainEnum resolvePublicSort(String sort) {
+        if (sort == null || sort.isBlank()) {
+            return ContentSortDomainEnum.HEAT;
+        }
+        try {
+            return ContentSortDomainEnum.valueOf(sort.trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException unknownSort) {
+            return ContentSortDomainEnum.HEAT;
+        }
+    }
+
+    /** 费曼学习法排序需要登录用户维度：匿名与空标识归一为 null，仓储按热度回退。 */
+    private String normalizeReaderId(String readerId) {
+        if (readerId == null || readerId.isBlank()
+                || AuthConstantsDomainValueObj.ANONYMOUS_USER_ID.equals(readerId)) {
+            return null;
+        }
+        return readerId;
     }
 
     /**
@@ -253,13 +283,13 @@ public class ContentAppServiceImpl implements ContentAppService {
     public PageResult<ContentAppDto> publicSearch(int page, int size, String keyword, String type,
             List<String> tagIds) {
         if (tagIds != null && !tagIds.isEmpty()) {
-            return publicPage(page, size, keyword, type, tagIds);
+            return publicPage(page, size, keyword, type, tagIds, null, null);
         }
         try {
             return enrichWithAuthor(searchFromIndex(page, size, keyword, type, null, true));
         } catch (RuntimeException e) {
             domainLogger.warn("公开全文检索失败，降级为公开分页 keyword={} error={}", keyword, e.getMessage());
-            return publicPage(page, size, keyword, type, tagIds);
+            return publicPage(page, size, keyword, type, tagIds, null, null);
         }
     }
 
@@ -704,6 +734,13 @@ public class ContentAppServiceImpl implements ContentAppService {
         contentRepository.increaseHeatScore(content.getId());
         String authorName = contentAuthorPort.displayNames(List.of(content.getOwnerId())).get(content.getOwnerId());
         return detailResult(content).withAuthor(authorName);
+    }
+
+    /** 登录用户阅览计数（「费曼学习法」排序的个性化指标）：匿名阅览不记录。 */
+    private void recordUserRead(String id, String ownerId) {
+        if (ownerId != null && !AuthConstantsDomainValueObj.ANONYMOUS_USER_ID.equals(ownerId)) {
+            contentRepository.increaseUserRead(new ContentIdDomainValueObj(id), ownerId);
+        }
     }
 
     private ContentAppDto applyTransition(String id, String ownerId,

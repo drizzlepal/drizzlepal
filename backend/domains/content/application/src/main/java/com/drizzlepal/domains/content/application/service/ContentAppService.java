@@ -46,9 +46,14 @@ public interface ContentAppService extends ApplicationService {
      *        内容类型
      * @param tagIds
      *        标签 ID 列表
+     * @param sort
+     *        排序策略（HEAT/LATEST/FEYNMAN，缺省热度；FEYNMAN 未登录回退热度）
+     * @param readerId
+     *        当前登录用户标识（匿名为 null，费曼学习法排序使用）
      * @return 公开内容分页结果
      */
-    PageResult<ContentAppDto> publicPage(int page, int size, String keyword, String type, List<String> tagIds);
+    PageResult<ContentAppDto> publicPage(int page, int size, String keyword, String type, List<String> tagIds,
+            String sort, String readerId);
 
     /**
      * 全站公开内容检索：与 publicPage 同口径，优先走全文索引（带标签过滤时回退数据库连表）。

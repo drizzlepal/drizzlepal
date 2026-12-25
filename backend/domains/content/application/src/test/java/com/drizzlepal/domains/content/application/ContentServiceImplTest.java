@@ -26,6 +26,7 @@ import com.drizzlepal.domains.content.domain.exception.ContentNotPublishedExcept
 import com.drizzlepal.domains.content.domain.exception.ContentTagNotFoundExceptionDomainException;
 import com.drizzlepal.domains.content.domain.model.aggregate.ContentDomainAggregate;
 import com.drizzlepal.domains.content.domain.model.enums.ContentAttachmentKindDomainEnum;
+import com.drizzlepal.domains.content.domain.model.enums.ContentSortDomainEnum;
 import com.drizzlepal.domains.content.domain.model.enums.ContentStatusDomainEnum;
 import com.drizzlepal.domains.content.domain.model.enums.ContentTypeDomainEnum;
 import com.drizzlepal.domains.content.domain.model.enums.VisibilityDomainEnum;
@@ -336,7 +337,7 @@ class ContentServiceImplTest {
 
         @Override
         public PageResult<ContentDomainAggregate> findPublicPage(int page, int size, String keyword, String type,
-                List<String> tagIds) {
+                List<String> tagIds, ContentSortDomainEnum sort, String readerId) {
             List<ContentDomainAggregate> filtered = store.values().stream()
                     .filter(it -> it.getVisibility() == VisibilityDomainEnum.PUBLIC)
                     .filter(it -> it.getStatus() == ContentStatusDomainEnum.PUBLISHED)
@@ -356,6 +357,11 @@ class ContentServiceImplTest {
                 int heatScore = content.getHeatScore() == null ? 0 : content.getHeatScore();
                 content.setHeatScore(heatScore + 1);
             }
+        }
+
+        @Override
+        public void increaseUserRead(ContentIdDomainValueObj id, String userId) {
+            // 登录用户阅览计数由基础设施 UPSERT 落库，内存桩无需实现
         }
     }
 

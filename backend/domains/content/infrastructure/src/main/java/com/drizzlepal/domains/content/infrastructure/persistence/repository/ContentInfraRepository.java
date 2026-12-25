@@ -11,11 +11,13 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.persistence.repository.BaseMybatisPlusRepository;
 import com.drizzlepal.domains.content.domain.model.aggregate.ContentDomainAggregate;
+import com.drizzlepal.domains.content.domain.model.enums.ContentSortDomainEnum;
 import com.drizzlepal.domains.content.domain.model.enums.ContentStatusDomainEnum;
 import com.drizzlepal.domains.content.domain.model.enums.VisibilityDomainEnum;
 import com.drizzlepal.domains.content.domain.model.valueobject.ContentIdDomainValueObj;
@@ -92,6 +94,14 @@ public class ContentInfraRepository extends BaseMybatisPlusRepository<ContentInf
     @Override
     public void increaseHeatScore(ContentIdDomainValueObj id) {
         mapper.incrementHeatScore(id.getValue());
+    }
+
+    @Override
+    public void increaseUserRead(ContentIdDomainValueObj id, String userId) {
+        if (userId == null || userId.isBlank()) {
+            return;
+        }
+        mapper.upsertUserRead(userId, id.getValue());
     }
 
     @Override
@@ -264,40 +274,64 @@ public class ContentInfraRepository extends BaseMybatisPlusRepository<ContentInf
 
     @Override
     public PageResult<ContentDomainAggregate> findPublicPage(int page, int size, String keyword, String type,
-            List<String> tagIds) {
-        Page<ContentInfraDataObj> mpPage = new Page<>(page, size);
-        QueryWrapper<ContentInfraDataObj> wrapper = new QueryWrapper<>();
-        wrapper.eq("deleted", Boolean.FALSE);
-        // 匿名公开只读语义：仅已发布且公开可见
-        wrapper.eq("status", ContentStatusDomainEnum.PUBLISHED.name());
-        wrapper.eq("visibility", VisibilityDomainEnum.PUBLIC.name());
-        if (type != null && !type.isBlank()) {
-            wrapper.eq("type", type);
-        }
-        if (keyword != null && !keyword.isBlank()) {
-            // PG ILIKE：大小写不敏感；全文检索覆盖标题/摘要/正文
-            String kw = "%" + keyword + "%";
-            wrapper.and(w -> w.apply("title ILIKE {0}", kw).or().apply("summary ILIKE {0}", kw).or()
-                    .apply("body ILIKE {0}", kw));
-        }
-        if (tagIds != null && !tagIds.isEmpty()) {
-            List<String> contentIds = contentTagMapper.selectContentIdsByTagIds(tagIds);
-            if (contentIds.isEmpty()) {
-                return new PageResult<>(List.of(), 0, page, size);
+            List<String> tagIds, ContentSortDomainEnum sort, String readerId) {
+        // 费曼学习法排序需要登录用户维度；未登录（readerId 空）或非 FEYNMAN 走通用分支
+        boolean personalized = sort == ContentSortDomainEnum.FEYNMAN && readerId != null && !readerId.isBlank();
+        List<ContentInfraDataObj> rows;
+        long total;
+        if (personalized) {
+            List<String> contentIds = null;
+            if (tagIds != null && !tagIds.isEmpty()) {
+                contentIds = contentTagMapper.selectContentIdsByTagIds(tagIds);
+                if (contentIds.isEmpty()) {
+                    return new PageResult<>(List.of(), 0, page, size);
+                }
             }
-            wrapper.in("id", contentIds);
+            // 「用户阅览次数 + 内容标签数」之和降序，同分按更新时间倒序
+            IPage<ContentInfraDataObj> feynman = mapper.selectPublicPageFeynman(new Page<>(page, size),
+                    readerId, keyword, contentIds);
+            rows = feynman.getRecords();
+            total = feynman.getTotal();
+        } else {
+            Page<ContentInfraDataObj> mpPage = new Page<>(page, size);
+            QueryWrapper<ContentInfraDataObj> wrapper = new QueryWrapper<>();
+            wrapper.eq("deleted", Boolean.FALSE);
+            // 匿名公开只读语义：仅已发布且公开可见
+            wrapper.eq("status", ContentStatusDomainEnum.PUBLISHED.name());
+            wrapper.eq("visibility", VisibilityDomainEnum.PUBLIC.name());
+            if (type != null && !type.isBlank()) {
+                wrapper.eq("type", type);
+            }
+            if (keyword != null && !keyword.isBlank()) {
+                // PG ILIKE：大小写不敏感；全文检索覆盖标题/摘要/正文
+                String kw = "%" + keyword + "%";
+                wrapper.and(w -> w.apply("title ILIKE {0}", kw).or().apply("summary ILIKE {0}", kw).or()
+                        .apply("body ILIKE {0}", kw));
+            }
+            if (tagIds != null && !tagIds.isEmpty()) {
+                List<String> contentIds = contentTagMapper.selectContentIdsByTagIds(tagIds);
+                if (contentIds.isEmpty()) {
+                    return new PageResult<>(List.of(), 0, page, size);
+                }
+                wrapper.in("id", contentIds);
+            }
+            if (sort == ContentSortDomainEnum.LATEST) {
+                wrapper.orderByDesc("updated_at");
+            } else {
+                // 公开口径缺省按热度优先，同热度则按更新时间倒序
+                wrapper.orderByDesc("heat_score", "updated_at");
+            }
+            Page<ContentInfraDataObj> result = mapper.selectPage(mpPage, wrapper);
+            rows = result.getRecords();
+            total = result.getTotal();
         }
-        // 公开口径按热度优先，同热度则按更新时间倒序
-        wrapper.orderByDesc("heat_score", "updated_at");
-        mpPage = mapper.selectPage(mpPage, wrapper);
-        List<ContentInfraDataObj> rows = mpPage.getRecords();
         Map<String, List<String>> tagIdsByContent = loadTagIdsByContentIds(
                 rows.stream().map(ContentInfraDataObj::getId).toList());
         List<ContentDomainAggregate> records = rows.stream()
                 .map(dataObject -> contentAssembler.toDomain(dataObject,
                         tagIdsByContent.getOrDefault(dataObject.getId(), List.of())))
                 .toList();
-        return new PageResult<>(records, mpPage.getTotal(), page, size);
+        return new PageResult<>(records, total, page, size);
     }
 
 }

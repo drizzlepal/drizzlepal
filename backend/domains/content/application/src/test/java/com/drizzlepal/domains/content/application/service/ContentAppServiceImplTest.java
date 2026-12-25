@@ -17,6 +17,7 @@ import com.drizzlepal.domains.content.domain.exception.ContentNotPublishedExcept
 import com.drizzlepal.domains.content.domain.exception.ContentTagNotFoundExceptionDomainException;
 import com.drizzlepal.domains.content.domain.model.aggregate.ContentDomainAggregate;
 import com.drizzlepal.domains.content.domain.model.enums.ContentAttachmentKindDomainEnum;
+import com.drizzlepal.domains.content.domain.model.enums.ContentSortDomainEnum;
 import com.drizzlepal.domains.content.domain.model.enums.ContentStatusDomainEnum;
 import com.drizzlepal.domains.content.domain.model.enums.ContentTypeDomainEnum;
 import com.drizzlepal.domains.content.domain.model.enums.VisibilityDomainEnum;
@@ -92,7 +93,7 @@ class ContentAppServiceImplTest {
 
         @Override
         public PageResult<ContentDomainAggregate> findPublicPage(int page, int size, String keyword, String type,
-                List<String> tagIds) {
+                List<String> tagIds, ContentSortDomainEnum sort, String readerId) {
             return new PageResult<>(List.of(), 0, 1, 10);
         }
 
@@ -108,6 +109,11 @@ class ContentAppServiceImplTest {
 
         @Override
         public void increaseHeatScore(ContentIdDomainValueObj id) {
+        }
+
+        @Override
+        public void increaseUserRead(ContentIdDomainValueObj id, String userId) {
+            // 登录用户阅览计数由基础设施 UPSERT 落库，桩无需实现
         }
 
         void setFound(Optional<ContentDomainAggregate> found) {

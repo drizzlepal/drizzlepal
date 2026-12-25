@@ -1,9 +1,14 @@
 package com.drizzlepal.domains.content.infrastructure.persistence.mapper;
 
+import java.util.List;
+
+import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.drizzlepal.domains.content.infrastructure.persistence.dataobject.ContentInfraDataObj;
 import com.drizzlepal.domains.common.infrastructure.persistence.mapper.InfrastructureMapper;
 
@@ -34,5 +39,58 @@ public interface ContentInfraMapper extends InfrastructureMapper<ContentInfraDat
      */
     @Select("select pg_try_advisory_xact_lock(hashtextextended(#{lockKey}, 0))")
     Boolean acquireCreateDedupeLock(@Param("lockKey") String lockKey);
+
+    /**
+     * 登录用户阅览计数（「费曼学习法」排序的个性化指标）。
+     *
+     * <p>
+     * UPSERT 原子写入：无记录则记 1 次，已有则自增并刷新最近阅览时间，规避并发阅览的丢失更新。
+     * </p>
+     *
+     * @param userId    用户标识
+     * @param contentId 内容标识
+     * @return 受影响行数（恒为 1）
+     */
+    @Insert("""
+            insert into content.content_user_read (user_id, content_id, read_count, last_read_at)
+            values (#{userId}, #{contentId}, 1, CURRENT_TIMESTAMP)
+            on conflict (user_id, content_id)
+            do update set read_count = content_user_read.read_count + 1, last_read_at = CURRENT_TIMESTAMP
+            """)
+    int upsertUserRead(@Param("userId") String userId, @Param("contentId") String contentId);
+
+    /**
+     * 「费曼学习法」排序的公开内容分页：按「用户阅览次数 + 内容标签数」之和降序，同分按更新时间倒序。
+     *
+     * @param page       分页参数（由 MyBatis-Plus 分页插件拦截）
+     * @param userId     当前登录用户（阅览次数按此维度统计）
+     * @param keyword    关键字（标题/摘要/正文模糊匹配，可为 null）
+     * @param contentIds 标签过滤命中的内容 ID（null 表示不过滤标签）
+     * @return 排序后的公开内容分页
+     */
+    @Select("""
+            <script>
+            select c.* from content.content c
+            left join (
+                select content_id, count(*) as tag_count from content.content_tag group by content_id
+            ) ct on ct.content_id = c.id
+            left join content.content_user_read ur
+                on ur.content_id = c.id and ur.user_id = #{userId}
+            where c.deleted = false and c.status = 'PUBLISHED' and c.visibility = 'PUBLIC'
+            <if test="keyword != null and keyword != ''">
+                and (c.title ilike '%' || #{keyword} || '%'
+                    or c.summary ilike '%' || #{keyword} || '%'
+                    or c.body ilike '%' || #{keyword} || '%')
+            </if>
+            <if test="contentIds != null">
+                and c.id in
+                <foreach collection="contentIds" item="cid" open="(" separator="," close=")">#{cid}</foreach>
+            </if>
+            order by (coalesce(ur.read_count, 0) + coalesce(ct.tag_count, 0)) desc, c.updated_at desc
+            </script>
+            """)
+    IPage<ContentInfraDataObj> selectPublicPageFeynman(Page<ContentInfraDataObj> page,
+            @Param("userId") String userId, @Param("keyword") String keyword,
+            @Param("contentIds") List<String> contentIds);
 
 }

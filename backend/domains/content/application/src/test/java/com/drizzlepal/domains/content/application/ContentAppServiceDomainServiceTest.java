@@ -31,6 +31,7 @@ import com.drizzlepal.domains.content.application.port.AnonymousReadGuardAppPort
 import com.drizzlepal.domains.content.application.service.ContentAppService;
 import com.drizzlepal.domains.content.application.service.ContentAppServiceImpl;
 import com.drizzlepal.domains.content.domain.exception.ContentAttachmentNotFoundExceptionDomainException;
+import com.drizzlepal.domains.content.domain.model.enums.ContentSortDomainEnum;
 import com.drizzlepal.domains.content.domain.exception.ContentBodyNotAllowedExceptionDomainException;
 import com.drizzlepal.domains.content.domain.exception.ContentNotBelongToUserExceptionDomainException;
 import com.drizzlepal.domains.content.domain.exception.ContentNotFoundExceptionDomainException;
@@ -417,9 +418,34 @@ class ContentAppServiceDomainServiceTest implements DomainService {
         TestIo.input("page", 1);
         TestIo.output("recordCount", 1);
 
-        PageResult<ContentAppDto> result = service.publicPage(1, 10, null, null, null);
+        PageResult<ContentAppDto> result = service.publicPage(1, 10, null, null, null, null, null);
 
         assertEquals(1, result.getRecords().size());
+    }
+
+    @Test
+    void publicPage_shouldResolveFeynmanSortForLoggedInReader() {
+        TestIo.input("sort", "feynman");
+        TestIo.input("readerId", "user-1");
+        TestIo.output("resolvedSort", ContentSortDomainEnum.FEYNMAN.name());
+
+        service.publicPage(1, 10, null, null, null, "feynman", "user-1");
+
+        assertEquals(ContentSortDomainEnum.FEYNMAN, contentRepository.lastPublicSort);
+        assertEquals("user-1", contentRepository.lastPublicReaderId);
+    }
+
+    @Test
+    void publicPage_shouldFallbackWhenSortInvalidOrReaderAnonymous() {
+        TestIo.input("sort", "nonsense/anonymous");
+        TestIo.output("fallbackSort", ContentSortDomainEnum.HEAT.name());
+
+        service.publicPage(1, 10, null, null, null, "nonsense", "user-1");
+        assertEquals(ContentSortDomainEnum.HEAT, contentRepository.lastPublicSort);
+
+        service.publicPage(1, 10, null, null, null, "feynman", AuthConstantsDomainValueObj.ANONYMOUS_USER_ID);
+        assertEquals(ContentSortDomainEnum.FEYNMAN, contentRepository.lastPublicSort);
+        assertNull(contentRepository.lastPublicReaderId);
     }
 
     // ==================== publicSearch ====================
@@ -1419,6 +1445,12 @@ class ContentAppServiceDomainServiceTest implements DomainService {
 
     private static class InMemoryContentRepository implements ContentRepositoryDomainRepository {
 
+        /** 最近一次公开分页收到的排序策略（测试断言用）。 */
+        private ContentSortDomainEnum lastPublicSort;
+
+        /** 最近一次公开分页收到的登录用户标识（测试断言用）。 */
+        private String lastPublicReaderId;
+
         private final Map<String, ContentDomainAggregate> store = new HashMap<>();
 
         @Override
@@ -1498,7 +1530,9 @@ class ContentAppServiceDomainServiceTest implements DomainService {
 
         @Override
         public PageResult<ContentDomainAggregate> findPublicPage(int page, int size, String keyword, String type,
-                List<String> tagIds) {
+                List<String> tagIds, ContentSortDomainEnum sort, String readerId) {
+            lastPublicSort = sort;
+            lastPublicReaderId = readerId;
             List<ContentDomainAggregate> filtered = store.values().stream()
                     .filter(it -> it.getVisibility() == VisibilityDomainEnum.PUBLIC)
                     .filter(it -> it.getStatus() == ContentStatusDomainEnum.PUBLISHED)
@@ -1518,6 +1552,11 @@ class ContentAppServiceDomainServiceTest implements DomainService {
                 int heatScore = content.getHeatScore() == null ? 0 : content.getHeatScore();
                 content.setHeatScore(heatScore + 1);
             }
+        }
+
+        @Override
+        public void increaseUserRead(ContentIdDomainValueObj id, String userId) {
+            // 登录用户阅览计数由基础设施 UPSERT 落库，内存桩无需实现
         }
     }
 

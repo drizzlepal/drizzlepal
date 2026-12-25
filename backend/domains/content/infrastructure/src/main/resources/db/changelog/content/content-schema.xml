@@ -144,4 +144,18 @@
         </sql>
     </changeSet>
 
+    <!-- 登录用户阅览计数：费曼学习法排序（用户阅览次数 + 内容标签数之和）的个性化指标来源。 -->
+    <changeSet id="content-user-read" author="songyu">
+        <sql dbms="postgresql">
+            CREATE TABLE content.content_user_read (
+                user_id VARCHAR(64) NOT NULL,
+                content_id VARCHAR(64) NOT NULL,
+                read_count INTEGER DEFAULT 0 NOT NULL,
+                last_read_at TIMESTAMP NOT NULL,
+                PRIMARY KEY (user_id, content_id)
+            );
+            CREATE INDEX idx_content_user_read_content ON content.content_user_read (content_id);
+        </sql>
+    </changeSet>
+
 </databaseChangeLog>

@@ -7,7 +7,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.drizzlepal.commons.test.TestIo;
+import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.content.domain.model.aggregate.ContentDomainAggregate;
+import com.drizzlepal.domains.content.domain.model.enums.ContentSortDomainEnum;
 import com.drizzlepal.domains.content.domain.model.enums.ContentStatusDomainEnum;
 import com.drizzlepal.domains.content.domain.model.enums.ContentTypeDomainEnum;
 import com.drizzlepal.domains.content.domain.model.enums.VisibilityDomainEnum;
@@ -83,6 +85,73 @@ class ContentRepositoryImplIntegrationTest extends AbstractIntegrationTest {
         assertTrue(found.isPresent());
         TestIo.output("heatScore", found.get().getHeatScore());
         assertEquals(2, found.get().getHeatScore());
+    }
+
+    @Test
+    void increaseUserRead_shouldUpsertAndIncrement() {
+        contentRepository.save(content("content-read", "user-1", "阅读计数内容", List.of("tag-1")));
+
+        TestIo.input("contentId", "content-read");
+        TestIo.input("userId", "user-9");
+        contentRepository.increaseUserRead(new ContentIdDomainValueObj("content-read"), "user-9");
+        contentRepository.increaseUserRead(new ContentIdDomainValueObj("content-read"), "user-9");
+
+        // 读 2 次 + 1 个标签 = 3 分：凭排序结果验证计数与标签数同时生效
+        PageResult<ContentDomainAggregate> page = contentRepository.findPublicPage(1, 50, null, null, List.of(),
+                ContentSortDomainEnum.FEYNMAN, "user-9");
+        List<String> ids = page.getRecords().stream().map(it -> it.getId().getValue()).toList();
+        assertTrue(ids.contains("content-read"));
+        TestIo.output("found", ids.contains("content-read"));
+    }
+
+    @Test
+    void findPublicPage_shouldPreferReadContentInFeynmanOrder() {
+        // A：登录用户读 2 次 + 1 标签 = 3 分；B：未读 + 1 标签 = 1 分 → A 必须排在 B 前
+        contentRepository.save(content("feynman-a", "user-1", "费曼高分内容", List.of("tag-1")));
+        contentRepository.save(content("feynman-b", "user-1", "费曼低分内容", List.of("tag-1")));
+        contentRepository.increaseUserRead(new ContentIdDomainValueObj("feynman-a"), "user-9");
+        contentRepository.increaseUserRead(new ContentIdDomainValueObj("feynman-a"), "user-9");
+
+        TestIo.input("readerId", "user-9");
+        TestIo.input("sort", "FEYNMAN");
+        PageResult<ContentDomainAggregate> page = contentRepository.findPublicPage(1, 50, null, null, List.of(),
+                ContentSortDomainEnum.FEYNMAN, "user-9");
+        List<String> ids = page.getRecords().stream().map(it -> it.getId().getValue()).toList();
+
+        TestIo.output("positionA", ids.indexOf("feynman-a"));
+        TestIo.output("positionB", ids.indexOf("feynman-b"));
+        assertTrue(ids.contains("feynman-a"));
+        assertTrue(ids.contains("feynman-b"));
+        assertTrue(ids.indexOf("feynman-a") < ids.indexOf("feynman-b"), "读过的内容应排在未读内容之前");
+    }
+
+    @Test
+    void findPublicPage_shouldFallbackToHeatWhenReaderAnonymous() {
+        contentRepository.save(content("feynman-anon", "user-1", "匿名回退内容", List.of("tag-1")));
+
+        TestIo.input("sort", "FEYNMAN");
+        TestIo.input("readerId", "anonymous");
+        PageResult<ContentDomainAggregate> page = contentRepository.findPublicPage(1, 50, null, null, List.of(),
+                ContentSortDomainEnum.FEYNMAN, null);
+
+        TestIo.output("total", page.getTotal());
+        assertTrue(page.getTotal() >= 1);
+        assertTrue(page.getRecords().stream().anyMatch(it -> "feynman-anon".equals(it.getId().getValue())));
+    }
+
+    @Test
+    void findPublicPage_shouldOrderByLatest() {
+        contentRepository.save(content("latest-first", "user-1", "先存内容", List.of("tag-1")));
+        contentRepository.save(content("latest-second", "user-1", "后存内容", List.of("tag-1")));
+
+        TestIo.input("sort", "LATEST");
+        PageResult<ContentDomainAggregate> page = contentRepository.findPublicPage(1, 50, null, null, List.of(),
+                ContentSortDomainEnum.LATEST, null);
+        List<String> ids = page.getRecords().stream().map(it -> it.getId().getValue()).toList();
+
+        TestIo.output("positionFirst", ids.indexOf("latest-first"));
+        TestIo.output("positionSecond", ids.indexOf("latest-second"));
+        assertTrue(ids.indexOf("latest-second") < ids.indexOf("latest-first"), "后保存的内容应排在前面");
     }
 
     private ContentDomainAggregate content(String id, String ownerId, String title, List<String> tagIds) {

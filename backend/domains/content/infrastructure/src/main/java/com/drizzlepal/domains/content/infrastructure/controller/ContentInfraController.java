@@ -137,6 +137,7 @@ public class ContentInfraController implements InfrastructureController {
      * @param search   是否使用全文检索
      * @param scope    数据范围（public 表示全站公开口径 PUBLISHED+PUBLIC，缺省为个人内容）
      * @param withBody 是否返回正文；首页/列表类只需要标签与摘要，关掉可省掉成兆的 JSON
+     * @param sort     公开内容排序策略（HEAT/LATEST/FEYNMAN，缺省热度；FEYNMAN 未登录回退热度）
      * @return 内容分页结果
      */
     @Operation(summary = "分页/模糊查询个人内容")
@@ -146,12 +147,12 @@ public class ContentInfraController implements InfrastructureController {
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String type, @RequestParam(required = false) List<String> tagIds,
             @RequestParam(defaultValue = "false") boolean search, @RequestParam(required = false) String scope,
-            @RequestParam(defaultValue = "true") boolean withBody) {
+            @RequestParam(defaultValue = "true") boolean withBody, @RequestParam(required = false) String sort) {
         boolean publicScope = "public".equalsIgnoreCase(scope);
         PageResult<ContentAppDto> result;
         if (publicScope) {
             result = search ? contentService.publicSearch(page, size, keyword, type, tagIds)
-                    : contentService.publicPage(page, size, keyword, type, tagIds);
+                    : contentService.publicPage(page, size, keyword, type, tagIds, sort, currentReaderId());
         } else {
             result = search ? contentService.search(page, size, keyword, type, tagIds, currentReaderId())
                     : contentService.page(page, size, keyword, type, tagIds, currentReaderId());

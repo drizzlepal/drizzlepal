@@ -4,7 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -20,6 +23,7 @@ import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.content.domain.model.aggregate.ContentDomainAggregate;
+import com.drizzlepal.domains.content.domain.model.enums.ContentSortDomainEnum;
 import com.drizzlepal.domains.content.domain.model.enums.ContentStatusDomainEnum;
 import com.drizzlepal.domains.content.domain.model.enums.ContentTypeDomainEnum;
 import com.drizzlepal.domains.content.domain.model.enums.VisibilityDomainEnum;
@@ -233,10 +237,93 @@ class ContentInfraRepositoryTest {
 
         TestIo.input("page", 1);
         TestIo.input("size", 10);
-        PageResult<ContentDomainAggregate> result = repository.findPublicPage(1, 10, null, null, List.of());
+        PageResult<ContentDomainAggregate> result = repository.findPublicPage(1, 10, null, null, List.of(),
+                ContentSortDomainEnum.HEAT, null);
 
         assertEquals(1, result.getTotal());
         TestIo.output("total", result.getTotal());
+    }
+
+    @Test
+    void findPublicPage_shouldUseFeynmanQueryWhenReaderPresent() {
+        ContentInfraDataObj dataObject = new ContentInfraDataObj();
+        dataObject.setId(ID);
+        dataObject.setOwnerId(OWNER_ID);
+        dataObject.setType(ContentTypeDomainEnum.NOTE.name());
+        dataObject.setTitle(TITLE);
+        dataObject.setSummary("摘要");
+        dataObject.setBodyFormat("MARKDOWN");
+        dataObject.setBody("正文");
+        dataObject.setStatus(ContentStatusDomainEnum.PUBLISHED.name());
+        dataObject.setVisibility(VisibilityDomainEnum.PUBLIC.name());
+        dataObject.setDeleted(false);
+
+        Page<ContentInfraDataObj> feynmanPage = new Page<>(1, 10);
+        feynmanPage.setRecords(List.of(dataObject));
+        feynmanPage.setTotal(1L);
+        when(contentMapper.selectPublicPageFeynman(any(Page.class), eq("user-9"), isNull(), isNull()))
+                .thenReturn(feynmanPage);
+        when(contentTagMapper.selectByContentIds(any())).thenReturn(List.of());
+
+        TestIo.input("sort", "FEYNMAN");
+        TestIo.input("readerId", "user-9");
+        PageResult<ContentDomainAggregate> result = repository.findPublicPage(1, 10, null, null, List.of(),
+                ContentSortDomainEnum.FEYNMAN, "user-9");
+
+        verify(contentMapper).selectPublicPageFeynman(any(Page.class), eq("user-9"), isNull(), isNull());
+        assertEquals(1, result.getTotal());
+        TestIo.output("total", result.getTotal());
+    }
+
+    @Test
+    void findPublicPage_shouldFallbackToHeatWhenReaderMissing() {
+        ContentInfraDataObj dataObject = new ContentInfraDataObj();
+        dataObject.setId(ID);
+        dataObject.setOwnerId(OWNER_ID);
+        dataObject.setType(ContentTypeDomainEnum.NOTE.name());
+        dataObject.setTitle(TITLE);
+        dataObject.setSummary("摘要");
+        dataObject.setBodyFormat("MARKDOWN");
+        dataObject.setBody("正文");
+        dataObject.setStatus(ContentStatusDomainEnum.PUBLISHED.name());
+        dataObject.setVisibility(VisibilityDomainEnum.PUBLIC.name());
+        dataObject.setDeleted(false);
+
+        Page<ContentInfraDataObj> pageResult = new Page<>(1, 10);
+        pageResult.setRecords(List.of(dataObject));
+        pageResult.setTotal(1L);
+        when(contentMapper.selectPage(any(Page.class), any())).thenReturn(pageResult);
+        when(contentTagMapper.selectByContentIds(any())).thenReturn(List.of());
+
+        TestIo.input("sort", "FEYNMAN");
+        TestIo.input("readerId", "anonymous");
+        PageResult<ContentDomainAggregate> result = repository.findPublicPage(1, 10, null, null, List.of(),
+                ContentSortDomainEnum.FEYNMAN, null);
+
+        verify(contentMapper).selectPage(any(Page.class), any());
+        assertEquals(1, result.getTotal());
+        TestIo.output("total", result.getTotal());
+    }
+
+    @Test
+    void increaseUserRead_shouldUpsertByUserId() {
+        TestIo.input("contentId", ID);
+        TestIo.input("userId", "user-9");
+
+        repository.increaseUserRead(new ContentIdDomainValueObj(ID), "user-9");
+
+        verify(contentMapper).upsertUserRead("user-9", ID);
+        TestIo.output("upserted", true);
+    }
+
+    @Test
+    void increaseUserRead_shouldSkipWhenUserMissing() {
+        TestIo.input("userId", "anonymous");
+
+        repository.increaseUserRead(new ContentIdDomainValueObj(ID), null);
+
+        verify(contentMapper, never()).upsertUserRead(any(), any());
+        TestIo.output("upserted", false);
     }
 
     @Test
