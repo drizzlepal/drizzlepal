@@ -59,9 +59,9 @@ export function FeedCard({
       href={`/article/${post.slug}`}
       data-feed-item
       className={cn(
-        "group flex flex-col gap-2.5 rounded-2xl border px-3 py-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-sm",
+        "group flex flex-col gap-2 rounded-2xl border px-3 py-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-sm",
         featured
-          ? "border-primary/25 bg-muted/40 gap-3 px-4 py-6 hover:border-primary/40"
+          ? "border-primary/25 bg-muted/40 gap-2.5 px-4 py-6 hover:border-primary/40"
           : "border-transparent hover:border-primary/15 hover:bg-muted/60",
       )}
     >
@@ -104,7 +104,8 @@ export function FeedCard({
       <h2
         className={cn(
           "font-semibold tracking-[-0.02em] text-foreground transition-colors group-hover:text-primary",
-          featured ? "text-2xl" : "text-xl",
+          // 精选卡片标题 18px，普通列表 16px/行高 1.5，保留「精选略大」的层级
+          featured ? "text-lg" : "text-base leading-normal",
         )}
       >
         {hi?.title ? <HitText text={hi.title} bold /> : post.title}
