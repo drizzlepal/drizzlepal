@@ -25,6 +25,12 @@
             <artifactId>drizzlepal-domains-message-application</artifactId>
             <version>${revision}</version>
         </dependency>
+        <!-- 评论作者展示名经 auth 域 RPC 门面解析所需接口 -->
+        <dependency>
+            <groupId>com.drizzlepal.domains.auth</groupId>
+            <artifactId>drizzlepal-domains-auth-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>

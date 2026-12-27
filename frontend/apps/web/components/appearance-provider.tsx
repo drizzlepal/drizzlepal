@@ -57,11 +57,8 @@ export function AppearanceProvider({
     } else {
       root.style.fontSize = rootFontSizeForZoom(zoom);
     }
-    const vars = buildAppearanceCssVars(
-      appearance,
-      resolvedTheme === "light" ? "light" : "dark",
-      theme,
-    );
+    const actualTheme = resolvedTheme === "light" ? "light" : "dark";
+    const vars = buildAppearanceCssVars(appearance, actualTheme, actualTheme);
     Object.entries(vars).forEach(([key, value]) => {
       root.style.setProperty(key, value);
     });

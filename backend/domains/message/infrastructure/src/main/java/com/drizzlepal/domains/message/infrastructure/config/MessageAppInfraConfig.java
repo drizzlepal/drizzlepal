@@ -10,6 +10,7 @@ import com.drizzlepal.domains.auth.api.AuthRpcApi;
 import com.drizzlepal.domains.auth.api.command.ResolveResourceAccessRpcApiCommand;
 import com.drizzlepal.domains.message.application.service.MessageAppService;
 import com.drizzlepal.domains.message.application.service.MessageAppServiceImpl;
+import com.drizzlepal.domains.message.domain.port.CommentAuthorPortDomainPort;
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 /** 消息与评论应用层装配配置。 */
@@ -20,8 +21,10 @@ public class MessageAppInfraConfig implements InfrastructureConfig {
     public MessageAppService messageService(
             com.drizzlepal.domains.message.domain.repository.MessageRepositoryDomainRepository messageRepository,
             com.drizzlepal.domains.message.domain.repository.CommentRepositoryDomainRepository commentRepository,
-            com.drizzlepal.domains.message.domain.repository.CommentLikeDomainRepository commentLikeRepository) {
-        return new MessageAppServiceImpl(messageRepository, commentRepository, commentLikeRepository);
+            com.drizzlepal.domains.message.domain.repository.CommentLikeDomainRepository commentLikeRepository,
+            CommentAuthorPortDomainPort commentAuthorPort) {
+        return new MessageAppServiceImpl(messageRepository, commentRepository, commentLikeRepository,
+                commentAuthorPort);
     }
 
     /**

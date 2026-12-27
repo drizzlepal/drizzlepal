@@ -1,9 +1,12 @@
 package com.drizzlepal.domains.message.application.service;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -15,6 +18,7 @@ import com.drizzlepal.domains.message.domain.exception.InvalidNestedReplyExcepti
 import com.drizzlepal.domains.message.domain.exception.MessageNotFoundExceptionDomainException;
 import com.drizzlepal.domains.message.domain.model.aggregate.CommentDomainAggregate;
 import com.drizzlepal.domains.message.domain.model.aggregate.MessageDomainAggregate;
+import com.drizzlepal.domains.message.domain.port.CommentAuthorPortDomainPort;
 import com.drizzlepal.domains.message.domain.repository.CommentLikeDomainRepository;
 import com.drizzlepal.domains.message.domain.repository.CommentRepositoryDomainRepository;
 import com.drizzlepal.domains.message.domain.repository.MessageRepositoryDomainRepository;
@@ -49,18 +53,26 @@ public class MessageAppServiceImpl implements MessageAppService {
     private final CommentLikeDomainRepository commentLikeRepository;
 
     /**
+     * 评论作者展示名端口
+     */
+    private final CommentAuthorPortDomainPort commentAuthorPort;
+
+    /**
      * 构造消息与评论应用服务实现。
      *
-     * @param messageRepository    站内消息仓储
-     * @param commentRepository    评论仓储
+     * @param messageRepository     站内消息仓储
+     * @param commentRepository     评论仓储
      * @param commentLikeRepository 评论点赞记录仓储
+     * @param commentAuthorPort     评论作者展示名端口
      */
     public MessageAppServiceImpl(MessageRepositoryDomainRepository messageRepository,
             CommentRepositoryDomainRepository commentRepository,
-            CommentLikeDomainRepository commentLikeRepository) {
+            CommentLikeDomainRepository commentLikeRepository,
+            CommentAuthorPortDomainPort commentAuthorPort) {
         this.messageRepository = messageRepository;
         this.commentRepository = commentRepository;
         this.commentLikeRepository = commentLikeRepository;
+        this.commentAuthorPort = commentAuthorPort;
     }
 
     @Override
@@ -133,23 +145,32 @@ public class MessageAppServiceImpl implements MessageAppService {
         List<CommentDomainAggregate> topLevelComments = commentRepository.findTopLevelByTarget(query.getTargetType(),
                 query.getTargetId(), offset, query.getSize());
         long total = commentRepository.countTopLevelByTarget(query.getTargetType(), query.getTargetId());
-        // 批量查询各顶层评论的子回复并组装树
-        Map<String, List<CommentAppDto>> childrenMap = new LinkedHashMap<>();
+        // 批量查询各顶层评论的子回复并收集作者 ID，统一解析展示名
+        Map<String, List<CommentDomainAggregate>> childrenByParent = new LinkedHashMap<>();
+        Set<String> authorIds = new LinkedHashSet<>();
         for (CommentDomainAggregate topLevel : topLevelComments) {
+            authorIds.add(topLevel.getAuthorId());
             List<CommentDomainAggregate> children = commentRepository.findChildrenByParentId(topLevel.getId());
-            List<CommentAppDto> childDtos = children.stream().map(child -> CommentAppAssembler.toDto(child, List.of()))
+            childrenByParent.put(topLevel.getId(), children);
+            for (CommentDomainAggregate child : children) {
+                authorIds.add(child.getAuthorId());
+            }
+        }
+        Map<String, String> authorNames = resolveAuthorNames(authorIds);
+        Map<String, List<CommentAppDto>> childrenMap = new LinkedHashMap<>();
+        for (Map.Entry<String, List<CommentDomainAggregate>> entry : childrenByParent.entrySet()) {
+            List<CommentAppDto> childDtos = entry.getValue().stream()
+                    .map(child -> toDto(child, List.of(), authorNames))
                     .toList();
-            childrenMap.put(topLevel.getId(), childDtos);
+            childrenMap.put(entry.getKey(), childDtos);
         }
         List<CommentAppDto> dtos = topLevelComments.stream().map(comment -> {
-            CommentAppDto dto = CommentAppAssembler.toDto(comment, List.of());
+            CommentAppDto dto = toDto(comment, List.of(), authorNames);
             List<CommentAppDto> children = childrenMap.get(dto.getId());
             if (children == null || children.isEmpty()) {
                 return dto;
             }
-            return new CommentAppDto(dto.getId(), dto.getTargetType(), dto.getTargetId(), dto.getAuthorId(),
-                    dto.getAuthorName(), dto.getParentId(), dto.getContent(), dto.getLikeCount(), dto.getStatus(),
-                    dto.getCreatedAt(), children);
+            return withChildren(dto, children);
         }).collect(Collectors.toList());
         return new PageResult<>(dtos, total, query.getPage(), query.getSize());
     }
@@ -168,7 +189,7 @@ public class MessageAppServiceImpl implements MessageAppService {
         CommentDomainAggregate comment = new CommentDomainAggregate(UUID.randomUUID().toString(), cmd.getTargetType(),
                 cmd.getTargetId(), authorId, parentId, cmd.getContent());
         comment = commentRepository.save(comment);
-        return CommentAppAssembler.toDto(comment, List.of());
+        return toDto(comment, List.of(), resolveAuthorNames(List.of(authorId)));
     }
 
     @Override
@@ -207,55 +228,83 @@ public class MessageAppServiceImpl implements MessageAppService {
         if (commentIds == null || commentIds.isEmpty()) {
             return List.of();
         }
-        List<CommentAppDto> dtos = new ArrayList<>();
-        Map<String, List<CommentAppDto>> childrenMap = new LinkedHashMap<>();
+        List<CommentDomainAggregate> comments = new ArrayList<>();
+        Set<String> authorIds = new LinkedHashSet<>();
         for (String id : commentIds) {
             CommentDomainAggregate comment = commentRepository.findById(id)
                     .orElseThrow(() -> new CommentNotFoundExceptionDomainException(id));
-            CommentAppDto dto = CommentAppAssembler.toDto(comment, List.of());
-            if (comment.isTopLevel()) {
-                dtos.add(dto);
-            } else {
-                childrenMap.computeIfAbsent(comment.getParentId(), k -> new ArrayList<>()).add(dto);
-            }
+            comments.add(comment);
+            authorIds.add(comment.getAuthorId());
         }
-        for (CommentAppDto dto : dtos) {
-            List<CommentAppDto> children = childrenMap.get(dto.getId());
-            if (children != null && !children.isEmpty()) {
-                dto = new CommentAppDto(dto.getId(), dto.getTargetType(), dto.getTargetId(), dto.getAuthorId(),
-                        dto.getAuthorName(), dto.getParentId(), dto.getContent(), dto.getLikeCount(), dto.getStatus(),
-                        dto.getCreatedAt(), children);
-            }
-        }
-        return dtos;
+        Map<String, String> authorNames = resolveAuthorNames(authorIds);
+        return buildCommentTree(comments, authorNames);
     }
 
     /**
      * 将扁平评论列表构建为两层嵌套树（顶层评论 + 一级回复）。
      *
-     * @param comments 扁平评论列表
+     * @param comments    扁平评论列表
+     * @param authorNames 作者 ID 到展示名的映射
      * @return 嵌套后的评论 DTO 列表
      */
-    private List<CommentAppDto> buildCommentTree(List<CommentDomainAggregate> comments) {
+    private List<CommentAppDto> buildCommentTree(List<CommentDomainAggregate> comments,
+            Map<String, String> authorNames) {
         Map<String, List<CommentAppDto>> childrenMap = new LinkedHashMap<>();
         List<CommentAppDto> topLevel = new ArrayList<>();
         for (CommentDomainAggregate comment : comments) {
-            CommentAppDto dto = CommentAppAssembler.toDto(comment, List.of());
+            CommentAppDto dto = toDto(comment, List.of(), authorNames);
             if (comment.isTopLevel()) {
                 topLevel.add(dto);
             } else {
                 childrenMap.computeIfAbsent(comment.getParentId(), k -> new ArrayList<>()).add(dto);
             }
         }
-        return topLevel.stream().map(dto -> {
+        List<CommentAppDto> result = new ArrayList<>();
+        for (CommentAppDto dto : topLevel) {
             List<CommentAppDto> children = childrenMap.get(dto.getId());
-            if (children == null || children.isEmpty()) {
-                return dto;
-            }
-            return new CommentAppDto(dto.getId(), dto.getTargetType(), dto.getTargetId(), dto.getAuthorId(),
-                    dto.getAuthorName(), dto.getParentId(), dto.getContent(), dto.getLikeCount(), dto.getStatus(),
-                    dto.getCreatedAt(), children);
-        }).collect(Collectors.toList());
+            result.add(children == null || children.isEmpty() ? dto : withChildren(dto, children));
+        }
+        return result;
+    }
+
+    /**
+     * 批量解析评论作者展示名。
+     *
+     * @param authorIds 作者用户 ID 集合
+     * @return 作者 ID 到展示名的映射（未命中的 ID 不出现在映射里）
+     */
+    private Map<String, String> resolveAuthorNames(Collection<String> authorIds) {
+        if (authorIds == null || authorIds.isEmpty()) {
+            return Map.of();
+        }
+        Map<String, String> names = commentAuthorPort.displayNames(authorIds);
+        return names == null ? Map.of() : names;
+    }
+
+    /**
+     * 将评论领域模型转换为携带解析后展示名的 DTO。
+     *
+     * @param comment     评论领域模型
+     * @param children    子评论 DTO 列表
+     * @param authorNames 作者 ID 到展示名的映射
+     * @return 评论 DTO
+     */
+    private CommentAppDto toDto(CommentDomainAggregate comment, List<CommentAppDto> children,
+            Map<String, String> authorNames) {
+        return CommentAppAssembler.toDto(comment, children, authorNames.get(comment.getAuthorId()));
+    }
+
+    /**
+     * 复制评论 DTO 并挂载子评论列表。
+     *
+     * @param dto      原评论 DTO
+     * @param children 子评论 DTO 列表
+     * @return 携带子评论的评论 DTO
+     */
+    private static CommentAppDto withChildren(CommentAppDto dto, List<CommentAppDto> children) {
+        return new CommentAppDto(dto.getId(), dto.getTargetType(), dto.getTargetId(), dto.getAuthorId(),
+                dto.getAuthorName(), dto.getParentId(), dto.getContent(), dto.getLikeCount(), dto.getStatus(),
+                dto.getCreatedAt(), children);
     }
 
 }

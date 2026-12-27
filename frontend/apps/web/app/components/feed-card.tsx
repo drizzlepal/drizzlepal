@@ -55,76 +55,78 @@ export function FeedCard({
   const bodySnippet =
     !hasHighlightTitle && !hasHighlightSummary && hi?.body ? hi.body : null;
   return (
-    <Link
-      href={`/article/${post.slug}`}
-      data-feed-item
-      className={cn(
-        "group flex flex-col gap-2 rounded-2xl border px-3 py-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-sm",
-        featured
-          ? "border-primary/25 bg-muted/40 gap-2.5 px-4 py-6 hover:border-primary/40"
-          : "border-transparent hover:border-primary/15 hover:bg-muted/60",
-      )}
-    >
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
-        {featured && (
-          <span className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/10 px-2.5 py-0.5 text-[0.6875rem] font-medium text-primary">
-            <Flame className="size-3" />
-            精选
-          </span>
-        )}
-        {post.author && (
-          <span className="inline-flex items-center gap-1.5">
-            <User className="size-3.5" />
-            {post.author}
-          </span>
-        )}
-        <span className="inline-flex items-center gap-1.5">
-          <CalendarDays className="size-3.5" />
-          {post.date}
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <Clock className="size-3.5" />
-          {post.readingMinutes} 分钟阅读
-        </span>
-        {post.heatScore != null && post.heatScore > 0 && (
-          <span className="inline-flex items-center gap-1.5">
-            <Flame className="size-3.5 text-primary" />
-            {post.heatScore} 次阅读
-          </span>
-        )}
-        <span className="flex flex-wrap gap-1.5">
-          {post.tags.map((tag) => (
-            <Badge key={tag} variant="secondary">
-              {tag}
-            </Badge>
-          ))}
-        </span>
-      </div>
-
-      <h2
+    <div data-feed-reveal>
+      <Link
+        href={`/article/${post.slug}`}
+        data-feed-item
         className={cn(
-          "font-semibold tracking-[-0.02em] text-foreground transition-colors group-hover:text-primary",
-          // 精选卡片标题 18px，普通列表 16px/行高 1.5，保留「精选略大」的层级
-          featured ? "text-lg" : "text-base leading-normal",
-        )}
-      >
-        {hi?.title ? <HitText text={hi.title} bold /> : post.title}
-      </h2>
-      <p
-        className={cn(
-          "text-muted-foreground",
+          "group flex flex-col gap-2 rounded-2xl border px-3 py-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-sm",
           featured
-            ? "text-[0.9375rem] leading-7 line-clamp-3"
-            : "text-sm leading-6 line-clamp-2",
+            ? "border-primary/25 bg-muted/40 gap-2.5 px-4 py-6 hover:border-primary/40"
+            : "border-transparent hover:border-primary/15 hover:bg-muted/60",
         )}
       >
-        {hi?.summary ? <HitText text={hi.summary} /> : post.summary}
-      </p>
-      {bodySnippet && (
-        <p className="border-l-2 border-primary/30 pl-2 text-xs leading-5 text-muted-foreground line-clamp-2">
-          <HitText text={bodySnippet} plain />
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
+          {featured && (
+            <span className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/10 px-2.5 py-0.5 text-[0.6875rem] font-medium text-primary">
+              <Flame className="size-3" />
+              精选
+            </span>
+          )}
+          {post.author && (
+            <span className="inline-flex items-center gap-1.5">
+              <User className="size-3.5" />
+              {post.author}
+            </span>
+          )}
+          <span className="inline-flex items-center gap-1.5">
+            <CalendarDays className="size-3.5" />
+            {post.date}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <Clock className="size-3.5" />
+            {post.readingMinutes} 分钟阅读
+          </span>
+          {post.heatScore != null && post.heatScore > 0 && (
+            <span className="inline-flex items-center gap-1.5">
+              <Flame className="size-3.5 text-primary" />
+              {post.heatScore} 次阅读
+            </span>
+          )}
+          <span className="flex flex-wrap gap-1.5">
+            {post.tags.map((tag) => (
+              <Badge key={tag} variant="secondary">
+                {tag}
+              </Badge>
+            ))}
+          </span>
+        </div>
+
+        <h2
+          className={cn(
+            "font-semibold tracking-[-0.02em] text-foreground transition-colors group-hover:text-primary",
+            // 精选卡片标题 18px，普通列表 16px/行高 1.5，保留「精选略大」的层级
+            featured ? "text-lg" : "text-base leading-normal",
+          )}
+        >
+          {hi?.title ? <HitText text={hi.title} bold /> : post.title}
+        </h2>
+        <p
+          className={cn(
+            "text-muted-foreground",
+            featured
+              ? "text-[0.9375rem] leading-7 line-clamp-3"
+              : "text-sm leading-6 line-clamp-2",
+          )}
+        >
+          {hi?.summary ? <HitText text={hi.summary} /> : post.summary}
         </p>
-      )}
-    </Link>
+        {bodySnippet && (
+          <p className="border-l-2 border-primary/30 pl-2 text-xs leading-5 text-muted-foreground line-clamp-2">
+            <HitText text={bodySnippet} plain />
+          </p>
+        )}
+      </Link>
+    </div>
   );
 }

@@ -107,7 +107,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-export async function fetchEffectiveAppearanceSetting(token: string) {
+/**
+ * 读取后端生效外观，并区分「后端已成功返回」与「请求失败」：
+ * 后端明确返回空值时代表没有已保存外观（应使用默认外观），不能回落到可能过期的 cookie。
+ */
+export async function resolveEffectiveAppearanceSetting(token: string): Promise<{
+  ok: boolean;
+  setting: AppearanceSetting | null;
+}> {
   const api = createSettingsApi((path, options) =>
     serverFetch(path, {
       ...options,
@@ -115,8 +122,17 @@ export async function fetchEffectiveAppearanceSetting(token: string) {
     }),
   );
 
-  const effective = await api.fetchEffectiveSetting(APPEARANCE_SETTING_KEY).catch(() => null);
-  return toAppearanceSetting(effective?.value);
+  try {
+    const effective = await api.fetchEffectiveSetting(APPEARANCE_SETTING_KEY);
+    return { ok: true, setting: toAppearanceSetting(effective?.value) };
+  } catch {
+    return { ok: false, setting: null };
+  }
+}
+
+export async function fetchEffectiveAppearanceSetting(token: string) {
+  const { setting } = await resolveEffectiveAppearanceSetting(token);
+  return setting;
 }
 
 export async function syncAppearanceCookie(response: NextResponse, token: string) {

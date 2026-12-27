@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   serverFetchMock: vi.fn(),
   getAccessTokenMock: vi.fn(),
   getAnonymousTokenMock: vi.fn(),
+  getRefreshTokenMock: vi.fn(),
 }));
 
 vi.mock("@/lib/server/fetch", () => ({
@@ -15,7 +16,12 @@ vi.mock("@/lib/server/fetch", () => ({
 vi.mock("@/lib/server/session", () => ({
   getAccessToken: mocks.getAccessTokenMock,
   getAnonymousToken: mocks.getAnonymousTokenMock,
+  getRefreshToken: mocks.getRefreshTokenMock,
   cookieOptions: { httpOnly: true, path: "/", sameSite: "lax" },
+  accessTokenCookieOptions: { httpOnly: true, path: "/", sameSite: "lax", maxAge: 43200 },
+  refreshTokenCookieOptions: { httpOnly: true, path: "/", sameSite: "lax", maxAge: 2592000 },
+  expiredCookieOptions: { httpOnly: true, path: "/", sameSite: "lax", maxAge: 0 },
+  cookieMaxAgeFrom: () => 3600,
   ANONYMOUS_TOKEN_COOKIE: "drizzlepal_anonymous_token",
   ACCESS_TOKEN_COOKIE: "drizzlepal_access_token",
   REFRESH_TOKEN_COOKIE: "drizzlepal_refresh_token",
@@ -28,6 +34,8 @@ describe("session info route", () => {
     mocks.serverFetchMock.mockReset();
     mocks.getAccessTokenMock.mockReset();
     mocks.getAnonymousTokenMock.mockReset();
+    mocks.getRefreshTokenMock.mockReset();
+    mocks.getRefreshTokenMock.mockResolvedValue(null);
   });
 
   it("without an access token issues an anonymous token and returns its grants", async () => {
@@ -125,6 +133,7 @@ describe("session info route", () => {
 
   it("propagates backend 401/403 status", async () => {
     mocks.getAccessTokenMock.mockResolvedValue("access-1");
+    mocks.getAnonymousTokenMock.mockResolvedValue(null);
     mocks.serverFetchMock.mockRejectedValue(
       new ApiError("当前用户不存在或访问令牌无效", 401),
     );
@@ -132,5 +141,67 @@ describe("session info route", () => {
     const response = await infoGet();
 
     expect(response.status).toBe(401);
+  });
+
+  it("clears expired session cookies and falls back to anonymous guest", async () => {
+    mocks.getAccessTokenMock.mockResolvedValue("expired-access");
+    mocks.getAnonymousTokenMock.mockResolvedValue("anon-token");
+    mocks.serverFetchMock
+      .mockRejectedValueOnce(new ApiError("当前用户不存在或访问令牌无效", 401))
+      .mockResolvedValueOnce({
+        userId: "anonymous.user",
+        username: "anonymous",
+        roleIds: ["anonymous"],
+        permissionIds: [],
+        resourceIds: ["menu.contents"],
+      });
+
+    const response = await infoGet();
+
+    expect(response.status).toBe(200);
+    expect(response.cookies.get("drizzlepal_access_token")?.value).toBe("");
+    expect(response.cookies.get("drizzlepal_refresh_token")?.value).toBe("");
+    await expect(response.json()).resolves.toMatchObject({
+      success: true,
+      data: { userId: "anonymous.user", resourceIds: ["menu.contents"] },
+    });
+  });
+
+  it("refreshes an expired access token with the refresh token", async () => {
+    mocks.getAccessTokenMock.mockResolvedValue("expired-access");
+    mocks.getRefreshTokenMock.mockResolvedValue("refresh-1");
+    mocks.serverFetchMock
+      .mockRejectedValueOnce(new ApiError("当前用户不存在或访问令牌无效", 401))
+      .mockResolvedValueOnce({
+        userId: "u1",
+        sessionId: "s1",
+        accessToken: "access-2",
+        refreshToken: "refresh-2",
+        accessTokenExpiresAt: new Date(Date.now() + 3600_000).toISOString(),
+        refreshTokenExpiresAt: new Date(Date.now() + 86400_000).toISOString(),
+      })
+      .mockResolvedValueOnce({
+        userId: "u1",
+        username: "admin",
+        sessionId: "s1",
+        resourceIds: ["menu.admin.users"],
+      })
+      .mockResolvedValueOnce(null);
+
+    const response = await infoGet();
+
+    expect(response.status).toBe(200);
+    expect(mocks.serverFetchMock).toHaveBeenNthCalledWith(2, "/api/auth/refresh", {
+      method: "POST",
+      body: JSON.stringify({ refreshToken: "refresh-1" }),
+      token: null,
+      allowUnauthorized: true,
+    });
+    expect(response.cookies.get("drizzlepal_access_token")?.value).toBe("access-2");
+    expect(response.cookies.get("drizzlepal_refresh_token")?.value).toBe("refresh-2");
+    await expect(response.json()).resolves.toMatchObject({
+      success: true,
+      data: { userId: "u1", resourceIds: ["menu.admin.users"] },
+    });
   });
 });

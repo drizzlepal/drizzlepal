@@ -2,8 +2,18 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+const authMock = vi.hoisted(() => ({
+  current: {
+    user: { userId: "u1", anonymous: false } as {
+      userId: string;
+      anonymous?: boolean;
+    } | null,
+    hydrated: true,
+  },
+}));
 vi.mock("@/components/auth-context", () => ({
-  useAuth: () => ({ user: { userId: "u1" }, hydrated: true }),
+  useAuth: () => authMock.current,
+  notifySessionExpired: vi.fn(),
 }));
 vi.mock("@/lib/message-api", () => ({
   fetchComments: vi.fn(),
@@ -37,6 +47,7 @@ const baseComment = (overrides: Record<string, unknown> = {}): Record<string, un
 
 beforeEach(() => {
   vi.resetAllMocks();
+  authMock.current = { user: { userId: "u1", anonymous: false }, hydrated: true };
   mockedFetchComments.mockResolvedValue({
     records: [],
     total: 0,
@@ -114,6 +125,26 @@ describe("CommentList", () => {
     await waitFor(() =>
       expect(mockedToast).toHaveBeenCalledWith("发表失败，请稍后再试"),
     );
+  });
+
+  it("匿名访客发表评论时提示请先登录且不调用后端", async () => {
+    authMock.current = {
+      user: { userId: "anonymous.user", anonymous: true },
+      hydrated: true,
+    };
+    renderList();
+
+    const user = userEvent.setup();
+    const textarea = screen.getByPlaceholderText("写下你的评论...");
+    await user.type(textarea, "匿名评论");
+    const form = textarea.closest("form");
+    fireEvent.click(submitButtonOf(form)!);
+
+    await waitFor(() =>
+      expect(mockedToast).toHaveBeenCalledWith("请先登录"),
+    );
+    expect(mockedCreateComment).not.toHaveBeenCalled();
+    expect(textarea).toHaveValue("匿名评论");
   });
 
   it("删除自己发的评论后调用 deleteComment", async () => {

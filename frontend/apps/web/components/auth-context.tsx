@@ -16,6 +16,18 @@ interface AuthContextValue {
 
 const AuthContext = React.createContext<AuthContextValue | undefined>(undefined);
 
+/** 客户端在接口返回认证失效时广播的事件名。 */
+export const SESSION_EXPIRED_EVENT = "drizzlepal:session-expired";
+
+/**
+ * 通知 AuthProvider 当前登录已失效：立即把菜单切到未登录态并重新拉取会话。
+ * 供捕获到 isAuthError() 的客户端组件在跳转登录页前调用。
+ */
+export function notifySessionExpired() {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+}
+
 function mapSessionAuthInfoToUser(info: {
   userId: string;
   username: string;
@@ -72,6 +84,47 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       void refreshUser().finally(() => setHydrated(true));
     }, 100);
     return () => clearTimeout(timer);
+  }, [refreshUser]);
+
+  /**
+   * 会话状态同步：
+   * - 收到登录失效事件时立即清空 user（菜单立即变游客）并重新拉取匿名会话；
+   * - 标签页重新可见/获得焦点以及定时轮询时重新校验，避免长期停留页面后
+   *   令牌过期菜单仍停留在已登录状态。
+   */
+  React.useEffect(() => {
+    const handleSessionExpired = () => {
+      setUser(null);
+      void refreshUser();
+    };
+
+    const handleFocus = () => {
+      if (document.visibilityState === "visible") {
+        void refreshUser();
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        void refreshUser();
+      }
+    };
+
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        void refreshUser();
+      }
+    }, 60_000);
+
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+    window.addEventListener("focus", handleFocus);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+      window.removeEventListener("focus", handleFocus);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
   }, [refreshUser]);
 
   /**

@@ -28,10 +28,29 @@ export function HomeSortSelect() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { user } = useAuth();
+  const { user, hydrated } = useAuth();
+  // 未登录时 /api/session/info 会返回「匿名访客」主体（anonymous=true），
+  // 不能只判断 user 是否存在，否则匿名访客也会看到仅登录可用的费曼学习法。
+  const isAuthenticated = Boolean(user && !user.anonymous);
 
-  const active = normalizeSort(searchParams.get("sort"));
-  const options = user ? SORT_OPTIONS : SORT_OPTIONS.filter((option) => option.value !== "FEYNMAN");
+  const rawSort = normalizeSort(searchParams.get("sort"));
+  // 未登录时仍要正常响应「热门/最新」切换，仅把仅登录可用的 FEYNMAN 归一为热门。
+  const active: SortValue =
+    !isAuthenticated && rawSort === "FEYNMAN" ? "HEAT" : rawSort;
+  const options = isAuthenticated
+    ? SORT_OPTIONS
+    : SORT_OPTIONS.filter((option) => option.value !== "FEYNMAN");
+
+  // 未登录时若地址栏残留 ?sort=FEYNMAN（例如退出登录前的链接/历史），
+  // 自动清除该参数，避免排序栏没有选中项。
+  React.useEffect(() => {
+    if (!hydrated || isAuthenticated) return;
+    if (normalizeSort(searchParams.get("sort")) !== "FEYNMAN") return;
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("sort");
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }, [hydrated, isAuthenticated, pathname, router, searchParams]);
 
   const select = React.useCallback(
     (value: SortValue) => {
@@ -65,7 +84,7 @@ export function HomeSortSelect() {
           {option.label}
         </button>
       ))}
-      {user && active === "FEYNMAN" && (
+      {isAuthenticated && active === "FEYNMAN" && (
         <span className="ml-1 text-xs text-muted-foreground">你没读过或读得少的排前面，标签丰富的优先</span>
       )}
     </div>

@@ -4,6 +4,7 @@ import { Badge } from "@workspace/ui/components/badge";
 import { MarkdownArticleView } from "@workspace/business-ui/components/markdown-article-view";
 import { fetchContentById } from "@/lib/content-api";
 import { ContentReturnLink } from "./ContentReturnLink";
+import { StepScrollButtons } from "@/components/step-scroll-buttons";
 import {
   CONTENT_STATUS_LABELS,
   CONTENT_TYPE_LABELS,
@@ -118,6 +119,7 @@ export default async function ContentDetailPage({ params }: ContentDetailPagePro
           </div>
         </article>
       </div>
+      <StepScrollButtons />
     </div>
   );
 }

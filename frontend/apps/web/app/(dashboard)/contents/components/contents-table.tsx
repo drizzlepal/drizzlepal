@@ -115,7 +115,17 @@ export function ContentsTable({
           emptyIcon={<Inbox className="text-muted-foreground" />}
         >
           {records.map((content, index) => (
-            <TableRow key={content.id}>
+            <TableRow
+              key={content.id}
+              onDoubleClick={(event) => {
+                if ((event.target as HTMLElement).closest("button, a")) return;
+                window.open(
+                  `/article/${content.id}`,
+                  "_blank",
+                  "noopener,noreferrer",
+                );
+              }}
+            >
               <TableCell className="text-center text-sm tabular-nums text-muted-foreground">
                 {index + 1}
               </TableCell>
@@ -170,7 +180,10 @@ export function ContentsTable({
                   {formatDateTime(parseDateTime(content.updatedAt))}
                 </span>
               </TableCell>
-              <TableCell fixedRight>
+              <TableCell
+                fixedRight
+                onDoubleClick={(event) => event.stopPropagation()}
+              >
                 <div className="flex items-center justify-center gap-1">
                   <TableRowAction
                     icon={<Eye />}

@@ -236,7 +236,7 @@ export function ContentDetailDialog({
 
   return (
     <Dialog open={Boolean(content)} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-[109.2rem]">
+      <DialogContent className="sm:max-w-[109.2rem] max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <FileText className="size-5 shrink-0 text-primary" />
@@ -341,7 +341,7 @@ export function ContentDetailDialog({
                   />
                 </Permission>
               </div>
-              <div className="space-y-2">
+              <div className="max-h-[24rem] space-y-2 overflow-y-auto pr-1">
                 {attachments.map((attachment) => {
                   const isArchived = Boolean(attachment.archived);
                   const isDeleting = deletingId === attachment.id;

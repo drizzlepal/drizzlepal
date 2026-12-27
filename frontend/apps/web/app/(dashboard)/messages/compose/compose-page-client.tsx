@@ -8,6 +8,7 @@ import { Textarea } from "@workspace/ui/components/textarea";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@workspace/ui/components/card";
 import { toast } from "@workspace/ui/lib/sonner";
 import { isAuthError } from "@workspace/commons/errors";
+import { notifySessionExpired } from "@/components/auth-context";
 import { sendMessage } from "@/lib/message-api";
 import Link from "next/link";
 
@@ -39,6 +40,7 @@ export function MessageComposeClient() {
     } catch (err) {
       if (isAuthError(err)) {
         toast("登录已过期，请重新登录");
+        notifySessionExpired();
         router.push("/login?reason=expired");
       } else {
         toast("发送失败，请稍后再试");

@@ -124,16 +124,15 @@ export default async function RootLayout({
     : appearance
       ? (resolveAppearanceThemePreference(appearance) as Theme)
       : undefined;
-  const serverTheme = themeOverride
-    ? (themeOverride.mode ??
-      (themeOverride.pref === "light" ? "light" : "dark"))
-    : appearance
-      ? resolveAppearanceServerMode(appearance)
-      : undefined;
-  // pref 显式传入：SSR 变量按客户端激活的偏好取色（含 system 模式集），
-  // 与 AppearanceProvider 水合后的 buildAppearanceCssVars 调用完全一致。
+  // 个性外观颜色按用户保存的 defaultTheme 对应模式（light/dark）存储，
+  // SSR 解析颜色必须用同一个模式，否则 system 偏好会导致读到空 Token。
+  const serverTheme = appearance
+    ? resolveAppearanceServerMode(appearance)
+    : undefined;
+  // 用户个性外观设置按实际渲染主题解析颜色，不受系统偏好干扰：
+  // pref 与 theme 一致（实际主题 light/dark），避免 system 偏好导致颜色为空。
   const appearanceVars = appearance && serverTheme
-    ? buildAppearanceCssVars(appearance, serverTheme, themePreference)
+    ? buildAppearanceCssVars(appearance, serverTheme, serverTheme)
     : {};
   const zoom = appearance ? normalizeZoom(appearance.zoom) : ZOOM_DEFAULT;
   const rootFontSize = zoom !== ZOOM_DEFAULT ? rootFontSizeForZoom(zoom) : undefined;

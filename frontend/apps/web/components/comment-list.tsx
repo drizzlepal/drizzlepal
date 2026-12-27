@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/components/auth-context";
+import { notifySessionExpired, useAuth } from "@/components/auth-context";
 import {
   createComment,
   deleteComment,
@@ -38,9 +38,12 @@ export function CommentList({
   targetType,
   targetId,
 }: CommentListProps) {
-  const { user } = useAuth();
+  const { user, hydrated } = useAuth();
   const router = useRouter();
-  const currentUserId = user && !user.anonymous ? user.userId : "";
+  // 匿名访客在后端也是真实主体（anonymous.user），同样可以删除自己发布的评论
+  const currentUserId = user?.userId ?? "";
+  // 匿名访客只读浏览评论区，发表评论/回复前必须登录
+  const isGuest = hydrated && (!user || user.anonymous === true);
 
   const [comments, setComments] = React.useState<CommentDTO[]>([]);
   const [total, setTotal] = React.useState(0);
@@ -50,16 +53,25 @@ export function CommentList({
   const [likedIds, setLikedIds] = React.useState<Set<string>>(new Set());
 
   const loadComments = React.useCallback(
-    async (query: CommentPageQuery) => {
+    async (query: CommentPageQuery, mode: "replace" | "append" = "replace") => {
       setLoading(true);
       try {
         const result = await fetchComments(query);
-        setComments(result.records);
+        if (mode === "append") {
+          // 加载更多：追加到已有列表并按 id 去重
+          setComments((prev) => {
+            const seen = new Set(prev.map((c) => c.id));
+            return [...prev, ...result.records.filter((c) => !seen.has(c.id))];
+          });
+        } else {
+          setComments(result.records);
+        }
         setTotal(result.total);
         setPage(result.page);
       } catch (err) {
         if (isAuthError(err)) {
           toast("登录已过期，请重新登录");
+          notifySessionExpired();
           router.push("/login?reason=expired");
           return;
         }
@@ -68,7 +80,12 @@ export function CommentList({
         setLoading(false);
       }
     },
-    [],
+    [router],
+  );
+
+  const handleLoadMore = React.useCallback(
+    (query: CommentPageQuery) => loadComments(query, "append"),
+    [loadComments],
   );
 
   React.useEffect(() => {
@@ -80,39 +97,50 @@ export function CommentList({
   // 与原先文案一致，此处不再重复 toast，避免双弹。
   const handleCreate = React.useCallback(
     async (cmd: CommentCreateCmd): Promise<CommentDTO | undefined> => {
+      if (isGuest) {
+        toast("请先登录");
+        return undefined;
+      }
       try {
         const created = await createComment(cmd);
-        // 刷新第 1 页，拿到后端填充的 id/authorId/authorName/createdAt 等字段
-        await loadComments({ targetType, targetId, page: 1, size });
+        // 顶层评论刷新第 1 页让新评论出现在最前；回复刷新当前页，避免跳回第 1 页丢失所在楼层
+        const reloadPage = cmd.parentId ? page : 1;
+        await loadComments({ targetType, targetId, page: reloadPage, size });
         return created;
       } catch (err) {
         if (isAuthError(err)) {
           toast("登录已过期，请重新登录");
+          notifySessionExpired();
           router.push("/login?reason=expired");
         } else {
           toast("发表失败，请稍后再试");
         }
+        return undefined;
       }
     },
-    [targetType, targetId, size, loadComments, router],
+    [isGuest, targetType, targetId, size, page, loadComments, router],
   );
 
   const handleDelete = React.useCallback(
-    async (commentId: string) => {
+    async (commentId: string): Promise<boolean> => {
       try {
         await deleteComment(commentId);
-        toast("删除成功");
-        await loadComments({ targetType, targetId, page: 1, size });
+        // 当前页只有这一条且不是第 1 页时回退到上一页
+        const nextPage = comments.length === 1 && page > 1 ? page - 1 : page;
+        await loadComments({ targetType, targetId, page: nextPage, size });
+        return true;
       } catch (err) {
         if (isAuthError(err)) {
           toast("登录已过期，请重新登录");
+          notifySessionExpired();
           router.push("/login?reason=expired");
         } else {
           toast("删除失败，请稍后再试");
         }
+        return false;
       }
     },
-    [targetType, targetId, size, loadComments, router],
+    [targetType, targetId, size, page, comments.length, loadComments, router],
   );
 
   const handleLikeToggle = React.useCallback(
@@ -126,11 +154,16 @@ export function CommentList({
       });
       try {
         const { likeCount, liked } = await toggleCommentLike(commentId);
-        setComments((rows) =>
+        // 递归更新，子回复的点赞数也要同步
+        const updateLikeCount = (rows: CommentDTO[]): CommentDTO[] =>
           rows.map((c) =>
-            c.id === commentId ? { ...c, likeCount } : c,
-          ),
-        );
+            c.id === commentId
+              ? { ...c, likeCount }
+              : c.children?.length
+                ? { ...c, children: updateLikeCount(c.children) }
+                : c,
+          );
+        setComments(updateLikeCount);
         setLikedIds((prev) => {
           const next = new Set(prev);
           if (liked) next.add(commentId);
@@ -146,13 +179,14 @@ export function CommentList({
         });
         if (isAuthError(err)) {
           toast("登录已过期，请重新登录");
+          notifySessionExpired();
           router.push("/login?reason=expired");
         } else {
           toast("点赞失败，请稍后再试");
         }
       }
     },
-    [likedIds],
+    [likedIds, router],
   );
 
   const handlePageChange = (nextPage: number) => {
@@ -165,11 +199,12 @@ export function CommentList({
       targetId={targetId}
       currentUserId={currentUserId}
       comments={comments}
+      likedIds={likedIds}
       total={total}
       page={page}
       size={size}
       loading={loading}
-      onLoadComments={loadComments}
+      onLoadComments={handleLoadMore}
       onPageChange={handlePageChange}
       onCreateComment={handleCreate}
       onDeleteComment={handleDelete}

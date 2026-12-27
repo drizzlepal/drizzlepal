@@ -7,6 +7,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@workspace
 import { Checkbox } from "@workspace/ui/components/checkbox";
 import { toast } from "@workspace/ui/lib/sonner";
 import { isAuthError } from "@workspace/commons/errors";
+import { notifySessionExpired } from "@/components/auth-context";
 import {
   fetchNotificationPrefs,
   updateNotificationPrefs,
@@ -65,6 +66,7 @@ export function NotificationsPageClient() {
       .catch((err) => {
         if (isAuthError(err)) {
           toast("登录已过期，请重新登录");
+          notifySessionExpired();
           router.push("/login?reason=expired");
         }
         // 首次未获取到偏好时保持默认值（全部开启）
@@ -86,6 +88,7 @@ export function NotificationsPageClient() {
     } catch (err) {
       if (isAuthError(err)) {
         toast("登录已过期，请重新登录");
+        notifySessionExpired();
         router.push("/login?reason=expired");
       } else {
         toast("保存失败，请稍后再试");

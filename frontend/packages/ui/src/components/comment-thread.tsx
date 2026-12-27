@@ -49,6 +49,8 @@ export interface CommentThreadProps {
   currentUserId: string;
   /** 当前页评论列表（已由父级按 targetType/targetId 分页加载）。 */
   comments: CommentDTO[];
+  /** 当前用户已点赞的评论 ID 集合（用于高亮点赞状态）。 */
+  likedIds?: ReadonlySet<string>;
   total: number;
   page: number;
   size: number;
@@ -58,7 +60,7 @@ export interface CommentThreadProps {
   onPageChange?: (page: number) => void;
   /** 发表顶层评论或回调，解析值为后端返回的完整 CommentDTO。 */
   onCreateComment?: (cmd: CommentCreateInput) => void | Promise<CommentDTO | undefined>;
-  onDeleteComment?: (commentId: string) => void | Promise<void>;
+  onDeleteComment?: (commentId: string) => void | boolean | Promise<void | boolean>;
   onLikeToggle?: (commentId: string) => void | Promise<void>;
   /** 新增评论成功后通知父级（可选），由父级把新评论插入列表并刷新。 */
   onCommentChange?: (comment: CommentDTO) => void;
@@ -81,6 +83,7 @@ const CommentItem = React.memo(
   ({
     comment,
     currentUserId,
+    likedIds,
     depth = 0,
     onLikeToggle,
     onDeleteComment,
@@ -88,13 +91,15 @@ const CommentItem = React.memo(
   }: {
     comment: CommentDTO;
     currentUserId: string;
+    likedIds?: ReadonlySet<string>;
     depth?: number;
     onLikeToggle?: (commentId: string) => void | Promise<void>;
-    onDeleteComment?: (commentId: string) => void | Promise<void>;
+    onDeleteComment?: (commentId: string) => void | boolean | Promise<void | boolean>;
     onReply?: (comment: CommentDTO) => void;
   }) => {
     const isOwn = comment.authorId === currentUserId;
     const isTopLevel = depth === 0;
+    const liked = likedIds?.has(comment.id) ?? false;
     // children 为可选字段，取出到局部常量以便 TS 在渲染分支里收窄（最多 2 层嵌套，一级回复无 children）。
     const childComments = comment.children;
 
@@ -120,11 +125,9 @@ const CommentItem = React.memo(
                 {comment.status}
               </Badge>
             )}
-            {isOwn && (
-              <span className="ml-auto text-[0.75rem] text-muted-foreground">
-                {formatTime(comment.createdAt)}
-              </span>
-            )}
+            <span className="ml-auto shrink-0 text-[0.75rem] text-muted-foreground">
+              {formatTime(comment.createdAt)}
+            </span>
           </div>
           <div className="mt-1 text-sm text-foreground break-words whitespace-pre-wrap">
             {comment.content}
@@ -133,21 +136,22 @@ const CommentItem = React.memo(
             <Button
               variant="ghost"
               size="icon-sm"
-              className="h-6 w-6 p-0"
+              className={cn("h-6 w-6 p-0", liked && "text-primary")}
               onClick={() => onLikeToggle?.(comment.id)}
               disabled={comment.likeCount < 0}
               aria-label={`点赞（${comment.likeCount}）`}
+              aria-pressed={liked}
             >
-              <ThumbsUp className="h-3.5 w-3.5" />
+              <ThumbsUp className={cn("h-3.5 w-3.5", liked && "fill-current")} />
               <span className="sr-only">点赞</span>
             </Button>
             <span className="text-xs text-muted-foreground">
               {comment.likeCount}
             </span>
-            {!isOwn && (
+            {isTopLevel && (
               <span className="text-xs text-muted-foreground">·</span>
             )}
-            {!isOwn && isTopLevel && (
+            {isTopLevel && (
               <Button
                 variant="ghost"
                 size="icon-sm"
@@ -171,7 +175,6 @@ const CommentItem = React.memo(
                 <span className="sr-only">删除</span>
               </Button>
             )}
-            {isOwn && <span className="ml-auto text-[0.75rem] text-muted-foreground">{formatTime(comment.createdAt)}</span>}
           </div>
           {childComments !== undefined && childComments.length > 0 && (
             <div className="mt-3 space-y-2">
@@ -180,6 +183,7 @@ const CommentItem = React.memo(
                   key={child.id}
                   comment={child}
                   currentUserId={currentUserId}
+                  likedIds={likedIds}
                   depth={depth + 1}
                   onLikeToggle={onLikeToggle}
                   onDeleteComment={onDeleteComment}
@@ -199,6 +203,7 @@ export function CommentThread({
   targetId,
   currentUserId,
   comments,
+  likedIds,
   total,
   page,
   size,
@@ -228,8 +233,9 @@ export function CommentThread({
           targetId,
           content: next,
         });
-        setContent("");
+        // 仅在真正创建成功时清空输入并提示，失败时保留用户已输入内容
         if (created) {
+          setContent("");
           onCommentChange?.(created);
           toast("发表成功");
         }
@@ -259,9 +265,9 @@ export function CommentThread({
           parentId: parent.id,
           content: next,
         });
-        setReplyContent({});
-        setReplyingTo(undefined);
         if (created) {
+          setReplyContent({});
+          setReplyingTo(undefined);
           onCommentChange?.(created);
           toast("回复成功");
         }
@@ -283,7 +289,9 @@ export function CommentThread({
     if (!confirmed) return;
     try {
       setSubmitting(true);
-      await onDeleteComment?.(commentId);
+      const deleted = await onDeleteComment?.(commentId);
+      // 父级返回 false 表示删除失败且已提示错误，不再误报删除成功
+      if (deleted === false) return;
       toast("删除成功");
     } catch {
       toast("删除失败，请稍后再试");
@@ -346,6 +354,7 @@ export function CommentThread({
               key={comment.id}
               comment={comment}
               currentUserId={currentUserId}
+              likedIds={likedIds}
               onLikeToggle={handleLike}
               onDeleteComment={handleDelete}
               onReply={handleReplyStart}
@@ -353,8 +362,8 @@ export function CommentThread({
           ))
         )}
 
-        {replyingTo !== undefined && (
-          <div className="flex flex-col gap-2 pl-10 pt-2 border-l border-border/30">
+        {replyingTo !== undefined && comments.some((c) => c.id === replyingTo) && (
+          <div className="flex flex-col gap-2 pl-8 pt-2 border-l border-border/30">
             <form
               onSubmit={(e) =>
                 handleReplySubmit(

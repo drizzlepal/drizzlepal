@@ -18,23 +18,16 @@ public final class CommentAppAssembler implements ApplicationAssembler {
      *        评论领域模型
      * @param children
      *        子评论 DTO 列表
+     * @param authorName
+     *        评论作者展示名，为空时回退为作者 ID
      * @return 评论 DTO
      */
-    public static CommentAppDto toDto(CommentDomainAggregate comment, List<CommentAppDto> children) {
+    public static CommentAppDto toDto(CommentDomainAggregate comment, List<CommentAppDto> children,
+            String authorName) {
+        String displayName = authorName == null || authorName.isBlank() ? comment.getAuthorId() : authorName;
         return new CommentAppDto(comment.getId(), comment.getTargetType(), comment.getTargetId(), comment.getAuthorId(),
-                resolveAuthorName(comment.getAuthorId()), comment.getParentId(), comment.getContent(),
-                comment.getLikeCount(), comment.getStatus(), comment.getCreatedAt(), children);
-    }
-
-    /**
-     * 根据作者 ID 解析作者展示名。当前简化实现直接返回作者 ID，后续可接入用户域查询真实昵称。
-     *
-     * @param authorId
-     *        作者用户 ID
-     * @return 作者展示名
-     */
-    private static String resolveAuthorName(String authorId) {
-        return authorId;
+                displayName, comment.getParentId(), comment.getContent(), comment.getLikeCount(),
+                comment.getStatus(), comment.getCreatedAt(), children);
     }
 
 }

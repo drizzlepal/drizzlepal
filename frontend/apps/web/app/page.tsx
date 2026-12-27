@@ -5,6 +5,7 @@ import { fetchContentPage } from "@/lib/content-api";
 import { isPublished, toArticleCard, toTagPills } from "@/lib/article-card";
 import { FeedCard } from "@/app/components/feed-card";
 import { FeedLoadMore } from "@/app/components/feed-load-more";
+import { ScrollReveal } from "@/components/scroll-reveal";
 import { HomeSortSelect } from "@/app/components/home-sort-select";
 import { HomeTagCloud } from "@/app/components/home-tag-cloud";
 import { WeatherWidget } from "@/app/components/weather-widget";
@@ -141,11 +142,14 @@ export default async function HomePage({
                     <p className="mb-4 text-sm text-muted-foreground">
                       「{keyword}」· 共 {result.total} 篇命中
                     </p>
-                    <div className="flex flex-col gap-1">
+                    <ScrollReveal
+                      selector="[data-feed-reveal]"
+                      className="flex flex-col gap-1"
+                    >
                       {articles.map((post) => (
                         <FeedCard key={post.slug} post={post} />
                       ))}
-                    </div>
+                    </ScrollReveal>
                   </>
                 )
               ) : articles.length === 0 ? (
@@ -157,7 +161,10 @@ export default async function HomePage({
                   </p>
                 </div>
               ) : (
-                <div className="flex flex-col gap-1">
+                <ScrollReveal
+                  selector="[data-feed-reveal]"
+                  className="flex flex-col gap-1"
+                >
                   {featuredPost && <FeedCard post={featuredPost} featured />}
                   {restPosts.map((post) => (
                     <FeedCard key={post.slug} post={post} />
@@ -176,7 +183,7 @@ export default async function HomePage({
                       已显示全部 {articles.length} 篇文章
                     </div>
                   )}
-                </div>
+                </ScrollReveal>
               )}
             </section>
 

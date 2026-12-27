@@ -5,6 +5,8 @@ import Link from "next/link";
 import { MarkdownArticleView } from "@workspace/business-ui/components/markdown-article-view";
 import { fetchContentById } from "@/lib/content-api";
 import { ArticleToc } from "@/components/article-toc";
+import { ScrollReveal } from "@/components/scroll-reveal";
+import { StepScrollButtons } from "@/components/step-scroll-buttons";
 import { LazyComments } from "@/app/components/lazy-comments";
 import {
   CONTENT_STATUS_LABELS,
@@ -149,7 +151,9 @@ export default async function ContentDetailPage({
                    html 的 dark 类（theme-init 首帧前设置）。此前传外观 cookie 解析出的
                    serverTheme，不含导航栏实时切换的主题，「系统暗色 + 站点亮色」时会把
                    正文错渲染成暗色。 */
-                <MarkdownArticleView value={content.body} />
+                <ScrollReveal>
+                  <MarkdownArticleView value={content.body} />
+                </ScrollReveal>
               ) : (
                 <pre className="whitespace-pre-wrap break-words font-mono text-sm leading-6 text-foreground">
                   {content.body}
@@ -210,6 +214,7 @@ export default async function ContentDetailPage({
           </section>
         </article>
       </div>
+      <StepScrollButtons />
     </main>
   );
 }

@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { cn } from "@workspace/ui/lib/utils";
 import { isAuthError, TOKEN_INVALID_MESSAGE } from "@workspace/commons/errors";
+import { notifySessionExpired } from "@/components/auth-context";
 import { toast } from "@workspace/ui/lib/sonner";
 import { fetchProfile, type ProfileDTO } from "@/lib/profile-api";
 import { AvatarUpload } from "./avatar-upload";
@@ -44,6 +45,7 @@ export function handleAuthError(
         ? "登录已过期，请重新登录"
         : "请先登录",
     );
+    notifySessionExpired();
     router.push("/login?reason=expired");
     return true;
   }

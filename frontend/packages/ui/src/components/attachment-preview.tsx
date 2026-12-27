@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
+import { ImageLightbox } from "./image-lightbox";
 import {
   ChevronDown,
   ChevronRight,
@@ -138,6 +139,7 @@ export function AttachmentPreview({
 }: AttachmentPreviewProps) {
   const kind = detectKind(mimeType, fileName);
   const [open, setOpen] = useState(defaultOpen);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const [state, setState] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const docxContainerRef = useRef<HTMLDivElement>(null);
   const [html, setHtml] = useState<string | null>(null);
@@ -304,11 +306,19 @@ export function AttachmentPreview({
             </div>
           ) : kind === "image" ? (
             <div className="flex justify-center bg-muted/40 p-4">
-              <img
-                src={url}
-                alt={fileName}
-                className="max-h-[24rem] max-w-full rounded-md object-contain"
-              />
+              <button
+                type="button"
+                className="cursor-zoom-in rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                onClick={() => setLightboxOpen(true)}
+                aria-label={`全屏查看 ${fileName}`}
+                title="点击全屏查看"
+              >
+                <img
+                  src={url}
+                  alt={fileName}
+                  className="max-h-[24rem] max-w-full rounded-md object-contain"
+                />
+              </button>
             </div>
           ) : kind === "video" ? (
             <video controls className="max-h-[24rem] w-full bg-black" src={url} />
@@ -353,6 +363,12 @@ export function AttachmentPreview({
           ) : null}
         </div>
       ) : null}
+      <ImageLightbox
+        open={lightboxOpen}
+        src={url}
+        alt={fileName}
+        onOpenChange={setLightboxOpen}
+      />
     </div>
   );
 }

@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.message.application.service.MessageAppService;
+import com.drizzlepal.domains.message.domain.port.CommentAuthorPortDomainPort;
 import com.drizzlepal.domains.message.domain.model.aggregate.CommentDomainAggregate;
 import com.drizzlepal.domains.message.domain.model.aggregate.MessageDomainAggregate;
 import com.drizzlepal.domains.message.domain.repository.CommentLikeDomainRepository;
@@ -30,9 +31,11 @@ class MessageInfraConfigTest {
         MessageRepositoryDomainRepository messageRepository = mock(MessageRepositoryDomainRepository.class);
         CommentRepositoryDomainRepository commentRepository = mock(CommentRepositoryDomainRepository.class);
         CommentLikeDomainRepository commentLikeRepository = mock(CommentLikeDomainRepository.class);
+        CommentAuthorPortDomainPort commentAuthorPort = mock(CommentAuthorPortDomainPort.class);
 
         TestIo.input("config", "MessageAppInfraConfig");
-        MessageAppService service = new MessageAppInfraConfig().messageService(messageRepository, commentRepository, commentLikeRepository);
+        MessageAppService service = new MessageAppInfraConfig().messageService(messageRepository, commentRepository,
+                commentLikeRepository, commentAuthorPort);
 
         TestIo.output("servicePresent", service != null);
         assertNotNull(service);

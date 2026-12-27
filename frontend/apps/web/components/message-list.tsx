@@ -19,6 +19,7 @@ import { DataTableState } from "@workspace/business-ui/components/data-table-sta
 import { toast } from "@workspace/ui/lib/sonner";
 import { cn } from "@workspace/ui/lib/utils";
 import { isAuthError } from "@workspace/commons/errors";
+import { notifySessionExpired } from "@/components/auth-context";
 import {
   markAllMessagesRead,
   markMessageRead,
@@ -92,6 +93,7 @@ export function MessageList({
     } catch (err) {
       if (isAuthError(err)) {
         toast("登录已过期，请重新登录");
+        notifySessionExpired();
         router.push("/login?reason=expired");
       } else {
         toast("标记失败，请稍后再试");
@@ -114,6 +116,7 @@ export function MessageList({
     } catch (err) {
       if (isAuthError(err)) {
         toast("登录已过期，请重新登录");
+        notifySessionExpired();
         router.push("/login?reason=expired");
       } else {
         toast("标记失败，请稍后再试");

@@ -3318,3 +3318,27 @@ html::-webkit-scrollbar-track {
 .dp-tag-marquee-row::-webkit-scrollbar {
   display: none;
 }
+
+/* ===== 滚动淡入淡出（文章正文块 / 首页文章卡片）=====
+   由 ScrollReveal 给匹配到的元素添加 .scroll-reveal，IntersectionObserver
+   在进入视口时切换 .is-visible。无 JS 时没有该类，内容保持可见。 */
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(0.75rem);
+  transition:
+    opacity 900ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
