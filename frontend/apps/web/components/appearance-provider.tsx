@@ -3,6 +3,7 @@
 import * as React from "react";
 
 import { useTheme } from "@workspace/ui/components/theme-provider";
+import { useAuth } from "@/components/auth-context";
 
 import {
   APPEARANCE_VAR_NAMES,
@@ -34,6 +35,7 @@ export function AppearanceProvider({
   initialAppearance: AppearanceSetting | null;
 }) {
   const { theme, resolvedTheme } = useTheme();
+  const { user } = useAuth();
   const [appearance, setAppearanceState] = React.useState<AppearanceSetting | null>(initialAppearance);
   const persistTimerRef = React.useRef<number | null>(null);
 
@@ -121,6 +123,30 @@ export function AppearanceProvider({
       }
     };
   }, []);
+
+  // 登录/登出时重新拉取并应用用户个性外观设置，避免需手动刷新页面。
+  React.useEffect(() => {
+    const applyAfterAuthChange = async () => {
+      if (user) {
+        try {
+          const res = await fetch("/api/session/appearance", { cache: "no-store" });
+          if (res.ok) {
+            const json = await res.json();
+            if (json.success) {
+              setAppearanceState(toAppearanceSetting(json.data));
+            }
+          } else {
+            setAppearanceState(null);
+          }
+        } catch {
+          setAppearanceState(null);
+        }
+      } else {
+        setAppearanceState(null);
+      }
+    };
+    applyAfterAuthChange();
+  }, [user]);
 
   const applyAppearance = React.useCallback((setting: AppearanceSetting | null) => {
     setAppearanceState(toAppearanceSetting(setting));
