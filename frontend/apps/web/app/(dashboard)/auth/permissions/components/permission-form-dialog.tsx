@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog";
-import { MultiSelect } from "@workspace/ui/components/multi-select";
+import { ResourcePicker } from "./resource-picker";
 import { DialogFooterActions } from "@workspace/business-ui/components/dialog-footer-actions";
 import type { PermissionFormState } from "./permission-form";
 import type { AdminPermission, AdminResource } from "@workspace/domains-auth/domain";
@@ -81,13 +81,10 @@ export function PermissionFormDialog({
           </div>
           <div className="space-y-2">
             <label className="text-sm font-medium">资源</label>
-            <MultiSelect
+            <ResourcePicker
+              resources={resources}
               value={form.resourceIds}
-              onValueChange={(resourceIds) => update("resourceIds", resourceIds)}
-              options={resources.map((resource) => ({
-                value: resource.id,
-                label: `${resource.name} (${resource.type})`,
-              }))}
+              onChange={(resourceIds) => update("resourceIds", resourceIds)}
               placeholder="选择资源…"
             />
           </div>
