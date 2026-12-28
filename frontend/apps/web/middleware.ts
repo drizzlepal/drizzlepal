@@ -69,8 +69,8 @@ export async function middleware(request: NextRequest) {
         data?: { userId?: string };
       };
       isAuthenticated =
-        json.success === true &&
-        json.data?.userId &&
+        Boolean(json.success === true) &&
+        json.data?.userId !== undefined &&
         json.data.userId !== "anonymous.user";
     }
   } catch {
