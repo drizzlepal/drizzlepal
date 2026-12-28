@@ -122,8 +122,7 @@
             ('api.admin.tags.delete', 'API', '删除标签', 't-api', true, false, CURRENT_TIMESTAMP,
             CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO auth.resources (id, type,
             name, tag_id, built_in, deleted, created_at, updated_at) VALUES ('api.admin.tags.all',
-            'API', '标签下拉', 't-api', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) ON
-            CONFLICT(id) DO NOTHING; INSERT INTO auth.resources (id, type, name, tag_id, built_in,
+            'API', '标签下拉', 't-api', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO auth.resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES ('api.admin.audit.log', 'API', '审计日志', NULL, true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO auth.resources (id, type, name, tag_id, built_in,
             deleted, created_at, updated_at) VALUES ('api.admin.tag-categories.page', 'API',
             '标签类别列表', 't-api', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) ON CONFLICT(id) DO
             NOTHING; INSERT INTO auth.resources (id, type, name, tag_id, built_in, deleted,
