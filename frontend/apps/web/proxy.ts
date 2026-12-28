@@ -178,8 +178,10 @@ export async function proxy(req: NextRequest) {
     return setTraceIdAndUA(NextResponse.next());
   }
 
+  let clearedCookies = false;
+
   // Access token expired (or missing) but we still have a refresh token: try an
-  // automatic rotation before bouncing to the login page.
+  // automatic rotation before falling back to anonymous-guest checks.
   if (refreshToken) {
     const bundle = await refreshTokens(refreshToken, BACKEND_BASE);
     if (bundle) {
@@ -197,28 +199,33 @@ export async function proxy(req: NextRequest) {
       return setTraceIdAndUA(response);
     }
 
-    // Refresh failed — the session is genuinely dead. Drop the stale cookies so
-    // the login page starts clean.
-    const response = NextResponse.redirect(new URL("/login?reason=expired", req.url));
-    response.cookies.set(ACCESS_TOKEN_COOKIE, "", expiredCookieOptions);
-    response.cookies.set(REFRESH_TOKEN_COOKIE, "", expiredCookieOptions);
-    return setTraceIdAndUA(response);
+    // Refresh failed — drop stale cookies and fall through to anonymous-guest check
+    // instead of redirecting immediately, so genuinely anonymous visitors can still
+    // access pages their role is granted.
+    clearedCookies = true;
   }
 
-  // 未登录：如果「匿名访客」角色被授予了该路径的菜单资源码，就按游客身份放行，
-  // 让「给匿名角色加权限 → 游客可见可用」在同一套 RBAC 下成立；否则回首页。
+  // 未登录（或刷新失败）：如果「匿名访客」角色被授予了该路径的菜单资源码，
+  // 就按游客身份放行；否则才重定向到登录页。
   const requiredResource = requiredMenuResource(pathname);
   if (requiredResource) {
     const granted = await loadAnonymousResources();
     if (granted.has(requiredResource)) {
-      return setTraceIdAndUA(NextResponse.next());
+      const response = NextResponse.next();
+      if (clearedCookies) {
+        response.cookies.set(ACCESS_TOKEN_COOKIE, "", expiredCookieOptions);
+        response.cookies.set(REFRESH_TOKEN_COOKIE, "", expiredCookieOptions);
+      }
+      return setTraceIdAndUA(response);
     }
   }
 
-  // No refresh token at all — never signed in (or cookies were cleared).
-  const url = req.nextUrl.clone();
-  url.pathname = "/";
-  const response = NextResponse.redirect(url);
+  // 无权限访问：重定向到登录页，并把原路径带上，登录成功后可跳回。
+  const loginUrl = new URL("/login?reason=expired", req.url);
+  loginUrl.searchParams.set("callback", pathname);
+  const response = NextResponse.redirect(loginUrl);
+  response.cookies.set(ACCESS_TOKEN_COOKIE, "", expiredCookieOptions);
+  response.cookies.set(REFRESH_TOKEN_COOKIE, "", expiredCookieOptions);
   return setTraceIdAndUA(response);
 }
 
