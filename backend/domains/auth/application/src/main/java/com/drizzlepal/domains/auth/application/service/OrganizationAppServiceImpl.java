@@ -31,11 +31,6 @@ public class OrganizationAppServiceImpl implements OrganizationAppService {
     private final OrganizationRepositoryDomainRepository organizationRepository;
 
     /**
-     * 授权服务
-     */
-    private final AuthorizationAppService authorizationService;
-
-    /**
      * 领域日志
      */
     private final DomainLogger domainLogger;
@@ -54,16 +49,14 @@ public class OrganizationAppServiceImpl implements OrganizationAppService {
      * 构造组织应用服务。
      *
      * @param organizationRepository   组织仓储
-     * @param authorizationService     授权应用服务
      * @param domainLogger             领域日志端口
      * @param tagQueryPort             标签查询端口
      * @param organizationTagValidator 组织标签校验器
      */
     public OrganizationAppServiceImpl(OrganizationRepositoryDomainRepository organizationRepository,
-            AuthorizationAppService authorizationService, DomainLogger domainLogger,
-            TagQueryPortDomainPort tagQueryPort, OrganizationTagAppService organizationTagValidator) {
+            DomainLogger domainLogger, TagQueryPortDomainPort tagQueryPort,
+            OrganizationTagAppService organizationTagValidator) {
         this.organizationRepository = organizationRepository;
-        this.authorizationService = authorizationService;
         this.domainLogger = domainLogger;
         this.tagQueryPort = tagQueryPort;
         this.organizationTagValidator = organizationTagValidator;

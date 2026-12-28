@@ -13,7 +13,6 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.tag.application.dto.CreateTagAppDto;
 import com.drizzlepal.domains.tag.application.dto.MergeTagAppDto;
-import com.drizzlepal.domains.tag.application.dto.TagDataScopeAppDto;
 import com.drizzlepal.domains.tag.application.dto.TagAppDto;
 import com.drizzlepal.domains.tag.application.dto.UpdateTagAppDto;
 import com.drizzlepal.domains.tag.application.port.TagAuthorizationAppPort;
@@ -105,11 +104,6 @@ public class TagAppServiceImpl implements TagAppService {
     public TagAppDto create(CreateTagAppDto command, String operatorId) {
         long start = System.currentTimeMillis();
         Set<TagCategoryIdDomainValueObj> categoryIds = resolveCategoryIds(command.getCategoryIds());
-        categoryIds.forEach(categoryId -> {
-            TagCategoryDomainAggregate category = ensureCategoryExists(categoryId);
-            tagAuthorizationPort.ensureTagCategoryInScope(operatorId, categoryId.getValue(), category.getCreatedBy(),
-                    RESOURCE_CREATE);
-        });
         ensureNameUnique(null, command.getName());
         ensureSlugUnique(null, command.getSlug());
         ensureColorUnique(null, command.getColor());
@@ -133,13 +127,6 @@ public class TagAppServiceImpl implements TagAppService {
         Set<TagCategoryIdDomainValueObj> categoryIds = resolveCategoryIds(command.getCategoryIds());
         TagDomainAggregate tag = tagRepository.findById(tagId)
                 .orElseThrow(() -> new TagNotFoundExceptionDomainException(command.getId()));
-        tagAuthorizationPort.ensureTagInScope(operatorId, tagId.getValue(), toCategoryIdValues(tag.getCategoryIds()),
-                tag.getCreatedBy(), RESOURCE_UPDATE);
-        categoryIds.forEach(categoryId -> {
-            TagCategoryDomainAggregate category = ensureCategoryExists(categoryId);
-            tagAuthorizationPort.ensureTagCategoryInScope(operatorId, categoryId.getValue(), category.getCreatedBy(),
-                    RESOURCE_UPDATE);
-        });
         ensureNameUnique(tagId, command.getName());
         ensureSlugUnique(tagId, command.getSlug());
         ensureColorUnique(tagId, command.getColor());
@@ -159,11 +146,7 @@ public class TagAppServiceImpl implements TagAppService {
 
     @Override
     public TagAppDto findById(String id, String operatorId) {
-        return tagRepository.findById(new TagIdDomainValueObj(id)).map(tag -> {
-            tagAuthorizationPort.ensureTagInScope(operatorId, tag.getId().getValue(),
-                    toCategoryIdValues(tag.getCategoryIds()), tag.getCreatedBy(), RESOURCE_DETAIL);
-            return toResult(tag);
-        }).get();
+        return tagRepository.findById(new TagIdDomainValueObj(id)).map(this::toResult).get();
     }
 
     @Override
@@ -171,9 +154,7 @@ public class TagAppServiceImpl implements TagAppService {
         if (ids == null || ids.isEmpty()) {
             return List.of();
         }
-        TagDataScopeAppDto scope = tagAuthorizationPort.resolveDataScope(operatorId, RESOURCE_ALL);
-        return tagRepository.findByIds(ids.stream().map(TagIdDomainValueObj::new).toList()).stream().filter(tag -> scope
-                .allowsTag(tag.getId().getValue(), toCategoryIdValues(tag.getCategoryIds()), tag.getCreatedBy()))
+        return tagRepository.findByIds(ids.stream().map(TagIdDomainValueObj::new).toList()).stream()
                 .map(this::toResult).toList();
     }
 
@@ -192,18 +173,10 @@ public class TagAppServiceImpl implements TagAppService {
 
     @Override
     public PageResult<TagAppDto> page(Pageable pageable, String keyword, String categoryId, String operatorId) {
-        TagDataScopeAppDto scope = tagAuthorizationPort.resolveDataScope(operatorId, RESOURCE_PAGE);
         TagCategoryIdDomainValueObj tagCategoryId = categoryId == null || categoryId.isBlank() ? null
                 : new TagCategoryIdDomainValueObj(categoryId);
-        PageResult<TagDomainAggregate> tagPage;
-        if (scope == null) {
-            tagPage = tagRepository.findPage(pageable.getPage(), pageable.getSize(), keyword, tagCategoryId, null, null,
-                    null, null, null, null);
-        } else {
-            tagPage = tagRepository.findPage(pageable.getPage(), pageable.getSize(), keyword, tagCategoryId,
-                    scope.isSelfOnly(), scope.getOperatorId(), scope.getCategoryWhitelist(),
-                    scope.getCategoryBlacklist(), scope.getTagWhitelist(), scope.getTagBlacklist());
-        }
+        PageResult<TagDomainAggregate> tagPage = tagRepository.findPage(pageable.getPage(), pageable.getSize(), keyword,
+                tagCategoryId, null, null, null, null, null, null);
         return new PageResult<>(tagPage.getRecords().stream().map(this::toResult).toList(), tagPage.getTotal(),
                 tagPage.getPage(), tagPage.getSize());
     }
@@ -214,8 +187,6 @@ public class TagAppServiceImpl implements TagAppService {
         TagIdDomainValueObj tagId = new TagIdDomainValueObj(id);
         TagDomainAggregate tag = tagRepository.findById(tagId)
                 .orElseThrow(() -> new TagNotFoundExceptionDomainException(id));
-        tagAuthorizationPort.ensureTagInScope(operatorId, tagId.getValue(), toCategoryIdValues(tag.getCategoryIds()),
-                tag.getCreatedBy(), RESOURCE_DELETE);
         if (tag.isBuiltIn()) {
             builtInEntityDeleteGuard.checkAccess();
         }
@@ -239,10 +210,6 @@ public class TagAppServiceImpl implements TagAppService {
         TagDomainAggregate target = tagRepository.findById(targetId)
                 .orElseThrow(() -> new TagNotFoundExceptionDomainException(command.getTargetId()));
         source.assertMergeableInto(target);
-        tagAuthorizationPort.ensureTagInScope(operatorId, sourceId.getValue(),
-                toCategoryIdValues(source.getCategoryIds()), source.getCreatedBy(), RESOURCE_UPDATE);
-        tagAuthorizationPort.ensureTagInScope(operatorId, targetId.getValue(),
-                toCategoryIdValues(target.getCategoryIds()), target.getCreatedBy(), RESOURCE_UPDATE);
         ensureNameUniqueAfterMerge(target, source);
         long remapped = tagReferencePort.remap(sourceId.getValue(), targetId.getValue());
         target.absorb(source);

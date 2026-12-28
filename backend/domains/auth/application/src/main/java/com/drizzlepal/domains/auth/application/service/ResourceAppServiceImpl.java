@@ -27,11 +27,6 @@ public class ResourceAppServiceImpl implements ResourceAppService {
     private final ResourceRepositoryDomainRepository resourceRepository;
 
     /**
-     * 授权服务
-     */
-    private final AuthorizationAppService authorizationService;
-
-    /**
      * 内置实体删除守卫
      */
     private final BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard;
@@ -55,19 +50,16 @@ public class ResourceAppServiceImpl implements ResourceAppService {
      * 构造资源应用服务。
      *
      * @param resourceRepository         资源仓储
-     * @param authorizationService       授权应用服务
      * @param builtInEntityDeleteGuard   内置实体删除守卫
      * @param permissionCachePort        权限缓存端口
      * @param domainLogger               领域日志端口
      * @param tagQueryPort               标签查询端口
      */
     public ResourceAppServiceImpl(ResourceRepositoryDomainRepository resourceRepository,
-            AuthorizationAppService authorizationService,
             BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard,
             PermissionCachePortDomainPort permissionCachePort, DomainLogger domainLogger,
             TagQueryPortDomainPort tagQueryPort) {
         this.resourceRepository = resourceRepository;
-        this.authorizationService = authorizationService;
         this.builtInEntityDeleteGuard = builtInEntityDeleteGuard;
         this.permissionCachePort = permissionCachePort;
         this.domainLogger = domainLogger;

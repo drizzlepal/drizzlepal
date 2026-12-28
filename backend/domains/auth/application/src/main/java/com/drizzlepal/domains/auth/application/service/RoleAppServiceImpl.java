@@ -29,11 +29,6 @@ public class RoleAppServiceImpl implements RoleAppService {
     private final RoleRepositoryDomainRepository roleRepository;
 
     /**
-     * 授权服务
-     */
-    private final AuthorizationAppService authorizationService;
-
-    /**
      * 内置实体删除守卫
      */
     private final BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard;
@@ -52,17 +47,14 @@ public class RoleAppServiceImpl implements RoleAppService {
      * 构造角色应用服务。
      *
      * @param roleRepository             角色仓储
-     * @param authorizationService       授权应用服务
      * @param builtInEntityDeleteGuard   内置实体删除守卫
      * @param permissionCachePort        权限缓存端口
      * @param domainLogger               领域日志端口
      */
     public RoleAppServiceImpl(RoleRepositoryDomainRepository roleRepository,
-            AuthorizationAppService authorizationService,
             BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard,
             PermissionCachePortDomainPort permissionCachePort, DomainLogger domainLogger) {
         this.roleRepository = roleRepository;
-        this.authorizationService = authorizationService;
         this.builtInEntityDeleteGuard = builtInEntityDeleteGuard;
         this.permissionCachePort = permissionCachePort;
         this.domainLogger = domainLogger;

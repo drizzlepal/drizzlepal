@@ -11,7 +11,6 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.PasswordDomainValueO
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleIdDomainValueObj;
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundAppException;
 import com.drizzlepal.domains.auth.application.dto.CreateUserAppDto;
-import com.drizzlepal.domains.auth.application.dto.DataScopeFilterAppDto;
 import com.drizzlepal.domains.auth.application.dto.UpdateUserAppDto;
 import com.drizzlepal.domains.auth.application.dto.UserAppDto;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
@@ -37,11 +36,6 @@ public class UserAppServiceImpl implements UserAppService {
     private final PasswordEncoderDomainPort passwordEncoder;
 
     /**
-     * 授权服务
-     */
-    private final AuthorizationAppService authorizationService;
-
-    /**
      * 内置实体删除守卫
      */
     private final BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard;
@@ -61,18 +55,15 @@ public class UserAppServiceImpl implements UserAppService {
      *
      * @param userRepository             用户仓储
      * @param passwordEncoder            密码编码器端口
-     * @param authorizationService       授权应用服务
      * @param builtInEntityDeleteGuard   内置实体删除守卫
      * @param permissionCachePort        权限缓存端口
      * @param domainLogger               领域日志端口
      */
     public UserAppServiceImpl(UserRepositoryDomainRepository userRepository, PasswordEncoderDomainPort passwordEncoder,
-            AuthorizationAppService authorizationService,
             BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard,
             PermissionCachePortDomainPort permissionCachePort, DomainLogger domainLogger) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
-        this.authorizationService = authorizationService;
         this.builtInEntityDeleteGuard = builtInEntityDeleteGuard;
         this.permissionCachePort = permissionCachePort;
         this.domainLogger = domainLogger;
@@ -99,7 +90,6 @@ public class UserAppServiceImpl implements UserAppService {
     @Override
     public UserAppDto update(UpdateUserAppDto command, String operatorId) {
         long start = System.currentTimeMillis();
-        authorizationService.ensureUserScope(operatorId, command.getId(), "api.admin.users.update");
         UserIdDomainValueObj id = new UserIdDomainValueObj(command.getId());
         UserDomainAggregate existed = userRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundAppException("用户不存在"));
@@ -120,7 +110,6 @@ public class UserAppServiceImpl implements UserAppService {
 
     @Override
     public UserAppDto findById(String id, String operatorId) {
-        authorizationService.ensureUserScope(operatorId, id, "api.admin.users.detail");
         UserIdDomainValueObj userId = new UserIdDomainValueObj(id);
         UserDomainAggregate user = userRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundAppException("用户不存在"));
@@ -129,16 +118,9 @@ public class UserAppServiceImpl implements UserAppService {
 
     @Override
     public PageResult<UserAppDto> page(Pageable pageable, String keyword, String operatorId) {
-        DataScopeFilterAppDto filter = authorizationService.resolveDataScopeFilter(operatorId, "api.admin.users.page");
-        PageResult<UserDomainAggregate> userPage;
-        if (filter.isSelfOnly()) {
-            userPage = userRepository.findPage(pageable.getPage(), pageable.getSize(), keyword, operatorId);
-        } else {
-            userPage = userRepository.findPage(pageable.getPage(), pageable.getSize(), keyword);
-        }
-        List<UserAppDto> records = userPage.getRecords().stream()
-                .filter(user -> !filter.getOwnerBlacklist().contains(user.getId().getValue())).map(this::toResult)
-                .toList();
+        PageResult<UserDomainAggregate> userPage = userRepository.findPage(pageable.getPage(),
+                pageable.getSize(), keyword);
+        List<UserAppDto> records = userPage.getRecords().stream().map(this::toResult).toList();
         return new PageResult<>(records, userPage.getTotal(), userPage.getPage(), userPage.getSize());
     }
 
@@ -146,7 +128,6 @@ public class UserAppServiceImpl implements UserAppService {
     public void delete(String id, String operatorId) {
         long start = System.currentTimeMillis();
         UserIdDomainValueObj userId = new UserIdDomainValueObj(id);
-        authorizationService.ensureUserScope(operatorId, id, "api.admin.users.delete");
         UserDomainAggregate user = userRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundAppException("用户不存在"));
         if (user.isBuiltIn()) {
@@ -180,7 +161,6 @@ public class UserAppServiceImpl implements UserAppService {
     private UserAppDto applyStatusTransition(String id, String operatorId, String resource, String action,
             java.util.function.Consumer<UserDomainAggregate> transition) {
         long start = System.currentTimeMillis();
-        authorizationService.ensureUserScope(operatorId, id, resource);
         UserIdDomainValueObj userId = new UserIdDomainValueObj(id);
         UserDomainAggregate user = userRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundAppException("用户不存在"));

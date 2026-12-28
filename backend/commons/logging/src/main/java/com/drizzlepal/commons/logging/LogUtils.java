@@ -37,7 +37,7 @@ public final class LogUtils {
     public static void trace(long startMs) {
         LogContext.setTraceHappenedAt(startMs);
         log(LogMarkers.TRACE, Level.INFO,
-                "链路追踪日志: 此层级耗时 {}ms; TraceId: {}; Code: {}; Desc: {}; InterfaceParams {}; DomainParams: {};",
+                "Cost {}ms; TraceId: {}; Code: {}; Desc: {}; InterfaceParams {}; DomainParams: {};",
                 LogContext.getTraceCostMs().orElseGet(() -> null), LogContext.getTraceId().orElseGet(() -> null),
                 LogContext.getInterfaceCode().orElseGet(() -> null),
                 LogContext.getInterfaceDesc().orElseGet(() -> null),

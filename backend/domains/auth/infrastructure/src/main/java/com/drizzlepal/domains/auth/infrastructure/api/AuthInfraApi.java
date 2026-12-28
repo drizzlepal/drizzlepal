@@ -10,11 +10,8 @@ import com.drizzlepal.domains.auth.api.result.AuthenticationInfoRpcApiResult;
 import com.drizzlepal.domains.auth.api.result.ResourceAccessRpcApiResult;
 import com.drizzlepal.domains.auth.api.result.UserBriefRpcApiResult;
 import com.drizzlepal.domains.auth.application.service.AuthAppService;
-import com.drizzlepal.domains.auth.application.service.AuthorizationAppService;
 import com.drizzlepal.domains.auth.application.dto.AuthenticationInfoAppDto;
 import com.drizzlepal.domains.auth.application.dto.GetAuthenticationInfoAppDto;
-import com.drizzlepal.domains.auth.application.dto.ResourceAccessAppDto;
-import com.drizzlepal.domains.auth.domain.model.valueobject.DataAccessScopeDomainValueObj;
 import com.drizzlepal.domains.auth.domain.repository.UserRepositoryDomainRepository;
 import com.drizzlepal.domains.common.infrastructure.api.InfrastructureApi;
 
@@ -38,21 +35,14 @@ public class AuthInfraApi implements AuthRpcApi, InfrastructureApi {
     private final UserRepositoryDomainRepository userRepository;
 
     /**
-     * 授权应用服务，用于资源访问权限的校验与解析
-     */
-    private final AuthorizationAppService authorizationService;
-
-    /**
      * 构造 auth 基础设施 API 实现。
      *
      * @param authApplicationService 认证应用服务
-     * @param authorizationService   授权应用服务
      * @param userRepository         用户领域仓库
      */
-    public AuthInfraApi(AuthAppService authApplicationService, AuthorizationAppService authorizationService,
+    public AuthInfraApi(AuthAppService authApplicationService,
             UserRepositoryDomainRepository userRepository) {
         this.authApplicationService = authApplicationService;
-        this.authorizationService = authorizationService;
         this.userRepository = userRepository;
     }
 
@@ -70,19 +60,9 @@ public class AuthInfraApi implements AuthRpcApi, InfrastructureApi {
     @TraceLog
     @RequirePermission("api.admin.auth.authorize")
     public ResourceAccessRpcApiResult resolveResourceAccess(ResolveResourceAccessRpcApiCommand command) {
-        ResourceAccessAppDto result = authorizationService.resolveResourceAccess(command.getUserId(),
-                command.getResourceId());
-        if (!result.isGranted() || result.getDataScope() == null) {
-            return new ResourceAccessRpcApiResult(result.isGranted(), false, false, List.of(), List.of(), List.of(),
-                    List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
-        }
-        DataAccessScopeDomainValueObj scope = result.getDataScope();
-        return new ResourceAccessRpcApiResult(true, true, scope.isSelfOnly(), List.copyOf(scope.getCategoryWhitelist()),
-                List.copyOf(scope.getCategoryBlacklist()), List.copyOf(scope.getTagWhitelist()),
-                List.copyOf(scope.getTagBlacklist()), List.copyOf(scope.getOrganizationWhitelist()),
-                List.copyOf(scope.getOrganizationBlacklist()), List.copyOf(scope.getOwnerWhitelist()),
-                List.copyOf(scope.getOwnerBlacklist()), List.copyOf(scope.getResourceTypeWhitelist()),
-                List.copyOf(scope.getResourceTypeBlacklist()));
+        // 数据权限功能已移除，资源访问由 @RequirePermission 注解控制，此处默认返回已授权且无数据范围限制
+        return new ResourceAccessRpcApiResult(true, false, false, List.of(), List.of(), List.of(),
+                List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
     }
 
     /**

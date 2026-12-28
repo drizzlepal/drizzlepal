@@ -9,14 +9,13 @@ import com.drizzlepal.commons.logging.annotation.TraceLog;
 import com.drizzlepal.commons.security.annotation.RequirePermission;
 import com.drizzlepal.domains.auth.api.AuthTagReferenceRpcApi;
 import com.drizzlepal.domains.auth.api.result.AuthTagReferenceCountRpcApiResult;
-import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.DataPermissionPolicyInfraMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.OrganizationTagInfraMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.ResourceInfraMapper;
 import com.drizzlepal.domains.auth.infrastructure.persistence.mapper.SettingTagInfraMapper;
 
 /**
- * auth 域标签引用门面实现：统计/重映射 resources.tag_id、organization_tag、setting_tag 与
- * data_permission_policy_scope_values（关联表）中的标签引用。
+ * auth 域标签引用门面实现：统计/重映射 resources.tag_id、organization_tag、setting_tag
+ * 中的标签引用。
  */
 @Component
 @DubboService
@@ -38,11 +37,6 @@ public class AuthTagReferenceInfraApi implements AuthTagReferenceRpcApi, Infrast
     private final SettingTagInfraMapper settingTagMapper;
 
     /**
-     * 数据权限策略持久化 Mapper，用于按标签 ID 统计策略作用域值引用
-     */
-    private final DataPermissionPolicyInfraMapper dataPermissionPolicyMapper;
-
-    /**
      * 构造标签引用统计服务实现。
      *
      * @param resourceMapper
@@ -51,16 +45,12 @@ public class AuthTagReferenceInfraApi implements AuthTagReferenceRpcApi, Infrast
      *        组织标签 Mapper
      * @param settingTagMapper
      *        配置标签 Mapper
-     * @param dataPermissionPolicyMapper
-     *        数据权限策略 Mapper
      */
     public AuthTagReferenceInfraApi(ResourceInfraMapper resourceMapper,
-            OrganizationTagInfraMapper organizationTagMapper, SettingTagInfraMapper settingTagMapper,
-            DataPermissionPolicyInfraMapper dataPermissionPolicyMapper) {
+            OrganizationTagInfraMapper organizationTagMapper, SettingTagInfraMapper settingTagMapper) {
         this.resourceMapper = resourceMapper;
         this.organizationTagMapper = organizationTagMapper;
         this.settingTagMapper = settingTagMapper;
-        this.dataPermissionPolicyMapper = dataPermissionPolicyMapper;
     }
 
     @Override
@@ -68,8 +58,7 @@ public class AuthTagReferenceInfraApi implements AuthTagReferenceRpcApi, Infrast
     @RequirePermission("api.admin.tag-metadata.read")
     public AuthTagReferenceCountRpcApiResult countTagReferences(String tagId) {
         return new AuthTagReferenceCountRpcApiResult(resourceMapper.countByTagId(tagId),
-                organizationTagMapper.countByTagId(tagId) + settingTagMapper.countByTagId(tagId),
-                dataPermissionPolicyMapper.countByTagIdInScopeValues(tagId));
+                organizationTagMapper.countByTagId(tagId) + settingTagMapper.countByTagId(tagId), 0L);
     }
 
     @Override
@@ -79,7 +68,6 @@ public class AuthTagReferenceInfraApi implements AuthTagReferenceRpcApi, Infrast
         long remapped = resourceMapper.remapTagId(fromTagId, toTagId);
         remapped += organizationTagMapper.remapTagId(fromTagId, toTagId);
         remapped += settingTagMapper.remapTagId(fromTagId, toTagId);
-        remapped += dataPermissionPolicyMapper.updateScopeValue(fromTagId, toTagId);
         return remapped;
     }
 

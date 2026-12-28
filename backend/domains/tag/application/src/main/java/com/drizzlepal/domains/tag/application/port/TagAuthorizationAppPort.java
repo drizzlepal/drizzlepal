@@ -1,20 +1,8 @@
 package com.drizzlepal.domains.tag.application.port;
 
-import java.util.Collection;
-
 import com.drizzlepal.domains.common.application.port.ApplicationPort;
-import com.drizzlepal.domains.tag.application.dto.TagDataScopeAppDto;
 
+/** 标签授权端口。 */
 public interface TagAuthorizationAppPort extends ApplicationPort {
-
-    /** 解析数据范围。 */
-    TagDataScopeAppDto resolveDataScope(String userId, String resourceId);
-
-    /** 确保标签在数据范围内。 */
-    void ensureTagInScope(String operatorId, String tagId, Collection<String> categoryIds, String createdBy,
-            String resourceId);
-
-    /** 确保标签类别在数据范围内。 */
-    void ensureTagCategoryInScope(String operatorId, String categoryId, String createdBy, String resourceId);
 
 }

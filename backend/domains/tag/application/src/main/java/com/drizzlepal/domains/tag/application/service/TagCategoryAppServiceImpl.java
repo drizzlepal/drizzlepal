@@ -21,7 +21,6 @@ import com.drizzlepal.domains.tag.application.dto.CreateTagCategoryAppDto;
 import com.drizzlepal.domains.tag.application.dto.TagCategoryAppDto;
 import com.drizzlepal.domains.tag.application.dto.TagCategoryTagNodeAppDto;
 import com.drizzlepal.domains.tag.application.dto.TagCategoryNodeAppDto;
-import com.drizzlepal.domains.tag.application.dto.TagDataScopeAppDto;
 import com.drizzlepal.domains.tag.application.dto.TagAppDto;
 import com.drizzlepal.domains.tag.application.dto.UpdateTagCategoryAppDto;
 import com.drizzlepal.domains.tag.application.port.TagAuthorizationAppPort;
@@ -110,10 +109,8 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService {
         TagCategoryIdDomainValueObj parentId = toTagCategoryId(blankToNull(command.getParentId()));
         tagCategoryDomainService.validateParent(id, parentId);
         if (parentId != null) {
-            TagCategoryDomainAggregate parent = tagCategoryRepository.findById(parentId)
+            tagCategoryRepository.findById(parentId)
                     .orElseThrow(() -> new TagCategoryNotFoundExceptionDomainException(parentId.getValue()));
-            tagAuthorizationPort.ensureTagCategoryInScope(operatorId, parentId.getValue(), parent.getCreatedBy(),
-                    RESOURCE_CREATE);
         }
         TagCategoryDomainAggregate category = new TagCategoryDomainAggregate(id, command.getName(), parentId,
                 command.getSort(), command.getDescription());
@@ -137,13 +134,9 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService {
         TagCategoryIdDomainValueObj parentId = toTagCategoryId(blankToNull(command.getParentId()));
         TagCategoryDomainAggregate category = tagCategoryRepository.findById(id)
                 .orElseThrow(() -> new TagCategoryNotFoundExceptionDomainException(command.getId()));
-        tagAuthorizationPort.ensureTagCategoryInScope(operatorId, id.getValue(), category.getCreatedBy(),
-                RESOURCE_UPDATE);
         if (parentId != null) {
-            TagCategoryDomainAggregate parent = tagCategoryRepository.findById(parentId)
+            tagCategoryRepository.findById(parentId)
                     .orElseThrow(() -> new TagCategoryNotFoundExceptionDomainException(parentId.getValue()));
-            tagAuthorizationPort.ensureTagCategoryInScope(operatorId, parentId.getValue(), parent.getCreatedBy(),
-                    RESOURCE_UPDATE);
         }
         ensureNameUnique(id, command.getName());
         tagCategoryDomainService.validateParent(id, parentId);
@@ -165,19 +158,12 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService {
 
     @Override
     public TagCategoryAppDto findById(String id, String operatorId) {
-        return tagCategoryRepository.findById(new TagCategoryIdDomainValueObj(id)).map(category -> {
-            tagAuthorizationPort.ensureTagCategoryInScope(operatorId, category.getId().getValue(),
-                    category.getCreatedBy(), RESOURCE_DETAIL);
-            return toResult(category);
-        }).get();
+        return tagCategoryRepository.findById(new TagCategoryIdDomainValueObj(id)).map(this::toResult).get();
     }
 
     @Override
     public List<TagCategoryNodeAppDto> findTree(String operatorId) {
-        TagDataScopeAppDto scope = tagAuthorizationPort.resolveDataScope(operatorId, RESOURCE_TREE);
-        List<TagCategoryDomainAggregate> all = sort(tagCategoryRepository.findAll()).stream()
-                .filter(category -> scope.allowsTagCategory(category.getId().getValue(), category.getCreatedBy()))
-                .toList();
+        List<TagCategoryDomainAggregate> all = sort(tagCategoryRepository.findAll());
         return buildTree(all, null);
     }
 
@@ -188,13 +174,9 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService {
 
     @Override
     public List<TagCategoryTagNodeAppDto> findTagTree(String operatorId, List<String> categoryIds) {
-        TagDataScopeAppDto scope = tagAuthorizationPort.resolveDataScope(operatorId, RESOURCE_TREE);
         List<TagCategoryDomainAggregate> allCategories = tagCategoryRepository.findAll();
         Set<String> keptCategoryIds = resolveKeptCategoryIds(allCategories, categoryIds);
         List<TagDomainAggregate> allTags = tagRepository.findAll().stream()
-                .filter(tag -> scope.allowsTag(tag.getId().getValue(),
-                        tag.getCategoryIds().stream().map(TagCategoryIdDomainValueObj::getValue).toList(),
-                        tag.getCreatedBy()))
                 .toList();
         // 标签可属于多个类别：在每个所属类别下都挂一份
         Map<String, List<TagAppDto>> tagsByCategory = allTags.stream()
@@ -203,7 +185,6 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService {
                 .collect(Collectors.groupingBy(Map.Entry::getKey,
                         Collectors.mapping(entry -> toTagResult(entry.getValue()), Collectors.toList())));
         List<TagCategoryDomainAggregate> categories = sort(allCategories).stream()
-                .filter(category -> scope.allowsTagCategory(category.getId().getValue(), category.getCreatedBy()))
                 .filter(category -> keptCategoryIds == null || keptCategoryIds.contains(category.getId().getValue()))
                 .toList();
         return TreeBuilder.build(categories, null, TagCategoryDomainAggregate::getParentId,
@@ -264,16 +245,8 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService {
 
     @Override
     public PageResult<TagCategoryAppDto> page(Pageable pageable, String keyword, String operatorId) {
-        TagDataScopeAppDto scope = tagAuthorizationPort.resolveDataScope(operatorId, RESOURCE_PAGE);
-        PageResult<TagCategoryDomainAggregate> categoryPage;
-        if (scope != null) {
-            categoryPage = tagCategoryRepository.findPage(pageable.getPage(), pageable.getSize(), keyword,
-                    scope.isSelfOnly(), scope.getOperatorId(), scope.getCategoryWhitelist(),
-                    scope.getCategoryBlacklist());
-        } else {
-            categoryPage = tagCategoryRepository.findPage(pageable.getPage(), pageable.getSize(), keyword, null, null,
-                    null, null);
-        }
+        PageResult<TagCategoryDomainAggregate> categoryPage = tagCategoryRepository.findPage(
+                pageable.getPage(), pageable.getSize(), keyword, null, null, null, null);
         return new PageResult<>(categoryPage.getRecords().stream().map(this::toResult).toList(),
                 categoryPage.getTotal(), categoryPage.getPage(), categoryPage.getSize());
     }
@@ -284,8 +257,6 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService {
         TagCategoryIdDomainValueObj categoryId = new TagCategoryIdDomainValueObj(id);
         TagCategoryDomainAggregate category = tagCategoryRepository.findById(categoryId)
                 .orElseThrow(() -> new TagCategoryNotFoundExceptionDomainException(id));
-        tagAuthorizationPort.ensureTagCategoryInScope(operatorId, categoryId.getValue(), category.getCreatedBy(),
-                RESOURCE_DELETE);
         if (category.isBuiltIn()) {
             builtInEntityDeleteGuard.checkAccess();
         }

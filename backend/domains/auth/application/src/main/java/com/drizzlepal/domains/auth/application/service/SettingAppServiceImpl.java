@@ -25,11 +25,6 @@ public class SettingAppServiceImpl implements SettingAppService {
     private final SettingRepositoryDomainRepository settingRepository;
 
     /**
-     * 授权服务
-     */
-    private final AuthorizationAppService authorizationService;
-
-    /**
      * 领域日志
      */
     private final DomainLogger domainLogger;
@@ -37,14 +32,11 @@ public class SettingAppServiceImpl implements SettingAppService {
     /**
      * 构造设置管理服务。
      *
-     * @param settingRepository    设置仓储
-     * @param authorizationService 授权服务
-     * @param domainLogger         领域日志
+     * @param settingRepository 设置仓储
+     * @param domainLogger      领域日志
      */
-    public SettingAppServiceImpl(SettingRepositoryDomainRepository settingRepository,
-            AuthorizationAppService authorizationService, DomainLogger domainLogger) {
+    public SettingAppServiceImpl(SettingRepositoryDomainRepository settingRepository, DomainLogger domainLogger) {
         this.settingRepository = settingRepository;
-        this.authorizationService = authorizationService;
         this.domainLogger = domainLogger;
     }
 

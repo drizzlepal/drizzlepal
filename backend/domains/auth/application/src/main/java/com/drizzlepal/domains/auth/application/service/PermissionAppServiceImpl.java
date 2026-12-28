@@ -28,11 +28,6 @@ public class PermissionAppServiceImpl implements PermissionAppService {
     private final PermissionRepositoryDomainRepository permissionRepository;
 
     /**
-     * 授权服务
-     */
-    private final AuthorizationAppService authorizationService;
-
-    /**
      * 内置实体删除守卫
      */
     private final BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard;
@@ -51,17 +46,14 @@ public class PermissionAppServiceImpl implements PermissionAppService {
      * 构造权限应用服务。
      *
      * @param permissionRepository       权限仓储
-     * @param authorizationService       授权应用服务
      * @param builtInEntityDeleteGuard   内置实体删除守卫
      * @param permissionCachePort        权限缓存端口
      * @param domainLogger               领域日志端口
      */
     public PermissionAppServiceImpl(PermissionRepositoryDomainRepository permissionRepository,
-            AuthorizationAppService authorizationService,
             BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard,
             PermissionCachePortDomainPort permissionCachePort, DomainLogger domainLogger) {
         this.permissionRepository = permissionRepository;
-        this.authorizationService = authorizationService;
         this.builtInEntityDeleteGuard = builtInEntityDeleteGuard;
         this.permissionCachePort = permissionCachePort;
         this.domainLogger = domainLogger;

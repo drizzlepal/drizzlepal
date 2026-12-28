@@ -23,16 +23,11 @@ import com.drizzlepal.domains.auth.application.service.ProfileAppService;
 import com.drizzlepal.domains.auth.application.service.ProfileAppServiceImpl;
 import com.drizzlepal.domains.auth.domain.port.AvatarStorageDomainPort;
 import com.drizzlepal.domains.auth.application.service.AuthDomainAppService;
-import com.drizzlepal.domains.auth.application.service.AuthorizationAppService;
-import com.drizzlepal.domains.auth.application.service.AuthorizationAppServiceImpl;
-import com.drizzlepal.domains.auth.application.service.CachingAuthorizationAppService;
 import com.drizzlepal.domains.auth.application.service.SettingValueAppService;
 import com.drizzlepal.domains.auth.application.service.SettingValueAppServiceImpl;
-import com.drizzlepal.domains.auth.application.port.CacheableAppPort;
 import com.drizzlepal.domains.auth.domain.port.IdentifierGeneratorDomainPort;
 import com.drizzlepal.domains.auth.domain.port.PasswordEncoderDomainPort;
 import com.drizzlepal.domains.auth.domain.repository.AuthQueryRepositoryDomainRepository;
-import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.domain.repository.RefreshTokenRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.domain.repository.SessionRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.domain.repository.SettingRepositoryDomainRepository;
@@ -104,24 +99,6 @@ public class AuthAppInfraConfig implements InfrastructureConfig {
             AvatarStorageDomainPort avatarStorage, DomainLogger domainLogger) {
         return new ProfileAppServiceImpl(userRepository, sessionRepository, passwordEncoder, avatarStorage,
                 domainLogger);
-    }
-
-    /**
-     * 授权服务（缓存装饰器）：功能权限/数据权限读路径走缓存。
-     *
-     * @param authQueryRepository            权限查询仓储（缓存装饰器）
-     * @param dataPermissionPolicyRepository 数据权限策略仓储
-     * @param domainLogger                   领域日志
-     * @param cacheManager                   缓存管理器
-     * @return 授权服务
-     */
-    @Bean
-    public AuthorizationAppService authorizationService(AuthQueryRepositoryDomainRepository authQueryRepository,
-            DataPermissionPolicyRepositoryDomainRepository dataPermissionPolicyRepository,
-            DomainLogger domainLogger, CacheableAppPort cacheablePort) {
-        return new CachingAuthorizationAppService(
-                new AuthorizationAppServiceImpl(authQueryRepository, dataPermissionPolicyRepository, domainLogger),
-                cacheablePort);
     }
 
     @Bean

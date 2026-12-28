@@ -9,9 +9,6 @@ import com.drizzlepal.domains.auth.application.port.BackupArchiveReaderAppPort;
 import com.drizzlepal.domains.auth.application.port.BackupArchiveWriterAppPort;
 import com.drizzlepal.domains.auth.infrastructure.port.BackupArchiveReaderImplInfraPort;
 import com.drizzlepal.domains.auth.infrastructure.port.BackupArchiveWriterImplInfraPort;
-import com.drizzlepal.domains.auth.application.service.AuthorizationAppService;
-import com.drizzlepal.domains.auth.application.service.DataPermissionPolicyAppService;
-import com.drizzlepal.domains.auth.application.service.DataPermissionPolicyAppServiceImpl;
 import com.drizzlepal.domains.auth.application.service.OrganizationAppService;
 import com.drizzlepal.domains.auth.application.service.OrganizationAppServiceImpl;
 import com.drizzlepal.domains.auth.application.service.OrganizationTagAppService;
@@ -33,7 +30,6 @@ import com.drizzlepal.domains.auth.domain.port.BackupObjectStoragePortDomainPort
 import com.drizzlepal.domains.auth.domain.port.BackupStoragePortDomainPort;
 import com.drizzlepal.domains.auth.domain.port.PermissionCachePortDomainPort;
 import com.drizzlepal.domains.auth.domain.port.TagQueryPortDomainPort;
-import com.drizzlepal.domains.auth.domain.repository.DataPermissionPolicyRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.domain.repository.OrganizationRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.domain.repository.PermissionRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.domain.repository.ResourceRepositoryDomainRepository;
@@ -49,38 +45,35 @@ public class AdminAppInfraConfig implements InfrastructureConfig {
 
     @Bean
     public UserAppService userAdminService(UserRepositoryDomainRepository userRepository,
-            PasswordEncoderDomainPort passwordEncoder, AuthorizationAppService authorizationService,
+            PasswordEncoderDomainPort passwordEncoder,
             BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard,
             PermissionCachePortDomainPort permissionCachePort, DomainLogger domainLogger) {
-        return new UserAppServiceImpl(userRepository, passwordEncoder, authorizationService,
-                builtInEntityDeleteGuard, permissionCachePort, domainLogger);
+        return new UserAppServiceImpl(userRepository, passwordEncoder, builtInEntityDeleteGuard,
+                permissionCachePort, domainLogger);
     }
 
     @Bean
     public RoleAppService roleAdminService(RoleRepositoryDomainRepository roleRepository,
-            AuthorizationAppService authorizationService,
             BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard,
             PermissionCachePortDomainPort permissionCachePort, DomainLogger domainLogger) {
-        return new RoleAppServiceImpl(roleRepository, authorizationService, builtInEntityDeleteGuard,
+        return new RoleAppServiceImpl(roleRepository, builtInEntityDeleteGuard,
                 permissionCachePort, domainLogger);
     }
 
     @Bean
     public PermissionAppService permissionAdminService(PermissionRepositoryDomainRepository permissionRepository,
-            AuthorizationAppService authorizationService,
             BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard,
             PermissionCachePortDomainPort permissionCachePort, DomainLogger domainLogger) {
-        return new PermissionAppServiceImpl(permissionRepository, authorizationService, builtInEntityDeleteGuard,
+        return new PermissionAppServiceImpl(permissionRepository, builtInEntityDeleteGuard,
                 permissionCachePort, domainLogger);
     }
 
     @Bean
     public ResourceAppService resourceAdminService(ResourceRepositoryDomainRepository resourceRepository,
-            AuthorizationAppService authorizationService,
             BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard,
             PermissionCachePortDomainPort permissionCachePort, DomainLogger domainLogger,
             TagQueryPortDomainPort tagQueryPort) {
-        return new ResourceAppServiceImpl(resourceRepository, authorizationService, builtInEntityDeleteGuard,
+        return new ResourceAppServiceImpl(resourceRepository, builtInEntityDeleteGuard,
                 permissionCachePort, domainLogger, tagQueryPort);
     }
 
@@ -91,26 +84,17 @@ public class AdminAppInfraConfig implements InfrastructureConfig {
 
     @Bean
     public OrganizationAppService organizationAdminService(
-            OrganizationRepositoryDomainRepository organizationRepository, AuthorizationAppService authorizationService,
-            DomainLogger domainLogger, TagQueryPortDomainPort tagQueryPort,
+            OrganizationRepositoryDomainRepository organizationRepository, DomainLogger domainLogger,
+            TagQueryPortDomainPort tagQueryPort,
             OrganizationTagAppService organizationTagValidator) {
-        return new OrganizationAppServiceImpl(organizationRepository, authorizationService, domainLogger, tagQueryPort,
+        return new OrganizationAppServiceImpl(organizationRepository, domainLogger, tagQueryPort,
                 organizationTagValidator);
     }
 
     @Bean
-    public DataPermissionPolicyAppService dataPermissionPolicyAdminService(
-            DataPermissionPolicyRepositoryDomainRepository dataPermissionPolicyRepository,
-            AuthorizationAppService authorizationService, PermissionCachePortDomainPort permissionCachePort,
-            DomainLogger domainLogger) {
-        return new DataPermissionPolicyAppServiceImpl(dataPermissionPolicyRepository, authorizationService,
-                permissionCachePort, domainLogger);
-    }
-
-    @Bean
     public SettingAppService settingAdminService(SettingRepositoryDomainRepository settingRepository,
-            AuthorizationAppService authorizationService, DomainLogger domainLogger) {
-        return new SettingAppServiceImpl(settingRepository, authorizationService, domainLogger);
+            DomainLogger domainLogger) {
+        return new SettingAppServiceImpl(settingRepository, domainLogger);
     }
 
     @Bean
