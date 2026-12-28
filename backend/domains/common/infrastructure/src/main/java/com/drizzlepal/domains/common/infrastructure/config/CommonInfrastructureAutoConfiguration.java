@@ -13,6 +13,8 @@ import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.application.service.DefaultPermissionAuditLogger;
 import com.drizzlepal.commons.security.PermissionAuditLogger;
 import com.drizzlepal.commons.security.PermissionChecker;
+import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.commons.security.aspect.PermissionAspect;
 
 /**
  * 通用领域基础设施自动装配： 提供 {@link DomainLogger} 默认适配实现与共享的 MyBatis-Plus
@@ -61,6 +63,28 @@ public class CommonInfrastructureAutoConfiguration implements InfrastructureConf
     @ConditionalOnBean(PermissionChecker.PermissionDelegate.class)
     public PermissionChecker permissionChecker(PermissionChecker.PermissionDelegate delegate) {
         return new PermissionChecker.DelegatingPermissionChecker(delegate);
+    }
+
+    /**
+     * 注解式权限校验切面：拦截 {@code @RequirePermission} 标注的方法。
+     *
+     * <p>
+     * 此处在 {@link #permissionChecker} 之后定义，确保 {@link PermissionChecker} Bean 已创建，
+     * 避免 {@link SecurityAutoConfiguration} 中的 {@code @ConditionalOnBean(PermissionChecker.class)}
+     * 因自动配置类加载顺序问题而未能生效。
+     * </p>
+     *
+     * @param tokenContextProvider   令牌上下文提供者
+     * @param permissionChecker      权限检查器
+     * @param permissionAuditLogger  权限审计日志记录器
+     * @return 权限校验切面
+     */
+    @Bean
+    @ConditionalOnMissingBean(PermissionAspect.class)
+    @ConditionalOnBean(PermissionChecker.class)
+    public PermissionAspect permissionAspect(TokenContextProvider tokenContextProvider,
+            PermissionChecker permissionChecker, PermissionAuditLogger permissionAuditLogger) {
+        return new PermissionAspect(tokenContextProvider, permissionChecker, permissionAuditLogger);
     }
 
     @Bean

@@ -1,5 +1,6 @@
 package com.drizzlepal.commons.security.spring;
 
+import org.springframework.context.annotation.EnableAspectJAutoProxy;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -20,6 +21,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 @AutoConfiguration
 @EnableConfigurationProperties(TokenProperties.class)
+@EnableAspectJAutoProxy(proxyTargetClass = true)
 public class SecurityAutoConfiguration {
 
     @Bean
@@ -67,8 +69,8 @@ public class SecurityAutoConfiguration {
      * 注解式权限校验切面：拦截 {@code @RequirePermission} 标注的方法。
      *
      * <p>
-     * 仅在容器中存在 {@link PermissionChecker} 时装配，避免未接入权限能力的服务启动失败；
-     * 需要权限控制的服务应在自己的 infrastructure 层提供检查器实现。
+     * 仅在容器中存在 {@link PermissionChecker} 时装配，避免未接入权限能力的服务启动失败； 需要权限控制的服务应在自己的
+     * infrastructure 层提供检查器实现。
      * </p>
      *
      * @param tokenContextProvider   令牌上下文提供者

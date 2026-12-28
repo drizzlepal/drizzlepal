@@ -12,10 +12,14 @@ import com.drizzlepal.domains.auth.api.result.UserBriefRpcApiResult;
 import com.drizzlepal.domains.auth.application.service.AuthAppService;
 import com.drizzlepal.domains.auth.application.dto.AuthenticationInfoAppDto;
 import com.drizzlepal.domains.auth.application.dto.GetAuthenticationInfoAppDto;
+import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.model.valueobject.UserIdDomainValueObj;
+import com.drizzlepal.domains.auth.domain.repository.AuthQueryRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.domain.repository.UserRepositoryDomainRepository;
 import com.drizzlepal.domains.common.infrastructure.api.InfrastructureApi;
 
 import java.util.List;
+import java.util.Set;
 
 import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.stereotype.Component;
@@ -35,15 +39,23 @@ public class AuthInfraApi implements AuthRpcApi, InfrastructureApi {
     private final UserRepositoryDomainRepository userRepository;
 
     /**
+     * 权限查询仓库，用于按用户 ID 查找资源 ID 集合
+     */
+    private final AuthQueryRepositoryDomainRepository authQueryRepository;
+
+    /**
      * 构造 auth 基础设施 API 实现。
      *
      * @param authApplicationService 认证应用服务
      * @param userRepository         用户领域仓库
+     * @param authQueryRepository    权限查询仓库
      */
     public AuthInfraApi(AuthAppService authApplicationService,
-            UserRepositoryDomainRepository userRepository) {
+            UserRepositoryDomainRepository userRepository,
+            AuthQueryRepositoryDomainRepository authQueryRepository) {
         this.authApplicationService = authApplicationService;
         this.userRepository = userRepository;
+        this.authQueryRepository = authQueryRepository;
     }
 
     @Override
@@ -58,10 +70,12 @@ public class AuthInfraApi implements AuthRpcApi, InfrastructureApi {
 
     @Override
     @TraceLog
-    @RequirePermission("api.admin.auth.authorize")
     public ResourceAccessRpcApiResult resolveResourceAccess(ResolveResourceAccessRpcApiCommand command) {
-        // 数据权限功能已移除，资源访问由 @RequirePermission 注解控制，此处默认返回已授权且无数据范围限制
-        return new ResourceAccessRpcApiResult(true, false, false, List.of(), List.of(), List.of(),
+        UserIdDomainValueObj userId = new UserIdDomainValueObj(command.getUserId());
+        Set<ResourceIdDomainValueObj> userResourceIds = authQueryRepository.findResourceIdsByUserId(userId);
+        boolean isGranted = userResourceIds.stream()
+                .anyMatch(rid -> rid.getValue().equals(command.getResourceId()));
+        return new ResourceAccessRpcApiResult(isGranted, false, false, List.of(), List.of(), List.of(),
                 List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
     }
 
