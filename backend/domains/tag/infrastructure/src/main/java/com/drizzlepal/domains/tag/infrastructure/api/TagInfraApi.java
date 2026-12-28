@@ -75,7 +75,6 @@ public class TagInfraApi implements TagRpcApi, InfrastructureApi {
 
     @Override
     @TraceLog
-    @RequirePermission("api.admin.tag-metadata.read")
     public List<TagDetailRpcApiResult> getTagMetadataByIds(List<String> ids) {
         return tagAdminService.findMetadataByIds(ids).stream().map(this::toDetailResult).toList();
     }

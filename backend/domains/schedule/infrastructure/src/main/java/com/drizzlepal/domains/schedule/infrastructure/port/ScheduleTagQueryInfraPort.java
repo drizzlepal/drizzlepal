@@ -32,7 +32,9 @@ public class ScheduleTagQueryInfraPort implements TagQueryPortDomainPort, Infras
         if (tagIds == null || tagIds.isEmpty()) {
             return List.of();
         }
-        return tagApiService.getTagsByIds(tagIds).stream().map(tag -> new TagInfoDomainValueObj(tag.getId(),
+        // 跨域标签元数据读取：不需要操作者语义，按 id 批量返回标签名称/颜色/类别等展示信息，
+        // 供内容域公开列表等场景使用；调用方已在自己的聚合层判定读权。
+        return tagApiService.getTagMetadataByIds(tagIds).stream().map(tag -> new TagInfoDomainValueObj(tag.getId(),
                 tag.getName(), tag.getCategoryIds(), tag.getColor(), tag.getDescription())).toList();
     }
 

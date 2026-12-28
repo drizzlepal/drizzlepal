@@ -16,6 +16,7 @@ import { AuthProvider } from "@/components/auth-context";
 import { AppearanceProvider } from "@/components/appearance-provider";
 import { AppTopNav } from "@/components/app-top-nav";
 import { SiteFooter } from "@/components/site-footer";
+import { ThemeInit } from "@/components/theme-init";
 import {
   BRANDING_DEFAULTS,
   buildAppearanceCssVars,
@@ -24,8 +25,6 @@ import {
   resolveAppearanceThemePreference,
   resolveBranding,
   rootFontSizeForZoom,
-  THEME_COOKIE,
-  THEME_MODE_COOKIE,
   ZOOM_DEFAULT,
 } from "@/lib/appearance";
 import { resolveBrandingIcons } from "@/lib/server/branding-assets";
@@ -164,41 +163,12 @@ export default async function RootLayout({
           minHeight: "100vh",
         }}
       >
-        {/* 主题初始化：同步内联脚本，在首帧绘制前解析并应用主题（消除刷新时明暗跳变）。
-            解析结果写回主题 cookie（THEME_COOKIE/THEME_MODE_COOKIE），下次 SSR 直接
-            渲染同一主题与外观变量；fallback 与 ThemeProvider 缺省一致（system）。 */}
-        <script
-          id="theme-init"
-          dangerouslySetInnerHTML={{
-            __html: `(function () {
-  try {
-    var stored = localStorage.getItem("theme");
-    var theme =
-      stored === "light" || stored === "dark" || stored === "system"
-        ? stored
-        : null;
-    if (!theme) {
-      var session = document.documentElement.getAttribute("data-session-theme");
-      if (session === "light" || session === "dark" || session === "system") {
-        theme = session;
-      }
-    }
-    if (!theme) theme = ${JSON.stringify(themePreference ?? "system")};
-    var isDark =
-      theme === "dark" ||
-      (theme === "system" &&
-        window.matchMedia &&
-        window.matchMedia("(prefers-color-scheme: dark)").matches);
-    var root = document.documentElement;
-    root.classList.toggle("dark", !!isDark);
-    root.style.colorScheme = isDark ? "dark" : "light";
-    var cookieAttrs = "path=/; max-age=31536000; samesite=lax";
-    document.cookie = "${THEME_COOKIE}=" + theme + "; " + cookieAttrs;
-    document.cookie = "${THEME_MODE_COOKIE}=" + (isDark ? "dark" : "light") + "; " + cookieAttrs;
-  } catch (e) {}
-})();`,
-          }}
-        />
+        {/* 主题初始化：在首帧绘制前解析并应用主题（消除刷新时明暗跳变）。
+            逻辑由客户端组件 ThemeInit 的 useLayoutEffect 执行（不通过 React 渲染 <script>，
+            避免 React 19 对组件内 <script> 标签的警告）。解析结果写回主题 cookie，
+            下次 SSR 直接渲染同一主题与外观变量；fallback 与 ThemeProvider 缺省一致（system）。
+            服务端主题偏好通过 <html data-session-theme> 透传，脚本优先读取该属性。 */}
+        <ThemeInit />
         <Providers themeProps={themePreference ? { defaultTheme: themePreference } : undefined}>
           <AuthProvider>
             <AppearanceProvider initialAppearance={appearance}>

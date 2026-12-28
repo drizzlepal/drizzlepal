@@ -68,7 +68,7 @@ export default async function HomePage({
     withBody: false,
   }).catch(() => null);
 
-  const result = await fetchContentPage(
+  const resultPromise = fetchContentPage(
     searching
       ? {
           page: 1,
@@ -85,7 +85,12 @@ export default async function HomePage({
           ...(tagIds.length ? { tagIds } : {}),
           ...(sort !== "HEAT" ? { sort } : {}),
         },
-  );
+  ).catch(() => null);
+
+  const [result] = await Promise.all([resultPromise]);
+  if (!result) {
+    return null;
+  }
   const articles = mapArticles(result.records);
   const [featuredPost, ...restPosts] = articles;
   const hasMore = !searching && result.page * result.size < result.total;

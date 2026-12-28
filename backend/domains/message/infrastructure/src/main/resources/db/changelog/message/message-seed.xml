@@ -4,6 +4,49 @@
     xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
     http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
 
-    <!-- message 域暂无种子数据，保留空 seed 以统一 schema + seed 结构。 -->
+    <!-- message 域种子数据：消息/评论 API 资源 + 超管权限绑定（幂等 INSERT）。 -->
+
+    <changeSet id="message-0001-seed" author="codex">
+        <sql dbms="postgresql"> INSERT INTO auth.resources (id, type, name, tag_id, built_in,
+            deleted, created_at, updated_at) VALUES ('api.message.list', 'API', '消息列表', 't-api',
+            true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO
+            auth.resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at)
+            VALUES ('api.message.read', 'API', '消息已读', 't-api', true, false, CURRENT_TIMESTAMP,
+            CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO auth.resources (id, type,
+            name, tag_id, built_in, deleted, created_at, updated_at) VALUES ('api.message.send',
+            'API', '发送站内信', 't-api', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) ON
+            CONFLICT(id) DO NOTHING; INSERT INTO auth.resources (id, type, name, tag_id, built_in,
+            deleted, created_at, updated_at) VALUES ('api.comment.list', 'API', '评论列表', 't-api',
+            true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT
+            INTO auth.resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at)
+            VALUES ('api.comment.create', 'API', '发表评论', 't-api', true, false, CURRENT_TIMESTAMP,
+            CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO auth.resources (id, type,
+            name, tag_id, built_in, deleted, created_at, updated_at) VALUES ('api.comment.delete',
+            'API', '删除评论', 't-api', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) ON
+            CONFLICT(id) DO NOTHING; INSERT INTO auth.resources (id, type, name, tag_id, built_in,
+            deleted, created_at, updated_at) VALUES ('api.comment.like', 'API', '评论点赞', 't-api',
+            true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO
+            auth.resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at)
+            VALUES ('api.admin.tag-metadata.read', 'API', '标签元数据读取', 't-api', true,
+            false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING;
+            INSERT INTO auth.permission_resources (permission_id, resource_id, created_at) SELECT
+            'super.admin.permission', v.resource_id, CURRENT_TIMESTAMP FROM (VALUES
+            ('api.message.list'), ('api.message.read'), ('api.message.send'),
+            ('api.comment.list'), ('api.comment.create'), ('api.comment.delete'),
+            ('api.comment.like'), ('api.admin.tag-metadata.read') ) AS v(resource_id) WHERE NOT
+            EXISTS ( SELECT 1 FROM auth.permission_resources pr WHERE pr.permission_id =
+            'super.admin.permission' AND pr.resource_id = v.resource_id ); </sql>
+        <rollback>
+            <sql dbms="postgresql"> DELETE FROM auth.permission_resources WHERE permission_id =
+                'super.admin.permission' AND resource_id IN
+                ('api.message.list', 'api.message.read', 'api.message.send', 'api.comment.list',
+                 'api.comment.create', 'api.comment.delete', 'api.comment.like',
+                 'api.admin.tag-metadata.read');
+                DELETE FROM auth.resources WHERE id IN
+                ('api.message.list', 'api.message.read', 'api.message.send', 'api.comment.list',
+                 'api.comment.create', 'api.comment.delete', 'api.comment.like',
+                 'api.admin.tag-metadata.read'); </sql>
+        </rollback>
+    </changeSet>
 
 </databaseChangeLog>
