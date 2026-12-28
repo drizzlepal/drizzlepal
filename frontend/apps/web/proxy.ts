@@ -16,7 +16,21 @@ import { randomUUID } from "node:crypto";
 // in next/headers (unavailable in the proxy runtime), so the auth logic lives in
 // a runtime-agnostic core module (src/lib/server/proxy-auth-core.ts).
 
-const PROTECTED_PREFIXES = ["/auth", "/contents", "/resumes", "/schedules", "/settings", "/tags"];
+const PROTECTED_PREFIXES = [
+  "/agentic",
+  "/auth",
+  "/contents",
+  "/medgo",
+  "/messages",
+  "/overview",
+  "/port",
+  "/profile",
+  "/resumes",
+  "/schedules",
+  "/settings",
+  "/tags",
+  "/tools",
+];
 
 const BACKEND_BASE =
   process.env.GATEWAY_BASE_URL ||
