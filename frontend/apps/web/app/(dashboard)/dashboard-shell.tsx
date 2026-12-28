@@ -35,12 +35,6 @@ const AUTH_NAV_ITEMS: NavItem[] = [
     icon: Boxes,
     href: "/auth/organizations",
   },
-  {
-    key: "data-permission-policies",
-    label: "数据权限",
-    icon: Boxes,
-    href: "/auth/data-permission-policies",
-  },
   { key: "logs", label: "日志管理", icon: ScrollText, href: "/auth/logs" },
   {
     key: "overview",
@@ -56,7 +50,6 @@ const AUTH_MENU_RESOURCES: Record<string, string> = {
   permissions: "menu.admin.permissions",
   resources: "menu.admin.resources",
   organizations: "menu.admin.organizations",
-  "data-permission-policies": "menu.admin.data-permission-policies",
   logs: "menu.admin.logs",
   overview: "menu.admin.overview",
 };
