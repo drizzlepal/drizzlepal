@@ -805,4 +805,13 @@
         </rollback>
     </changeSet>
 
+    <!-- 补充 auth 领域缺失的资源种子：api.admin.tag-metadata.read / api.admin.auth.info /
+         api.admin.schedules.create / api.admin.agentic.crypto。
+         此前漏种导致 RBAC 生效后，标签元数据读取等接口匿名/普通用户均返回 403。 -->
+    <changeSet id="auth-0011-supplement-missing-resources" author="songyu">
+        <sql dbms="postgresql"> INSERT INTO auth.resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES ('api.admin.tag-metadata.read', 'API', '标签元数据读取', 't-api', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO auth.resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES ('api.admin.auth.info', 'API', '认证信息', 't-api', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO auth.resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES ('api.admin.schedules.create', 'API', '创建日程', 't-api', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO auth.resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES ('api.admin.agentic.crypto', 'API', 'Agentic 加密', 't-api', true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO auth.permission_resources (permission_id, resource_id, created_at) SELECT 'super.admin.permission', v.resource_id, CURRENT_TIMESTAMP FROM (VALUES ('api.admin.tag-metadata.read'), ('api.admin.auth.info'), ('api.admin.schedules.create'), ('api.admin.agentic.crypto')) AS v(resource_id) WHERE NOT EXISTS ( SELECT 1 FROM auth.permission_resources pr WHERE pr.permission_id = 'super.admin.permission' AND pr.resource_id = v.resource_id ); INSERT INTO auth.permission_resources (permission_id, resource_id, created_at) VALUES ('anonymous.permission', 'api.admin.tag-metadata.read', CURRENT_TIMESTAMP) ON CONFLICT(permission_id, resource_id) DO NOTHING; </sql>
+        <rollback>
+            <sql dbms="postgresql"> DELETE FROM auth.permission_resources WHERE resource_id IN ('api.admin.tag-metadata.read', 'api.admin.auth.info', 'api.admin.schedules.create', 'api.admin.agentic.crypto') AND permission_id IN ('super.admin.permission', 'anonymous.permission'); DELETE FROM auth.resources WHERE id IN ('api.admin.tag-metadata.read', 'api.admin.auth.info', 'api.admin.schedules.create', 'api.admin.agentic.crypto'); </sql>
+        </rollback>
+    </changeSet>
 </databaseChangeLog>
