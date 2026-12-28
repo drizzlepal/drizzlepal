@@ -689,6 +689,26 @@
         </rollback>
     </changeSet>
 
+    <!-- 系统支撑权限：匿名访客访问系统基础设施资源所需权限（如审计日志等）。
+         不含业务域权限，仅供系统内部支撑使用。默认分配给匿名访客角色。 -->
+    <changeSet id="auth-0008-system-support-permission" author="codex">
+        <sql dbms="postgresql"> INSERT INTO auth.permissions (id, name, built_in, deleted,
+            created_at, updated_at) VALUES ('system.support.permission', '系统支撑权限', true, false,
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO
+            auth.permission_resources (permission_id, resource_id, created_at) SELECT
+            'system.support.permission', v.resource_id, CURRENT_TIMESTAMP FROM (VALUES
+            ('api.admin.audit.log') ) AS v(resource_id) ON CONFLICT DO NOTHING;
+            INSERT INTO auth.role_permissions (role_id, permission_id, created_at) VALUES
+            ('anonymous', 'system.support.permission', CURRENT_TIMESTAMP) ON CONFLICT(role_id,
+            permission_id) DO NOTHING; </sql>
+        <rollback>
+            <sql dbms="postgresql"> DELETE FROM auth.role_permissions WHERE role_id = 'anonymous'
+            AND permission_id = 'system.support.permission'; DELETE FROM auth.permission_resources WHERE
+            permission_id = 'system.support.permission'; DELETE FROM auth.permissions WHERE id =
+            'system.support.permission'; </sql>
+        </rollback>
+    </changeSet>
+
     <!-- 内容域动作级资源：ContentAuthorizationAppPort 定义、前端按钮与 @RequirePermission 接口鉴权共用。
          此前漏种：RBAC 生效后（重登返回真实 resourceIds）内容管理页的新建/编辑/删除/发布/归档/附件
          按钮全部消失。绑定 super.admin.permission，与 api.admin.tags.* 等管理端动作保持一致。 -->

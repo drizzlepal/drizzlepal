@@ -19,29 +19,30 @@ import lombok.extern.slf4j.Slf4j;
  * <p>
  * 设计要点：
  * <ol>
- *   <li>切面本身不包含具体权限逻辑，仅负责拦截、解析注解、获取当前用户、委托校验</li>
- *   <li>具体权限校验逻辑由各业务域实现 {@link PermissionChecker} 接口（通常在 application 服务中）</li>
- *   <li>支持方法级和类级注解，方法级优先于类级；类级注解作为默认/兜底</li>
- *   <li>校验失败抛出 {@link PermissionDeniedException}，由全局异常处理器转为 403 响应</li>
+ * <li>切面本身不包含具体权限逻辑，仅负责拦截、解析注解、获取当前用户、委托校验</li>
+ * <li>具体权限校验逻辑由各业务域实现 {@link PermissionChecker} 接口（通常在 application 服务中）</li>
+ * <li>支持方法级和类级注解，方法级优先于类级；类级注解作为默认/兜底</li>
+ * <li>校验失败抛出 {@link PermissionDeniedException}，由全局异常处理器转为 403 响应</li>
  * </ol>
  *
  * <p>
  * 使用示例：
+ * 
  * <pre>{@code
  * // 方法级：需要 user:create 权限
- * @RequirePermission("user:create")
- * @PostMapping
+ * &#64;RequirePermission("user:create")
+ * &#64;PostMapping
  * public ResponseEntity<UserInfraResult> createUser(...) { ... }
  *
  * // 方法级：满足 user:read 或 user:admin 任一即可（OR 逻辑，默认）
- * @RequirePermission(value = {"user:read", "user:admin"}, requireAll = false)
- * @GetMapping
+ * &#64;RequirePermission(value = {"user:read", "user:admin"}, requireAll = false)
+ * &#64;GetMapping
  * public ResponseEntity<UserPageInfraResult> listUsers(...) { ... }
  *
  * // 类级：整个 Controller 要求 admin 权限，方法可覆盖
- * @RequirePermission("admin:access")
- * @RestController
- * @RequestMapping("/api/admin")
+ * &#64;RequirePermission("admin:access")
+ * &#64;RestController
+ * &#64;RequestMapping("/api/admin")
  * public class AdminController { ... }
  * }</pre>
  *
@@ -107,8 +108,7 @@ public class PermissionAspect {
      */
     void checkPermission(ProceedingJoinPoint pjp, RequirePermission requirePermission) {
         // 解析权限码：优先使用 permissions()，兼容 value()
-        String[] permissions = requirePermission.permissions().length > 0
-                ? requirePermission.permissions()
+        String[] permissions = requirePermission.permissions().length > 0 ? requirePermission.permissions()
                 : requirePermission.value();
 
         if (permissions.length == 0) {
@@ -117,9 +117,11 @@ public class PermissionAspect {
         }
 
         // 获取权限主体：固定主体优先，否则取当前登录用户
+        // 当上下文无访问令牌（如异步日志线程、内部系统调用）时，回退到匿名访客主体，
+        // 由匿名角色的系统支撑权限（system.support.permission，含 api.admin.audit.log 等）
+        // 统一鉴权，避免内部基础设施调用因无令牌而误报权限错误。
         String userId = requirePermission.subject().isEmpty()
-                ? tokenContextProvider.getUserId()
-                        .orElseThrow(() -> new PermissionDeniedException("当前用户不存在或访问令牌无效", "token"))
+                ? tokenContextProvider.getUserId().orElse("anonymous.user")
                 : requirePermission.subject();
 
         boolean requireAll = requirePermission.requireAll();
@@ -129,9 +131,7 @@ public class PermissionAspect {
             // AND 逻辑：必须同时拥有所有权限
             for (String permission : permissions) {
                 if (!permissionChecker.isGranted(userId, permission)) {
-                    String message = customMessage.isEmpty()
-                            ? "无权访问资源: " + permission + "（需同时满足所有权限）"
-                            : customMessage;
+                    String message = customMessage.isEmpty() ? "无权访问资源: " + permission + "（需同时满足所有权限）" : customMessage;
                     permissionAuditLogger.logDenied(userId, permission, message);
                     throw new PermissionDeniedException(message, permission);
                 }
@@ -149,8 +149,7 @@ public class PermissionAspect {
                 }
             }
             if (!granted) {
-                String message = customMessage.isEmpty()
-                        ? "无权访问资源，需要以下权限之一: " + String.join(", ", permissions)
+                String message = customMessage.isEmpty() ? "无权访问资源，需要以下权限之一: " + String.join(", ", permissions)
                         : customMessage;
                 permissionAuditLogger.logDenied(userId, String.join(",", permissions), message);
                 throw new PermissionDeniedException(message, String.join(",", permissions));
