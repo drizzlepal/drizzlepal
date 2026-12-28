@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.drizzlepal.commons.logging.annotation.TraceLog;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
 
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.risk.application.service.RiskAppService;
@@ -34,6 +35,7 @@ public class RiskRuleReadInfraController implements InfrastructureController {
     @Operation(summary = "风控规则统计")
     @TraceLog
     @GetMapping("/rules/stats")
+    @RequirePermission("api.admin.risk.rules.stats")
     public ResponseEntity<RuleStatsAppDto> stats() {
 
         return ResponseEntity.ok(riskAdminService.stats());

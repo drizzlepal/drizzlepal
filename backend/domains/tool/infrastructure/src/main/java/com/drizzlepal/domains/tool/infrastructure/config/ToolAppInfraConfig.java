@@ -10,6 +10,7 @@ import com.drizzlepal.commons.security.PermissionChecker;
 import com.drizzlepal.domains.auth.api.AuthRpcApi;
 import com.drizzlepal.domains.auth.api.command.ResolveResourceAccessRpcApiCommand;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
+import com.drizzlepal.domains.common.application.port.BuiltInEntityDeleteGuardAppPort;
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 import com.drizzlepal.domains.tool.application.port.ToolAuthorizationAppPort;
 import com.drizzlepal.domains.tool.application.port.ToolExecutionAppPort;
@@ -33,8 +34,10 @@ public class ToolAppInfraConfig implements InfrastructureConfig {
     @Bean
     public ToolAdminAppService toolAdminService(ToolRepositoryDomainRepository toolRepository,
             DomainLogger domainLogger, TagQueryPortDomainPort tagQueryPort,
-            ToolAuthorizationAppPort toolAuthorizationPort) {
-        return new ToolAdminAppServiceImpl(toolRepository, domainLogger, tagQueryPort, toolAuthorizationPort);
+            ToolAuthorizationAppPort toolAuthorizationPort,
+            BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard) {
+        return new ToolAdminAppServiceImpl(toolRepository, domainLogger, tagQueryPort, toolAuthorizationPort,
+                builtInEntityDeleteGuard);
     }
 
     /**

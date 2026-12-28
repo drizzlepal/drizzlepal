@@ -76,6 +76,7 @@ public class SessionInfraController implements InfrastructureController {
     @Operation(summary = "查询会话详情")
     @TraceLog
     @GetMapping("/{id}")
+    @RequirePermission("api.agentic.sessions.detail")
     public ResponseEntity<SessionDetailAppDto> findById(@PathVariable @NotBlank String id) {
 
         SessionDetailAppDto result = sessionAdminService.findById(id, currentUserId());
@@ -88,6 +89,7 @@ public class SessionInfraController implements InfrastructureController {
     @Operation(summary = "分页查询会话列表")
     @TraceLog
     @GetMapping
+    @RequirePermission("api.agentic.sessions.page")
     public ResponseEntity<com.drizzlepal.domains.agentic.application.dto.SessionPageAppDto> page(
             @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) String status) {
@@ -103,6 +105,7 @@ public class SessionInfraController implements InfrastructureController {
     @Operation(summary = "更新会话")
     @TraceLog
     @PutMapping("/{id}")
+    @RequirePermission("api.agentic.sessions.update")
     public ResponseEntity<SessionAppDto> update(@PathVariable @NotBlank String id,
             @Valid @RequestBody UpdateSessionInfraRequest request) {
 
@@ -118,6 +121,7 @@ public class SessionInfraController implements InfrastructureController {
     @Operation(summary = "归档会话")
     @TraceLog
     @PutMapping("/{id}/archive")
+    @RequirePermission("api.agentic.sessions.archive")
     public ResponseEntity<Void> archive(@PathVariable @NotBlank String id) {
 
         sessionAdminService.archive(id, currentUserId());
@@ -130,6 +134,7 @@ public class SessionInfraController implements InfrastructureController {
     @Operation(summary = "恢复归档会话")
     @TraceLog
     @PutMapping("/{id}/restore")
+    @RequirePermission("api.agentic.sessions.restore")
     public ResponseEntity<Void> restore(@PathVariable @NotBlank String id) {
 
         sessionAdminService.restore(id, currentUserId());
@@ -142,6 +147,7 @@ public class SessionInfraController implements InfrastructureController {
     @Operation(summary = "删除会话")
     @TraceLog
     @DeleteMapping("/{id}")
+    @RequirePermission("api.agentic.sessions.delete")
     public ResponseEntity<Void> delete(@PathVariable @NotBlank String id) {
 
         sessionAdminService.delete(id, currentUserId());
@@ -154,6 +160,7 @@ public class SessionInfraController implements InfrastructureController {
     @Operation(summary = "发送消息")
     @TraceLog
     @PostMapping("/{id}/messages")
+    @RequirePermission("api.agentic.sessions.send-message")
     public ResponseEntity<MessageAppDto> sendMessage(@PathVariable @NotBlank String id,
             @Valid @RequestBody SendMessageInfraRequest request) {
 
@@ -171,6 +178,7 @@ public class SessionInfraController implements InfrastructureController {
     @Operation(summary = "获取会话消息列表")
     @TraceLog
     @GetMapping("/{id}/messages")
+    @RequirePermission("api.agentic.sessions.messages")
     public ResponseEntity<com.drizzlepal.domains.agentic.application.dto.MessagePageAppDto> getMessages(
             @PathVariable @NotBlank String id, @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "50") int size) {

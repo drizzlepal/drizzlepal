@@ -6,7 +6,6 @@ import java.util.Map;
 import java.util.Set;
 
 import com.drizzlepal.domains.auth.domain.exception.RoleNameDuplicateExceptionDomainException;
-import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedExceptionDomainException;
 import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionIdDomainValueObj;
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundAppException;
 import com.drizzlepal.domains.auth.application.dto.CreateRoleAppDto;
@@ -20,6 +19,7 @@ import com.drizzlepal.domains.auth.domain.model.enums.RoleStatusDomainEnum;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.port.PermissionCachePortDomainPort;
 import com.drizzlepal.domains.auth.domain.repository.RoleRepositoryDomainRepository;
+import com.drizzlepal.domains.common.application.port.BuiltInEntityDeleteGuardAppPort;
 
 public class RoleAppServiceImpl implements RoleAppService {
 
@@ -34,6 +34,11 @@ public class RoleAppServiceImpl implements RoleAppService {
     private final AuthorizationAppService authorizationService;
 
     /**
+     * 内置实体删除守卫
+     */
+    private final BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard;
+
+    /**
      * 权限缓存端口
      */
     private final PermissionCachePortDomainPort permissionCachePort;
@@ -46,16 +51,19 @@ public class RoleAppServiceImpl implements RoleAppService {
     /**
      * 构造角色应用服务。
      *
-     * @param roleRepository       角色仓储
-     * @param authorizationService 授权应用服务
-     * @param permissionCachePort  权限缓存端口
-     * @param domainLogger         领域日志端口
+     * @param roleRepository             角色仓储
+     * @param authorizationService       授权应用服务
+     * @param builtInEntityDeleteGuard   内置实体删除守卫
+     * @param permissionCachePort        权限缓存端口
+     * @param domainLogger               领域日志端口
      */
     public RoleAppServiceImpl(RoleRepositoryDomainRepository roleRepository,
-            AuthorizationAppService authorizationService, PermissionCachePortDomainPort permissionCachePort,
-            DomainLogger domainLogger) {
+            AuthorizationAppService authorizationService,
+            BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard,
+            PermissionCachePortDomainPort permissionCachePort, DomainLogger domainLogger) {
         this.roleRepository = roleRepository;
         this.authorizationService = authorizationService;
+        this.builtInEntityDeleteGuard = builtInEntityDeleteGuard;
         this.permissionCachePort = permissionCachePort;
         this.domainLogger = domainLogger;
     }
@@ -120,8 +128,8 @@ public class RoleAppServiceImpl implements RoleAppService {
         RoleIdDomainValueObj roleId = new RoleIdDomainValueObj(id);
         RoleDomainAggregate role = roleRepository.findById(roleId)
                 .orElseThrow(() -> new EntityNotFoundAppException("角色不存在"));
-        if (role.isBuiltIn() && !authorizationService.isResourceGranted(operatorId, "button.admin.builtin.delete")) {
-            throw new BuiltInEntityProtectedExceptionDomainException("角色", id);
+        if (role.isBuiltIn()) {
+            builtInEntityDeleteGuard.checkAccess();
         }
         roleRepository.deleteById(roleId);
         permissionCachePort.evictAll();

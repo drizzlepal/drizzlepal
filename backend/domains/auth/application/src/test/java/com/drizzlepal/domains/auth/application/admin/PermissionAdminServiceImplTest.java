@@ -6,13 +6,14 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import com.drizzlepal.commons.security.PermissionDeniedException;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.auth.application.service.AuthorizationAppService;
 import com.drizzlepal.domains.auth.application.service.PermissionAppServiceImpl;
 import com.drizzlepal.domains.auth.application.dto.CreatePermissionAppDto;
 import com.drizzlepal.domains.auth.application.dto.UpdatePermissionAppDto;
 import com.drizzlepal.domains.auth.domain.exception.PermissionNameDuplicateExceptionDomainException;
-import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedExceptionDomainException;
+import com.drizzlepal.domains.common.application.port.BuiltInEntityDeleteGuardAppPort;
 import com.drizzlepal.domains.auth.domain.model.aggregate.PermissionDomainAggregate;
 import com.drizzlepal.domains.auth.domain.model.valueobject.PermissionIdDomainValueObj;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
@@ -22,6 +23,8 @@ import com.drizzlepal.domains.auth.domain.repository.PermissionRepositoryDomainR
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -33,14 +36,18 @@ class PermissionAdminServiceImplTest {
 
     private AuthorizationAppService authorizationService;
 
+    private BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard;
+
     private PermissionAppServiceImpl service;
 
     @BeforeEach
     void setUp() {
         permissionRepository = mock(PermissionRepositoryDomainRepository.class);
         authorizationService = mock(AuthorizationAppService.class);
+        builtInEntityDeleteGuard = mock(BuiltInEntityDeleteGuardAppPort.class);
         service = new PermissionAppServiceImpl(permissionRepository, authorizationService,
-                mock(PermissionCachePortDomainPort.class), mock(DomainLogger.class));
+                builtInEntityDeleteGuard, mock(PermissionCachePortDomainPort.class),
+                mock(DomainLogger.class));
     }
 
     @Test
@@ -105,10 +112,12 @@ class PermissionAdminServiceImplTest {
         existing.setBuiltIn(true);
         when(permissionRepository.findById(new PermissionIdDomainValueObj("super.admin.permission")))
                 .thenReturn(Optional.of(existing));
+        doThrow(new PermissionDeniedException("无权访问资源: button.admin.builtin.delete",
+                "button.admin.builtin.delete")).when(builtInEntityDeleteGuard).checkAccess();
 
         TestIo.input("permissionId", "super.admin.permission");
-        TestIo.output("exception", BuiltInEntityProtectedExceptionDomainException.class.getSimpleName());
-        assertThrows(BuiltInEntityProtectedExceptionDomainException.class,
+        TestIo.output("exception", PermissionDeniedException.class.getSimpleName());
+        assertThrows(PermissionDeniedException.class,
                 () -> service.delete("super.admin.permission", "admin-1"));
         verify(permissionRepository, never()).deleteById(any(PermissionIdDomainValueObj.class));
     }
@@ -120,12 +129,11 @@ class PermissionAdminServiceImplTest {
         existing.setBuiltIn(true);
         when(permissionRepository.findById(new PermissionIdDomainValueObj("super.admin.permission")))
                 .thenReturn(Optional.of(existing));
-        when(authorizationService.isResourceGranted("admin-1", "button.admin.builtin.delete")).thenReturn(true);
+        doNothing().when(builtInEntityDeleteGuard).checkAccess();
 
         service.delete("super.admin.permission", "admin-1");
 
         TestIo.input("permissionId", "super.admin.permission");
-        TestIo.input("builtinDeleteGranted", true);
         TestIo.output("deleted", true);
         verify(permissionRepository).deleteById(new PermissionIdDomainValueObj("super.admin.permission"));
     }

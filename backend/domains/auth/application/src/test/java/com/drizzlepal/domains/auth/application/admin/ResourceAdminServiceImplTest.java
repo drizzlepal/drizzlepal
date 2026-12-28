@@ -7,13 +7,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import com.drizzlepal.commons.security.PermissionDeniedException;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundAppException;
 import com.drizzlepal.domains.auth.application.service.AuthorizationAppService;
 import com.drizzlepal.domains.auth.application.service.ResourceAppServiceImpl;
 import com.drizzlepal.domains.auth.application.dto.CreateResourceAppDto;
 import com.drizzlepal.domains.auth.application.dto.UpdateResourceAppDto;
-import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedExceptionDomainException;
+import com.drizzlepal.domains.common.application.port.BuiltInEntityDeleteGuardAppPort;
 import com.drizzlepal.domains.auth.domain.model.aggregate.ResourceDomainAggregate;
 import com.drizzlepal.domains.auth.domain.model.enums.ResourceTypeDomainEnum;
 import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceIdDomainValueObj;
@@ -28,6 +29,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -41,6 +44,8 @@ class ResourceAdminServiceImplTest {
 
     private AuthorizationAppService authorizationService;
 
+    private BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard;
+
     private ResourceAppServiceImpl service;
 
     @BeforeEach
@@ -48,8 +53,10 @@ class ResourceAdminServiceImplTest {
         resourceRepository = mock(ResourceRepositoryDomainRepository.class);
         tagQueryPort = mock(TagQueryPortDomainPort.class);
         authorizationService = mock(AuthorizationAppService.class);
+        builtInEntityDeleteGuard = mock(BuiltInEntityDeleteGuardAppPort.class);
         service = new ResourceAppServiceImpl(resourceRepository, authorizationService,
-                mock(PermissionCachePortDomainPort.class), mock(DomainLogger.class), tagQueryPort);
+                builtInEntityDeleteGuard, mock(PermissionCachePortDomainPort.class),
+                mock(DomainLogger.class), tagQueryPort);
     }
 
     @Test
@@ -150,10 +157,12 @@ class ResourceAdminServiceImplTest {
         existed.setBuiltIn(true);
         when(resourceRepository.findById(new ResourceIdDomainValueObj("api.built.in")))
                 .thenReturn(Optional.of(existed));
+        doThrow(new PermissionDeniedException("无权访问资源: button.admin.builtin.delete",
+                "button.admin.builtin.delete")).when(builtInEntityDeleteGuard).checkAccess();
 
         TestIo.input("id", "api.built.in");
-        TestIo.output("exception", BuiltInEntityProtectedExceptionDomainException.class.getSimpleName());
-        assertThrows(BuiltInEntityProtectedExceptionDomainException.class,
+        TestIo.output("exception", PermissionDeniedException.class.getSimpleName());
+        assertThrows(PermissionDeniedException.class,
                 () -> service.delete("api.built.in", "admin-1"));
         verify(resourceRepository, never()).deleteById(any());
     }
@@ -165,12 +174,11 @@ class ResourceAdminServiceImplTest {
         existed.setBuiltIn(true);
         when(resourceRepository.findById(new ResourceIdDomainValueObj("api.built.in")))
                 .thenReturn(Optional.of(existed));
-        when(authorizationService.isResourceGranted("admin-1", "button.admin.builtin.delete")).thenReturn(true);
+        doNothing().when(builtInEntityDeleteGuard).checkAccess();
 
         service.delete("api.built.in", "admin-1");
 
         TestIo.input("id", "api.built.in");
-        TestIo.input("builtinDeleteGranted", true);
         TestIo.output("deleted", true);
         verify(resourceRepository).deleteById(new ResourceIdDomainValueObj("api.built.in"));
     }

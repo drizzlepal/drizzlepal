@@ -25,16 +25,9 @@ public class AuthTagAuthorizationInfraPort implements TagAuthorizationAppPort, I
     private AuthRpcApi authApiService;
 
     @Override
-    public boolean isResourceGranted(String userId, String resourceId) {
-        return resolve(userId, resourceId).isGranted();
-    }
-
-    @Override
     public TagDataScopeAppDto resolveDataScope(String userId, String resourceId) {
         ResourceAccessRpcApiResult result = resolve(userId, resourceId);
-        if (!result.isGranted()) {
-            throw new AccessDeniedException("无权访问资源: " + resourceId);
-        }
+        // 资源权限校验已由 Controller 层 @RequirePermission 注解完成，此处仅解析数据范围。
         if (!result.isScopeConfigured()) {
             throw new AccessDeniedException("未配置数据权限策略: " + resourceId);
         }

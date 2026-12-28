@@ -7,6 +7,7 @@ import org.mockito.Mockito;
 import java.util.List;
 
 import com.drizzlepal.commons.test.TestIo;
+import com.drizzlepal.domains.common.application.port.BuiltInEntityDeleteGuardAppPort;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.tool.application.port.ToolAuthorizationAppPort;
 import com.drizzlepal.domains.tool.application.port.ToolExecutionAppPort;
@@ -34,7 +35,7 @@ class ToolAppInfraConfigTest {
 
         TestIo.input("bean", "toolAdminService");
         Object toolAdminService = config.toolAdminService(toolRepository, domainLogger, tagQueryPort,
-                toolAuthorizationPort);
+                toolAuthorizationPort, Mockito.mock(BuiltInEntityDeleteGuardAppPort.class));
         TestIo.output("toolAdminService", toolAdminService);
         Assertions.assertNotNull(toolAdminService);
     }

@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import com.drizzlepal.commons.security.PermissionDeniedException;
+import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundAppException;
 import com.drizzlepal.domains.auth.application.service.AuthorizationAppService;
 import com.drizzlepal.domains.auth.application.service.UserAppServiceImpl;
@@ -13,7 +15,7 @@ import com.drizzlepal.domains.auth.application.dto.DataScopeFilterAppDto;
 import com.drizzlepal.domains.auth.application.dto.UpdateUserAppDto;
 import com.drizzlepal.domains.auth.application.dto.UserAppDto;
 import com.drizzlepal.domains.auth.domain.exception.UsernameDuplicateExceptionDomainException;
-import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedExceptionDomainException;
+import com.drizzlepal.domains.common.application.port.BuiltInEntityDeleteGuardAppPort;
 import com.drizzlepal.domains.common.domain.exception.IllegalStateTransitionException;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
@@ -42,6 +44,7 @@ class UserAdminServiceImplTest {
     private PasswordEncoderDomainPort passwordEncoder;
 
     private AuthorizationAppService authorizationService;
+    private BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard;
     private UserAppServiceImpl service;
 
     @BeforeEach
@@ -49,8 +52,9 @@ class UserAdminServiceImplTest {
         userRepository = mock(UserRepositoryDomainRepository.class);
         passwordEncoder = mock(PasswordEncoderDomainPort.class);
         authorizationService = mock(AuthorizationAppService.class);
+        builtInEntityDeleteGuard = mock(BuiltInEntityDeleteGuardAppPort.class);
         service = new UserAppServiceImpl(userRepository, passwordEncoder, authorizationService,
-                mock(PermissionCachePortDomainPort.class), mock(DomainLogger.class));
+                builtInEntityDeleteGuard, mock(PermissionCachePortDomainPort.class), mock(DomainLogger.class));
     }
 
     @Test
@@ -199,9 +203,11 @@ class UserAdminServiceImplTest {
         UserDomainAggregate user = buildExistingUser("u1", UserStatusDomainEnum.ACTIVE);
         user.setBuiltIn(true);
         when(userRepository.findById(new UserIdDomainValueObj("u1"))).thenReturn(Optional.of(user));
+        doThrow(new PermissionDeniedException("无权访问资源: button.admin.builtin.delete",
+                "button.admin.builtin.delete")).when(builtInEntityDeleteGuard).checkAccess();
         TestIo.input("userId", "u1");
-        TestIo.output("exception", BuiltInEntityProtectedExceptionDomainException.class.getSimpleName());
-        assertThrows(BuiltInEntityProtectedExceptionDomainException.class, () -> service.delete("u1", "admin-1"));
+        TestIo.output("exception", PermissionDeniedException.class.getSimpleName());
+        assertThrows(PermissionDeniedException.class, () -> service.delete("u1", "admin-1"));
         verify(userRepository, never()).deleteById(any(UserIdDomainValueObj.class));
     }
 
@@ -210,10 +216,9 @@ class UserAdminServiceImplTest {
         UserDomainAggregate user = buildExistingUser("u1", UserStatusDomainEnum.ACTIVE);
         user.setBuiltIn(true);
         when(userRepository.findById(new UserIdDomainValueObj("u1"))).thenReturn(Optional.of(user));
-        when(authorizationService.isResourceGranted("admin-1", "button.admin.builtin.delete")).thenReturn(true);
+        doNothing().when(builtInEntityDeleteGuard).checkAccess();
         service.delete("u1", "admin-1");
         TestIo.input("userId", "u1");
-        TestIo.input("builtinDeleteGranted", true);
         TestIo.output("deleted", true);
         verify(userRepository).deleteById(new UserIdDomainValueObj("u1"));
     }

@@ -11,8 +11,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.drizzlepal.commons.logging.annotation.TraceLog;
-
 import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
+
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.risk.application.service.RiskAppService;
@@ -50,6 +51,7 @@ public class RiskRuleInfraController implements InfrastructureController {
     @Operation(summary = "分页查询风控规则")
     @TraceLog
     @GetMapping
+    @RequirePermission("api.admin.risk.rules.page")
     public ResponseEntity<RiskRulePageInfraResult> pageRules(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String code,
             @RequestParam(required = false) String name, @RequestParam(required = false) String scene,
@@ -65,6 +67,7 @@ public class RiskRuleInfraController implements InfrastructureController {
     @Operation(summary = "新建风控规则")
     @TraceLog
     @PostMapping
+    @RequirePermission("api.admin.risk.rules.create")
     public ResponseEntity<RiskRuleInfraResult> createRule(@RequestParam String code, @RequestParam String name,
             @RequestParam String scene, @RequestParam int priority, @RequestParam String conditionsJson,
             @RequestParam String action, @RequestParam(required = false) String message,
@@ -79,6 +82,7 @@ public class RiskRuleInfraController implements InfrastructureController {
     @Operation(summary = "启用风控规则")
     @TraceLog
     @PutMapping("/{id}/enable")
+    @RequirePermission("api.admin.risk.rules.update")
     public ResponseEntity<Void> enableRule(@PathVariable String id, @RequestParam String operatorId) {
         riskAdminService.enable(id, operatorId);
         return ResponseEntity.ok().build();
@@ -88,6 +92,7 @@ public class RiskRuleInfraController implements InfrastructureController {
     @Operation(summary = "停用风控规则")
     @TraceLog
     @PutMapping("/{id}/disable")
+    @RequirePermission("api.admin.risk.rules.update")
     public ResponseEntity<Void> disableRule(@PathVariable String id, @RequestParam String operatorId) {
         riskAdminService.disable(id, operatorId);
         return ResponseEntity.ok().build();
@@ -97,6 +102,7 @@ public class RiskRuleInfraController implements InfrastructureController {
     @Operation(summary = "删除风控规则")
     @TraceLog
     @DeleteMapping("/{id}")
+    @RequirePermission("api.admin.risk.rules.delete")
     public ResponseEntity<Void> deleteRule(@PathVariable String id) {
         riskAdminService.delete(id);
         return ResponseEntity.ok().build();
@@ -106,6 +112,7 @@ public class RiskRuleInfraController implements InfrastructureController {
     @Operation(summary = "查询风控规则详情")
     @TraceLog
     @GetMapping("/{id}")
+    @RequirePermission("api.admin.risk.rules.detail")
     public ResponseEntity<RiskRuleInfraResult> ruleDetail(@PathVariable String id) {
 
         com.drizzlepal.domains.risk.domain.model.valueobject.RiskRuleDomainValueObj rule = riskAdminService.detail(id);

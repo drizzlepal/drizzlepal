@@ -7,9 +7,6 @@ import com.drizzlepal.domains.tag.application.dto.TagDataScopeAppDto;
 
 public interface TagAuthorizationAppPort extends ApplicationPort {
 
-    /** 判断资源是否已授权。 */
-    boolean isResourceGranted(String userId, String resourceId);
-
     /** 解析数据范围。 */
     TagDataScopeAppDto resolveDataScope(String userId, String resourceId);
 

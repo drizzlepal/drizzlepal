@@ -23,6 +23,7 @@ import com.drizzlepal.domains.tag.domain.port.TagCachePortDomainPort;
 import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepositoryDomainRepository;
 import com.drizzlepal.domains.tag.domain.repository.TagRepositoryDomainRepository;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
+import com.drizzlepal.domains.common.application.port.BuiltInEntityDeleteGuardAppPort;
 import com.drizzlepal.domains.common.infrastructure.config.InfrastructureConfig;
 
 @Configuration
@@ -58,18 +59,23 @@ public class TagAppInfraConfig implements InfrastructureConfig {
     public TagCategoryAppService tagCategoryAdminService(TagCategoryRepositoryDomainRepository tagCategoryRepository,
             TagRepositoryDomainRepository tagRepository, TagCategoryDomainAppService tagCategoryDomainService,
             DomainLogger domainLogger, TagAuthorizationAppPort tagAuthorizationPort,
+            BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard,
             TagCachePortDomainPort tagCachePort, TagCacheAppPort tagApplicationCachePort) {
         return new CachingTagCategoryAppService(new TagCategoryAppServiceImpl(tagCategoryRepository, tagRepository,
-                tagCategoryDomainService, tagCachePort, domainLogger, tagAuthorizationPort), tagApplicationCachePort);
+                tagCategoryDomainService, tagCachePort, domainLogger, tagAuthorizationPort,
+                builtInEntityDeleteGuard), tagApplicationCachePort);
     }
 
     @Bean
     public TagAppService tagAdminService(TagRepositoryDomainRepository tagRepository,
             TagCategoryRepositoryDomainRepository tagCategoryRepository, DomainLogger domainLogger,
-            TagAuthorizationAppPort tagAuthorizationPort, TagReferenceAppPort tagReferencePort,
-            TagCacheAppPort tagApplicationCachePort, TagCachePortDomainPort tagCachePort) {
+            TagAuthorizationAppPort tagAuthorizationPort,
+            BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard,
+            TagReferenceAppPort tagReferencePort, TagCacheAppPort tagApplicationCachePort,
+            TagCachePortDomainPort tagCachePort) {
         return new CachingTagAppService(new TagAppServiceImpl(tagRepository, tagCategoryRepository, tagCachePort,
-                domainLogger, tagAuthorizationPort, tagReferencePort), tagApplicationCachePort);
+                domainLogger, tagAuthorizationPort, builtInEntityDeleteGuard, tagReferencePort),
+                tagApplicationCachePort);
     }
 
     /**

@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.Set;
 
 import com.drizzlepal.domains.auth.domain.exception.UsernameDuplicateExceptionDomainException;
-import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedExceptionDomainException;
+import com.drizzlepal.domains.common.application.port.BuiltInEntityDeleteGuardAppPort;
 import com.drizzlepal.domains.auth.domain.model.valueobject.PasswordDomainValueObj;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleIdDomainValueObj;
 import com.drizzlepal.domains.auth.application.exception.EntityNotFoundAppException;
@@ -42,6 +42,11 @@ public class UserAppServiceImpl implements UserAppService {
     private final AuthorizationAppService authorizationService;
 
     /**
+     * 内置实体删除守卫
+     */
+    private final BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard;
+
+    /**
      * 权限缓存端口
      */
     private final PermissionCachePortDomainPort permissionCachePort;
@@ -54,18 +59,21 @@ public class UserAppServiceImpl implements UserAppService {
     /**
      * 构造用户应用服务。
      *
-     * @param userRepository       用户仓储
-     * @param passwordEncoder      密码编码器端口
-     * @param authorizationService 授权应用服务
-     * @param permissionCachePort  权限缓存端口
-     * @param domainLogger         领域日志端口
+     * @param userRepository             用户仓储
+     * @param passwordEncoder            密码编码器端口
+     * @param authorizationService       授权应用服务
+     * @param builtInEntityDeleteGuard   内置实体删除守卫
+     * @param permissionCachePort        权限缓存端口
+     * @param domainLogger               领域日志端口
      */
     public UserAppServiceImpl(UserRepositoryDomainRepository userRepository, PasswordEncoderDomainPort passwordEncoder,
-            AuthorizationAppService authorizationService, PermissionCachePortDomainPort permissionCachePort,
-            DomainLogger domainLogger) {
+            AuthorizationAppService authorizationService,
+            BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard,
+            PermissionCachePortDomainPort permissionCachePort, DomainLogger domainLogger) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.authorizationService = authorizationService;
+        this.builtInEntityDeleteGuard = builtInEntityDeleteGuard;
         this.permissionCachePort = permissionCachePort;
         this.domainLogger = domainLogger;
     }
@@ -141,8 +149,8 @@ public class UserAppServiceImpl implements UserAppService {
         authorizationService.ensureUserScope(operatorId, id, "api.admin.users.delete");
         UserDomainAggregate user = userRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundAppException("用户不存在"));
-        if (user.isBuiltIn() && !authorizationService.isResourceGranted(operatorId, "button.admin.builtin.delete")) {
-            throw new BuiltInEntityProtectedExceptionDomainException("用户", id);
+        if (user.isBuiltIn()) {
+            builtInEntityDeleteGuard.checkAccess();
         }
         userRepository.deleteById(userId);
         permissionCachePort.evictUser(userId.getValue());

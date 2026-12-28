@@ -21,7 +21,13 @@ public class AuthToolAuthorizationInfraPort implements ToolAuthorizationAppPort,
     @Resource
     private AuthRpcApi authApiService;
 
-    @Override
+    /**
+     * 判定用户在指定资源下是否有权访问。
+     *
+     * @param userId     操作人
+     * @param resourceId 动作级资源码
+     * @return 是否有权
+     */
     public boolean isResourceGranted(String userId, String resourceId) {
         ResourceAccessRpcApiResult result = authApiService
                 .resolveResourceAccess(new ResolveResourceAccessRpcApiCommand(userId, resourceId));

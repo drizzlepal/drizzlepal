@@ -940,4 +940,124 @@
         </rollback>
     </changeSet>
 
+    <!-- 风控域资源：风险事件、黑白名单、风控规则等管理端动作级资源码，
+         与 @RequirePermission 注解及前端按钮权限保持一致。 -->
+    <changeSet id="auth-0010-risk-action-resources" author="songyu">
+        <sql dbms="postgresql"> INSERT INTO auth.resources (id, type, name, tag_id, built_in,
+            deleted, created_at, updated_at) VALUES ('api.admin.risk.events.page', 'API', '风险事件列表', 't-api',
+            true, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO
+            auth.resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+            ('api.admin.risk.blacklist.create', 'API', '新增黑名单', 't-api', true, false,
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO
+            auth.resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+            ('api.admin.risk.blacklist.delete', 'API', '删除黑名单', 't-api', true, false,
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO
+            auth.resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+            ('api.admin.risk.whitelist.create', 'API', '新增白名单', 't-api', true, false,
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO
+            auth.resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+            ('api.admin.risk.whitelist.delete', 'API', '删除白名单', 't-api', true, false,
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO
+            auth.resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+            ('api.admin.risk.rules.page', 'API', '风控规则列表', 't-api', true, false,
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO
+            auth.resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+            ('api.admin.risk.rules.create', 'API', '新建风控规则', 't-api', true, false,
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO
+            auth.resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+            ('api.admin.risk.rules.update', 'API', '启停风控规则', 't-api', true, false,
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO
+            auth.resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+            ('api.admin.risk.rules.delete', 'API', '删除风控规则', 't-api', true, false,
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO
+            auth.resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+            ('api.admin.risk.rules.detail', 'API', '风控规则详情', 't-api', true, false,
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO
+            auth.resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+            ('api.admin.risk.rules.stats', 'API', '风控规则统计', 't-api', true, false,
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO
+            auth.resources (id, type, name, tag_id, built_in, deleted, created_at, updated_at) VALUES
+            ('api.admin.resumes.attachment.manage', 'API', '简历附件管理', 't-api', true, false,
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO
+            auth.permission_resources (permission_id, resource_id, created_at) SELECT
+            'super.admin.permission', v.resource_id, CURRENT_TIMESTAMP FROM (VALUES
+            ('api.admin.risk.events.page'), ('api.admin.risk.blacklist.create'),
+            ('api.admin.risk.blacklist.delete'), ('api.admin.risk.whitelist.create'),
+            ('api.admin.risk.whitelist.delete'), ('api.admin.risk.rules.page'),
+            ('api.admin.risk.rules.create'), ('api.admin.risk.rules.update'),
+            ('api.admin.risk.rules.delete'), ('api.admin.risk.rules.detail'),
+            ('api.admin.risk.rules.stats'), ('api.admin.resumes.attachment.manage') ) AS
+            v(resource_id) WHERE NOT EXISTS ( SELECT 1 FROM auth.permission_resources pr WHERE
+            pr.permission_id = 'super.admin.permission' AND pr.resource_id = v.resource_id ); INSERT INTO
+            auth.data_permission_policies (id, role_id, resource_id, scope_type, deleted,
+            created_at, updated_at) VALUES ('super.admin.data.scope.risk.events.page',
+            'super.admin', 'api.admin.risk.events.page', 'ALL', false, CURRENT_TIMESTAMP,
+            CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO
+            auth.data_permission_policies (id, role_id, resource_id, scope_type, deleted,
+            created_at, updated_at) VALUES ('super.admin.data.scope.risk.blacklist.create',
+            'super.admin', 'api.admin.risk.blacklist.create', 'ALL', false, CURRENT_TIMESTAMP,
+            CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO
+            auth.data_permission_policies (id, role_id, resource_id, scope_type, deleted,
+            created_at, updated_at) VALUES ('super.admin.data.scope.risk.blacklist.delete',
+            'super.admin', 'api.admin.risk.blacklist.delete', 'ALL', false, CURRENT_TIMESTAMP,
+            CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO
+            auth.data_permission_policies (id, role_id, resource_id, scope_type, deleted,
+            created_at, updated_at) VALUES ('super.admin.data.scope.risk.whitelist.create',
+            'super.admin', 'api.admin.risk.whitelist.create', 'ALL', false, CURRENT_TIMESTAMP,
+            CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO
+            auth.data_permission_policies (id, role_id, resource_id, scope_type, deleted,
+            created_at, updated_at) VALUES ('super.admin.data.scope.risk.whitelist.delete',
+            'super.admin', 'api.admin.risk.whitelist.delete', 'ALL', false, CURRENT_TIMESTAMP,
+            CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO
+            auth.data_permission_policies (id, role_id, resource_id, scope_type, deleted,
+            created_at, updated_at) VALUES ('super.admin.data.scope.risk.rules.page',
+            'super.admin', 'api.admin.risk.rules.page', 'ALL', false, CURRENT_TIMESTAMP,
+            CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO
+            auth.data_permission_policies (id, role_id, resource_id, scope_type, deleted,
+            created_at, updated_at) VALUES ('super.admin.data.scope.risk.rules.create',
+            'super.admin', 'api.admin.risk.rules.create', 'ALL', false, CURRENT_TIMESTAMP,
+            CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO
+            auth.data_permission_policies (id, role_id, resource_id, scope_type, deleted,
+            created_at, updated_at) VALUES ('super.admin.data.scope.risk.rules.update',
+            'super.admin', 'api.admin.risk.rules.update', 'ALL', false, CURRENT_TIMESTAMP,
+            CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO
+            auth.data_permission_policies (id, role_id, resource_id, scope_type, deleted,
+            created_at, updated_at) VALUES ('super.admin.data.scope.risk.rules.delete',
+            'super.admin', 'api.admin.risk.rules.delete', 'ALL', false, CURRENT_TIMESTAMP,
+            CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO
+            auth.data_permission_policies (id, role_id, resource_id, scope_type, deleted,
+            created_at, updated_at) VALUES ('super.admin.data.scope.risk.rules.detail',
+            'super.admin', 'api.admin.risk.rules.detail', 'ALL', false, CURRENT_TIMESTAMP,
+            CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO
+            auth.data_permission_policies (id, role_id, resource_id, scope_type, deleted,
+            created_at, updated_at) VALUES ('super.admin.data.scope.risk.rules.stats',
+            'super.admin', 'api.admin.risk.rules.stats', 'ALL', false, CURRENT_TIMESTAMP,
+            CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO
+            auth.data_permission_policies (id, role_id, resource_id, scope_type, deleted,
+            created_at, updated_at) VALUES ('super.admin.data.scope.resumes.attachment.manage',
+            'super.admin', 'api.admin.resumes.attachment.manage', 'ALL', false, CURRENT_TIMESTAMP,
+            CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; </sql>
+        <rollback>
+            <sql dbms="postgresql"> DELETE FROM auth.data_permission_policies WHERE resource_id IN
+            ('api.admin.risk.events.page', 'api.admin.risk.blacklist.create',
+            'api.admin.risk.blacklist.delete', 'api.admin.risk.whitelist.create',
+            'api.admin.risk.whitelist.delete', 'api.admin.risk.rules.page',
+            'api.admin.risk.rules.create', 'api.admin.risk.rules.update',
+            'api.admin.risk.rules.delete', 'api.admin.risk.rules.detail',
+            'api.admin.risk.rules.stats', 'api.admin.resumes.attachment.manage'); DELETE FROM
+            auth.permission_resources WHERE resource_id IN ('api.admin.risk.events.page',
+            'api.admin.risk.blacklist.create', 'api.admin.risk.blacklist.delete',
+            'api.admin.risk.whitelist.create', 'api.admin.risk.whitelist.delete',
+            'api.admin.risk.rules.page', 'api.admin.risk.rules.create', 'api.admin.risk.rules.update',
+            'api.admin.risk.rules.delete', 'api.admin.risk.rules.detail', 'api.admin.risk.rules.stats',
+            'api.admin.resumes.attachment.manage'); DELETE FROM auth.resources WHERE id IN
+            ('api.admin.risk.events.page', 'api.admin.risk.blacklist.create',
+            'api.admin.risk.blacklist.delete', 'api.admin.risk.whitelist.create',
+            'api.admin.risk.whitelist.delete', 'api.admin.risk.rules.page',
+            'api.admin.risk.rules.create', 'api.admin.risk.rules.update',
+            'api.admin.risk.rules.delete', 'api.admin.risk.rules.detail',
+            'api.admin.risk.rules.stats', 'api.admin.resumes.attachment.manage'); </sql>
+        </rollback>
+    </changeSet>
+
 </databaseChangeLog>

@@ -15,6 +15,7 @@ import com.drizzlepal.domains.tool.application.dto.CreateToolAppDto;
 import com.drizzlepal.domains.tool.application.dto.ToolAppDto;
 import com.drizzlepal.domains.tool.application.dto.UpdateToolAppDto;
 import com.drizzlepal.domains.tool.application.port.ToolAuthorizationAppPort;
+import com.drizzlepal.domains.common.application.port.BuiltInEntityDeleteGuardAppPort;
 import com.drizzlepal.domains.tool.domain.exception.ToolCodeDuplicateExceptionDomainException;
 import com.drizzlepal.domains.tool.domain.exception.ToolNotFoundExceptionDomainException;
 import com.drizzlepal.domains.tool.domain.exception.ToolTagNotFoundExceptionDomainException;
@@ -27,11 +28,6 @@ import com.drizzlepal.domains.tool.domain.repository.ToolRepositoryDomainReposit
 
 /** 工具管理应用服务实现。 */
 public class ToolAdminAppServiceImpl implements ToolAdminAppService {
-
-    /**
-     * 内置工具删除按钮权限编码
-     */
-    private static final String BUTTON_BUILTIN_DELETE = "button.admin.builtin.delete";
 
     /**
      * 工具仓储
@@ -49,24 +45,32 @@ public class ToolAdminAppServiceImpl implements ToolAdminAppService {
     private final TagQueryPortDomainPort tagQueryPort;
 
     /**
-     * 工具授权应用端口
+     * 工具授权应用端口（仅用于数据范围，内置删除由 {@link BuiltInEntityDeleteGuardAppPort} 守卫）。
      */
     private final ToolAuthorizationAppPort toolAuthorizationPort;
 
     /**
+     * 内置实体删除守卫。
+     */
+    private final BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard;
+
+    /**
      * 构造工具管理应用服务实现。
      *
-     * @param toolRepository        工具仓储
-     * @param domainLogger          领域日志器
-     * @param tagQueryPort          标签查询端口
-     * @param toolAuthorizationPort 工具授权应用端口
+     * @param toolRepository               工具仓储
+     * @param domainLogger                 领域日志器
+     * @param tagQueryPort                 标签查询端口
+     * @param toolAuthorizationPort        工具授权应用端口
+     * @param builtInEntityDeleteGuard     内置实体删除守卫
      */
     public ToolAdminAppServiceImpl(ToolRepositoryDomainRepository toolRepository, DomainLogger domainLogger,
-            TagQueryPortDomainPort tagQueryPort, ToolAuthorizationAppPort toolAuthorizationPort) {
+            TagQueryPortDomainPort tagQueryPort, ToolAuthorizationAppPort toolAuthorizationPort,
+            BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard) {
         this.toolRepository = toolRepository;
         this.domainLogger = domainLogger;
         this.tagQueryPort = tagQueryPort;
         this.toolAuthorizationPort = toolAuthorizationPort;
+        this.builtInEntityDeleteGuard = builtInEntityDeleteGuard;
     }
 
     @Override
@@ -130,7 +134,10 @@ public class ToolAdminAppServiceImpl implements ToolAdminAppService {
     public void delete(String id, String operatorId) {
         long start = System.currentTimeMillis();
         ToolDomainAggregate tool = requireTool(id);
-        tool.assertDeletable(toolAuthorizationPort.isResourceGranted(operatorId, BUTTON_BUILTIN_DELETE));
+        if (tool.isBuiltIn()) {
+            builtInEntityDeleteGuard.checkAccess();
+        }
+        tool.assertDeletable(true);
         toolRepository.deleteById(tool.getId());
         domainLogger.trace(start, "删除工具", Map.of("toolId", tool.getId().getValue(), "code", tool.getCode()));
     }

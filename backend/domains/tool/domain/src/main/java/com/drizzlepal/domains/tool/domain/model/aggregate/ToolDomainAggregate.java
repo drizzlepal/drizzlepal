@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Objects;
 
 import com.drizzlepal.domains.common.domain.model.aggregate.AbstractAuditableAggregate;
+import com.drizzlepal.domains.tool.domain.exception.BuiltInEntityProtectedExceptionDomainException;
 import com.drizzlepal.domains.tool.domain.model.enums.ToolCategoryDomainEnum;
 import com.drizzlepal.domains.tool.domain.model.valueobject.ToolIdDomainValueObj;
 
@@ -167,7 +168,7 @@ public class ToolDomainAggregate extends AbstractAuditableAggregate {
     /** 内置工具不可删除；返回可删除判定（内置且无删除内置权限时不可删）。 */
     public void assertDeletable(boolean canDeleteBuiltIn) {
         if (builtIn && !canDeleteBuiltIn) {
-            throw new IllegalStateException("系统内置工具不可删除");
+            throw new BuiltInEntityProtectedExceptionDomainException("工具", id.getValue());
         }
     }
 

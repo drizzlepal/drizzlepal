@@ -24,6 +24,7 @@ import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategoryDomainAggreg
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryIdDomainValueObj;
 import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepositoryDomainRepository;
 import com.drizzlepal.domains.tag.domain.repository.TagRepositoryDomainRepository;
+import com.drizzlepal.domains.common.application.port.BuiltInEntityDeleteGuardAppPort;
 import com.drizzlepal.domains.tag.application.service.TagCategoryDomainAppService;
 
 import org.junit.jupiter.api.Test;
@@ -45,7 +46,7 @@ class TagCategoryAppServiceImplDomainServiceTest {
         DomainLogger logger = mock(DomainLogger.class);
         TagAuthorizationAppPort authz = mock(TagAuthorizationAppPort.class);
         TagCategoryAppServiceImpl service = new TagCategoryAppServiceImpl(catRepo, tagRepo, domainService, cache,
-                logger, authz);
+                logger, authz, mock(BuiltInEntityDeleteGuardAppPort.class));
         when(catRepo.existsByNameAndIdNot("心内科", null)).thenReturn(false);
         doNothing().when(domainService).validateParent(any(), any());
         TagCategoryDomainAggregate saved = new TagCategoryDomainAggregate(
@@ -72,7 +73,7 @@ class TagCategoryAppServiceImplDomainServiceTest {
         DomainLogger logger = mock(DomainLogger.class);
         TagAuthorizationAppPort authz = mock(TagAuthorizationAppPort.class);
         TagCategoryAppServiceImpl service = new TagCategoryAppServiceImpl(catRepo, tagRepo, domainService, cache,
-                logger, authz);
+                logger, authz, mock(BuiltInEntityDeleteGuardAppPort.class));
         TagCategoryDomainAggregate cat = new TagCategoryDomainAggregate(
                 new TagCategoryIdDomainValueObj("cat-1"), "心内科", null, 1, "心血管内科");
         cat.setCreatedBy("admin");
@@ -107,7 +108,7 @@ class TagCategoryAppServiceImplDomainServiceTest {
         DomainLogger logger = mock(DomainLogger.class);
         TagAuthorizationAppPort authz = mock(TagAuthorizationAppPort.class);
         TagCategoryAppServiceImpl service = new TagCategoryAppServiceImpl(catRepo, tagRepo, domainService, cache,
-                logger, authz);
+                logger, authz, mock(BuiltInEntityDeleteGuardAppPort.class));
         TagCategoryDomainAggregate cat = new TagCategoryDomainAggregate(
                 new TagCategoryIdDomainValueObj("cat-1"), "心内科", null, 1, "心血管内科");
         cat.setCreatedBy("admin");
@@ -130,7 +131,7 @@ class TagCategoryAppServiceImplDomainServiceTest {
         DomainLogger logger = mock(DomainLogger.class);
         TagAuthorizationAppPort authz = mock(TagAuthorizationAppPort.class);
         TagCategoryAppServiceImpl service = new TagCategoryAppServiceImpl(catRepo, tagRepo, domainService, cache,
-                logger, authz);
+                logger, authz, mock(BuiltInEntityDeleteGuardAppPort.class));
         when(catRepo.findAll()).thenReturn(List.of());
         when(tagRepo.findAll()).thenReturn(List.of());
         when(authz.resolveDataScope(anyString(), anyString())).thenReturn(TagDataScopeAppDto.all("admin"));

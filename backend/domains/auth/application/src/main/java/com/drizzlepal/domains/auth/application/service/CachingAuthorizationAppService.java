@@ -80,9 +80,7 @@ public class CachingAuthorizationAppService implements AuthorizationAppService {
     @Override
     public DataScopeFilterAppDto resolveDataScopeFilter(String userId, String resourceId) {
         ResourceAccessAppDto result = resolveResourceAccess(userId, resourceId);
-        if (!result.isGranted()) {
-            throw new AccessDeniedException("无权访问资源: " + resourceId);
-        }
+        // 资源权限校验已由 Controller 层 @RequirePermission 注解完成，此处仅解析数据范围过滤条件。
         if (result.getDataScope() == null) {
             return DataScopeFilterAppDto.allowAll();
         }

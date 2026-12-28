@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import com.drizzlepal.commons.security.PermissionDeniedException;
+import com.drizzlepal.domains.common.application.port.BuiltInEntityDeleteGuardAppPort;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
@@ -37,7 +39,7 @@ class ToolAdminAppServiceImplTest {
         DomainLogger logger = mock(DomainLogger.class);
         TagQueryPortDomainPort tagQuery = mock(TagQueryPortDomainPort.class);
         ToolAuthorizationAppPort authz = mock(ToolAuthorizationAppPort.class);
-        ToolAdminAppServiceImpl service = new ToolAdminAppServiceImpl(repo, logger, tagQuery, authz);
+        ToolAdminAppServiceImpl service = new ToolAdminAppServiceImpl(repo, logger, tagQuery, authz, mock(BuiltInEntityDeleteGuardAppPort.class));
         when(repo.existsByCode(anyString(), isNull())).thenReturn(false);
         ToolDomainAggregate saved = new ToolDomainAggregate(new ToolIdDomainValueObj("t-1"), "code", "名", null, null,
                 null, true, 0, false, null);
@@ -54,7 +56,7 @@ class ToolAdminAppServiceImplTest {
         DomainLogger logger = mock(DomainLogger.class);
         TagQueryPortDomainPort tagQuery = mock(TagQueryPortDomainPort.class);
         ToolAuthorizationAppPort authz = mock(ToolAuthorizationAppPort.class);
-        ToolAdminAppServiceImpl service = new ToolAdminAppServiceImpl(repo, logger, tagQuery, authz);
+        ToolAdminAppServiceImpl service = new ToolAdminAppServiceImpl(repo, logger, tagQuery, authz, mock(BuiltInEntityDeleteGuardAppPort.class));
         when(repo.existsByCode(anyString(), isNull())).thenReturn(true);
         CreateToolAppDto cmd = new CreateToolAppDto("code", "名", null, null, null, null, null, null);
         TestIo.input("code", "code");
@@ -68,7 +70,7 @@ class ToolAdminAppServiceImplTest {
         DomainLogger logger = mock(DomainLogger.class);
         TagQueryPortDomainPort tagQuery = mock(TagQueryPortDomainPort.class);
         ToolAuthorizationAppPort authz = mock(ToolAuthorizationAppPort.class);
-        ToolAdminAppServiceImpl service = new ToolAdminAppServiceImpl(repo, logger, tagQuery, authz);
+        ToolAdminAppServiceImpl service = new ToolAdminAppServiceImpl(repo, logger, tagQuery, authz, mock(BuiltInEntityDeleteGuardAppPort.class));
         when(repo.existsByCode(anyString(), isNull())).thenReturn(false);
         ToolDomainAggregate saved = new ToolDomainAggregate(new ToolIdDomainValueObj("t-1"), "code", "名", null,
                 ToolCategoryDomainEnum.NETWORK, null, true, 0, false, null);
@@ -86,7 +88,7 @@ class ToolAdminAppServiceImplTest {
         DomainLogger logger = mock(DomainLogger.class);
         TagQueryPortDomainPort tagQuery = mock(TagQueryPortDomainPort.class);
         ToolAuthorizationAppPort authz = mock(ToolAuthorizationAppPort.class);
-        ToolAdminAppServiceImpl service = new ToolAdminAppServiceImpl(repo, logger, tagQuery, authz);
+        ToolAdminAppServiceImpl service = new ToolAdminAppServiceImpl(repo, logger, tagQuery, authz, mock(BuiltInEntityDeleteGuardAppPort.class));
         when(repo.existsByCode(anyString(), isNull())).thenReturn(false);
         when(tagQuery.findByIds(anyList())).thenReturn(List.of());
         CreateToolAppDto cmd = new CreateToolAppDto("code", "名", null, null, null, null, null,
@@ -102,7 +104,7 @@ class ToolAdminAppServiceImplTest {
         DomainLogger logger = mock(DomainLogger.class);
         TagQueryPortDomainPort tagQuery = mock(TagQueryPortDomainPort.class);
         ToolAuthorizationAppPort authz = mock(ToolAuthorizationAppPort.class);
-        ToolAdminAppServiceImpl service = new ToolAdminAppServiceImpl(repo, logger, tagQuery, authz);
+        ToolAdminAppServiceImpl service = new ToolAdminAppServiceImpl(repo, logger, tagQuery, authz, mock(BuiltInEntityDeleteGuardAppPort.class));
         ToolDomainAggregate existing = new ToolDomainAggregate(new ToolIdDomainValueObj("t-1"), "code", "旧名", null,
                 null, null, true, 0, false, null);
         when(repo.findById(new ToolIdDomainValueObj("t-1"))).thenReturn(Optional.of(existing));
@@ -124,7 +126,7 @@ class ToolAdminAppServiceImplTest {
         DomainLogger logger = mock(DomainLogger.class);
         TagQueryPortDomainPort tagQuery = mock(TagQueryPortDomainPort.class);
         ToolAuthorizationAppPort authz = mock(ToolAuthorizationAppPort.class);
-        ToolAdminAppServiceImpl service = new ToolAdminAppServiceImpl(repo, logger, tagQuery, authz);
+        ToolAdminAppServiceImpl service = new ToolAdminAppServiceImpl(repo, logger, tagQuery, authz, mock(BuiltInEntityDeleteGuardAppPort.class));
         when(repo.findById(new ToolIdDomainValueObj("t-9"))).thenReturn(Optional.empty());
         UpdateToolAppDto cmd = new UpdateToolAppDto("t-9", "名", null, null, null, null, null, null);
         TestIo.input("id", "t-9");
@@ -138,7 +140,7 @@ class ToolAdminAppServiceImplTest {
         DomainLogger logger = mock(DomainLogger.class);
         TagQueryPortDomainPort tagQuery = mock(TagQueryPortDomainPort.class);
         ToolAuthorizationAppPort authz = mock(ToolAuthorizationAppPort.class);
-        ToolAdminAppServiceImpl service = new ToolAdminAppServiceImpl(repo, logger, tagQuery, authz);
+        ToolAdminAppServiceImpl service = new ToolAdminAppServiceImpl(repo, logger, tagQuery, authz, mock(BuiltInEntityDeleteGuardAppPort.class));
         ToolDomainAggregate existing = new ToolDomainAggregate(new ToolIdDomainValueObj("t-1"), "code", "名", null,
                 null, null, true, 0, false, null);
         when(repo.findById(new ToolIdDomainValueObj("t-1"))).thenReturn(Optional.of(existing));
@@ -159,17 +161,19 @@ class ToolAdminAppServiceImplTest {
         DomainLogger logger = mock(DomainLogger.class);
         TagQueryPortDomainPort tagQuery = mock(TagQueryPortDomainPort.class);
         ToolAuthorizationAppPort authz = mock(ToolAuthorizationAppPort.class);
-        ToolAdminAppServiceImpl service = new ToolAdminAppServiceImpl(repo, logger, tagQuery, authz);
+        BuiltInEntityDeleteGuardAppPort guard = mock(BuiltInEntityDeleteGuardAppPort.class);
+        ToolAdminAppServiceImpl service = new ToolAdminAppServiceImpl(repo, logger, tagQuery, authz, guard);
         ToolDomainAggregate builtin = new ToolDomainAggregate(new ToolIdDomainValueObj("t-1"), "code", "名", null,
                 null, null, true, 0, true, null);
         when(repo.findById(new ToolIdDomainValueObj("t-1"))).thenReturn(Optional.of(builtin));
-        when(authz.isResourceGranted("u1", "button.admin.builtin.delete")).thenReturn(false);
+        doThrow(new PermissionDeniedException("无权访问资源: button.admin.builtin.delete",
+                "button.admin.builtin.delete")).when(guard).checkAccess();
         TestIo.input("builtin", true);
         TestIo.output("authorized", false);
         TestIo.output("exception",
-                IllegalStateException.class.getName());
-        assertThrows(IllegalStateException.class, () -> service.delete("t-1", "u1"));
-        when(authz.isResourceGranted("u1", "button.admin.builtin.delete")).thenReturn(true);
+                PermissionDeniedException.class.getName());
+        assertThrows(PermissionDeniedException.class, () -> service.delete("t-1", "u1"));
+        doNothing().when(guard).checkAccess();
         when(repo.findById(new ToolIdDomainValueObj("t-1"))).thenReturn(Optional.of(builtin));
         service.delete("t-1", "u1");
         verify(repo).deleteById(new ToolIdDomainValueObj("t-1"));
@@ -181,7 +185,7 @@ class ToolAdminAppServiceImplTest {
         DomainLogger logger = mock(DomainLogger.class);
         TagQueryPortDomainPort tagQuery = mock(TagQueryPortDomainPort.class);
         ToolAuthorizationAppPort authz = mock(ToolAuthorizationAppPort.class);
-        ToolAdminAppServiceImpl service = new ToolAdminAppServiceImpl(repo, logger, tagQuery, authz);
+        ToolAdminAppServiceImpl service = new ToolAdminAppServiceImpl(repo, logger, tagQuery, authz, mock(BuiltInEntityDeleteGuardAppPort.class));
         ToolDomainAggregate existing = new ToolDomainAggregate(new ToolIdDomainValueObj("t-1"), "code", "旧名", "旧描",
                 ToolCategoryDomainEnum.CRYPTO, "icon", true, 0, false, null);
         when(repo.findById(new ToolIdDomainValueObj("t-1"))).thenReturn(Optional.of(existing));
@@ -207,7 +211,7 @@ class ToolAdminAppServiceImplTest {
         DomainLogger logger = mock(DomainLogger.class);
         TagQueryPortDomainPort tagQuery = mock(TagQueryPortDomainPort.class);
         ToolAuthorizationAppPort authz = mock(ToolAuthorizationAppPort.class);
-        ToolAdminAppServiceImpl service = new ToolAdminAppServiceImpl(repo, logger, tagQuery, authz);
+        ToolAdminAppServiceImpl service = new ToolAdminAppServiceImpl(repo, logger, tagQuery, authz, mock(BuiltInEntityDeleteGuardAppPort.class));
         when(repo.existsByCode(anyString(), isNull())).thenReturn(false);
         ToolDomainAggregate saved = new ToolDomainAggregate(new ToolIdDomainValueObj("t-1"), "code", "名", null,
                 ToolCategoryDomainEnum.NETWORK, null, true, 0, false, List.of("tag-1"));
@@ -227,7 +231,7 @@ class ToolAdminAppServiceImplTest {
         DomainLogger logger = mock(DomainLogger.class);
         TagQueryPortDomainPort tagQuery = mock(TagQueryPortDomainPort.class);
         ToolAuthorizationAppPort authz = mock(ToolAuthorizationAppPort.class);
-        ToolAdminAppServiceImpl service = new ToolAdminAppServiceImpl(repo, logger, tagQuery, authz);
+        ToolAdminAppServiceImpl service = new ToolAdminAppServiceImpl(repo, logger, tagQuery, authz, mock(BuiltInEntityDeleteGuardAppPort.class));
         when(repo.findById(new ToolIdDomainValueObj("t-9"))).thenReturn(Optional.empty());
         TestIo.input("id", "t-9");
         TestIo.output("exception", ToolNotFoundExceptionDomainException.class.getSimpleName());
@@ -240,7 +244,7 @@ class ToolAdminAppServiceImplTest {
         DomainLogger logger = mock(DomainLogger.class);
         TagQueryPortDomainPort tagQuery = mock(TagQueryPortDomainPort.class);
         ToolAuthorizationAppPort authz = mock(ToolAuthorizationAppPort.class);
-        ToolAdminAppServiceImpl service = new ToolAdminAppServiceImpl(repo, logger, tagQuery, authz);
+        ToolAdminAppServiceImpl service = new ToolAdminAppServiceImpl(repo, logger, tagQuery, authz, mock(BuiltInEntityDeleteGuardAppPort.class));
         ToolDomainAggregate existing = new ToolDomainAggregate(new ToolIdDomainValueObj("t-1"), "code", "名", null,
                 null, null, true, 0, false, null);
         when(repo.findById(new ToolIdDomainValueObj("t-1"))).thenReturn(Optional.of(existing));

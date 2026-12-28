@@ -535,46 +535,6 @@ public class ContentInfraController implements InfrastructureController {
                 result.getArchivedAt(), result.getPurgeAt());
     }
 
-    /**
-     * 管理端：分页列出所有附件（含归档态），支持关键字、类型与归档筛选、排序。
-     *
-     * @return 附件分页结果
-     */
-    @Operation(summary = "管理端：分页列出所有附件")
-    @TraceLog
-    @GetMapping("/admin/contents/attachments")
-    public ResponseEntity<PageResult<AttachmentInfraResult>> listAllAttachments(
-            @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "20") int size,
-            @RequestParam(required = false) String keyword, @RequestParam(required = false) String kind,
-            @RequestParam(required = false) Boolean archived, @RequestParam(required = false) String sortBy,
-            @RequestParam(defaultValue = "false") boolean asc) {
-        String ownerId = currentUserId();
-        PageResult<AttachmentAppDto> resultPage = contentService.listAttachments(page, size, keyword, kind, archived,
-                sortBy, asc, ownerId);
-        PageResult<AttachmentInfraResult> responsePage = new PageResult<>(
-                resultPage.getRecords().stream()
-                        .map(r -> new AttachmentInfraResult(r.getId(), r.getContentId(), r.getFileName(),
-                                r.getMimeType(), r.getSizeBytes(), r.getKind(), r.getUrl(), r.getArchived(),
-                                r.getArchivedAt(), r.getPurgeAt(), r.getCreatedAt(), r.getContentTitle()))
-                        .toList(),
-                resultPage.getTotal(), resultPage.getPage(), resultPage.getSize());
-        return ResponseEntity.ok(responsePage);
-    }
-
-    /**
-     * 管理端：物理删除已超彻底删除时限的归档附件（后台定时任务调用）。
-     *
-     * @return 本次清理的附件数量
-     */
-    @Operation(summary = "管理端：清理到期归档附件")
-    @TraceLog
-    @PostMapping("/admin/contents/attachments/purge")
-    public ResponseEntity<Map<String, Integer>> purgeArchivedAttachments() {
-
-        int count = contentService.purgeArchivedAttachments();
-        return ResponseEntity.ok(Map.of("count", count));
-    }
-
     private RevisionInfraResult toRevisionResponse(RevisionAppDto result) {
         return new RevisionInfraResult(result.getRevNo(), result.getTitle(), result.getSummary(), result.getBody(),
                 result.getChangeNote(), result.getUpdatedBy(), result.getCreatedAt());

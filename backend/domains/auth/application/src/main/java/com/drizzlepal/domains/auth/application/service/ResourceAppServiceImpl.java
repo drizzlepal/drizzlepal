@@ -17,6 +17,7 @@ import com.drizzlepal.domains.auth.domain.port.PermissionCachePortDomainPort;
 import com.drizzlepal.domains.auth.domain.repository.ResourceRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.domain.model.valueobject.TagInfoDomainValueObj;
 import com.drizzlepal.domains.auth.domain.port.TagQueryPortDomainPort;
+import com.drizzlepal.domains.common.application.port.BuiltInEntityDeleteGuardAppPort;
 
 public class ResourceAppServiceImpl implements ResourceAppService {
 
@@ -29,6 +30,11 @@ public class ResourceAppServiceImpl implements ResourceAppService {
      * 授权服务
      */
     private final AuthorizationAppService authorizationService;
+
+    /**
+     * 内置实体删除守卫
+     */
+    private final BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard;
 
     /**
      * 权限缓存端口
@@ -48,17 +54,21 @@ public class ResourceAppServiceImpl implements ResourceAppService {
     /**
      * 构造资源应用服务。
      *
-     * @param resourceRepository   资源仓储
-     * @param authorizationService 授权应用服务
-     * @param permissionCachePort  权限缓存端口
-     * @param domainLogger         领域日志端口
-     * @param tagQueryPort         标签查询端口
+     * @param resourceRepository         资源仓储
+     * @param authorizationService       授权应用服务
+     * @param builtInEntityDeleteGuard   内置实体删除守卫
+     * @param permissionCachePort        权限缓存端口
+     * @param domainLogger               领域日志端口
+     * @param tagQueryPort               标签查询端口
      */
     public ResourceAppServiceImpl(ResourceRepositoryDomainRepository resourceRepository,
-            AuthorizationAppService authorizationService, PermissionCachePortDomainPort permissionCachePort,
-            DomainLogger domainLogger, TagQueryPortDomainPort tagQueryPort) {
+            AuthorizationAppService authorizationService,
+            BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard,
+            PermissionCachePortDomainPort permissionCachePort, DomainLogger domainLogger,
+            TagQueryPortDomainPort tagQueryPort) {
         this.resourceRepository = resourceRepository;
         this.authorizationService = authorizationService;
+        this.builtInEntityDeleteGuard = builtInEntityDeleteGuard;
         this.permissionCachePort = permissionCachePort;
         this.domainLogger = domainLogger;
         this.tagQueryPort = tagQueryPort;
@@ -126,7 +136,10 @@ public class ResourceAppServiceImpl implements ResourceAppService {
         ResourceIdDomainValueObj resourceId = new ResourceIdDomainValueObj(id);
         ResourceDomainAggregate resource = resourceRepository.findById(resourceId)
                 .orElseThrow(() -> new EntityNotFoundAppException("资源不存在"));
-        resource.assertDeletable(authorizationService.isResourceGranted(operatorId, "button.admin.builtin.delete"));
+        if (resource.isBuiltIn()) {
+            builtInEntityDeleteGuard.checkAccess();
+        }
+        resource.assertDeletable(true);
         resourceRepository.deleteById(resourceId);
         permissionCachePort.evictAll();
         domainLogger.trace(start, "删除资源", Map.of("resourceId", resourceId.getValue()));

@@ -282,31 +282,4 @@ class ContentControllerExtendedTest {
         mockMvc.perform(post("/api/contents/content-1/shares")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.token").value("token-1"));
     }
-
-    @Test
-    void listAllAttachments_shouldReturnPagedResult() throws Exception {
-        when(contentService.listAttachments(anyInt(), anyInt(), any(), any(), any(), any(), anyBoolean(), any()))
-                .thenReturn(
-                new PageResult<>(List.of(new AttachmentAppDto("att-1", "content-1", "demo.txt", "text/plain", 4L,
-                        "OTHER", "https://storage.local/demo.txt", false, null, null, LocalDateTime.now(), "标题一")),
-                        1, 1, 20));
-
-        TestIo.input("page", 1);
-        TestIo.output("status", 200);
-        TestIo.output("total", 1);
-        mockMvc.perform(get("/api/admin/contents/attachments")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.total").value(1)).andExpect(jsonPath("$.records[0].id").value("att-1"))
-                .andExpect(jsonPath("$.records[0].contentTitle").value("标题一"));
-    }
-
-    @Test
-    void purgeArchivedAttachments_shouldReturnPurgedCount() throws Exception {
-        when(contentService.purgeArchivedAttachments()).thenReturn(3);
-
-        TestIo.input("action", "purgeArchivedAttachments");
-        TestIo.output("status", 200);
-        TestIo.output("count", 3);
-        mockMvc.perform(post("/api/admin/contents/attachments/purge")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.count").value(3));
-    }
 }

@@ -30,6 +30,7 @@ import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryIdDomainVa
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagIdDomainValueObj;
 import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepositoryDomainRepository;
 import com.drizzlepal.domains.tag.domain.repository.TagRepositoryDomainRepository;
+import com.drizzlepal.domains.common.application.port.BuiltInEntityDeleteGuardAppPort;
 
 import org.junit.jupiter.api.Test;
 
@@ -49,7 +50,7 @@ class TagAppServiceImplDomainServiceTest {
         DomainLogger logger = mock(DomainLogger.class);
         TagAuthorizationAppPort authz = mock(TagAuthorizationAppPort.class);
         TagReferenceAppPort ref = mock(TagReferenceAppPort.class);
-        TagAppServiceImpl service = new TagAppServiceImpl(tagRepo, catRepo, cache, logger, authz, ref);
+        TagAppServiceImpl service = new TagAppServiceImpl(tagRepo, catRepo, cache, logger, authz, mock(BuiltInEntityDeleteGuardAppPort.class), ref);
         when(tagRepo.existsByNameAndIdNot("标签一", null)).thenReturn(false);
         when(tagRepo.existsBySlugAndIdNot("tag-1", null)).thenReturn(false);
         when(catRepo.findById(new TagCategoryIdDomainValueObj("cat-1"))).thenReturn(Optional.of(
@@ -79,7 +80,7 @@ class TagAppServiceImplDomainServiceTest {
         DomainLogger logger = mock(DomainLogger.class);
         TagAuthorizationAppPort authz = mock(TagAuthorizationAppPort.class);
         TagReferenceAppPort ref = mock(TagReferenceAppPort.class);
-        TagAppServiceImpl service = new TagAppServiceImpl(tagRepo, catRepo, cache, logger, authz, ref);
+        TagAppServiceImpl service = new TagAppServiceImpl(tagRepo, catRepo, cache, logger, authz, mock(BuiltInEntityDeleteGuardAppPort.class), ref);
         when(catRepo.findById(new TagCategoryIdDomainValueObj("cat-1"))).thenReturn(Optional.of(
                 new com.drizzlepal.domains.tag.domain.model.aggregate.TagCategoryDomainAggregate(
                         new TagCategoryIdDomainValueObj("cat-1"), "心内科", null, 1, null)));
@@ -110,7 +111,7 @@ class TagAppServiceImplDomainServiceTest {
         DomainLogger logger = mock(DomainLogger.class);
         TagAuthorizationAppPort authz = mock(TagAuthorizationAppPort.class);
         TagReferenceAppPort ref = mock(TagReferenceAppPort.class);
-        TagAppServiceImpl service = new TagAppServiceImpl(tagRepo, catRepo, cache, logger, authz, ref);
+        TagAppServiceImpl service = new TagAppServiceImpl(tagRepo, catRepo, cache, logger, authz, mock(BuiltInEntityDeleteGuardAppPort.class), ref);
         CreateTagAppDto cmd = new CreateTagAppDto("标签一", null, null, null, null, null);
         TestIo.input("categoryIds", "null");
         TestIo.output("exception", TagCategoryNotProvidedExceptionDomainException.class.getSimpleName());
@@ -133,7 +134,7 @@ class TagAppServiceImplDomainServiceTest {
         DomainLogger logger = mock(DomainLogger.class);
         TagAuthorizationAppPort authz = mock(TagAuthorizationAppPort.class);
         TagReferenceAppPort ref = mock(TagReferenceAppPort.class);
-        TagAppServiceImpl service = new TagAppServiceImpl(tagRepo, catRepo, cache, logger, authz, ref);
+        TagAppServiceImpl service = new TagAppServiceImpl(tagRepo, catRepo, cache, logger, authz, mock(BuiltInEntityDeleteGuardAppPort.class), ref);
         TagDomainAggregate tag = new TagDomainAggregate(
                 new TagIdDomainValueObj("tag-1"), "标签一", "tag-1", "#FF0000", "描述",
                 Set.of(new TagCategoryIdDomainValueObj("cat-1")));
@@ -165,7 +166,7 @@ class TagAppServiceImplDomainServiceTest {
         DomainLogger logger = mock(DomainLogger.class);
         TagAuthorizationAppPort authz = mock(TagAuthorizationAppPort.class);
         TagReferenceAppPort ref = mock(TagReferenceAppPort.class);
-        TagAppServiceImpl service = new TagAppServiceImpl(tagRepo, catRepo, cache, logger, authz, ref);
+        TagAppServiceImpl service = new TagAppServiceImpl(tagRepo, catRepo, cache, logger, authz, mock(BuiltInEntityDeleteGuardAppPort.class), ref);
         TagDomainAggregate tag = new TagDomainAggregate(
                 new TagIdDomainValueObj("tag-1"), "标签一", "tag-1", "#FF0000", "描述",
                 Set.of(new TagCategoryIdDomainValueObj("cat-1")));
@@ -190,7 +191,7 @@ class TagAppServiceImplDomainServiceTest {
         DomainLogger logger = mock(DomainLogger.class);
         TagAuthorizationAppPort authz = mock(TagAuthorizationAppPort.class);
         TagReferenceAppPort ref = mock(TagReferenceAppPort.class);
-        TagAppServiceImpl service = new TagAppServiceImpl(tagRepo, catRepo, cache, logger, authz, ref);
+        TagAppServiceImpl service = new TagAppServiceImpl(tagRepo, catRepo, cache, logger, authz, mock(BuiltInEntityDeleteGuardAppPort.class), ref);
         TagDomainAggregate tag = new TagDomainAggregate(
                 new TagIdDomainValueObj("tag-1"), "标签一", "tag-1", "#FF0000", "描述",
                 Set.of(new TagCategoryIdDomainValueObj("cat-1")));
@@ -220,7 +221,7 @@ class TagAppServiceImplDomainServiceTest {
         DomainLogger logger = mock(DomainLogger.class);
         TagAuthorizationAppPort authz = mock(TagAuthorizationAppPort.class);
         TagReferenceAppPort ref = mock(TagReferenceAppPort.class);
-        TagAppServiceImpl service = new TagAppServiceImpl(tagRepo, catRepo, cache, logger, authz, ref);
+        TagAppServiceImpl service = new TagAppServiceImpl(tagRepo, catRepo, cache, logger, authz, mock(BuiltInEntityDeleteGuardAppPort.class), ref);
         TagDomainAggregate source = new TagDomainAggregate(
                 new TagIdDomainValueObj("tag-1"), "源标签", "tag-1", "#FF0000", "描述",
                 Set.of(new TagCategoryIdDomainValueObj("cat-1")));
@@ -252,7 +253,7 @@ class TagAppServiceImplDomainServiceTest {
         DomainLogger logger = mock(DomainLogger.class);
         TagAuthorizationAppPort authz = mock(TagAuthorizationAppPort.class);
         TagReferenceAppPort ref = mock(TagReferenceAppPort.class);
-        TagAppServiceImpl service = new TagAppServiceImpl(tagRepo, catRepo, cache, logger, authz, ref);
+        TagAppServiceImpl service = new TagAppServiceImpl(tagRepo, catRepo, cache, logger, authz, mock(BuiltInEntityDeleteGuardAppPort.class), ref);
         TagDomainAggregate stale = new TagDomainAggregate(new TagIdDomainValueObj("tag-1"), "过少", "tag-1",
                 "#FF0000", "描述", Set.of(new TagCategoryIdDomainValueObj("cat-1")));
         TagDomainAggregate accurate = new TagDomainAggregate(new TagIdDomainValueObj("tag-2"), "正好", "tag-2",
@@ -284,7 +285,7 @@ class TagAppServiceImplDomainServiceTest {
         DomainLogger logger = mock(DomainLogger.class);
         TagAuthorizationAppPort authz = mock(TagAuthorizationAppPort.class);
         TagReferenceAppPort ref = mock(TagReferenceAppPort.class);
-        TagAppServiceImpl service = new TagAppServiceImpl(tagRepo, catRepo, cache, logger, authz, ref);
+        TagAppServiceImpl service = new TagAppServiceImpl(tagRepo, catRepo, cache, logger, authz, mock(BuiltInEntityDeleteGuardAppPort.class), ref);
         when(tagRepo.findAll()).thenReturn(List.of());
         TestIo.input("operatorId", "admin");
         int corrected = service.recalcUsageCounts("admin");

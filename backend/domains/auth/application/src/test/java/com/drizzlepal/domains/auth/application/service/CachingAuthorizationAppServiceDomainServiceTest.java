@@ -93,12 +93,12 @@ class CachingAuthorizationAppServiceDomainServiceTest {
         AuthorizationAppService delegate = mock(AuthorizationAppService.class);
         CacheableAppPort cache = mock(CacheableAppPort.class);
         CachingAuthorizationAppService service = new CachingAuthorizationAppService(delegate, cache);
+        // 资源权限校验已由 Controller 层 @RequirePermission 注解完成，此处不再抛 AccessDeniedException。
         when(cache.get("u1:r1", CachedAccessAppModel.class)).thenReturn(Optional.empty());
         when(delegate.resolveResourceAccess("u1", "r1"))
                 .thenReturn(new com.drizzlepal.domains.auth.application.dto.ResourceAccessAppDto(false, null));
         TestIo.input("resourceId", "r1");
-        TestIo.output("exception", AccessDeniedException.class.getSimpleName());
-        assertThrows(AccessDeniedException.class, () -> service.resolveDataScopeFilter("u1", "r1"));
+        assertTrue(service.resolveDataScopeFilter("u1", "r1").isSelfOnly() == false);
 
         when(cache.get("u2:r1", CachedAccessAppModel.class)).thenReturn(Optional.empty());
         when(delegate.resolveResourceAccess("u2", "r1"))

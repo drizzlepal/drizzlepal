@@ -12,8 +12,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.drizzlepal.commons.logging.annotation.TraceLog;
-
 import com.drizzlepal.commons.security.TokenContextProvider;
+import com.drizzlepal.commons.security.annotation.RequirePermission;
+
 import com.drizzlepal.domains.common.infrastructure.controller.InfrastructureController;
 import com.drizzlepal.domains.risk.domain.repository.RiskBlacklistRepositoryDomainRepository;
 import com.drizzlepal.domains.risk.domain.repository.RiskWhitelistRepositoryDomainRepository;
@@ -56,6 +57,7 @@ public class RiskListInfraController implements InfrastructureController {
     @Operation(summary = "新增黑名单")
     @TraceLog
     @PostMapping("/blacklist")
+    @RequirePermission("api.admin.risk.blacklist.create")
     public ResponseEntity<Void> addBlacklist(@RequestParam String type, @RequestParam String value,
             @RequestParam String reason,
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime expiredAt) {
@@ -75,6 +77,7 @@ public class RiskListInfraController implements InfrastructureController {
     @Operation(summary = "删除黑名单")
     @TraceLog
     @DeleteMapping("/blacklist/{id}")
+    @RequirePermission("api.admin.risk.blacklist.delete")
     public ResponseEntity<Void> deleteBlacklist(@PathVariable String id) {
         blacklistRepository.delete(id);
         return ResponseEntity.ok().build();
@@ -84,6 +87,7 @@ public class RiskListInfraController implements InfrastructureController {
     @Operation(summary = "新增白名单")
     @TraceLog
     @PostMapping("/whitelist")
+    @RequirePermission("api.admin.risk.whitelist.create")
     public ResponseEntity<Void> addWhitelist(@RequestParam String type, @RequestParam String value,
             @RequestParam String reason,
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime expiredAt) {
@@ -103,6 +107,7 @@ public class RiskListInfraController implements InfrastructureController {
     @Operation(summary = "删除白名单")
     @TraceLog
     @DeleteMapping("/whitelist/{id}")
+    @RequirePermission("api.admin.risk.whitelist.delete")
     public ResponseEntity<Void> deleteWhitelist(@PathVariable String id) {
         whitelistRepository.delete(id);
         return ResponseEntity.ok().build();

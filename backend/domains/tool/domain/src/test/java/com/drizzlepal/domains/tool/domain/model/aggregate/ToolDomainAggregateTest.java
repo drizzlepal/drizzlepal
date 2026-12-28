@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.common.domain.model.aggregate.DomainAggregate;
+import com.drizzlepal.domains.tool.domain.exception.BuiltInEntityProtectedExceptionDomainException;
 import com.drizzlepal.domains.tool.domain.model.enums.ToolCategoryDomainEnum;
 import com.drizzlepal.domains.tool.domain.model.valueobject.ToolIdDomainValueObj;
 
@@ -121,9 +122,10 @@ class ToolDomainAggregateTest implements DomainAggregate {
         TestIo.input("builtIn", true);
         ToolDomainAggregate tool = new ToolDomainAggregate(new ToolIdDomainValueObj("tool-8"), "crypto.aes",
                 "内置工具", null, null, null, true, 0, true, null);
-        TestIo.output("exceptionClass", IllegalStateException.class.getSimpleName());
-        IllegalStateException ex = assertThrows(IllegalStateException.class, () -> tool.assertDeletable(false));
-        assertEquals("系统内置工具不可删除", ex.getMessage());
+        TestIo.output("exceptionClass", BuiltInEntityProtectedExceptionDomainException.class.getSimpleName());
+        BuiltInEntityProtectedExceptionDomainException ex = assertThrows(
+                BuiltInEntityProtectedExceptionDomainException.class, () -> tool.assertDeletable(false));
+        assertEquals("BuiltInEntityProtected", ex.getErrorCode());
     }
 
     @Test

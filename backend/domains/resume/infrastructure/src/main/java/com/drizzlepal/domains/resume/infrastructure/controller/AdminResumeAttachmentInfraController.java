@@ -98,6 +98,7 @@ public class AdminResumeAttachmentInfraController implements InfrastructureContr
     @Operation(summary = "读取附件文件")
     @TraceLog
     @GetMapping(value = "/{attachmentId}/raw", produces = "application/octet-stream")
+    @RequirePermission("api.admin.resumes.attachment.manage")
     public void readAttachment(@PathVariable String resumeId, @PathVariable String attachmentId,
             HttpServletResponse response) {
         String url = resumeAppService.getAttachmentUrl(resumeId, attachmentId, currentUserId());

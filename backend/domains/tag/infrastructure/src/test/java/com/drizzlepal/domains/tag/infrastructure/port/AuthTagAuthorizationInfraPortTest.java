@@ -35,25 +35,6 @@ class AuthTagAuthorizationInfraPortTest {
     }
 
     @Test
-    void isResourceGranted_shouldReturnTrueAndFalse() {
-        AuthRpcApi authApi = mock(AuthRpcApi.class);
-        when(authApi.resolveResourceAccess(any(ResolveResourceAccessRpcApiCommand.class)))
-                .thenReturn(grantedResult())
-                .thenReturn(new ResourceAccessRpcApiResult(false, true, false, null, null, null, null,
-                        null, null, null, null, null, null));
-
-        AuthTagAuthorizationInfraPort port = newPort(authApi);
-
-        TestIo.input("userId", "user-1");
-
-        assertTrue(port.isResourceGranted("user-1", "resource-1"));
-        assertFalse(port.isResourceGranted("user-1", "resource-2"));
-
-        TestIo.output("firstGranted", true);
-        TestIo.output("secondGranted", false);
-    }
-
-    @Test
     void resolveDataScope_shouldReturnDtoWhenGrantedAndScopeConfigured() {
         AuthRpcApi authApi = mock(AuthRpcApi.class);
         when(authApi.resolveResourceAccess(any(ResolveResourceAccessRpcApiCommand.class)))
@@ -76,7 +57,9 @@ class AuthTagAuthorizationInfraPortTest {
     }
 
     @Test
-    void resolveDataScope_shouldThrowWhenNotGranted() {
+    void resolveDataScope_shouldNotThrowWhenNotGrantedButScopeConfigured() {
+        // 资源权限校验已移至 Controller 层 @RequirePermission，此处仅解析数据范围，
+        // 即使未授权也应返回数据范围（只要策略已配置）。
         AuthRpcApi authApi = mock(AuthRpcApi.class);
         when(authApi.resolveResourceAccess(any(ResolveResourceAccessRpcApiCommand.class)))
                 .thenReturn(new ResourceAccessRpcApiResult(false, true, false, null, null, null, null,
@@ -87,11 +70,11 @@ class AuthTagAuthorizationInfraPortTest {
         TestIo.input("userId", "user-1");
         TestIo.input("resourceId", "resource-1");
 
-        AccessDeniedException ex = assertThrows(AccessDeniedException.class,
-                () -> port.resolveDataScope("user-1", "resource-1"));
-        assertTrue(ex.getMessage().contains("无权访问资源"));
+        TagDataScopeAppDto scope = port.resolveDataScope("user-1", "resource-1");
 
-        TestIo.output("threwNotGranted", true);
+        assertFalse(scope.isSelfOnly());
+
+        TestIo.output("noThrowWhenNotGranted", true);
     }
 
     @Test

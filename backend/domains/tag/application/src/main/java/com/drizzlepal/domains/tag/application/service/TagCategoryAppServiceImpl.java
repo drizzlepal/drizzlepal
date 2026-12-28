@@ -34,6 +34,7 @@ import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryIdDomainVa
 import com.drizzlepal.domains.tag.domain.repository.TagCategoryRepositoryDomainRepository;
 import com.drizzlepal.domains.tag.domain.port.TagCachePortDomainPort;
 import com.drizzlepal.domains.tag.domain.repository.TagRepositoryDomainRepository;
+import com.drizzlepal.domains.common.application.port.BuiltInEntityDeleteGuardAppPort;
 
 public class TagCategoryAppServiceImpl implements TagCategoryAppService {
 
@@ -55,9 +56,6 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService {
     /** 标签类别树资源权限编码。 */
     private static final String RESOURCE_TREE = "api.admin.tag-categories.tree";
 
-    /** 内置删除按钮权限编码。 */
-    private static final String BUTTON_BUILTIN_DELETE = "button.admin.builtin.delete";
-
     /** 标签类别仓储。 */
     private final TagCategoryRepositoryDomainRepository tagCategoryRepository;
 
@@ -76,26 +74,32 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService {
     /** 标签授权端口。 */
     private final TagAuthorizationAppPort tagAuthorizationPort;
 
+    /** 内置实体删除守卫。 */
+    private final BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard;
+
     /**
      * 构造标签类别应用服务。
      *
-     * @param tagCategoryRepository    标签类别仓储
-     * @param tagRepository            标签仓储
-     * @param tagCategoryDomainService 标签类别领域应用服务
-     * @param tagCachePort             标签缓存端口
-     * @param domainLogger             领域日志端口
-     * @param tagAuthorizationPort     标签授权端口
+     * @param tagCategoryRepository        标签类别仓储
+     * @param tagRepository                标签仓储
+     * @param tagCategoryDomainService     标签类别领域应用服务
+     * @param tagCachePort                 标签缓存端口
+     * @param domainLogger                 领域日志端口
+     * @param tagAuthorizationPort         标签授权端口
+     * @param builtInEntityDeleteGuard     内置实体删除守卫
      */
     public TagCategoryAppServiceImpl(TagCategoryRepositoryDomainRepository tagCategoryRepository,
             TagRepositoryDomainRepository tagRepository, TagCategoryDomainAppService tagCategoryDomainService,
             TagCachePortDomainPort tagCachePort, DomainLogger domainLogger,
-            TagAuthorizationAppPort tagAuthorizationPort) {
+            TagAuthorizationAppPort tagAuthorizationPort,
+            BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard) {
         this.tagCategoryRepository = tagCategoryRepository;
         this.tagRepository = tagRepository;
         this.tagCategoryDomainService = tagCategoryDomainService;
         this.tagCachePort = tagCachePort;
         this.domainLogger = domainLogger;
         this.tagAuthorizationPort = tagAuthorizationPort;
+        this.builtInEntityDeleteGuard = builtInEntityDeleteGuard;
     }
 
     @Override
@@ -282,7 +286,10 @@ public class TagCategoryAppServiceImpl implements TagCategoryAppService {
                 .orElseThrow(() -> new TagCategoryNotFoundExceptionDomainException(id));
         tagAuthorizationPort.ensureTagCategoryInScope(operatorId, categoryId.getValue(), category.getCreatedBy(),
                 RESOURCE_DELETE);
-        category.assertDeletable(tagAuthorizationPort.isResourceGranted(operatorId, BUTTON_BUILTIN_DELETE));
+        if (category.isBuiltIn()) {
+            builtInEntityDeleteGuard.checkAccess();
+        }
+        category.assertDeletable(true);
         boolean hasChildren = tagCategoryRepository.findAll().stream()
                 .anyMatch(child -> categoryId.equals(child.getParentId()));
         if (hasChildren) {

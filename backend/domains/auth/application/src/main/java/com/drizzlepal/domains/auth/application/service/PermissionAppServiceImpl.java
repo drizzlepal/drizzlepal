@@ -18,6 +18,7 @@ import com.drizzlepal.domains.auth.domain.model.valueobject.ResourceIdDomainValu
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.auth.domain.port.PermissionCachePortDomainPort;
 import com.drizzlepal.domains.auth.domain.repository.PermissionRepositoryDomainRepository;
+import com.drizzlepal.domains.common.application.port.BuiltInEntityDeleteGuardAppPort;
 
 public class PermissionAppServiceImpl implements PermissionAppService {
 
@@ -32,6 +33,11 @@ public class PermissionAppServiceImpl implements PermissionAppService {
     private final AuthorizationAppService authorizationService;
 
     /**
+     * 内置实体删除守卫
+     */
+    private final BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard;
+
+    /**
      * 权限缓存端口
      */
     private final PermissionCachePortDomainPort permissionCachePort;
@@ -44,16 +50,19 @@ public class PermissionAppServiceImpl implements PermissionAppService {
     /**
      * 构造权限应用服务。
      *
-     * @param permissionRepository 权限仓储
-     * @param authorizationService 授权应用服务
-     * @param permissionCachePort  权限缓存端口
-     * @param domainLogger         领域日志端口
+     * @param permissionRepository       权限仓储
+     * @param authorizationService       授权应用服务
+     * @param builtInEntityDeleteGuard   内置实体删除守卫
+     * @param permissionCachePort        权限缓存端口
+     * @param domainLogger               领域日志端口
      */
     public PermissionAppServiceImpl(PermissionRepositoryDomainRepository permissionRepository,
-            AuthorizationAppService authorizationService, PermissionCachePortDomainPort permissionCachePort,
-            DomainLogger domainLogger) {
+            AuthorizationAppService authorizationService,
+            BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard,
+            PermissionCachePortDomainPort permissionCachePort, DomainLogger domainLogger) {
         this.permissionRepository = permissionRepository;
         this.authorizationService = authorizationService;
+        this.builtInEntityDeleteGuard = builtInEntityDeleteGuard;
         this.permissionCachePort = permissionCachePort;
         this.domainLogger = domainLogger;
     }
@@ -117,7 +126,10 @@ public class PermissionAppServiceImpl implements PermissionAppService {
         PermissionIdDomainValueObj permissionId = new PermissionIdDomainValueObj(id);
         PermissionDomainAggregate permission = permissionRepository.findById(permissionId)
                 .orElseThrow(() -> new EntityNotFoundAppException("权限不存在"));
-        permission.assertDeletable(authorizationService.isResourceGranted(operatorId, "button.admin.builtin.delete"));
+        if (permission.isBuiltIn()) {
+            builtInEntityDeleteGuard.checkAccess();
+        }
+        permission.assertDeletable(true);
         permissionRepository.deleteById(permissionId);
         permissionCachePort.evictAll();
         domainLogger.trace(start, "删除权限", Map.of("permissionId", permissionId.getValue()));

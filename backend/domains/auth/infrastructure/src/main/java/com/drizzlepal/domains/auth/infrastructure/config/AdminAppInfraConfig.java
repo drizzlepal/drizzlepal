@@ -42,6 +42,7 @@ import com.drizzlepal.domains.auth.domain.repository.SettingRepositoryDomainRepo
 import com.drizzlepal.domains.auth.domain.repository.SystemBackupRepositoryDomainRepository;
 import com.drizzlepal.domains.auth.domain.repository.UserRepositoryDomainRepository;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
+import com.drizzlepal.domains.common.application.port.BuiltInEntityDeleteGuardAppPort;
 
 @Configuration
 public class AdminAppInfraConfig implements InfrastructureConfig {
@@ -49,32 +50,38 @@ public class AdminAppInfraConfig implements InfrastructureConfig {
     @Bean
     public UserAppService userAdminService(UserRepositoryDomainRepository userRepository,
             PasswordEncoderDomainPort passwordEncoder, AuthorizationAppService authorizationService,
+            BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard,
             PermissionCachePortDomainPort permissionCachePort, DomainLogger domainLogger) {
-        return new UserAppServiceImpl(userRepository, passwordEncoder, authorizationService, permissionCachePort,
-                domainLogger);
+        return new UserAppServiceImpl(userRepository, passwordEncoder, authorizationService,
+                builtInEntityDeleteGuard, permissionCachePort, domainLogger);
     }
 
     @Bean
     public RoleAppService roleAdminService(RoleRepositoryDomainRepository roleRepository,
-            AuthorizationAppService authorizationService, PermissionCachePortDomainPort permissionCachePort,
-            DomainLogger domainLogger) {
-        return new RoleAppServiceImpl(roleRepository, authorizationService, permissionCachePort, domainLogger);
+            AuthorizationAppService authorizationService,
+            BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard,
+            PermissionCachePortDomainPort permissionCachePort, DomainLogger domainLogger) {
+        return new RoleAppServiceImpl(roleRepository, authorizationService, builtInEntityDeleteGuard,
+                permissionCachePort, domainLogger);
     }
 
     @Bean
     public PermissionAppService permissionAdminService(PermissionRepositoryDomainRepository permissionRepository,
-            AuthorizationAppService authorizationService, PermissionCachePortDomainPort permissionCachePort,
-            DomainLogger domainLogger) {
-        return new PermissionAppServiceImpl(permissionRepository, authorizationService, permissionCachePort,
-                domainLogger);
+            AuthorizationAppService authorizationService,
+            BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard,
+            PermissionCachePortDomainPort permissionCachePort, DomainLogger domainLogger) {
+        return new PermissionAppServiceImpl(permissionRepository, authorizationService, builtInEntityDeleteGuard,
+                permissionCachePort, domainLogger);
     }
 
     @Bean
     public ResourceAppService resourceAdminService(ResourceRepositoryDomainRepository resourceRepository,
-            AuthorizationAppService authorizationService, PermissionCachePortDomainPort permissionCachePort,
-            DomainLogger domainLogger, TagQueryPortDomainPort tagQueryPort) {
-        return new ResourceAppServiceImpl(resourceRepository, authorizationService, permissionCachePort, domainLogger,
-                tagQueryPort);
+            AuthorizationAppService authorizationService,
+            BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard,
+            PermissionCachePortDomainPort permissionCachePort, DomainLogger domainLogger,
+            TagQueryPortDomainPort tagQueryPort) {
+        return new ResourceAppServiceImpl(resourceRepository, authorizationService, builtInEntityDeleteGuard,
+                permissionCachePort, domainLogger, tagQueryPort);
     }
 
     @Bean

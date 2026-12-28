@@ -9,6 +9,7 @@ import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import com.drizzlepal.commons.security.PermissionDeniedException;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.tag.application.dto.CreateTagAppDto;
 import com.drizzlepal.domains.tag.application.dto.MergeTagAppDto;
@@ -19,6 +20,7 @@ import com.drizzlepal.domains.tag.application.port.TagReferenceAppPort;
 import com.drizzlepal.domains.tag.application.service.TagAppService;
 import com.drizzlepal.domains.tag.application.service.TagAppServiceImpl;
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
+import com.drizzlepal.domains.common.application.port.BuiltInEntityDeleteGuardAppPort;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.tag.domain.exception.TagAliasDuplicateExceptionDomainException;
@@ -29,7 +31,6 @@ import com.drizzlepal.domains.tag.domain.exception.TagNameDuplicateExceptionDoma
 import com.drizzlepal.domains.tag.domain.exception.TagNotFoundExceptionDomainException;
 import com.drizzlepal.domains.tag.domain.exception.TagReferencedExceptionDomainException;
 import com.drizzlepal.domains.tag.domain.exception.TagSlugDuplicateExceptionDomainException;
-import com.drizzlepal.domains.tag.domain.exception.BuiltInEntityProtectedExceptionDomainException;
 import com.drizzlepal.domains.tag.domain.model.aggregate.TagDomainAggregate;
 import com.drizzlepal.domains.tag.domain.model.aggregate.TagCategoryDomainAggregate;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryIdDomainValueObj;
@@ -41,6 +42,7 @@ import com.drizzlepal.domains.tag.domain.repository.TagRepositoryDomainRepositor
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -52,6 +54,7 @@ class TagAdminServiceImplTest {
     private InMemoryTagRepository tagRepository;
     private InMemoryTagCategoryRepository tagCategoryRepository;
     private TagAuthorizationAppPort tagAuthorizationPort;
+    private BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard;
     private TagReferenceAppPort tagReferencePort;
     private TagAppService service;
 
@@ -63,11 +66,12 @@ class TagAdminServiceImplTest {
                 .save(new TagCategoryDomainAggregate(new TagCategoryIdDomainValueObj("c1"), "Category", null, 1, null));
         tagAuthorizationPort = mock(TagAuthorizationAppPort.class);
         when(tagAuthorizationPort.resolveDataScope(any(), any())).thenReturn(TagDataScopeAppDto.all(OPERATOR_ID));
+        builtInEntityDeleteGuard = mock(BuiltInEntityDeleteGuardAppPort.class);
         tagReferencePort = mock(TagReferenceAppPort.class);
         when(tagReferencePort.count(any())).thenReturn(0L);
         when(tagReferencePort.remap(any(), any())).thenReturn(0L);
         service = new TagAppServiceImpl(tagRepository, tagCategoryRepository, mock(TagCachePortDomainPort.class),
-                mock(DomainLogger.class), tagAuthorizationPort, tagReferencePort);
+                mock(DomainLogger.class), tagAuthorizationPort, builtInEntityDeleteGuard, tagReferencePort);
     }
 
     private static TagDomainAggregate tag(String id, String name, String... categoryIds) {
@@ -320,10 +324,12 @@ class TagAdminServiceImplTest {
         TagDomainAggregate builtIn = tag("t1", "接口", "c1");
         builtIn.setBuiltIn(true);
         tagRepository.save(builtIn);
+        doThrow(new PermissionDeniedException("无权访问资源: button.admin.builtin.delete",
+                "button.admin.builtin.delete")).when(builtInEntityDeleteGuard).checkAccess();
 
         TestIo.input("tagId", "t1");
-        TestIo.output("exception", BuiltInEntityProtectedExceptionDomainException.class.getSimpleName());
-        assertThrows(BuiltInEntityProtectedExceptionDomainException.class, () -> service.delete("t1", OPERATOR_ID));
+        TestIo.output("exception", PermissionDeniedException.class.getSimpleName());
+        assertThrows(PermissionDeniedException.class, () -> service.delete("t1", OPERATOR_ID));
     }
 
     @Test
@@ -331,12 +337,11 @@ class TagAdminServiceImplTest {
         TagDomainAggregate builtIn = tag("t1", "接口", "c1");
         builtIn.setBuiltIn(true);
         tagRepository.save(builtIn);
-        when(tagAuthorizationPort.isResourceGranted(OPERATOR_ID, "button.admin.builtin.delete")).thenReturn(true);
+        doNothing().when(builtInEntityDeleteGuard).checkAccess();
 
         service.delete("t1", OPERATOR_ID);
 
         TestIo.input("tagId", "t1");
-        TestIo.input("builtinDeleteGranted", true);
         TestIo.output("deleted", true);
         assertEquals(0, tagRepository.findAll().size());
     }

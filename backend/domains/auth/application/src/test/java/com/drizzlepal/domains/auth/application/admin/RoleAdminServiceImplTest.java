@@ -6,13 +6,14 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import com.drizzlepal.commons.security.PermissionDeniedException;
 import com.drizzlepal.commons.test.TestIo;
 import com.drizzlepal.domains.auth.application.service.AuthorizationAppService;
 import com.drizzlepal.domains.auth.application.service.RoleAppServiceImpl;
 import com.drizzlepal.domains.auth.application.dto.CreateRoleAppDto;
 import com.drizzlepal.domains.auth.application.dto.UpdateRoleAppDto;
 import com.drizzlepal.domains.auth.domain.exception.RoleNameDuplicateExceptionDomainException;
-import com.drizzlepal.domains.auth.domain.exception.BuiltInEntityProtectedExceptionDomainException;
+import com.drizzlepal.domains.common.application.port.BuiltInEntityDeleteGuardAppPort;
 import com.drizzlepal.domains.auth.domain.model.aggregate.RoleDomainAggregate;
 import com.drizzlepal.domains.auth.domain.model.enums.RoleStatusDomainEnum;
 import com.drizzlepal.domains.auth.domain.model.valueobject.RoleIdDomainValueObj;
@@ -24,6 +25,8 @@ import com.drizzlepal.domains.auth.domain.repository.RoleRepositoryDomainReposit
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -35,13 +38,16 @@ class RoleAdminServiceImplTest {
 
     private AuthorizationAppService authorizationService;
 
+    private BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuard;
+
     private RoleAppServiceImpl service;
 
     @BeforeEach
     void setUp() {
         roleRepository = mock(RoleRepositoryDomainRepository.class);
         authorizationService = mock(AuthorizationAppService.class);
-        service = new RoleAppServiceImpl(roleRepository, authorizationService,
+        builtInEntityDeleteGuard = mock(BuiltInEntityDeleteGuardAppPort.class);
+        service = new RoleAppServiceImpl(roleRepository, authorizationService, builtInEntityDeleteGuard,
                 mock(PermissionCachePortDomainPort.class), mock(DomainLogger.class));
     }
 
@@ -148,10 +154,12 @@ class RoleAdminServiceImplTest {
                 RoleStatusDomainEnum.ACTIVE, new LinkedHashSet<>());
         existing.setBuiltIn(true);
         when(roleRepository.findById(new RoleIdDomainValueObj("super.admin"))).thenReturn(Optional.of(existing));
+        doThrow(new PermissionDeniedException("无权访问资源: button.admin.builtin.delete",
+                "button.admin.builtin.delete")).when(builtInEntityDeleteGuard).checkAccess();
 
         TestIo.input("roleId", "super.admin");
-        TestIo.output("exception", BuiltInEntityProtectedExceptionDomainException.class.getSimpleName());
-        assertThrows(BuiltInEntityProtectedExceptionDomainException.class,
+        TestIo.output("exception", PermissionDeniedException.class.getSimpleName());
+        assertThrows(PermissionDeniedException.class,
                 () -> service.delete("super.admin", "admin-1"));
         verify(roleRepository, never()).deleteById(any(RoleIdDomainValueObj.class));
     }
@@ -162,12 +170,11 @@ class RoleAdminServiceImplTest {
                 RoleStatusDomainEnum.ACTIVE, new LinkedHashSet<>());
         existing.setBuiltIn(true);
         when(roleRepository.findById(new RoleIdDomainValueObj("super.admin"))).thenReturn(Optional.of(existing));
-        when(authorizationService.isResourceGranted("admin-1", "button.admin.builtin.delete")).thenReturn(true);
+        doNothing().when(builtInEntityDeleteGuard).checkAccess();
 
         service.delete("super.admin", "admin-1");
 
         TestIo.input("roleId", "super.admin");
-        TestIo.input("builtinDeleteGranted", true);
         TestIo.output("deleted", true);
         verify(roleRepository).deleteById(new RoleIdDomainValueObj("super.admin"));
     }
