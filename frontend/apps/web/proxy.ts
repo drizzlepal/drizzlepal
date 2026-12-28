@@ -49,6 +49,9 @@ const PATH_MENU_RESOURCES: [RegExp, string][] = [
   [/^\/auth(\/|$)/, "menu.auth"],
   [/^\/settings(\/|$)/, "menu.admin.settings"],
   [/^\/overview(\/|$)/, "menu.admin.overview"],
+  [/^\/agentic(\/|$)/, "menu.agentic"],
+  [/^\/medgo(\/|$)/, "menu.medgo"],
+  [/^\/tools(\/|$)/, "menu.tools"],
 ];
 
 /** 读取「匿名访客」角色的资源码（后端对无令牌 /api/auth/info 直接返回）。 */
