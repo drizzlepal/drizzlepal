@@ -51,15 +51,8 @@ const PATH_MENU_RESOURCES: [RegExp, string][] = [
   [/^\/overview(\/|$)/, "menu.admin.overview"],
 ];
 
-/** 匿名访客资源码缓存（中间件每个实例一份，60s 足够让权限改动近实时生效）。 */
-let anonymousGrantsCache: { ids: Set<string>; at: number } | null = null;
-const ANONYMOUS_GRANTS_TTL_MS = 60_000;
-
 /** 读取「匿名访客」角色的资源码（后端对无令牌 /api/auth/info 直接返回）。 */
 async function loadAnonymousResources(): Promise<Set<string>> {
-  if (anonymousGrantsCache && Date.now() - anonymousGrantsCache.at < ANONYMOUS_GRANTS_TTL_MS) {
-    return anonymousGrantsCache.ids;
-  }
   try {
     const response = await fetch(`${BACKEND_BASE}/api/auth/info`, {
       cache: "no-store",
@@ -68,9 +61,7 @@ async function loadAnonymousResources(): Promise<Set<string>> {
       return new Set();
     }
     const payload = (await response.json()) as { resourceIds?: string[] };
-    const ids = new Set(payload.resourceIds ?? []);
-    anonymousGrantsCache = { ids, at: Date.now() };
-    return ids;
+    return new Set(payload.resourceIds ?? []);
   } catch {
     return new Set();
   }
