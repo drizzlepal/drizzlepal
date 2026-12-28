@@ -32,6 +32,36 @@ interface ResourcePickerProps {
   placeholder?: string;
 }
 
+/** 按名称模糊过滤树节点，保留匹配节点及其所有祖先。 */
+function filterTreeBySearch(nodes: TreeNodeData[], query: string): TreeNodeData[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return nodes;
+
+  const matchedIds = new Set<string>();
+  const idToNode = new Map(nodes.map((n) => [n.id, n]));
+  const allIds = new Set(idToNode.keys());
+
+  // 第一步：找出名称匹配的节点
+  for (const node of nodes) {
+    if (node.name.toLowerCase().includes(q)) {
+      matchedIds.add(node.id);
+    }
+  }
+
+  // 第二步：收集所有匹配节点的祖先，以维持树结构
+  const collectAncestors = (id: string) => {
+    const node = idToNode.get(id);
+    if (node?.parentId && allIds.has(node.parentId) && !matchedIds.has(node.parentId)) {
+      matchedIds.add(node.parentId);
+      collectAncestors(node.parentId);
+    }
+  };
+
+  matchedIds.forEach((id) => collectAncestors(id));
+
+  return nodes.filter((n) => matchedIds.has(n.id));
+}
+
 export function ResourcePicker({
   resources,
   value,
@@ -76,6 +106,17 @@ export function ResourcePicker({
     return nodes;
   }, [resources]);
 
+  // 用 ref 存储最新的 treeData，让 onSearch 引用永远稳定
+  const treeDataRef = React.useRef(treeData);
+  treeDataRef.current = treeData;
+
+  const onSearch = React.useCallback(
+    (query: string): Promise<TreeNodeData[]> => {
+      return Promise.resolve(filterTreeBySearch(treeDataRef.current, query));
+    },
+    [],
+  );
+
   const onValueChange = React.useCallback(
     (next: string[]) => {
       // 过滤掉虚拟的类型节点，只保留真实的资源 ID
@@ -90,6 +131,7 @@ export function ResourcePicker({
       data={treeData}
       value={value}
       onValueChange={onValueChange}
+      onSearch={onSearch}
       placeholder={placeholder}
       disabled={disabled}
       defaultExpandAll
