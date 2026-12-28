@@ -31,7 +31,7 @@ export function cookieMaxAgeSeconds(expiresAt?: string | null, fallbackSeconds?:
   if (!expiresAt) return fallbackSeconds ?? ACCESS_TOKEN_MAX_AGE;
   const ms = Date.parse(expiresAt);
   if (Number.isNaN(ms)) return fallbackSeconds ?? ACCESS_TOKEN_MAX_AGE;
-  return Math.max(1, Math.round((ms - Date.now()) / 1000));
+  return Math.max(1, Math.round((ms - new Date().getTime()) / 1000));
 }
 
 export function accessTokenCookieOptions(maxAge?: number) {
@@ -60,7 +60,7 @@ export function jwtExpSeconds(token: string): number | undefined {
   }
 }
 
-export function isAccessTokenExpired(token: string | undefined | null, now = Date.now()): boolean {
+export function isAccessTokenExpired(token: string | undefined | null, now = new Date().getTime()): boolean {
   if (!token) return true;
   const exp = jwtExpSeconds(token);
   if (exp === undefined) return false;
