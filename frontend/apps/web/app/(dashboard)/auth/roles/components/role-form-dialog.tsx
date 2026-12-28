@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog";
-import { MultiSelect } from "@workspace/ui/components/multi-select";
+import { PermissionPicker } from "./permission-picker";
 import { DialogFooterActions } from "@workspace/business-ui/components/dialog-footer-actions";
 import type { RoleFormState } from "./role-form";
 import type { AdminPermission, AdminRole } from "@workspace/domains-auth/domain";
@@ -81,13 +81,10 @@ export function RoleFormDialog({
           </div>
           <div className="space-y-2">
             <label className="text-sm font-medium">权限</label>
-            <MultiSelect
+            <PermissionPicker
+              permissions={permissions}
               value={form.permissionIds}
-              onValueChange={(permissionIds) => update("permissionIds", permissionIds)}
-              options={permissions.map((permission) => ({
-                value: permission.id,
-                label: permission.name,
-              }))}
+              onChange={(permissionIds) => update("permissionIds", permissionIds)}
               placeholder="选择权限…"
             />
           </div>
