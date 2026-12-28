@@ -675,7 +675,7 @@
             CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING; INSERT INTO
             auth.permission_resources (permission_id, resource_id, created_at) SELECT
             'tool.user.permission', v.resource_id, CURRENT_TIMESTAMP FROM (VALUES
-            ('api.tools.page'), ('api.tools.execute'), ('api.admin.tag-categories.tree'), ('menu.tools'),
+            ('api.tools.page'), ('api.tools.execute'), ('api.admin.tag-categories.tree'), ('api.admin.tags.all'), ('menu.tools'),
             ('api.admin.system-settings.detail') ) AS v(resource_id) ON CONFLICT DO NOTHING;
             INSERT INTO auth.role_permissions (role_id, permission_id, created_at) VALUES
             ('anonymous', 'tool.user.permission', CURRENT_TIMESTAMP) ON CONFLICT(role_id,
