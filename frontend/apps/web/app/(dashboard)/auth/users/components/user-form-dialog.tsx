@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog";
-import { MultiSelect } from "@workspace/ui/components/multi-select";
+import { RolePicker } from "./role-picker";
 import { DialogFooterActions } from "@workspace/business-ui/components/dialog-footer-actions";
 import type { UserFormState } from "./user-form";
 import type { AdminRole, AdminUser } from "@workspace/domains-auth/domain";
@@ -119,13 +119,10 @@ export function UserFormDialog({
           </div>
           <div className="space-y-2">
             <label className="text-sm font-medium">角色</label>
-            <MultiSelect
+            <RolePicker
+              roles={roles}
               value={form.roleIds}
-              onValueChange={(roleIds) => update("roleIds", roleIds)}
-              options={roles.map((role) => ({
-                value: role.id,
-                label: role.name,
-              }))}
+              onChange={(roleIds) => update("roleIds", roleIds)}
               placeholder="选择角色…"
             />
           </div>
