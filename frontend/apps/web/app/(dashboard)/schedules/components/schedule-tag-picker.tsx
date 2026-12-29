@@ -39,9 +39,7 @@ export function ScheduleTagPicker({
       categoryIds={SCHEDULE_TAG_CATEGORY_IDS}
       api={tagPickerApi}
       hasResource={hasResource}
-      allowDelete
-      showHeaderActions
-      categoryActionLabel="子类别"
+      defaultExpandAll
     />
   );
 }
