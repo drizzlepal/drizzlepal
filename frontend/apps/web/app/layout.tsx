@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import localFont from "next/font/local";
+import Script from "next/script";
 
 import "@workspace/ui/globals.css";
 import {
@@ -16,7 +17,7 @@ import { AuthProvider } from "@/components/auth-context";
 import { AppearanceProvider } from "@/components/appearance-provider";
 import { AppTopNav } from "@/components/app-top-nav";
 import { SiteFooter } from "@/components/site-footer";
-import { ThemeInit } from "@/components/theme-init";
+import { THEME_INIT_SCRIPT } from "@/components/theme-init";
 import {
   BRANDING_DEFAULTS,
   buildAppearanceCssVars,
@@ -148,6 +149,14 @@ export default async function RootLayout({
           它在水合前注入 --darkreader-inline-* 变量与 data-darkreader-inline-* 属性，
           会在 body/svg 等元素上造成 hydration mismatch 报错。 */}
       <meta name="darkreader-lock" />
+      {/* 主题初始化：在首帧绘制前解析并应用主题（消除刷新时明暗跳变）。
+          使用 next/script beforeInteractive 策略，在 React hydration 之前立即执行，
+          避免 useLayoutEffect 要等 hydration 完成后才运行导致的主题闪烁。 */}
+      <Script
+        id="theme-init"
+        strategy="beforeInteractive"
+        dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
+      />
       {/* 品牌 favicon：React 19 会把 <link> 提升到 <head>；
           值按当前用户/外观解析（att: 引用已换成预签名直链）。 */}
       <link rel="icon" type="image/svg+xml" href={branding.icons.svg} />
@@ -163,12 +172,6 @@ export default async function RootLayout({
           minHeight: "100vh",
         }}
       >
-        {/* 主题初始化：在首帧绘制前解析并应用主题（消除刷新时明暗跳变）。
-            逻辑由客户端组件 ThemeInit 的 useLayoutEffect 执行（不通过 React 渲染 <script>，
-            避免 React 19 对组件内 <script> 标签的警告）。解析结果写回主题 cookie，
-            下次 SSR 直接渲染同一主题与外观变量；fallback 与 ThemeProvider 缺省一致（system）。
-            服务端主题偏好通过 <html data-session-theme> 透传，脚本优先读取该属性。 */}
-        <ThemeInit />
         <Providers themeProps={themePreference ? { defaultTheme: themePreference } : undefined}>
           <AuthProvider>
             <AppearanceProvider initialAppearance={appearance}>

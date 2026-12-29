@@ -1,51 +1,35 @@
-"use client";
-
-import { useLayoutEffect } from "react";
-
 /**
- * 主题初始化：在首帧绘制前解析并应用主题（消除刷新时明暗跳变）。
+ * 主题初始化脚本：在浏览器首帧绘制前解析并应用主题，消除刷新时的明暗跳变。
  *
- * 不通过 React 渲染 <script> 标签，避免 React 19 对组件内 <script> 的警告：
- *   Encountered a script tag while rendering React component.
- *   Scripts inside React components are never executed when rendering on the client.
+ * 不能改为 React 客户端组件的 useLayoutEffect，否则要等 hydration 完成后才执行，
+ * 会导致首帧 SSR 渲染的 <html> 主题类与客户端计算结果不一致，随后被修正，产生主题闪烁。
  *
- * 逻辑与原内联 <script id="theme-init"> 完全一致：
+ * 脚本在 <head> 中以 beforeInteractive 策略插入，在 React hydration 之前立即执行。
+ * 逻辑：
  *   1. 优先读取 localStorage 中的 theme（light/dark/system）；
  *   2. 回落读取 <html data-session-theme>（服务端透传的 SSR 主题偏好）；
  *   3. 再回落缺省 "system"；
  *   4. 按实际明暗给 <html> 添加 .dark 类并设置 colorScheme；
  *   5. 写回 drizzlepal_theme / drizzlepal_theme_mode cookie，供下次 SSR 直接读取。
- *
- * useLayoutEffect 在 DOM 变更后、浏览器首次绘制前同步执行，因此不会出现主题闪屏。
  */
-export function ThemeInit() {
-  useLayoutEffect(() => {
-    try {
-      const stored = localStorage.getItem("theme");
-      let theme =
-        stored === "light" || stored === "dark" || stored === "system"
-          ? stored
-          : null;
-      if (!theme) {
-        const session = document.documentElement.getAttribute("data-session-theme");
-        if (session === "light" || session === "dark" || session === "system") {
-          theme = session;
-        }
-      }
-      if (!theme) theme = "system";
-      const isDark =
-        theme === "dark" ||
-        (theme === "system" &&
-          window.matchMedia &&
-          window.matchMedia("(prefers-color-scheme: dark)").matches);
-      const root = document.documentElement;
-      root.classList.toggle("dark", !!isDark);
-      root.style.colorScheme = isDark ? "dark" : "light";
-      const cookieAttrs = "path=/; max-age=31536000; samesite=lax";
-      document.cookie = "drizzlepal_theme=" + theme + "; " + cookieAttrs;
-      document.cookie = "drizzlepal_theme_mode=" + (isDark ? "dark" : "light") + "; " + cookieAttrs;
-    } catch (e) {}
-  }, []);
 
-  return null;
-}
+export const THEME_INIT_SCRIPT = `(function() {
+  try {
+    var stored = localStorage.getItem("theme");
+    var theme = (stored === "light" || stored === "dark" || stored === "system") ? stored : null;
+    if (!theme) {
+      var session = document.documentElement.getAttribute("data-session-theme");
+      if (session === "light" || session === "dark" || session === "system") {
+        theme = session;
+      }
+    }
+    if (!theme) theme = "system";
+    var isDark = theme === "dark" || (theme === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    var root = document.documentElement;
+    root.classList.toggle("dark", !!isDark);
+    root.style.colorScheme = isDark ? "dark" : "light";
+    var cookieAttrs = "path=/; max-age=31536000; samesite=lax";
+    document.cookie = "drizzlepal_theme=" + theme + "; " + cookieAttrs;
+    document.cookie = "drizzlepal_theme_mode=" + (isDark ? "dark" : "light") + "; " + cookieAttrs;
+  } catch (e) {}
+})();`;
