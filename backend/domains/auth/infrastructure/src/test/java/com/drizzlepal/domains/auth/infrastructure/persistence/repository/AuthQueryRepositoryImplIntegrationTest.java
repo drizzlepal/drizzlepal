@@ -205,9 +205,10 @@ class AuthQueryRepositoryImplIntegrationTest extends AbstractIntegrationTest {
                 resourceIds.contains(new ResourceIdDomainValueObj("api.admin.roles.page")));
         TestIo.output("hasOrganizationsTreeResource",
                 resourceIds.contains(new ResourceIdDomainValueObj("api.admin.organizations.tree")));
-        // 160 = seed 后 super.admin 持有的全部资源（含 agentic sessions、tool 域、audit 日志、
-        // system-backups、前端菜单资源与内容检索重建 api.admin.content.reindex）
-        assertEquals(160, resourceIds.size());
+        // 214 = seed 后 super.admin 持有的全部资源（含 agentic sessions、tool 域、audit 日志、
+        // system-backups、前端菜单资源与内容检索重建 api.admin.content.reindex：
+        // 注解化重构后基线为 182，auth-0012 补种 41 个 @RequirePermission 注解资源后为 214）
+        assertEquals(214, resourceIds.size());
         assertTrue(resourceIds.contains(new ResourceIdDomainValueObj("api.admin.content.reindex")));
         assertTrue(resourceIds.contains(new ResourceIdDomainValueObj("api.admin.users.page")));
         assertTrue(resourceIds.contains(new ResourceIdDomainValueObj("api.admin.users.detail")));

@@ -5,6 +5,7 @@ import com.drizzlepal.commons.security.PermissionChecker;
 import com.drizzlepal.commons.security.PermissionDeniedException;
 import com.drizzlepal.commons.security.TokenContextProvider;
 import com.drizzlepal.commons.security.annotation.RequirePermission;
+import com.drizzlepal.commons.test.TestIo;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.junit.jupiter.api.Test;
@@ -30,8 +31,10 @@ class PermissionAspectTest {
     PermissionAuditLogger permissionAuditLogger;
 
     @Test
-    void checkPermissionShouldThrowWhenTokenContextProviderReturnsEmpty() throws NoSuchMethodException {
+    void checkPermissionShouldFallBackToAnonymousUserWhenTokenMissing() throws NoSuchMethodException {
+        TestIo.input("token", "absent");
         when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.empty());
+        when(permissionChecker.isGranted("anonymous.user", "user:create")).thenReturn(false);
 
         PermissionAspect aspect = new PermissionAspect(tokenContextProvider, permissionChecker, permissionAuditLogger);
 
@@ -40,8 +43,27 @@ class PermissionAspectTest {
 
         PermissionDeniedException ex = assertThrows(PermissionDeniedException.class,
                 () -> aspect.checkPermission(null, annotation));
-        assertEquals("当前用户不存在或访问令牌无效", ex.getMessage());
-        assertEquals("token", ex.getResourceId());
+        TestIo.output("exception", ex.getMessage());
+        TestIo.output("subject", ex.getResourceId());
+        assertEquals("无权访问资源，需要以下权限之一: user:create", ex.getMessage());
+        assertEquals("user:create", ex.getResourceId());
+        verify(permissionAuditLogger).logDenied("anonymous.user", "user:create", ex.getMessage());
+    }
+
+    @Test
+    void checkPermissionShouldPassWhenAnonymousHoldsPermission() throws NoSuchMethodException {
+        TestIo.input("token", "absent");
+        when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.empty());
+        when(permissionChecker.isGranted("anonymous.user", "user:create")).thenReturn(true);
+
+        PermissionAspect aspect = new PermissionAspect(tokenContextProvider, permissionChecker, permissionAuditLogger);
+
+        Method method = Target.class.getMethod("methodWithPermission");
+        RequirePermission annotation = method.getAnnotation(RequirePermission.class);
+
+        assertDoesNotThrow(() -> aspect.checkPermission(null, annotation));
+        TestIo.output("granted", "true");
+        verify(permissionAuditLogger).logGranted("anonymous.user", "user:create", "权限校验通过（OR 逻辑）");
     }
 
     @Test
