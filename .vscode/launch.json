@@ -20,6 +20,10 @@
             "name": "WEB Next.js: 构建后拉起服务",
             "type": "node-terminal",
             "request": "launch",
+            "env": {
+                "PORT": "3333",
+                "HOSTNAME": "0.0.0.0"
+            },
             "command": "cd frontend/apps/web && mise exec -- pnpm run build && cp -R public .next/standalone/apps/web/public && cp -R .next/static .next/standalone/apps/web/.next/static && node .next/standalone/apps/web/server.js"
         },
         {
