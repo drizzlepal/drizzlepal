@@ -12,6 +12,8 @@ import {
   normalizeZoom,
   rootFontSizeForZoom,
   resolveBranding,
+  THEME_COOKIE,
+  THEME_MODE_COOKIE,
   toAppearanceSetting,
   type AppearanceSetting,
   ZOOM_DEFAULT,
@@ -41,6 +43,14 @@ export function AppearanceProvider({
 
   React.useEffect(() => {
     const root = document.documentElement;
+
+    // 主题 cookie 实时镜像：theme-init 脚本只在页面加载时写一次 cookie，
+    // 顶部导航切换主题只写 localStorage —— 切换后的首次刷新 SSR 会读到过期
+    // 主题 cookie，渲染出相反的明暗与浅色变量导致闪白。这里在主题变化时
+    // 立即同步偏好与预解析明暗，格式与 theme-init 脚本一致。
+    const cookieAttrs = "path=/; max-age=31536000; samesite=lax";
+    document.cookie = `${THEME_COOKIE}=${theme}; ${cookieAttrs}`;
+    document.cookie = `${THEME_MODE_COOKIE}=${resolvedTheme}; ${cookieAttrs}`;
 
     if (!appearance) {
       delete root.dataset.sessionTheme;
