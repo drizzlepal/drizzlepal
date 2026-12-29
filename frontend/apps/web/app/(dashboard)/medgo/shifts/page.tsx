@@ -3,6 +3,7 @@
 import * as React from "react";
 import { CalendarPlus, RefreshCw } from "lucide-react";
 import { toast } from "@workspace/ui/lib/sonner";
+import { getErrorMessage } from "@workspace/commons/errors";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import {
@@ -89,7 +90,7 @@ export default function MedgoShiftsPage() {
       });
       setShifts(result.records);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "加载排班失败");
+      toast.error(getErrorMessage(error, "加载排班失败"));
     } finally {
       setLoading(false);
     }
@@ -138,7 +139,7 @@ export default function MedgoShiftsPage() {
       setGenerateOpen(false);
       await load();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "生成排班失败");
+      toast.error(getErrorMessage(error, "生成排班失败"));
     } finally {
       setSubmitting(false);
     }
@@ -169,7 +170,7 @@ export default function MedgoShiftsPage() {
       }
       await load();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "操作失败");
+      toast.error(getErrorMessage(error, "操作失败"));
     }
   };
 

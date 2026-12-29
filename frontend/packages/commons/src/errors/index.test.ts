@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { ApiError, getErrorMessage, isAuthError, TOKEN_INVALID_MESSAGE } from "./index";
+import {
+  ApiError,
+  getErrorMessage,
+  getErrorStatus,
+  isAuthError,
+  TOKEN_INVALID_MESSAGE,
+} from "./index";
 
 describe("error helpers", () => {
   it("keeps ApiError status and message", () => {
@@ -9,6 +15,7 @@ describe("error helpers", () => {
     expect(error.name).toBe("ApiError");
     expect(error.message).toBe("boom");
     expect(error.status).toBe(401);
+    expect(getErrorStatus(error)).toBe(401);
   });
 
   it("extracts useful messages from different error shapes", () => {
@@ -16,6 +23,8 @@ describe("error helpers", () => {
     expect(getErrorMessage({ message: "bad request" })).toBe("bad request");
     expect(getErrorMessage({})).toBe("操作失败");
     expect(getErrorMessage(null, "fallback")).toBe("fallback");
+    expect(getErrorStatus({ status: 403 })).toBe(403);
+    expect(getErrorStatus(new Error("no status"))).toBeUndefined();
   });
 
   describe("isAuthError", () => {

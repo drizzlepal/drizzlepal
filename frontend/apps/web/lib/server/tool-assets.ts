@@ -10,8 +10,8 @@ import {
   deleteContent,
   fetchContentAttachmentUrl,
   uploadContentAttachment,
-} from "@/lib/content-api";
-import { fetchSystemSetting, updateSystemSetting } from "@/lib/settings-api";
+} from "./apis/content-api";
+import { fetchSystemSetting, updateSystemSetting } from "./apis/settings-api";
 
 // 预签名直链内存缓存：后端签名有效期 1 小时，这里 30 分钟后强制重签
 const resolvedCache = new Map<string, { url: string; expiresAt: number }>();

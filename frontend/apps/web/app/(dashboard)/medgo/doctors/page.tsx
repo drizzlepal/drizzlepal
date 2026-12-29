@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Plus, RefreshCw } from "lucide-react";
 import { toast } from "@workspace/ui/lib/sonner";
+import { getErrorMessage } from "@workspace/commons/errors";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import {
@@ -86,7 +87,7 @@ export default function MedgoDoctorsPage() {
       });
       setDoctors(result.records);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "加载医生失败");
+      toast.error(getErrorMessage(error, "加载医生失败"));
     } finally {
       setLoading(false);
     }
@@ -152,7 +153,7 @@ export default function MedgoDoctorsPage() {
       setFormOpen(false);
       await load();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "保存医生失败");
+      toast.error(getErrorMessage(error, "保存医生失败"));
     } finally {
       setSubmitting(false);
     }
@@ -164,7 +165,7 @@ export default function MedgoDoctorsPage() {
       toast.success(doctor.accepting ? "已停诊" : "已恢复接诊");
       await load();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "操作失败");
+      toast.error(getErrorMessage(error, "操作失败"));
     }
   };
 
@@ -175,7 +176,7 @@ export default function MedgoDoctorsPage() {
       toast.success("医生已删除");
       await load();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "删除医生失败");
+      toast.error(getErrorMessage(error, "删除医生失败"));
     }
   };
 

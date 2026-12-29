@@ -2,9 +2,11 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-
-/** 仓库统一的“无效/过期令牌”提示语，与后端及 serverFetch 保持一致。 */
-const TOKEN_INVALID_MESSAGE = "当前用户不存在或访问令牌无效";
+import {
+  getErrorMessage,
+  getErrorStatus,
+  isAuthError,
+} from "@workspace/commons/errors";
 
 interface DashboardErrorProps {
   error: Error & { status?: number };
@@ -28,20 +30,19 @@ export default function DashboardError({
   reset,
 }: DashboardErrorProps) {
   const router = useRouter();
-  const status = error.status;
-  const message = error.message || "";
-  const isAuthError =
-    status === 401 || message.includes(TOKEN_INVALID_MESSAGE);
+  const status = getErrorStatus(error);
+  const message = getErrorMessage(error, "");
+  const authExpired = isAuthError(error);
   const isPermissionError = status === 403 || message.includes("无权访问资源");
 
   // 认证错误：重定向到登录页
   useEffect(() => {
-    if (isAuthError) {
+    if (authExpired) {
       router.push("/login?reason=expired");
     }
-  }, [isAuthError, router]);
+  }, [authExpired, router]);
 
-  if (isAuthError) {
+  if (authExpired) {
     return null;
   }
 

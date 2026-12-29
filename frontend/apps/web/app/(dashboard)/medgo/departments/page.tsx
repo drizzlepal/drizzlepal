@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Plus, RefreshCw } from "lucide-react";
 import { toast } from "@workspace/ui/lib/sonner";
+import { getErrorMessage } from "@workspace/commons/errors";
 import { Button } from "@workspace/ui/components/button";
 import {
   Dialog,
@@ -59,7 +60,7 @@ export default function MedgoDepartmentsPage() {
       const result = await fetchMedgoDepartments(1, 200);
       setDepartments(result.records);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "加载科室失败");
+      toast.error(getErrorMessage(error, "加载科室失败"));
     } finally {
       setLoading(false);
     }
@@ -108,7 +109,7 @@ export default function MedgoDepartmentsPage() {
       setFormOpen(false);
       await load();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "保存科室失败");
+      toast.error(getErrorMessage(error, "保存科室失败"));
     } finally {
       setSubmitting(false);
     }
@@ -121,7 +122,7 @@ export default function MedgoDepartmentsPage() {
       toast.success("科室已删除");
       await load();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "删除科室失败");
+      toast.error(getErrorMessage(error, "删除科室失败"));
     }
   };
 

@@ -1,13 +1,11 @@
 // Schedule API - composition root: binds the transport-agnostic request
-// definitions (@workspace/domains-schedule/infrastructure) to the Next.js
-// server transport (serverFetch).
+// definitions (@workspace/domains-schedule/infrastructure) to the Next.js server
+// transport (serverFetch), routed through the centralized Server Action error
+// middleware.
 
-"use server";
+import { createServerApiClient } from "./server/api-client";
 
-import { createScheduleApi } from "@workspace/domains-schedule/infrastructure";
-import { serverFetch } from "./server/fetch";
-
-const api = createScheduleApi(serverFetch);
+const api = createServerApiClient<typeof import("./server/apis/schedule-api")>("schedule");
 
 export const fetchSchedulePage = api.fetchSchedulePage;
 export const fetchScheduleTagTree = api.fetchScheduleTagTree;

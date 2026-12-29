@@ -19,6 +19,7 @@ import {
 } from "@workspace/ui/components/select";
 import { Textarea } from "@workspace/ui/components/textarea";
 import { toast } from "@workspace/ui/lib/sonner";
+import { getErrorMessage } from "@workspace/commons/errors";
 
 import { executeTool } from "@/lib/tool-api";
 
@@ -80,7 +81,7 @@ function useToolExecute() {
       setState({ loading: false, result: res.result, error: null });
       return res.result;
     } catch (err) {
-      const message = err instanceof Error ? err.message : "执行失败";
+      const message = getErrorMessage(err, "执行失败");
       setState({ loading: false, result: null, error: message });
       toast.error(message);
       return null;

@@ -16,6 +16,8 @@ vi.mock('next/navigation', () => ({
     back: vi.fn(),
   }),
   usePathname: () => '/',
+  // 真实实现只对 redirect()/notFound() 等框架控制异常重新抛出；测试中为无操作即可
+  unstable_rethrow: () => {},
 }))
 
 // Mock sessionStorage

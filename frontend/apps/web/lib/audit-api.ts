@@ -1,14 +1,11 @@
 // Audit API - composition root: binds the transport-agnostic request
 // definitions (@workspace/domains-audit/infrastructure) to the Next.js server
-// transport (serverFetch).
+// transport (serverFetch), routed through the centralized Server Action
+// error middleware.
 
-"use server";
+import { createServerApiClient } from "./server/api-client";
 
-import { createAuditApi } from "@workspace/domains-audit/infrastructure";
-
-import { serverFetch } from "./server/fetch";
-
-const api = createAuditApi(serverFetch);
+const api = createServerApiClient<typeof import("./server/apis/audit-api")>("audit");
 
 export const fetchOperationLogs = api.fetchOperationLogs;
 export const fetchOperationLogDetail = api.fetchOperationLogDetail;

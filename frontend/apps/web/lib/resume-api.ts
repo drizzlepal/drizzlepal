@@ -1,13 +1,11 @@
 // Resume API - composition root: binds the transport-agnostic request
-// definitions (@workspace/domains-resume/infrastructure) to the Next.js
-// server transport (serverFetch).
+// definitions (@workspace/domains-resume/infrastructure) to the Next.js server
+// transport (serverFetch), routed through the centralized Server Action error
+// middleware.
 
-"use server";
+import { createServerApiClient } from "./server/api-client";
 
-import { createResumeApi } from "@workspace/domains-resume/infrastructure";
-import { serverFetch } from "./server/fetch";
-
-const api = createResumeApi(serverFetch);
+const api = createServerApiClient<typeof import("./server/apis/resume-api")>("resume");
 
 export const fetchResumePage = api.fetchResumePage;
 export const fetchResumeById = api.fetchResumeById;

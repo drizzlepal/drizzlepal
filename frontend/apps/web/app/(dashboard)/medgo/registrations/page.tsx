@@ -3,6 +3,7 @@
 import * as React from "react";
 import { RefreshCw } from "lucide-react";
 import { toast } from "@workspace/ui/lib/sonner";
+import { getErrorMessage } from "@workspace/commons/errors";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
@@ -63,7 +64,7 @@ export default function MedgoRegistrationsPage() {
       });
       setRegistrations(result.records);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "加载挂号记录失败");
+      toast.error(getErrorMessage(error, "加载挂号记录失败"));
     } finally {
       setLoading(false);
     }
@@ -79,7 +80,7 @@ export default function MedgoRegistrationsPage() {
       toast.success("已完成就诊");
       await load();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "操作失败");
+      toast.error(getErrorMessage(error, "操作失败"));
     }
   };
 
@@ -90,7 +91,7 @@ export default function MedgoRegistrationsPage() {
       toast.success(`已退号 ${result.refunded} 单`);
       await load();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "退号失败");
+      toast.error(getErrorMessage(error, "退号失败"));
     }
   };
 

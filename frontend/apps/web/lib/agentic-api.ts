@@ -1,13 +1,11 @@
 // Agentic API - composition root: binds the transport-agnostic request
 // definitions (@workspace/domains-agentic/infrastructure) to the Next.js server
-// transport (serverFetch).
+// transport (serverFetch), routed through the centralized Server Action
+// error middleware.
 
-"use server";
+import { createServerApiClient } from "./server/api-client";
 
-import { createAgenticApi } from "@workspace/domains-agentic/infrastructure";
-import { serverFetch } from "./server/fetch";
-
-const api = createAgenticApi(serverFetch);
+const api = createServerApiClient<typeof import("./server/apis/agentic-api")>("agentic");
 
 // Provider
 export const fetchProviders = api.fetchProviders;

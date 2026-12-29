@@ -1,14 +1,13 @@
 // System backup API - composition root: binds the transport-agnostic system
 // backup request definitions (@workspace/domains-auth/infrastructure) to the
-// Next.js server transport (serverFetch).
+// Next.js server transport (serverFetch), routed through the centralized
+// Server Action error middleware.
 
-"use server";
+import { createServerApiClient } from "./server/api-client";
 
-import { createSystemBackupApi } from "@workspace/domains-auth/infrastructure";
-
-import { serverFetch } from "./server/fetch";
-
-const api = createSystemBackupApi(serverFetch);
+const api = createServerApiClient<typeof import("./server/apis/system-backup-api")>(
+  "system-backup",
+);
 
 export const fetchSystemBackups = api.fetchSystemBackups;
 export const exportSystemBackup = api.exportSystemBackup;

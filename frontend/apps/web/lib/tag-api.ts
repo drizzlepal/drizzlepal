@@ -1,13 +1,11 @@
 // Tag API - composition root: binds the transport-agnostic request
 // definitions (@workspace/domains-tag/infrastructure) to the Next.js server
-// transport (serverFetch).
+// transport (serverFetch), routed through the centralized Server Action error
+// middleware.
 
-"use server";
+import { createServerApiClient } from "./server/api-client";
 
-import { createTagApi } from "@workspace/domains-tag/infrastructure";
-import { serverFetch } from "./server/fetch";
-
-const api = createTagApi(serverFetch);
+const api = createServerApiClient<typeof import("./server/apis/tag-api")>("tag");
 
 export const fetchTagCategoryTree = api.fetchTagCategoryTree;
 export const createTagCategory = api.createTagCategory;

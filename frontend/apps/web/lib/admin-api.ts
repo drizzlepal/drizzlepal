@@ -1,13 +1,11 @@
 // Admin API - composition root: binds the transport-agnostic request
 // definitions (@workspace/domains-auth/infrastructure) to the Next.js server
-// transport (serverFetch).
+// transport (serverFetch), routed through the centralized Server Action
+// error middleware.
 
-"use server";
+import { createServerApiClient } from "./server/api-client";
 
-import { createAdminApi } from "@workspace/domains-auth/infrastructure";
-import { serverFetch } from "./server/fetch";
-
-const api = createAdminApi(serverFetch);
+const api = createServerApiClient<typeof import("./server/apis/admin-api")>("admin");
 
 export const fetchUsers = api.fetchUsers;
 export const createUser = api.createUser;
