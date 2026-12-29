@@ -32,10 +32,12 @@ import com.drizzlepal.domains.auth.infrastructure.exception.BackupDatabaseInfraE
 @Component
 public class BackupDatabaseInfraPort implements BackupDatabasePortDomainPort, InfrastructurePort {
 
-    /** 查询需备份的基表 SQL（排除系统 schema 与 Liquibase 表）。 */
+    /** 查询需备份的基表 SQL（排除系统 schema、Liquibase 表与审计/运行时日志表）。 */
     private static final String SELECT_TABLES_SQL = "SELECT table_schema, table_name FROM information_schema.tables "
             + "WHERE table_type = 'BASE TABLE' AND table_schema NOT IN ('information_schema', 'pg_catalog') "
             + "AND table_schema NOT LIKE 'pg\\_%' AND table_name NOT LIKE 'databasechangelog%' "
+            + "AND table_name NOT LIKE 'operation_logs%' AND table_name NOT LIKE 'audit_logs%' "
+            + "AND table_name NOT LIKE 'runtime_logs%' "
             + "ORDER BY table_schema, table_name";
 
     /** 查询外键依赖 SQL（子表→父表）。 */
