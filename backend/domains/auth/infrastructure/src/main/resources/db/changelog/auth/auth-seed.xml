@@ -942,4 +942,26 @@
             'api.admin.port.invoke'); </sql>
         </rollback>
     </changeSet>
+
+    <!-- 前端一等公民设置项补种：web 前端的外观设置（settings/appearance）与工具图标
+         （server/tool-assets）依赖 auth.setting 中的 ui.appearance / ui.tools 两条定义，
+         此前仅在各环境手工创建，新库/重置库缺失时用户保存外观设置、上传自定义图标
+         均报「设置项未找到」。按 code 幂等补种，已存在的环境不受影响。 -->
+    <changeSet id="auth-0013-ui-setting-definitions" author="songyu">
+        <sql dbms="postgresql"> INSERT INTO auth.setting (id, code, name, description,
+            setting_type, placeholder, required, sort, deleted, created_by, updated_by, created_at,
+            updated_at) SELECT v.id, v.code, v.name, v.description, 'JSON', NULL, false, 0,
+            false, 'system', 'system', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP FROM (VALUES
+            ('sett-ui-appearance', 'ui.appearance', '外观设置', '用户个性化外观（主题/配色/缩放/品牌图标），
+            由前端外观设置页读写；无用户值时走前端内置默认值'),
+            ('sett-ui-tools', 'ui.tools', '工具图标设置', '工具箱自定义图标的内容附件引用登记
+            （att:附件ID），由前端工具管理自动维护')) AS v(id, code, name, description)
+            WHERE NOT EXISTS ( SELECT 1 FROM auth.setting s WHERE s.id = v.id OR (s.code =
+            v.code AND s.deleted = false) ); </sql>
+        <rollback>
+            <sql dbms="postgresql"> DELETE FROM auth.setting_value WHERE setting_id IN
+            ('sett-ui-appearance', 'sett-ui-tools'); DELETE FROM auth.setting WHERE id IN
+            ('sett-ui-appearance', 'sett-ui-tools'); </sql>
+        </rollback>
+    </changeSet>
 </databaseChangeLog>
