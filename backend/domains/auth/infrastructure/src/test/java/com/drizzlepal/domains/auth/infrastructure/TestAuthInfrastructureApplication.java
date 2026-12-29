@@ -14,6 +14,8 @@ import org.springframework.context.annotation.FilterType;
 @ComponentScan(basePackages = "com.drizzlepal.domains.auth.infrastructure", excludeFilters = {
         @Filter(type = FilterType.ASSIGNABLE_TYPE,
                 classes = com.drizzlepal.domains.auth.infrastructure.port.MinioAvatarStorageInfraPort.class),
+        @Filter(type = FilterType.ASSIGNABLE_TYPE,
+                classes = com.drizzlepal.domains.auth.infrastructure.controller.TestWebMvcApplication.class),
         @Filter(type = FilterType.REGEX,
                 pattern = "com\\.drizzlepal\\.domains\\.auth\\.infrastructure\\.config\\.SpringDocLogPrintTest.*") })
 @EnableAutoConfiguration

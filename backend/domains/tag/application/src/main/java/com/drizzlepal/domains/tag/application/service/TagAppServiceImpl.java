@@ -104,6 +104,7 @@ public class TagAppServiceImpl implements TagAppService {
     public TagAppDto create(CreateTagAppDto command, String operatorId) {
         long start = System.currentTimeMillis();
         Set<TagCategoryIdDomainValueObj> categoryIds = resolveCategoryIds(command.getCategoryIds());
+        categoryIds.forEach(categoryId -> ensureCategoryExists(categoryId));
         ensureNameUnique(null, command.getName());
         ensureSlugUnique(null, command.getSlug());
         ensureColorUnique(null, command.getColor());
@@ -127,6 +128,7 @@ public class TagAppServiceImpl implements TagAppService {
         Set<TagCategoryIdDomainValueObj> categoryIds = resolveCategoryIds(command.getCategoryIds());
         TagDomainAggregate tag = tagRepository.findById(tagId)
                 .orElseThrow(() -> new TagNotFoundExceptionDomainException(command.getId()));
+        categoryIds.forEach(categoryId -> ensureCategoryExists(categoryId));
         ensureNameUnique(tagId, command.getName());
         ensureSlugUnique(tagId, command.getSlug());
         ensureColorUnique(tagId, command.getColor());

@@ -26,6 +26,8 @@ import com.drizzlepal.domains.tag.domain.model.aggregate.TagDomainAggregate;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagCategoryIdDomainValueObj;
 import com.drizzlepal.domains.tag.domain.model.valueobject.TagIdDomainValueObj;
 import com.drizzlepal.domains.tag.infrastructure.assembler.TagInfraAssembler;
+import com.drizzlepal.domains.tag.infrastructure.persistence.dataobject.TagAliasInfraDataObj;
+import com.drizzlepal.domains.tag.infrastructure.persistence.dataobject.TagCategoryRelInfraDataObj;
 import com.drizzlepal.domains.tag.infrastructure.persistence.dataobject.TagInfraDataObj;
 import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagAliasInfraMapper;
 import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagCategoryInfraMapper;
@@ -346,6 +348,144 @@ class TagInfraRepositoryTest {
         verify(tagCategoryRelMapper).deleteByTagId(ID);
         verify(tagAliasMapper).deleteByTagId(ID);
         TestIo.output("updateCalled", true);
+    }
+
+    @Test
+    void findByCategoryId_shouldReturnEmptyWhenNoTagRelation() {
+        when(tagCategoryRelMapper.selectTagIdsByCategoryId("cat-empty")).thenReturn(List.of());
+
+        TestIo.input("categoryId", "cat-empty");
+        List<TagDomainAggregate> result = repository.findByCategoryId(new TagCategoryIdDomainValueObj("cat-empty"));
+
+        assertTrue(result.isEmpty());
+        TestIo.output("total", result.size());
+    }
+
+    @Test
+    void findColorsByIdNot_shouldReturnColors() {
+        TagInfraDataObj first = new TagInfraDataObj();
+        first.setColor("#111111");
+        TagInfraDataObj second = new TagInfraDataObj();
+        second.setColor("#222222");
+        when(tagMapper.selectList(any())).thenReturn(List.of(first, second));
+
+        TestIo.input("id", ID);
+        List<String> colors = repository.findColorsByIdNot(new TagIdDomainValueObj(ID));
+
+        assertEquals(List.of("#111111", "#222222"), colors);
+        TestIo.output("colors", colors);
+    }
+
+    @Test
+    void existsByAnyCategoryId_shouldDelegateToMapper() {
+        when(tagCategoryRelMapper.countByCategoryId("cat-1")).thenReturn(1L);
+
+        TestIo.input("categoryId", "cat-1");
+        boolean exists = repository.existsByAnyCategoryId(new TagCategoryIdDomainValueObj("cat-1"));
+
+        assertTrue(exists);
+        TestIo.output("exists", exists);
+    }
+
+    @Test
+    void findCategoryIdsByTagId_shouldReturnCategorySet() {
+        when(tagCategoryRelMapper.selectCategoryIdsByTagId(ID)).thenReturn(List.of("cat-1", "cat-2"));
+
+        TestIo.input("tagId", ID);
+        Set<TagCategoryIdDomainValueObj> result = repository.findCategoryIdsByTagId(new TagIdDomainValueObj(ID));
+
+        assertEquals(Set.of(new TagCategoryIdDomainValueObj("cat-1"), new TagCategoryIdDomainValueObj("cat-2")),
+                result);
+        TestIo.output("size", result.size());
+    }
+
+    @Test
+    void findAliasesByTagId_shouldReturnAliasSet() {
+        when(tagAliasMapper.selectAliasesByTagId(ID)).thenReturn(List.of("a1", "a2"));
+
+        TestIo.input("tagId", ID);
+        Set<String> result = repository.findAliasesByTagId(new TagIdDomainValueObj(ID));
+
+        assertEquals(Set.of("a1", "a2"), result);
+        TestIo.output("size", result.size());
+    }
+
+    @Test
+    void updateUsageCount_shouldDelegateToMapper() {
+        TestIo.input("tagId", ID);
+        TestIo.input("usageCount", 5);
+
+        repository.updateUsageCount(new TagIdDomainValueObj(ID), 5);
+
+        verify(tagMapper).updateUsageCount(ID, 5);
+        TestIo.output("updated", true);
+    }
+
+    @Test
+    void findByIds_shouldReturnEmptyWhenNullOrEmpty() {
+        TestIo.input("nullIds", true);
+        assertTrue(repository.findByIds(null).isEmpty());
+        assertTrue(repository.findByIds(List.of()).isEmpty());
+        TestIo.output("empty", true);
+    }
+
+    @Test
+    void findByIds_shouldReturnMatchingTags() {
+        TagInfraDataObj dataObject = new TagInfraDataObj();
+        dataObject.setId(ID);
+        dataObject.setName(NAME);
+        dataObject.setDeleted(false);
+        when(tagMapper.selectList(any())).thenReturn(List.of(dataObject));
+        when(tagCategoryRelMapper.selectByTagIds(List.of(ID))).thenReturn(List.of());
+        when(tagAliasMapper.selectByTagIds(List.of(ID))).thenReturn(List.of());
+
+        TestIo.input("ids", List.of(ID));
+        List<TagDomainAggregate> result = repository.findByIds(List.of(new TagIdDomainValueObj(ID)));
+
+        assertEquals(1, result.size());
+        assertEquals(ID, result.get(0).getId().getValue());
+        TestIo.output("size", result.size());
+    }
+
+    @Test
+    void findByIds_shouldMapRelationsAndAliases() {
+        TagInfraDataObj dataObject = new TagInfraDataObj();
+        dataObject.setId(ID);
+        dataObject.setName(NAME);
+        dataObject.setDeleted(false);
+        TagCategoryRelInfraDataObj rel = new TagCategoryRelInfraDataObj();
+        rel.setTagId(ID);
+        rel.setCategoryId("cat-1");
+        TagAliasInfraDataObj alias = new TagAliasInfraDataObj();
+        alias.setTagId(ID);
+        alias.setAlias("a1");
+        when(tagMapper.selectList(any())).thenReturn(List.of(dataObject));
+        when(tagCategoryRelMapper.selectByTagIds(List.of(ID))).thenReturn(List.of(rel));
+        when(tagAliasMapper.selectByTagIds(List.of(ID))).thenReturn(List.of(alias));
+
+        TestIo.input("ids", List.of(ID));
+        List<TagDomainAggregate> result = repository.findByIds(List.of(new TagIdDomainValueObj(ID)));
+
+        assertEquals(1, result.size());
+        assertTrue(result.get(0).getCategoryIds().contains(new TagCategoryIdDomainValueObj("cat-1")));
+        assertTrue(result.get(0).getAliases().contains("a1"));
+        TestIo.output("mapped", true);
+    }
+
+    @Test
+    void save_shouldInsertCategoryRelationsAndAliases() {
+        TagDomainAggregate tag = new TagDomainAggregate(new TagIdDomainValueObj(ID), NAME, SLUG, COLOR, DESCRIPTION,
+                Set.of(new TagCategoryIdDomainValueObj("cat-1")));
+        tag.replaceAliases(Set.of("a1"));
+        when(tokenContextProvider.getUserId()).thenReturn(java.util.Optional.of("admin"));
+        when(tagMapper.selectById(ID)).thenReturn(null);
+
+        TestIo.input("tagId", ID);
+        repository.save(tag);
+
+        verify(tagCategoryRelMapper).insertIgnore(ID, "cat-1");
+        verify(tagAliasMapper).insertIgnore(ID, "a1");
+        TestIo.output("relationsSaved", true);
     }
 
 }

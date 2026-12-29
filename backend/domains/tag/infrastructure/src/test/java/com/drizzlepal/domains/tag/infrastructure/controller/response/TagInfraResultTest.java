@@ -45,4 +45,32 @@ class TagInfraResultTest {
 
         TestIo.output("nonNullCollectionsCopied", true);
     }
+
+    @Test
+    void constructor_shouldExposeAllFields() {
+        LocalDateTime createdAt = LocalDateTime.of(2026, 8, 12, 10, 0);
+        LocalDateTime updatedAt = LocalDateTime.of(2026, 8, 12, 11, 0);
+        List<String> cats = List.of("c1");
+        List<String> aliases = List.of("a1");
+
+        TagInfraResult result = new TagInfraResult("t1", "Java", "java", cats, "#fff000", "desc", aliases, 3,
+                "admin", "owner", createdAt, updatedAt, true);
+
+        TestIo.input("id", "t1");
+        TestIo.output("name", result.getName());
+
+        assertEquals("t1", result.getId());
+        assertEquals("Java", result.getName());
+        assertEquals("java", result.getSlug());
+        assertEquals(cats, result.getCategoryIds());
+        assertEquals("#fff000", result.getColor());
+        assertEquals("desc", result.getDescription());
+        assertEquals(aliases, result.getAliases());
+        assertEquals(3, result.getUsageCount());
+        assertEquals("admin", result.getCreatedBy());
+        assertEquals("owner", result.getUpdatedBy());
+        assertEquals(createdAt, result.getCreatedAt());
+        assertEquals(updatedAt, result.getUpdatedAt());
+        assertTrue(result.isBuiltIn());
+    }
 }

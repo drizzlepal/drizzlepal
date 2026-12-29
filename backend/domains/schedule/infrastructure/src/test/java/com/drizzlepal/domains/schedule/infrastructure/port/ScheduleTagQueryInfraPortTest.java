@@ -48,7 +48,7 @@ class ScheduleTagQueryInfraPortTest {
         com.drizzlepal.domains.tag.api.result.TagDetailRpcApiResult detail =
                 new com.drizzlepal.domains.tag.api.result.TagDetailRpcApiResult(
                         "tag-1", "工作", null, List.of("cat-1"), "#ff0000", null, List.of(), 0);
-        when(tagApiService.getTagsByIds(anyList())).thenReturn(List.of(detail));
+        when(tagApiService.getTagMetadataByIds(anyList())).thenReturn(List.of(detail));
 
         ScheduleTagQueryInfraPort port = new ScheduleTagQueryInfraPort();
         ReflectionTestUtils.setField(port, "tagApiService", tagApiService);

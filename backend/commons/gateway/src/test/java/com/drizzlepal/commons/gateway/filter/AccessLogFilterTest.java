@@ -61,8 +61,8 @@ class AccessLogFilterTest {
         ILoggingEvent event = appender.list.get(0);
         assertTrue(event.getMarker().equals(LogMarkers.TRACE));
         assertEquals(Level.INFO, event.getLevel());
-        assertTrue(event.getFormattedMessage().contains("链路追踪日志"));
-        assertTrue(event.getFormattedMessage().contains("耗时"));
+        assertTrue(event.getFormattedMessage().contains("Cost "));
+        assertTrue(event.getFormattedMessage().contains("TraceId:"));
     }
 
     @Test

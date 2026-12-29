@@ -73,4 +73,28 @@ class AbstractCryptoInfraPortTest {
         assertEquals("test", port.getCode());
         assertEquals("Test", port.getName());
     }
+
+    @Test
+    void getCategory_andGetType_shouldReturnExpected() {
+        AbstractCryptoInfraPort port = new TestPort();
+
+        TestIo.input("port", "AbstractCryptoInfraPort");
+        TestIo.output("category", port.getCategory());
+        TestIo.output("type", port.getType());
+
+        assertEquals(com.drizzlepal.domains.port.domain.model.enums.PortCategoryDomainEnum.CRYPTO, port.getCategory());
+        assertEquals(com.drizzlepal.domains.port.domain.model.enums.PortTypeDomainEnum.INTERNAL, port.getType());
+    }
+
+    @Test
+    void getDescription_andGetConfigSchema_shouldReturnExpected() {
+        AbstractCryptoInfraPort port = new TestPort();
+
+        TestIo.input("port", "AbstractCryptoInfraPort");
+        TestIo.output("description", port.getDescription());
+        TestIo.output("configSchema", port.getConfigSchema());
+
+        assertEquals("Test", port.getDescription());
+        assertEquals("{}", port.getConfigSchema());
+    }
 }

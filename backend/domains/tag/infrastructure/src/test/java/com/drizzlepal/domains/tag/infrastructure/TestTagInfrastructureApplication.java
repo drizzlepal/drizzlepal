@@ -13,12 +13,10 @@ import com.drizzlepal.commons.security.AccessToken;
 import com.drizzlepal.commons.security.CurrentAccessTokenProvider;
 import com.drizzlepal.commons.security.JwtTokenCodec;
 import com.drizzlepal.commons.security.TokenCodec;
+import com.drizzlepal.domains.common.application.port.BuiltInEntityDeleteGuardAppPort;
 import com.drizzlepal.domains.tag.application.port.TagAuthorizationAppPort;
 import com.drizzlepal.domains.tag.application.port.TagReferenceAppPort;
-import com.drizzlepal.domains.tag.infrastructure.persistence.mapper.TagCategoryInfraMapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
-import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -57,18 +55,17 @@ public class TestTagInfrastructureApplication {
     }
 
     @Bean
+    public BuiltInEntityDeleteGuardAppPort builtInEntityDeleteGuardAppPort() {
+        return () -> {
+        };
+    }
+
+    @Bean
     public TagReferenceAppPort tagReferencePort() {
         TagReferenceAppPort port = mock(TagReferenceAppPort.class);
         when(port.count(anyString())).thenReturn(0L);
         when(port.remap(anyString(), anyString())).thenReturn(0L);
         return port;
-    }
-
-    @Bean
-    public TagCategoryInfraMapper tagCategoryInfraMapper() {
-        TagCategoryInfraMapper mapper = mock(TagCategoryInfraMapper.class);
-        when(mapper.selectDescendantCategoryIds(anyString())).thenReturn(Set.of("test-category"));
-        return mapper;
     }
 
 }
