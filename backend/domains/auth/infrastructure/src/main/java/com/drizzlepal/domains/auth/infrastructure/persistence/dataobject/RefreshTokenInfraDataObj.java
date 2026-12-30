@@ -30,6 +30,12 @@ public class RefreshTokenInfraDataObj extends BaseDO {
     /** 撤销时间。 */
     private LocalDateTime revokedAt;
 
+    /** 撤销宽限期过期时间。 */
+    private LocalDateTime revokedGraceExpiresAt;
+
+    /** 是否已在宽限期内使用过。 */
+    private boolean usedInGracePeriod;
+
     /** 创建时间。 */
     private LocalDateTime createdAt;
 
@@ -91,6 +97,26 @@ public class RefreshTokenInfraDataObj extends BaseDO {
     /** 设置撤销时间。 */
     public void setRevokedAt(LocalDateTime revokedAt) {
         this.revokedAt = revokedAt;
+    }
+
+    /** 获取撤销宽限期过期时间。 */
+    public LocalDateTime getRevokedGraceExpiresAt() {
+        return revokedGraceExpiresAt;
+    }
+
+    /** 设置撤销宽限期过期时间。 */
+    public void setRevokedGraceExpiresAt(LocalDateTime revokedGraceExpiresAt) {
+        this.revokedGraceExpiresAt = revokedGraceExpiresAt;
+    }
+
+    /** 是否已在宽限期内使用过。 */
+    public boolean isUsedInGracePeriod() {
+        return usedInGracePeriod;
+    }
+
+    /** 设置是否已在宽限期内使用过。 */
+    public void setUsedInGracePeriod(boolean usedInGracePeriod) {
+        this.usedInGracePeriod = usedInGracePeriod;
     }
 
     /** 获取创建时间。 */

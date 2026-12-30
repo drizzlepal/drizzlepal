@@ -356,4 +356,13 @@
         </sql>
     </changeSet>
 
+    <!-- auth-0009：refresh_token 轮转宽限期（revoked_grace_expires_at / used_in_grace_period）
+         解决多标签页并发刷新时，旧 refresh token 被撤销后其他标签页刷新失败被踢出登录的问题。 -->
+    <changeSet id="auth-0009-refresh-token-grace-period" author="codex">
+        <sql dbms="postgresql">
+            ALTER TABLE auth.refresh_tokens ADD COLUMN revoked_grace_expires_at TIMESTAMP;
+            ALTER TABLE auth.refresh_tokens ADD COLUMN used_in_grace_period BOOLEAN DEFAULT FALSE NOT NULL;
+        </sql>
+    </changeSet>
+
 </databaseChangeLog>

@@ -378,6 +378,11 @@ public class AuthAppServiceImpl implements AuthAppService {
             SessionDomainAggregate session = loadSession(refreshToken.getSessionId(), now);
             UserDomainAggregate user = loadUser(session.getUserId());
             authDomainService.ensureUserActive(user);
+            // 若令牌处于撤销宽限期内，标记已使用宽限，防止重复利用
+            if (refreshToken.getRevokedAt() != null && refreshToken.isInGracePeriod(now)) {
+                refreshToken.markUsedInGracePeriod();
+                refreshTokenRepository.save(refreshToken);
+            }
             refreshTokenRepository.revokeById(refreshToken.getId());
             SessionDomainAggregate updatedSession = touchSession(session, now);
             sessionRepository.save(updatedSession);
@@ -448,7 +453,8 @@ public class AuthAppServiceImpl implements AuthAppService {
             RefreshTokenIdDomainValueObj rotatedFromId, LocalDateTime now, LocalDateTime sessionExpiresAt) {
         LocalDateTime expiresAt = cap(now.plus(authTokenPolicy.getRefreshTokenTtl()), sessionExpiresAt);
         return new RefreshTokenDomainAggregate(new RefreshTokenIdDomainValueObj(identifierGenerator.generate()),
-                sessionId, refreshTokenHasher.hash(rawRefreshToken), expiresAt, rotatedFromId, null);
+                sessionId, refreshTokenHasher.hash(rawRefreshToken), expiresAt, rotatedFromId,
+                null, null, false);
     }
 
     private AuthTokenAppDto buildTokenResult(UserDomainAggregate user, SessionDomainAggregate session,
@@ -471,7 +477,8 @@ public class AuthAppServiceImpl implements AuthAppService {
 
     private RefreshTokenDomainAggregate loadRefreshToken(String rawRefreshToken, LocalDateTime now) {
         String tokenHash = refreshTokenHasher.hash(rawRefreshToken);
-        RefreshTokenDomainAggregate refreshToken = refreshTokenRepository.findActiveByTokenHash(tokenHash)
+        // 查找包含已撤销但仍在宽限期内的令牌，以支持刷新令牌轮转的并发宽限
+        RefreshTokenDomainAggregate refreshToken = refreshTokenRepository.findByTokenHashIncludeRevoked(tokenHash)
                 .orElseThrow(() -> new InvalidRefreshTokenExceptionDomainException("刷新令牌不存在"));
         refreshToken.ensureRefreshTokenValid(now);
         return refreshToken;

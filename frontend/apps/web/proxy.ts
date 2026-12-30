@@ -181,8 +181,6 @@ export async function proxy(req: NextRequest) {
     return setTraceIdAndUA(NextResponse.next());
   }
 
-  let clearedCookies = false;
-
   // Access token expired (or missing) but we still have a refresh token: try an
   // automatic rotation before falling back to anonymous-guest checks.
   if (refreshToken) {
@@ -202,20 +200,23 @@ export async function proxy(req: NextRequest) {
       return setTraceIdAndUA(response);
     }
 
-    // Refresh failed — drop stale cookies and fall through to anonymous-guest check
-    // instead of redirecting immediately, so genuinely anonymous visitors can still
+    // Refresh failed (e.g. concurrent rotation across tabs revoked this token).
+    // Do NOT clear cookies or redirect here: keep the stale refresh token so the
+    // request can still be proxied to the backend (which will 401 and let the
+    // client-side auth handler decide), and genuinely anonymous visitors can still
     // access pages their role is granted.
-    clearedCookies = true;
   }
 
-  // 未登录（或刷新失败）：如果「匿名访客」角色被授予了该路径的菜单资源码，
+  // 未登录（或刷新失败且无可用凭据）：如果「匿名访客」角色被授予了该路径的菜单资源码，
   // 就按游客身份放行；否则才重定向到登录页。
+  const hasAnyToken = Boolean(accessToken || refreshToken);
   const requiredResource = requiredMenuResource(pathname);
   if (requiredResource) {
     const granted = await loadAnonymousResources();
     if (granted.has(requiredResource)) {
       const response = NextResponse.next();
-      if (clearedCookies) {
+      // 只有在确认无任何凭据时才清理残留 Cookie，避免误删尚可宽限的刷新令牌
+      if (!hasAnyToken) {
         response.cookies.set(ACCESS_TOKEN_COOKIE, "", expiredCookieOptions);
         response.cookies.set(REFRESH_TOKEN_COOKIE, "", expiredCookieOptions);
       }
@@ -227,8 +228,11 @@ export async function proxy(req: NextRequest) {
   const loginUrl = new URL("/login?reason=expired", req.url);
   loginUrl.searchParams.set("callback", pathname);
   const response = NextResponse.redirect(loginUrl);
-  response.cookies.set(ACCESS_TOKEN_COOKIE, "", expiredCookieOptions);
-  response.cookies.set(REFRESH_TOKEN_COOKIE, "", expiredCookieOptions);
+  // 只有在确认无任何凭据时才清理 Cookie，保留宽限期内的刷新令牌供客户端重试
+  if (!hasAnyToken) {
+    response.cookies.set(ACCESS_TOKEN_COOKIE, "", expiredCookieOptions);
+    response.cookies.set(REFRESH_TOKEN_COOKIE, "", expiredCookieOptions);
+  }
   return setTraceIdAndUA(response);
 }
 

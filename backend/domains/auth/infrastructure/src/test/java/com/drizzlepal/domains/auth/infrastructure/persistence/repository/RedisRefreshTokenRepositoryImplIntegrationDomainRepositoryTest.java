@@ -80,7 +80,7 @@ class RedisRefreshTokenRepositoryImplIntegrationDomainRepositoryTest {
         sessionId = new SessionIdDomainValueObj("session-" + now);
         tokenHash = "hash-" + now;
         refreshToken = new RefreshTokenDomainAggregate(refreshTokenId, sessionId, tokenHash,
-                LocalDateTime.now().plusDays(30), null, null);
+                LocalDateTime.now().plusDays(30), null, null, null, false);
     }
 
     @Test
@@ -159,7 +159,7 @@ class RedisRefreshTokenRepositoryImplIntegrationDomainRepositoryTest {
     @Test
     void findActiveByTokenHash_shouldReturnEmptyForExpiredToken() {
         RefreshTokenDomainAggregate expired = new RefreshTokenDomainAggregate(refreshTokenId, sessionId, tokenHash,
-                LocalDateTime.now().minusDays(1), null, null);
+                LocalDateTime.now().minusDays(1), null, null, null, false);
         repository.save(expired);
 
         Optional<RefreshTokenDomainAggregate> found = repository.findActiveByTokenHash(tokenHash);
@@ -199,7 +199,7 @@ class RedisRefreshTokenRepositoryImplIntegrationDomainRepositoryTest {
         repository.save(refreshToken);
         RefreshTokenIdDomainValueObj anotherId = new RefreshTokenIdDomainValueObj("rt-another-" + System.nanoTime());
         RefreshTokenDomainAggregate another = new RefreshTokenDomainAggregate(anotherId, sessionId, "another-hash",
-                LocalDateTime.now().plusDays(30), null, null);
+                LocalDateTime.now().plusDays(30), null, null, null, false);
         repository.save(another);
         repository.revokeBySessionId(sessionId);
 
@@ -212,7 +212,7 @@ class RedisRefreshTokenRepositoryImplIntegrationDomainRepositoryTest {
     void save_shouldUpdateExistingToken() {
         repository.save(refreshToken);
         RefreshTokenDomainAggregate updated = new RefreshTokenDomainAggregate(refreshTokenId, sessionId, "updated-hash",
-                LocalDateTime.now().plusDays(30), null, null);
+                LocalDateTime.now().plusDays(30), null, null, null, false);
         repository.save(updated);
 
         Optional<RefreshTokenDomainAggregate> found = repository.findById(refreshTokenId);

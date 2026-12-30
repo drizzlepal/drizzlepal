@@ -23,7 +23,7 @@ class RefreshTokenTest {
         LocalDateTime expiresAt = LocalDateTime.now().plusDays(7);
         RefreshTokenIdDomainValueObj rotatedFromId = new RefreshTokenIdDomainValueObj("rt0");
         RefreshTokenDomainAggregate token = new RefreshTokenDomainAggregate(id, sessionId, tokenHash, expiresAt,
-                rotatedFromId, null);
+                rotatedFromId, null, null, false);
         TestIo.input("id", id.getValue());
         TestIo.input("tokenHash", tokenHash);
         TestIo.output("id", token.getId().getValue());
@@ -43,7 +43,7 @@ class RefreshTokenTest {
     @Test
     void constructorAllowsNullRotatedFromId() {
         RefreshTokenDomainAggregate token = new RefreshTokenDomainAggregate(new RefreshTokenIdDomainValueObj("rt1"),
-                new SessionIdDomainValueObj("s1"), "hash", LocalDateTime.now().plusDays(7), null, null);
+                new SessionIdDomainValueObj("s1"), "hash", LocalDateTime.now().plusDays(7), null, null, null, false);
         TestIo.input("id", "rt1");
         TestIo.input("rotatedFromId", (Object) null);
         TestIo.output("rotatedFromId", token.getRotatedFromId());
@@ -53,7 +53,7 @@ class RefreshTokenTest {
     @Test
     void ensureRefreshTokenValidPassesWhenNotRevokedAndNotExpired() {
         RefreshTokenDomainAggregate token = new RefreshTokenDomainAggregate(new RefreshTokenIdDomainValueObj("rt1"),
-                new SessionIdDomainValueObj("s1"), "hash", LocalDateTime.now().plusDays(1), null, null);
+                new SessionIdDomainValueObj("s1"), "hash", LocalDateTime.now().plusDays(1), null, null, null, false);
         TestIo.input("expiresAt", token.getExpiresAt());
         TestIo.input("revokedAt", (Object) null);
         TestIo.output("noException", true);
@@ -63,7 +63,8 @@ class RefreshTokenTest {
     @Test
     void ensureRefreshTokenValidThrowsWhenRevoked() {
         RefreshTokenDomainAggregate token = new RefreshTokenDomainAggregate(new RefreshTokenIdDomainValueObj("rt1"),
-                new SessionIdDomainValueObj("s1"), "hash", LocalDateTime.now().plusDays(1), null, LocalDateTime.now());
+                new SessionIdDomainValueObj("s1"), "hash", LocalDateTime.now().plusDays(1), null, LocalDateTime.now(),
+                null, false);
         TestIo.input("revokedAt", token.getRevokedAt());
         TestIo.output("exception", InvalidRefreshTokenExceptionDomainException.class.getSimpleName());
         assertThrows(InvalidRefreshTokenExceptionDomainException.class,
@@ -73,7 +74,7 @@ class RefreshTokenTest {
     @Test
     void ensureRefreshTokenValidThrowsWhenExpired() {
         RefreshTokenDomainAggregate token = new RefreshTokenDomainAggregate(new RefreshTokenIdDomainValueObj("rt1"),
-                new SessionIdDomainValueObj("s1"), "hash", LocalDateTime.now().minusDays(1), null, null);
+                new SessionIdDomainValueObj("s1"), "hash", LocalDateTime.now().minusDays(1), null, null, null, false);
         TestIo.input("expiresAt", token.getExpiresAt());
         TestIo.output("exception", InvalidRefreshTokenExceptionDomainException.class.getSimpleName());
         assertThrows(InvalidRefreshTokenExceptionDomainException.class,

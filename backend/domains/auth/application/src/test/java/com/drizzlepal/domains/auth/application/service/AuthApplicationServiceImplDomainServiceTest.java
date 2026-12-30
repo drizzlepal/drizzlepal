@@ -292,12 +292,12 @@ class AuthApplicationServiceImplDomainServiceTest implements DomainService {
                 "t@t.com", "123", new LinkedHashSet<>(), UserStatusDomainEnum.ACTIVE);
         LocalDateTime future = LocalDateTime.now().plusDays(7);
         RefreshTokenDomainAggregate oldRefreshToken = new RefreshTokenDomainAggregate(oldRefreshTokenId, sessionId,
-                "hashed-old-rt", future, null, null);
+                "hashed-old-rt", future, null, null, null, false);
         SessionDomainAggregate session = new SessionDomainAggregate(sessionId, userId, "mobile", "d1", "127.0.0.1",
                 "Mozilla", SessionStatusDomainValueObj.ACTIVE, LocalDateTime.now().minusDays(1),
                 LocalDateTime.now().minusHours(1), future, null);
-        when(refreshTokenHasher.hash("old-raw-rt")).thenReturn("hashed-old-rt");
-        when(refreshTokenRepository.findActiveByTokenHash("hashed-old-rt")).thenReturn(Optional.of(oldRefreshToken));
+        doReturn("hashed-old-rt").when(refreshTokenHasher).hash("old-raw-rt");
+        doReturn(Optional.of(oldRefreshToken)).when(refreshTokenRepository).findByTokenHashIncludeRevoked(anyString());
         when(sessionRepository.findById(sessionId)).thenReturn(Optional.of(session));
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
         when(identifierGenerator.generate()).thenReturn("new-rt-id");
@@ -316,7 +316,7 @@ class AuthApplicationServiceImplDomainServiceTest implements DomainService {
         assertEquals("new-jwt", result.getAccessToken());
         assertEquals("new-raw-rt", result.getRefreshToken());
         verify(refreshTokenHasher).hash("old-raw-rt");
-        verify(refreshTokenRepository).findActiveByTokenHash("hashed-old-rt");
+        verify(refreshTokenRepository).findByTokenHashIncludeRevoked(anyString());
         verify(refreshTokenRepository).revokeById(oldRefreshTokenId);
         verify(sessionRepository).save(any(SessionDomainAggregate.class));
         verify(refreshTokenRepository).save(any(RefreshTokenDomainAggregate.class));

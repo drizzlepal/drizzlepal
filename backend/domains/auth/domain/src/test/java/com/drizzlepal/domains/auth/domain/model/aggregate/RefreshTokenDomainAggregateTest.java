@@ -20,7 +20,7 @@ class RefreshTokenDomainAggregateTest implements DomainAggregate {
     private RefreshTokenDomainAggregate newToken(LocalDateTime expiresAt, LocalDateTime revokedAt) {
         return new RefreshTokenDomainAggregate(new RefreshTokenIdDomainValueObj("rt-1"),
                 new SessionIdDomainValueObj("session-1"), "hash-abc", expiresAt,
-                new RefreshTokenIdDomainValueObj("rt-0"), revokedAt);
+                new RefreshTokenIdDomainValueObj("rt-0"), revokedAt, null, false);
     }
 
     @Test

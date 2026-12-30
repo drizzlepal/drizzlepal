@@ -27,6 +27,8 @@ public final class RefreshTokenInfraAssembler implements InfrastructureAssembler
         refreshTokenDO.setRotatedFromId(
                 refreshToken.getRotatedFromId() == null ? null : refreshToken.getRotatedFromId().getValue());
         refreshTokenDO.setRevokedAt(refreshToken.getRevokedAt());
+        refreshTokenDO.setRevokedGraceExpiresAt(refreshToken.getRevokedGraceExpiresAt());
+        refreshTokenDO.setUsedInGracePeriod(refreshToken.isUsedInGracePeriod());
         return refreshTokenDO;
     }
 
@@ -44,7 +46,9 @@ public final class RefreshTokenInfraAssembler implements InfrastructureAssembler
                 refreshTokenDO.getRotatedFromId() == null
                         ? null
                         : new RefreshTokenIdDomainValueObj(refreshTokenDO.getRotatedFromId()),
-                refreshTokenDO.getRevokedAt());
+                refreshTokenDO.getRevokedAt(),
+                refreshTokenDO.getRevokedGraceExpiresAt(),
+                refreshTokenDO.isUsedInGracePeriod());
     }
 
 }
