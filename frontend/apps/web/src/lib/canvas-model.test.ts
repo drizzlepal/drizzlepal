@@ -231,6 +231,30 @@ describe("scene serialization", () => {
     expect(state.past).toHaveLength(0);
     expect(state.future).toHaveLength(0);
   });
+
+  it("reset 动作保留 sessionItemIds，模拟页面刷新后加载共享画布", () => {
+    // 模拟用户先新增了内容，sessionItemIds 记录了新增项
+    let state = createCanvasState();
+    state = canvasReducer(state, {
+      type: "commit",
+      updater: () => [text, image],
+    });
+    expect(state.sessionItemIds).toEqual(["text-1", "image-1"]);
+
+    // 模拟页面刷新后加载共享画布，reset 应保留 sessionItemIds
+    state = canvasReducer(state, { type: "reset", items: [stroke] });
+    expect(state.items).toEqual([stroke]);
+    expect(state.sessionItemIds).toEqual(["text-1", "image-1"]);
+
+    // 橡皮擦仍可擦除之前新增的项（如果画布里有的话）
+    state = canvasReducer(state, {
+      type: "commit",
+      updater: () => [stroke, text],
+    });
+    state = canvasReducer(state, { type: "eraseAt", x: 10, y: 20, radius: 2 });
+    // text-1 在 sessionItemIds 中，且命中擦除范围，应被擦除
+    expect(state.items.map((item) => item.id)).toEqual(["stroke-1"]);
+  });
 });
 
 describe("minimap projection", () => {
