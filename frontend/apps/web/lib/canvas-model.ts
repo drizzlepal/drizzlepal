@@ -297,6 +297,61 @@ export function worldFromMinimapPoint(
   };
 }
 
+export const MIN_ZOOM = 0.1;
+export const MAX_ZOOM = 4;
+
+/** 缩放比例限制在允许范围内。 */
+export function clampZoom(zoom: number): number {
+  return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
+}
+
+/** 双指捏合手势的起始快照：起始两指距离、起始缩放与中点的世界坐标。 */
+export interface PinchState {
+  startDist: number;
+  startZoom: number;
+  startMidWorld: CanvasPoint;
+}
+
+/**
+ * 开始一次双指捏合：记录两指距离与中点对应的世界坐标。
+ * 两指几乎重合（距离趋近 0）时按 1px 处理，避免后续除零。
+ */
+export function beginPinch(
+  p1: CanvasPoint,
+  p2: CanvasPoint,
+  viewport: CanvasViewport,
+): PinchState {
+  const zoom = viewport.zoom > 0 ? viewport.zoom : 1;
+  const dist = Math.max(Math.hypot(p2.x - p1.x, p2.y - p1.y), 1);
+  const midX = (p1.x + p2.x) / 2;
+  const midY = (p1.y + p2.y) / 2;
+  return {
+    startDist: dist,
+    startZoom: zoom,
+    startMidWorld: { x: (midX - viewport.x) / zoom, y: (midY - viewport.y) / zoom },
+  };
+}
+
+/**
+ * 根据两指当前位置计算新视口：缩放按距离比例变化（限制在允许范围），
+ * 并保持起始中点的世界坐标始终位于当前两指中点——即中点锚定缩放 + 双指平移。
+ */
+export function pinchToViewport(
+  state: PinchState,
+  p1: CanvasPoint,
+  p2: CanvasPoint,
+): CanvasViewport {
+  const dist = Math.max(Math.hypot(p2.x - p1.x, p2.y - p1.y), 1);
+  const zoom = clampZoom((state.startZoom * dist) / state.startDist);
+  const midX = (p1.x + p2.x) / 2;
+  const midY = (p1.y + p2.y) / 2;
+  return {
+    zoom,
+    x: midX - state.startMidWorld.x * zoom,
+    y: midY - state.startMidWorld.y * zoom,
+  };
+}
+
 /** 将画布元素序列化为后端存储的场景 JSON。 */
 export function serializeCanvasScene(items: CanvasItem[]): string {
   return JSON.stringify({ items });

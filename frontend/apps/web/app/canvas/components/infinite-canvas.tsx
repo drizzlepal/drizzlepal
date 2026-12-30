@@ -26,15 +26,19 @@ import {
 } from "@/lib/canvas-api";
 import { CanvasMinimap } from "./canvas-minimap";
 import {
+  beginPinch,
   canvasReducer,
+  clampZoom,
   createCanvasState,
   getVisibleItems,
   parseCanvasScene,
+  pinchToViewport,
   pointsToPath,
   serializeCanvasScene,
   type CanvasPoint,
   type CanvasViewport,
   type ImageItem,
+  type PinchState,
   type StrokeItem,
   type TextItem,
 } from "@/lib/canvas-model";
@@ -65,8 +69,6 @@ type Gesture =
     }
   | { type: "erase" };
 
-const MIN_ZOOM = 0.1;
-const MAX_ZOOM = 4;
 const TOOL_DEFINITIONS: {
   id: Tool;
   label: string;
@@ -91,10 +93,6 @@ function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   if (target.isContentEditable) return true;
   return target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT";
-}
-
-function clampZoom(zoom: number): number {
-  return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
 }
 
 /** 文字编辑态：textarea 跟随内容近似自适应宽高。 */
@@ -183,6 +181,10 @@ export function InfiniteCanvas() {
   const gestureRef = React.useRef<Gesture | null>(null);
   const drawingRef = React.useRef<StrokeItem | null>(null);
   const toolRef = React.useRef(tool);
+  /** 触摸指针追踪（容器内坐标），仅 pointerType === "touch"。 */
+  const touchPointersRef = React.useRef(new Map<number, CanvasPoint>());
+  /** 双指捏合状态与参与捏合的两根手指 ID。 */
+  const pinchRef = React.useRef<{ state: PinchState; ids: [number, number] } | null>(null);
   const itemsRef = React.useRef(items);
   const versionRef = React.useRef(0);
   const loadedRef = React.useRef(false);
@@ -578,6 +580,122 @@ export function InfiniteCanvas() {
     [dispatch, releasePointer],
   );
 
+  // ---- 双指捏合（移动端缩放/平移）----
+  // 触摸指针在 capture 阶段统一追踪：第二根手指按下即接管为捏合手势，
+  // 正在进行的画笔/拖动/擦除手势被取消（画笔丢弃笔画，其余按历史规则收尾）。
+
+  /** 取消进行中的单指手势：draw 丢弃笔画，erase/move/resize 结束并保留已发生的修改。 */
+  const cancelActiveGesture = React.useCallback(() => {
+    const gesture = gestureRef.current;
+    gestureRef.current = null;
+    if (!gesture) return;
+    if (gesture.type === "draw") {
+      drawingRef.current = null;
+      setDrawingStroke(null);
+    } else if (
+      gesture.type === "erase" ||
+      gesture.type === "move" ||
+      gesture.type === "resize"
+    ) {
+      dispatch({ type: "endGesture" });
+    }
+    // pan 无历史与副作用，直接丢弃
+  }, [dispatch]);
+
+  /** 容器内坐标（client − 容器左上角）。 */
+  const toContainerPoint = React.useCallback((clientX: number, clientY: number): CanvasPoint => {
+    const rect = containerRef.current?.getBoundingClientRect();
+    return { x: clientX - (rect?.left ?? 0), y: clientY - (rect?.top ?? 0) };
+  }, []);
+
+  /** 取触摸追踪中按按下顺序的前两根手指坐标。 */
+  const firstTwoTouchPoints = React.useCallback((): [CanvasPoint, CanvasPoint] | null => {
+    const points = [...touchPointersRef.current.values()];
+    if (points.length < 2) return null;
+    return [points[0]!, points[1]!];
+  }, []);
+
+  const beginPinchFromTouch = React.useCallback(() => {
+    const pair = firstTwoTouchPoints();
+    if (!pair) return false;
+    pinchRef.current = {
+      state: beginPinch(pair[0], pair[1], viewRef.current),
+      ids: [[...touchPointersRef.current.keys()][0]!, [...touchPointersRef.current.keys()][1]!],
+    };
+    return true;
+  }, [firstTwoTouchPoints]);
+
+  const handlePointerDownCapture = (event: React.PointerEvent<HTMLElement>) => {
+    if (event.pointerType !== "touch") return;
+    touchPointersRef.current.set(event.pointerId, toContainerPoint(event.clientX, event.clientY));
+    // 捏合进行中：忽略后续手指，也不让任何元素响应
+    if (pinchRef.current) {
+      event.stopPropagation();
+      event.preventDefault();
+      return;
+    }
+    if (touchPointersRef.current.size === 2) {
+      cancelActiveGesture();
+      if (beginPinchFromTouch()) {
+        event.stopPropagation();
+        event.preventDefault();
+        return;
+      }
+    }
+    // 单指：放行给原有工具/手势逻辑
+  };
+
+  const handlePointerMoveCapture = (event: React.PointerEvent<HTMLElement>) => {
+    if (!touchPointersRef.current.has(event.pointerId)) return;
+    touchPointersRef.current.set(event.pointerId, toContainerPoint(event.clientX, event.clientY));
+    if (!pinchRef.current) return;
+    const pair = firstTwoTouchPoints();
+    if (!pair) return;
+    const next = pinchToViewport(pinchRef.current.state, pair[0], pair[1]);
+    // 同步 viewRef：捏合结束转单指平移时需要最新的原点
+    viewRef.current = next;
+    setView(next);
+    event.stopPropagation();
+    event.preventDefault();
+  };
+
+  const handlePointerUpCapture = (event: React.PointerEvent<HTMLElement>) => {
+    if (!touchPointersRef.current.has(event.pointerId)) return;
+    touchPointersRef.current.delete(event.pointerId);
+    if (!pinchRef.current) return;
+    const { ids } = pinchRef.current;
+    if (event.pointerId !== ids[0] && event.pointerId !== ids[1]) {
+      // 第三根手指抬起：不影响捏合
+      event.stopPropagation();
+      return;
+    }
+    const remaining = [...touchPointersRef.current.keys()];
+    if (remaining.length >= 2) {
+      // 剩余手指仍够两根：无缝重建捏合
+      beginPinchFromTouch();
+    } else if (remaining.length === 1) {
+      // 剩单指：转为平移手势，抬起后继续拖动
+      pinchRef.current = null;
+      const rect = containerRef.current?.getBoundingClientRect();
+      const rest = touchPointersRef.current.get(remaining[0]!);
+      gestureRef.current = {
+        type: "pan",
+        startX: (rest?.x ?? 0) + (rect?.left ?? 0),
+        startY: (rest?.y ?? 0) + (rect?.top ?? 0),
+        originX: viewRef.current.x,
+        originY: viewRef.current.y,
+      };
+      try {
+        containerRef.current?.setPointerCapture(remaining[0]!);
+      } catch {
+        // 指针已释放时捕获失败不影响主流程
+      }
+    } else {
+      pinchRef.current = null;
+    }
+    event.stopPropagation();
+  };
+
   const handleCanvasPointerDown = (event: React.PointerEvent<HTMLElement>) => {
     if (event.button === 1 || tool === "pan" || spaceRef.current) {
       event.preventDefault();
@@ -860,6 +978,10 @@ export function InfiniteCanvas() {
         cursorClass,
       )}
       style={gridStyle}
+      onPointerDownCapture={handlePointerDownCapture}
+      onPointerMoveCapture={handlePointerMoveCapture}
+      onPointerUpCapture={handlePointerUpCapture}
+      onPointerCancelCapture={handlePointerUpCapture}
       onPointerDown={handleCanvasPointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}

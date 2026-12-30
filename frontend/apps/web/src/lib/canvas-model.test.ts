@@ -1,17 +1,23 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  beginPinch,
   canvasReducer,
+  clampZoom,
   computeMinimapProjection,
   computeWorldBounds,
   createCanvasState,
   getVisibleItems,
   itemHitsPoint,
+  MAX_ZOOM,
+  MIN_ZOOM,
   parseCanvasScene,
+  pinchToViewport,
   pointsToPath,
   serializeCanvasScene,
   worldFromMinimapPoint,
   type CanvasItem,
+  type CanvasViewport,
   type ImageItem,
   type StrokeItem,
   type TextItem,
@@ -260,5 +266,61 @@ describe("minimap projection", () => {
     const world = worldFromMinimapPoint(miniCenter, projection);
     expect(world.x).toBeCloseTo(centerX);
     expect(world.y).toBeCloseTo(centerY);
+  });
+});
+
+describe("pinch gesture", () => {
+  const viewport: CanvasViewport = { x: 40, y: 30, zoom: 1 };
+  // 两指相距 100px，中点 (150, 130)（容器内坐标）
+  const p1 = { x: 100, y: 130 };
+  const p2 = { x: 200, y: 130 };
+
+  it("beginPinch 记录起始距离与中点世界坐标", () => {
+    const state = beginPinch(p1, p2, viewport);
+    expect(state.startDist).toBeCloseTo(100);
+    expect(state.startZoom).toBe(1);
+    // 世界中点 = ((150-40)/1, (130-30)/1)
+    expect(state.startMidWorld.x).toBeCloseTo(110);
+    expect(state.startMidWorld.y).toBeCloseTo(100);
+  });
+
+  it("beginPinch 两指重合时按 1px 起始距离处理，不产生 Infinity", () => {
+    const state = beginPinch({ x: 50, y: 60 }, { x: 50, y: 60 }, viewport);
+    expect(state.startDist).toBe(1);
+    expect(Number.isFinite(state.startMidWorld.x)).toBe(true);
+  });
+
+  it("距离加倍 → 缩放加倍，且中点世界坐标保持锚定", () => {
+    const state = beginPinch(p1, p2, viewport);
+    // 两指各向外移 50px：距离 200，中点不变
+    const next = pinchToViewport(state, { x: 50, y: 130 }, { x: 250, y: 130 });
+    expect(next.zoom).toBeCloseTo(2);
+    // 中点 (150,130) 仍对应世界 (110,100)：x = 150 - 110*2 = -70
+    expect(next.x).toBeCloseTo(-70);
+    expect(next.y).toBeCloseTo(-70);
+  });
+
+  it("距离不变、中点移动 → 视图平移跟随（缩放不变）", () => {
+    const state = beginPinch(p1, p2, viewport);
+    const next = pinchToViewport(state, { x: 160, y: 190 }, { x: 260, y: 190 });
+    expect(next.zoom).toBeCloseTo(1);
+    // 新中点 (210,190) 仍对应世界 (110,100)：x = 210 - 110，y = 190 - 100
+    expect(next.x).toBeCloseTo(100);
+    expect(next.y).toBeCloseTo(90);
+  });
+
+  it("距离超过最大缩放时钳制，平移仍以中点锚定", () => {
+    const state = beginPinch(p1, p2, viewport);
+    // 距离拉到 1000px → 名义 zoom=10，钳制为 MAX_ZOOM=4
+    const next = pinchToViewport(state, { x: -350, y: 130 }, { x: 650, y: 130 });
+    expect(next.zoom).toBe(MAX_ZOOM);
+    expect(next.x).toBeCloseTo(150 - 110 * MAX_ZOOM);
+    expect(next.y).toBeCloseTo(130 - 100 * MAX_ZOOM);
+  });
+
+  it("clampZoom 限制在 [MIN_ZOOM, MAX_ZOOM]", () => {
+    expect(clampZoom(0.01)).toBe(MIN_ZOOM);
+    expect(clampZoom(99)).toBe(MAX_ZOOM);
+    expect(clampZoom(2)).toBe(2);
   });
 });
