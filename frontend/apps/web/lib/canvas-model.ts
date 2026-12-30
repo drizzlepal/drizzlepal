@@ -76,7 +76,8 @@ export type CanvasAction =
   | { type: "commit"; updater: (items: CanvasItem[]) => CanvasItem[] }
   | { type: "eraseAt"; x: number; y: number; radius: number }
   | { type: "undo" }
-  | { type: "redo" };
+  | { type: "redo" }
+  | { type: "restoreSessionItemIds"; ids: string[] };
 
 export function createCanvasState(items: CanvasItem[] = []): CanvasState {
   return {
@@ -172,6 +173,8 @@ export function canvasReducer(state: CanvasState, action: CanvasAction): CanvasS
         sessionItemIds: state.sessionItemIds.filter((id) => next.some((item) => item.id === id)),
       };
     }
+    case "restoreSessionItemIds":
+      return { ...state, sessionItemIds: action.ids };
     default:
       return state;
   }

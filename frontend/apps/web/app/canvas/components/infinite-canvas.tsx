@@ -211,6 +211,30 @@ export function InfiniteCanvas() {
     toolRef.current = tool;
   }, [tool]);
 
+  // 持久化 sessionItemIds：页面刷新后仍可擦除自己新增的内容
+  React.useEffect(() => {
+    try {
+      sessionStorage.setItem("canvas-session-item-ids", JSON.stringify(sessionItemIds));
+    } catch {
+      // 浏览器禁用 sessionStorage 时忽略
+    }
+  }, [sessionItemIds]);
+
+  // 页面挂载时恢复 sessionItemIds
+  React.useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem("canvas-session-item-ids");
+      if (saved) {
+        const ids = JSON.parse(saved);
+        if (Array.isArray(ids)) {
+          dispatch({ type: "restoreSessionItemIds", ids });
+        }
+      }
+    } catch {
+      // 浏览器禁用 sessionStorage 时忽略
+    }
+  }, [dispatch]);
+
   React.useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
