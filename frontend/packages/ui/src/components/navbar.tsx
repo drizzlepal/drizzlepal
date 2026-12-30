@@ -6,12 +6,6 @@ import type { LucideIcon } from "lucide-react";
 import { MoreHorizontal } from "lucide-react";
 
 import { Button } from "@workspace/ui/components/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@workspace/ui/components/dropdown-menu";
 import { cn } from "@workspace/ui/lib/utils";
 
 export interface NavBarItem {
@@ -61,10 +55,10 @@ interface NavBarProps extends VariantProps<typeof navbarVariants> {
   /** 右侧操作区（主题切换、用户菜单等） */
   actions?: React.ReactNode;
   /**
-   * 「更多」下拉菜单中，导航项下方额外的操作项。
-   * 会在导航项与其之间插入一条分隔线，用于放置登录/个人中心/退出等操作。
+   * 导航项溢出时回调，收到被收起的项 id 列表（从右往左）。
+   * 父级可将这些项渲染到右上角登录下拉中。
    */
-  moreActions?: React.ReactNode;
+  onOverflowChange?: (overflowedIds: string[]) => void;
   className?: string;
 }
 
@@ -75,9 +69,9 @@ function NavBar({
   onNavigate,
   brand,
   actions,
-  moreActions,
   variant = "default",
   className,
+  onOverflowChange,
 }: NavBarProps) {
   const [internalActive, setInternalActive] = React.useState(defaultActiveId);
   const isControlled = activeId !== undefined;
@@ -96,7 +90,7 @@ function NavBar({
   };
 
   /**
-   * 根据容器当前宽度，计算哪些导航项可以直接显示，哪些需要移入「更多」下拉菜单。
+   * 根据容器当前宽度，计算哪些导航项可以直接显示，哪些需要移入下拉菜单。
    */
   const recalcOverflow = React.useCallback(() => {
     const container = itemsContainerRef.current;
@@ -152,6 +146,11 @@ function NavBar({
   React.useEffect(() => {
     recalcOverflow();
   }, [recalcOverflow]);
+
+  // 向父级上报溢出项，由父级决定渲染位置（如登录下拉）
+  React.useEffect(() => {
+    onOverflowChange?.(overflowIds);
+  }, [overflowIds, onOverflowChange]);
 
   const renderItem = (item: NavBarItem, isOverflow: boolean) => {
     const Icon = item.icon;
@@ -223,37 +222,6 @@ function NavBar({
           const item = items.find((i) => i.id === id);
           return item ? renderItem(item, false) : null;
         })}
-        {overflowIds.length > 0 ? (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                className={cn(
-                  navbarItemVariants({ active: false }),
-                  "shrink-0",
-                  "data-[state=open]:bg-accent data-[state=open]:text-accent-foreground",
-                )}
-                aria-label="更多导航"
-              >
-                <MoreHorizontal className="size-4 shrink-0" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-72 min-w-72">
-              {overflowIds.map((id) => {
-                const item = items.find((i) => i.id === id);
-                if (!item) return null;
-                return renderItem(item, true);
-              })}
-              {moreActions ? (
-                <>
-                  <DropdownMenuSeparator />
-                  {moreActions}
-                </>
-              ) : null}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        ) : null}
       </div>
       {actions ? (
         <div data-slot="navbar-actions" className="flex shrink-0 items-center gap-2">
