@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
   try {
     const token = await backendSessionApi.refresh(refreshToken);
 
-    const response = NextResponse.json({ ok: true });
+    const response = NextResponse.json({ ok: true, accessToken: token.accessToken });
     response.cookies.set(ACCESS_TOKEN_COOKIE, token.accessToken, {
       ...accessTokenCookieOptions,
       maxAge: cookieMaxAgeFrom(token.accessTokenExpiresAt),

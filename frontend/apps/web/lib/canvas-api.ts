@@ -5,6 +5,8 @@
  * 不依赖登录态与权限头；浏览器直接经 Next.js rewrite 代理到网关。
  */
 
+import { fetchWithAuthRefresh } from "./client-fetch";
+
 export interface CanvasDocument {
   id: string;
   sceneJson: string;
@@ -50,7 +52,7 @@ async function readErrorMessage(response: Response): Promise<string> {
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(url, { cache: "no-store", ...init });
+    response = await fetchWithAuthRefresh(url, { cache: "no-store", ...init });
   } catch {
     throw new CanvasApiError("无法连接画布服务，请稍后重试", 0);
   }

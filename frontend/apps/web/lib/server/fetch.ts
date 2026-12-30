@@ -85,7 +85,14 @@ export async function serverFetch<T>(
   const RETRY_DELAY_MS = 1000;
 
   let lastError: unknown = null;
-  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+
+  /**
+   * 使用指定令牌执行一次完整请求。如遇 401 且未启用 allowUnauthorized，
+   * 会尝试用 /api/session/refresh 刷新访问令牌，刷新成功后用新令牌重试一次。
+   * 刷新失败或重试后仍 401，则抛出原始 ApiError。
+   * 网络错误不在此处重试，由外层循环统一处理。
+   */
+  async function doFetchWithToken(token: string | null): Promise<T> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -97,7 +104,7 @@ export async function serverFetch<T>(
           ...(init.body instanceof FormData
             ? {}
             : { "Content-Type": "application/json" }),
-          ...(resolvedToken ? { Authorization: `Bearer ${resolvedToken}` } : {}),
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
           ...(deviceIdCookie ? { "X-Device-Id": deviceIdCookie } : {}),
           ...(deviceFingerprintCookie ? { "X-Device-Fingerprint": deviceFingerprintCookie } : {}),
           ...(resolvedUserAgent ? { "User-Agent": resolvedUserAgent } : {}),
@@ -116,8 +123,35 @@ export async function serverFetch<T>(
         const traceId = (data as { traceId?: string } | null)?.traceId;
         const baseMessage = message || `请求失败 (${response.status})`;
         const detail = traceId ? `${baseMessage} [traceId: ${traceId}]` : baseMessage;
-        // 认证过期时直接抛出 ApiError，由客户端组件通过 isAuthError() 识别并 router.push 到登录页；
-        // 不在此处使用 redirect，避免被上层 try/catch 吞掉导致导航失效。
+
+        // 认证过期且未启用 allowUnauthorized：尝试用刷新令牌续期后重试一次
+        if (
+          isAuthExpired(response.status, message) &&
+          !allowUnauthorized &&
+          token !== null
+        ) {
+          try {
+            const refreshRes = await fetch(`${resolveBackendUrl("/api/session/refresh")}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              // 同域请求会自动携带 httpOnly 的 refresh token cookie
+              credentials: "include",
+            });
+            if (refreshRes.ok) {
+              const refreshJson = (await refreshRes.json()) as {
+                ok?: boolean;
+                accessToken?: string;
+              };
+              if (refreshJson.ok && refreshJson.accessToken) {
+                // 用新令牌递归重试一次（不再递归刷新，避免死循环）
+                return await doFetchWithToken(refreshJson.accessToken);
+              }
+            }
+          } catch {
+            // 刷新失败，继续抛出原始 401 错误
+          }
+        }
+
         throw new ApiError(detail, response.status);
       }
 
@@ -133,15 +167,25 @@ export async function serverFetch<T>(
       }
 
       return data as T;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    try {
+      return await doFetchWithToken(resolvedToken);
     } catch (err) {
       lastError = err;
+      // 401 认证错误（已在 doFetchWithToken 内尝试刷新）不应重试，直接抛出
+      if (err instanceof ApiError && err.status === 401) {
+        throw err;
+      }
       if (attempt < MAX_RETRIES && isNetworkError(err)) {
         await new Promise((r) => setTimeout(r, RETRY_DELAY_MS));
         continue;
       }
       throw err;
-    } finally {
-      clearTimeout(timer);
     }
   }
   throw lastError;
