@@ -42,7 +42,7 @@ const navbarItemVariants = cva(
 // 导航项容器内各项之间的间距（对应 tailwind gap-1 = 0.25rem = 4px）
 const ITEM_GAP = 4;
 // 溢出判定的冗余余量（px），防止浏览器 subpixel 渲染误差导致临界值抖动
-const OVERFLOW_MARGIN = 32;
+const OVERFLOW_MARGIN = 64;
 
 interface NavBarProps extends VariantProps<typeof navbarVariants> {
   items: NavBarItem[];
