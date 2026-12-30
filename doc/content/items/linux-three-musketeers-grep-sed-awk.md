@@ -27,6 +27,8 @@ grep 的全称是「Globally search a Regular Expression and Print」，最基�
 grep "ERROR" app.log
 ```
 
+![grep 逐行过滤模型：读取行、匹配模式、输出或读取下一行](assets/tmm-01-grep-flow.drawio.svg)
+
 上面的命令会把 `app.log` 里所有包含 `ERROR` 的行原样打印到终端。如果文件不止一个，可以把多个文件名都列出来，或者用通配符：
 
 ```bash
@@ -151,6 +153,8 @@ sed（Stream Editor）不是交互式编辑器，它不直接修改文件，而�
 2. 对模式空间里的内容执行指定的编辑命令（替换、删除、打印等）。
 3. 把模式空间的内容输出到标准输出。
 4. 清空模式空间，处理下一行。
+
+![sed 模式空间与行循环模型：读取、装入、编辑、输出、清空](assets/tmm-02-sed-pattern-space.drawio.svg)
 
 理解这个「逐行循环」模型，能避免很多误解。比如新手常以为 `sed` 的 `s` 命令会一次性改掉文件里所有匹配的地方，但实际上默认只改**每行的第一处匹配**；要改全行所有匹配，需要加 `g` 标志。
 
@@ -279,6 +283,8 @@ sed -n '1000,1010p' app.log
 awk 把每行输入当成一条**记录**（record），再按**字段分隔符**（field separator）把记录切成多个字段，字段用 `$1`、`$2`……引用，`$0` 表示整行。
 
 默认字段分隔符是空白字符（空格或制表符），连续的空白算作一个分隔符。awk 的处理循环和 sed 类似：逐行读入、切分字段、执行动作、输出结果。
+
+![awk 记录与字段切分模型：按 FS 切分为 $0 $1 $2 ... $NF](assets/tmm-03-awk-fields.drawio.svg)
 
 ```bash
 # 打印 /etc/passwd 的第 1 字段（用户名）和第 7 字段（Shell）
@@ -438,6 +444,8 @@ grep "关键字" 文件 | sed 's/旧/新/g' | awk '{print $1, $NF}'
 ```
 
 数据流向：文件 → grep 筛出相关行 → sed 做文本替换 → awk 切字段输出。
+
+![三剑客管道协同流向：文件 → grep 筛行 → sed 改行 → awk 切列统计 → 报表](assets/tmm-04-pipeline.drawio.svg)
 
 ### 4.2 实战案例：Nginx 访问日志按状态码分组统计
 
