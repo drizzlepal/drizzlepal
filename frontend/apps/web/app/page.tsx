@@ -9,6 +9,7 @@ import { ScrollReveal } from "@/components/scroll-reveal";
 import { HomeSortSelect } from "@/app/components/home-sort-select";
 import { HomeTagCloud } from "@/app/components/home-tag-cloud";
 import { WeatherWidget } from "@/app/components/weather-widget";
+import { HomeStateTracker } from "@/app/components/home-state";
 
 // Cache Components：本页读取运行时/未缓存数据，显式声明允许阻塞。
 // 页面状态保持（类似 keep-alive）由 React <Activity> 提供，不依赖静态外壳。
@@ -95,8 +96,18 @@ export default async function HomePage({
   const [featuredPost, ...restPosts] = articles;
   const hasMore = !searching && result.page * result.size < result.total;
 
+  // 首页规范化查询串：供 HomeStateTracker 在隐藏时快照、BackToHomeLink 带参回跳。
+  const homeSearchParams = new URLSearchParams();
+  if (keyword) homeSearchParams.set("q", keyword);
+  if (tagIds.length) homeSearchParams.set("tags", tagIds.join(","));
+  if (sort !== "HEAT") homeSearchParams.set("sort", sort);
+  const homeSearch = homeSearchParams.toString();
+
   return (
     <BlogShell>
+      {/* 状态保持：Activity 保活只留组件状态，html 级滚动位置与查询串筛选
+          由 HomeStateTracker 在隐藏时快照 sessionStorage，返回时恢复。 */}
+      <HomeStateTracker storageKey={`home:${homeSearch || "default"}`} homeSearch={homeSearch} />
       <div className="min-h-full bg-background text-foreground">
         <div className="mx-auto w-full max-w-7xl px-6 pb-24">
           <section className="flex flex-col gap-2 border-b border-border/70 py-6">

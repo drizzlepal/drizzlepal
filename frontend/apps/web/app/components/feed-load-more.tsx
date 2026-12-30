@@ -35,6 +35,23 @@ export function FeedLoadMore({ initialPage, initialCount, size, total, tagIds, k
   const sentinelRef = useRef<HTMLDivElement>(null);
   const armedRef = useRef(true);
 
+  // 筛选条件（搜索词/标签/排序）变化时重置已追加的文章：旧筛选下的追加列表
+  // 若不清空会与新筛选的服务端首屏混排。用 ref 记录上次筛选元组做变更检测——
+  // 不能直接依赖 props 触发重置：Activity 保活重新可见时 effect 都会重跑，
+  // 筛选未变必须跳过，否则会把保留下来的追加状态误清空。
+  const filtersKey = `${keyword ?? ""}|${tagIds.join(",")}|${sort ?? "HEAT"}`;
+  const lastFiltersRef = useRef(filtersKey);
+  useEffect(() => {
+    if (lastFiltersRef.current === filtersKey) {
+      return;
+    }
+    lastFiltersRef.current = filtersKey;
+    setAppended([]);
+    setError(null);
+    setNextPage(initialPage < initialTotalPages ? initialPage + 1 : null);
+    armedRef.current = true;
+  }, [filtersKey, initialPage, initialTotalPages]);
+
   const loadMore = useCallback(async () => {
     if (nextPage === null || loading) {
       return;

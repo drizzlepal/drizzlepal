@@ -1,13 +1,13 @@
 import { notFound } from "next/navigation";
 import { CalendarDays, Clock, Flame, User } from "lucide-react";
 import { Badge } from "@workspace/ui/components/badge";
-import Link from "next/link";
 import { MarkdownArticleView } from "@workspace/business-ui/components/markdown-article-view";
 import { fetchContentById } from "@/lib/content-api";
 import { ArticleToc } from "@/components/article-toc";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { StepScrollButtons } from "@/components/step-scroll-buttons";
 import { LazyComments } from "@/app/components/lazy-comments";
+import { BackToHomeLink } from "@/app/components/home-state";
 import {
   CONTENT_STATUS_LABELS,
   CONTENT_TYPE_LABELS,
@@ -81,12 +81,10 @@ export default async function ContentDetailPage({
             data-article-sticky
             className="sticky top-16 z-30 -mx-6 border-b border-border/70 bg-background px-6"
           >
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1 py-2.5 text-xs text-muted-foreground hover:text-primary transition-colors"
-            >
+            {/* 带参返回首页：保留离开首页时的搜索/排序/标签筛选视图 */}
+            <BackToHomeLink className="inline-flex items-center gap-1 py-2.5 text-xs text-muted-foreground hover:text-primary transition-colors">
               ← 返回首页
-            </Link>
+            </BackToHomeLink>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground pb-3">
               <Badge variant="outline">
                 {CONTENT_TYPE_LABELS[content.type as ContentType] ??
