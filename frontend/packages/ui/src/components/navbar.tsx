@@ -3,8 +3,15 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import type { LucideIcon } from "lucide-react";
+import { MoreHorizontal } from "lucide-react";
 
 import { Button } from "@workspace/ui/components/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@workspace/ui/components/dropdown-menu";
 import { cn } from "@workspace/ui/lib/utils";
 
 export interface NavBarItem {
@@ -38,6 +45,9 @@ const navbarItemVariants = cva(
   },
 );
 
+// 导航项容器内各项之间的间距（对应 tailwind gap-1 = 0.25rem = 4px）
+const ITEM_GAP = 4;
+
 interface NavBarProps extends VariantProps<typeof navbarVariants> {
   items: NavBarItem[];
   /** 受控模式下的当前激活项 id */
@@ -50,8 +60,11 @@ interface NavBarProps extends VariantProps<typeof navbarVariants> {
   brand?: React.ReactNode;
   /** 右侧操作区（主题切换、用户菜单等） */
   actions?: React.ReactNode;
-  /** 导航项溢出出顶部条时回调，收到被收起的项 id 列表（从右往左）。不传则保持原有 overflow-x-auto 行为。 */
-  onOverflowChange?: (overflowedIds: string[]) => void;
+  /**
+   * 「更多」下拉菜单中，导航项下方额外的操作项。
+   * 会在导航项与其之间插入一条分隔线，用于放置登录/个人中心/退出等操作。
+   */
+  moreActions?: React.ReactNode;
   className?: string;
 }
 
@@ -62,17 +75,20 @@ function NavBar({
   onNavigate,
   brand,
   actions,
+  moreActions,
   variant = "default",
   className,
-  onOverflowChange,
 }: NavBarProps) {
   const [internalActive, setInternalActive] = React.useState(defaultActiveId);
   const isControlled = activeId !== undefined;
   const current = isControlled ? activeId : internalActive;
+
   const itemsContainerRef = React.useRef<HTMLDivElement>(null);
-  const [overflowedIds, setOverflowedIds] = React.useState<string[]>([]);
-  // 缓存每个导航项的测量宽度，display: none 的项无法通过 getBoundingClientRect 获取真实宽度
-  const itemWidthsRef = React.useRef<Map<string, number>>(new Map());
+  const itemRefs = React.useRef<Map<string, HTMLDivElement>>(new Map());
+  const [visibleIds, setVisibleIds] = React.useState<string[]>(
+    items.map((item) => item.id),
+  );
+  const [overflowIds, setOverflowIds] = React.useState<string[]>([]);
 
   const handleClick = (id: string) => {
     if (!isControlled) setInternalActive(id);
@@ -80,68 +96,116 @@ function NavBar({
   };
 
   /**
-   * 从右往左累加各导航项宽度，超出容器可用宽度的项标记为溢出。
-   * 缓存宽度用于处理 display: none 的项。
+   * 根据容器当前宽度，计算哪些导航项可以直接显示，哪些需要移入「更多」下拉菜单。
    */
-  const computeOverflowedIds = React.useCallback((): string[] => {
+  const recalcOverflow = React.useCallback(() => {
     const container = itemsContainerRef.current;
-    if (!container) return [];
+    if (!container || items.length === 0) {
+      setVisibleIds(items.map((item) => item.id));
+      setOverflowIds([]);
+      return;
+    }
 
-    const children = Array.from(container.children);
-    const containerWidth = container.clientWidth;
+    const containerWidth = container.getBoundingClientRect().width;
+    const visible: string[] = [];
+    const overflow: string[] = [];
+    let used = 0;
 
-    const widths: number[] = [];
-    children.forEach((child) => {
-      const el = child as HTMLElement;
-      const id = el.dataset?.navbarItemId ?? "";
-      const rect = el.getBoundingClientRect();
-      let width = rect.width;
-      if (width === 0 && id) {
-        width = itemWidthsRef.current.get(id) ?? 0;
-      } else if (id) {
-        itemWidthsRef.current.set(id, width);
-      }
-      widths.push(width);
-    });
+    for (const item of items) {
+      const el = itemRefs.current.get(item.id);
+      const itemWidth = el ? el.offsetWidth : 0;
+      const needed =
+        visible.length === 0
+          ? itemWidth
+          : used + ITEM_GAP + itemWidth;
 
-    const overflowed: string[] = [];
-    let remaining = containerWidth;
-    // 从右往左：最右边的项最先被收起
-    for (let i = children.length - 1; i >= 0; i--) {
-      const el = children[i] as HTMLElement;
-      const id = el.dataset?.navbarItemId ?? "";
-      const w = widths[i] ?? 0;
-      if (w === 0) continue;
-      if (remaining < w) {
-        overflowed.unshift(id);
+      if (needed <= containerWidth) {
+        visible.push(item.id);
+        used = needed;
       } else {
-        remaining -= w;
-        if (i > 0) remaining -= 4; // 容器 gap-1 = 4px
+        overflow.push(item.id);
       }
     }
-    return overflowed;
-  }, []);
 
-  const adjustOverflow = React.useCallback(() => {
-    const next = computeOverflowedIds();
-    const changed = JSON.stringify(next) !== JSON.stringify(overflowedIds);
-    if (changed) {
-      setOverflowedIds(next);
-      onOverflowChange?.(next);
-    }
-  }, [computeOverflowedIds, overflowedIds, onOverflowChange]);
+    setVisibleIds(visible);
+    setOverflowIds(overflow);
+  }, [items]);
 
-  // 首次挂载后测量并收起溢出项（useLayoutEffect 在浏览器绘制前同步执行，无闪烁）
-  React.useLayoutEffect(() => {
-    adjustOverflow();
-  }, [adjustOverflow, items.length]);
-
-  // 窗口缩放或容器尺寸变化时重新计算
+  // 容器尺寸或各项宽度变化时重新计算折叠。
+  // items 变化（如登录状态导致可见项增减）时重新观察新的项元素，避免遗漏。
   React.useEffect(() => {
-    const ro = new ResizeObserver(adjustOverflow);
-    if (itemsContainerRef.current) ro.observe(itemsContainerRef.current);
-    return () => ro.disconnect();
-  }, [adjustOverflow]);
+    const container = itemsContainerRef.current;
+    if (!container) return;
+
+    const observer = new ResizeObserver(() => {
+      recalcOverflow();
+    });
+    observer.observe(container);
+    itemRefs.current.forEach((el) => observer.observe(el));
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [recalcOverflow, items]);
+
+  // items 或每项 DOM 就绪后进行首次计算
+  React.useEffect(() => {
+    recalcOverflow();
+  }, [recalcOverflow]);
+
+  const renderItem = (item: NavBarItem, isOverflow: boolean) => {
+    const Icon = item.icon;
+    const active = current === item.id;
+    const content = (
+      <>
+        {Icon ? <Icon className="size-4 shrink-0" /> : null}
+        {item.label}
+      </>
+    );
+    const itemClassName = cn(navbarItemVariants({ active }));
+    const sharedProps = {
+      "data-active": active || undefined,
+      onClick: (
+        event: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>,
+      ) => {
+        if (onNavigate) event.preventDefault();
+        handleClick(item.id);
+      },
+    };
+
+    const itemElement = item.href ? (
+      <a key={item.id} href={item.href} className={itemClassName} {...sharedProps}>
+        {content}
+      </a>
+    ) : (
+      <Button
+        key={item.id}
+        type="button"
+        variant="ghost"
+        size="sm"
+        className={itemClassName}
+        {...sharedProps}
+      >
+        {content}
+      </Button>
+    );
+
+    if (isOverflow) {
+      return itemElement;
+    }
+
+    return (
+      <div
+        key={item.id}
+        ref={(el: HTMLDivElement | null) => {
+          if (el) itemRefs.current.set(item.id, el);
+        }}
+        className="shrink-0"
+      >
+        {itemElement}
+      </div>
+    );
+  };
 
   return (
     <nav data-slot="navbar" className={cn(navbarVariants({ variant }), className)}>
@@ -153,55 +217,43 @@ function NavBar({
       <div
         ref={itemsContainerRef}
         data-slot="navbar-items"
-        className="flex flex-1 items-center gap-1 overflow-x-auto"
+        className="flex flex-1 items-center gap-1"
       >
-        {items.map((item) => {
-          const Icon = item.icon;
-          const active = current === item.id;
-          const isOverflowed = overflowedIds.includes(item.id);
-          const content = (
-            <>
-              {Icon ? <Icon className="size-4 shrink-0" /> : null}
-              {item.label}
-            </>
-          );
-          const itemClassName = cn(navbarItemVariants({ active }));
-          const sharedProps = {
-            "data-active": active || undefined,
-            onClick: (event: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => {
-              if (onNavigate) event.preventDefault();
-              handleClick(item.id);
-            },
-          };
-          if (item.href) {
-            return (
-              <a
-                key={item.id}
-                href={item.href}
-                className={itemClassName}
-                data-navbar-item-id={item.id}
-                style={{ display: isOverflowed ? "none" : undefined }}
-                {...sharedProps}
-              >
-                {content}
-              </a>
-            );
-          }
-          return (
-            <Button
-              key={item.id}
-              type="button"
-              variant="ghost"
-              size="sm"
-              className={itemClassName}
-              data-navbar-item-id={item.id}
-              style={{ display: isOverflowed ? "none" : undefined }}
-              {...sharedProps}
-            >
-              {content}
-            </Button>
-          );
+        {visibleIds.map((id) => {
+          const item = items.find((i) => i.id === id);
+          return item ? renderItem(item, false) : null;
         })}
+        {overflowIds.length > 0 ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                className={cn(
+                  navbarItemVariants({ active: false }),
+                  "shrink-0",
+                  "data-[state=open]:bg-accent data-[state=open]:text-accent-foreground",
+                )}
+                aria-label="更多导航"
+              >
+                <MoreHorizontal className="size-4 shrink-0" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-72 min-w-72">
+              {overflowIds.map((id) => {
+                const item = items.find((i) => i.id === id);
+                if (!item) return null;
+                return renderItem(item, true);
+              })}
+              {moreActions ? (
+                <>
+                  <DropdownMenuSeparator />
+                  {moreActions}
+                </>
+              ) : null}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : null}
       </div>
       {actions ? (
         <div data-slot="navbar-actions" className="flex shrink-0 items-center gap-2">
