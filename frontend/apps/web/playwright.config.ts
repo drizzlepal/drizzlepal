@@ -24,7 +24,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'APP_ENV=test GATEWAY_BASE_URL=http://127.0.0.1:9005 node node_modules/next/dist/bin/next dev -p 13000',
+    // 网关地址可用 GATEWAY_BASE_URL 环境变量覆盖（如联调时指向临时后端实例）
+    command:
+      'APP_ENV=test GATEWAY_BASE_URL=${GATEWAY_BASE_URL:-http://127.0.0.1:9005} node node_modules/next/dist/bin/next dev -p 13000',
     url: baseUrl,
     reuseExistingServer: false,
     timeout: 120000,

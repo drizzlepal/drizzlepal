@@ -1,0 +1,202 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  canvasReducer,
+  createCanvasState,
+  getVisibleItems,
+  itemHitsPoint,
+  parseCanvasScene,
+  pointsToPath,
+  serializeCanvasScene,
+  type CanvasItem,
+  type ImageItem,
+  type StrokeItem,
+  type TextItem,
+} from "@/lib/canvas-model";
+
+const text: TextItem = {
+  id: "text-1",
+  kind: "text",
+  x: 10,
+  y: 20,
+  text: "你好",
+  color: "#000",
+  fontSize: 24,
+};
+
+const image: ImageItem = {
+  id: "image-1",
+  kind: "image",
+  x: 100,
+  y: 100,
+  width: 200,
+  height: 100,
+  src: "data:image/png;base64,xxx",
+};
+
+const stroke: StrokeItem = {
+  id: "stroke-1",
+  kind: "stroke",
+  points: [
+    { x: 0, y: 0 },
+    { x: 10, y: 0 },
+  ],
+  color: "#000",
+  width: 4,
+};
+
+describe("canvasReducer", () => {
+  it("commit 记录历史并支持 undo / redo", () => {
+    let state = createCanvasState();
+    state = canvasReducer(state, {
+      type: "commit",
+      updater: (items) => [...items, text],
+    });
+    expect(state.items).toHaveLength(1);
+    expect(state.past).toHaveLength(1);
+
+    state = canvasReducer(state, { type: "undo" });
+    expect(state.items).toEqual([]);
+    expect(state.future).toHaveLength(1);
+
+    state = canvasReducer(state, { type: "redo" });
+    expect(state.items).toHaveLength(1);
+    expect(state.past).toHaveLength(1);
+  });
+
+  it("手势期间多次 live 更新只合并为一步历史", () => {
+    let state = createCanvasState([image]);
+    state = canvasReducer(state, { type: "beginGesture" });
+    for (let i = 1; i <= 3; i += 1) {
+      state = canvasReducer(state, {
+        type: "live",
+        updater: (items) =>
+          items.map((item) =>
+            item.kind === "image" && item.id === image.id ? { ...item, x: item.x + 10 } : item,
+          ),
+      });
+    }
+    state = canvasReducer(state, { type: "endGesture" });
+    expect((state.items[0] as ImageItem).x).toBe(130);
+    expect(state.past).toHaveLength(1);
+
+    state = canvasReducer(state, { type: "undo" });
+    expect((state.items[0] as ImageItem).x).toBe(100);
+  });
+
+  it("点击未移动的手势不产生历史记录", () => {
+    let state = createCanvasState([text]);
+    state = canvasReducer(state, { type: "beginGesture" });
+    state = canvasReducer(state, { type: "endGesture" });
+    expect(state.past).toHaveLength(0);
+  });
+
+  it("eraseAt 命中文字/图片/笔迹并可整体撤销", () => {
+    let state = createCanvasState([text, image, stroke]);
+    state = canvasReducer(state, { type: "beginGesture" });
+    state = canvasReducer(state, { type: "eraseAt", x: 15, y: 25, radius: 2 });
+    expect(state.items.map((item) => item.id)).toEqual(["image-1", "stroke-1"]);
+    state = canvasReducer(state, { type: "eraseAt", x: 5, y: 0, radius: 4 });
+    expect(state.items.map((item) => item.id)).toEqual(["image-1"]);
+    state = canvasReducer(state, { type: "endGesture" });
+    expect(state.past).toHaveLength(1);
+
+    state = canvasReducer(state, { type: "undo" });
+    expect(state.items).toHaveLength(3);
+  });
+
+  it("eraseAt 未命中时返回原引用", () => {
+    const state = createCanvasState([image]);
+    const next = canvasReducer(state, { type: "eraseAt", x: 999, y: 999, radius: 1 });
+    expect(next).toBe(state);
+  });
+});
+
+describe("hit testing & path", () => {
+  it("itemHitsPoint 对文字/图片/笔迹生效", () => {
+    const items: CanvasItem[] = [text, image, stroke];
+    expect(itemHitsPoint(items[0] ?? text, 15, 25, 1)).toBe(true);
+    expect(itemHitsPoint(items[0] ?? text, 500, 500, 1)).toBe(false);
+    expect(itemHitsPoint(items[1] ?? image, 150, 150, 1)).toBe(true);
+    expect(itemHitsPoint(items[1] ?? image, 350, 150, 1)).toBe(false);
+    expect(itemHitsPoint(items[2] ?? stroke, 5, 2, 1)).toBe(true);
+    expect(itemHitsPoint(items[2] ?? stroke, 5, 50, 1)).toBe(false);
+  });
+
+  it("pointsToPath 输出 SVG path，单点生成可见圆点", () => {
+    expect(pointsToPath([])).toBe("");
+    expect(pointsToPath([{ x: 1, y: 2 }])).toBe("M 1 2 L 1.01 2");
+    expect(pointsToPath([{ x: 0, y: 0 }, { x: 10.555, y: 2 }])).toBe("M 0 0 L 10.56 2");
+  });
+});
+
+describe("viewport culling", () => {
+  const farImage: ImageItem = { ...image, id: "image-far", x: 2000, y: 2000 };
+  const farStroke: StrokeItem = {
+    id: "stroke-far",
+    kind: "stroke",
+    points: [
+      { x: 3000, y: 3000 },
+      { x: 3010, y: 3000 },
+    ],
+    color: "#000",
+    width: 4,
+  };
+  const farText: TextItem = { ...text, id: "text-far", x: 1500, y: 1500 };
+
+  it("只返回当前视口内的图片、文字与笔迹", () => {
+    const items: CanvasItem[] = [text, image, stroke, farImage, farStroke, farText];
+    const visible = getVisibleItems(items, { x: 0, y: 0, zoom: 1 }, 800, 600);
+    expect(visible.map((item) => item.id)).toEqual(["text-1", "image-1", "stroke-1"]);
+  });
+
+  it("平移/缩放后可见范围跟随视口变化", () => {
+    const items: CanvasItem[] = [text, image, farImage];
+    // 平移到右下角使 farImage 进入视口
+    const moved = getVisibleItems(items, { x: -1800, y: -1800, zoom: 1 }, 800, 600);
+    expect(moved.map((item) => item.id)).toContain("image-far");
+    expect(moved.map((item) => item.id)).not.toContain("text-1");
+    // 缩小后可见世界范围变大
+    const zoomedOut = getVisibleItems(items, { x: 0, y: 0, zoom: 0.2 }, 800, 600);
+    expect(zoomedOut.map((item) => item.id)).toEqual(
+      expect.arrayContaining(["text-1", "image-1", "image-far"]),
+    );
+  });
+
+  it("容器尺寸为 0 时不渲染任何元素", () => {
+    expect(getVisibleItems([text], { x: 0, y: 0, zoom: 1 }, 0, 600)).toEqual([]);
+  });
+});
+
+describe("scene serialization", () => {
+  it("序列化后可完整还原各类型元素", () => {
+    const items: CanvasItem[] = [text, image, stroke];
+    const parsed = parseCanvasScene(serializeCanvasScene(items));
+    expect(parsed).toEqual(items);
+  });
+
+  it("空场景、非法 JSON 与脏数据安全降级", () => {
+    expect(parseCanvasScene("{}")).toEqual([]);
+    expect(parseCanvasScene("not-json")).toEqual([]);
+    expect(parseCanvasScene(null)).toEqual([]);
+    const dirty = JSON.stringify({
+      items: [
+        { id: "bad-1", kind: "unknown" },
+        { id: "bad-2", kind: "image", x: "NaN", y: 0, width: 1, height: 1, src: "x" },
+        { id: "", kind: "text", x: 0, y: 0, text: "x", color: "#000", fontSize: 12 },
+        text,
+      ],
+    });
+    expect(parseCanvasScene(dirty)).toEqual([text]);
+  });
+
+  it("reset 动作替换内容并清空历史", () => {
+    let state = createCanvasState([text]);
+    state = canvasReducer(state, { type: "commit", updater: () => [text, image] });
+    expect(state.past).toHaveLength(1);
+    state = canvasReducer(state, { type: "reset", items: [stroke] });
+    expect(state.items).toEqual([stroke]);
+    expect(state.past).toHaveLength(0);
+    expect(state.future).toHaveLength(0);
+  });
+});

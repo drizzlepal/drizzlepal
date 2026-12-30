@@ -68,15 +68,15 @@ function resolveActiveId(pathname: string) {
 export function AppTopNav() {
   const router = useRouter();
   const pathname = usePathname();
-  const { user, hydrated, logout, logoutAllSessions } = useAuth();
+  const { user, logout, logoutAllSessions } = useAuth();
   const { appearance } = useAppearance();
   const branding = resolveBranding(appearance);
-  // 菜单可见性由资源码决定：只有拿到对应 menu.* 才渲染该入口。
-  // 未登录时后端的 /auth/info 会返回「匿名访客」主体的资源码，因此游客也能
-  // 看到授予匿名角色的菜单，与后端鉴权保持同一份资源码。
+  // 菜单可见性由资源码决定：public 项（无限画布）始终可见，其余入口只有拿到
+  // 对应 menu.* 才渲染。未登录时后端的 /auth/info 会返回「匿名访客」主体的
+  // 资源码，因此游客也能看到授予匿名角色的菜单，与后端鉴权保持同一份资源码。
   const visibleNavItems = React.useMemo(
-    () => (hydrated && user ? filterTopNavItems(TOP_NAV_ITEMS, user.resourceIds) : []),
-    [hydrated, user],
+    () => filterTopNavItems(TOP_NAV_ITEMS, user?.resourceIds),
+    [user],
   );
   const isGuest = !user || user.anonymous === true;
   const [appearanceDrawerOpen, setAppearanceDrawerOpen] = React.useState(false);
