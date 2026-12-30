@@ -2,12 +2,15 @@ import { describe, expect, it } from "vitest";
 
 import {
   canvasReducer,
+  computeMinimapProjection,
+  computeWorldBounds,
   createCanvasState,
   getVisibleItems,
   itemHitsPoint,
   parseCanvasScene,
   pointsToPath,
   serializeCanvasScene,
+  worldFromMinimapPoint,
   type CanvasItem,
   type ImageItem,
   type StrokeItem,
@@ -198,5 +201,64 @@ describe("scene serialization", () => {
     expect(state.items).toEqual([stroke]);
     expect(state.past).toHaveLength(0);
     expect(state.future).toHaveLength(0);
+  });
+});
+
+describe("minimap projection", () => {
+  it("computeWorldBounds 空画布返回 null", () => {
+    expect(computeWorldBounds([])).toBeNull();
+  });
+
+  it("computeWorldBounds 覆盖全部元素并含笔迹线宽", () => {
+    const farImage: ImageItem = { ...image, id: "image-far", x: 500, y: 400 };
+    const bounds = computeWorldBounds([
+      { id: "s", kind: "stroke", points: [{ x: 10, y: 10 }, { x: 110, y: 60 }], color: "#000", width: 8 },
+      farImage,
+    ]);
+    // 笔迹：点 (10,10)-(110,60)，线宽 8 → 外扩 4
+    expect(bounds?.left).toBeCloseTo(6);
+    expect(bounds?.top).toBeCloseTo(6);
+    expect(bounds?.right).toBeCloseTo(700); // farImage: 500+200
+    expect(bounds?.bottom).toBeCloseTo(500); // farImage: 400+100
+  });
+
+  it("computeMinimapProjection 等比缩放并居中", () => {
+    // 世界 100×100，容器 160×120，边距 8 → 内区 144×104，scale=1.04
+    const p = computeMinimapProjection({ left: 0, top: 0, right: 100, bottom: 100 }, 160, 120, 8);
+    expect(p.scale).toBeCloseTo(1.04);
+    // 内容投影后 104×104：水平居中 (160-104)/2=28，垂直正好填满 (120-104)/2=8
+    expect(p.offsetX).toBeCloseTo(28);
+    expect(p.offsetY).toBeCloseTo(8);
+  });
+
+  it("computeMinimapProjection 对非零原点包围盒按原点换算", () => {
+    const p = computeMinimapProjection({ left: 100, top: 50, right: 300, bottom: 250 }, 160, 120, 8);
+    // 世界 200×200 → scale = min(144/200, 104/200) = 0.52
+    expect(p.scale).toBeCloseTo(0.52);
+    // 世界点 (100,50) 应映射到小地图内容区左上角：(160-200*0.52)/2 = 28
+    expect(100 * p.scale + p.offsetX).toBeCloseTo(28);
+    expect(50 * p.scale + p.offsetY).toBeCloseTo(8);
+  });
+
+  it("computeMinimapProjection 退化包围盒（单点）不产生 Infinity", () => {
+    const p = computeMinimapProjection({ left: 5, top: 5, right: 5, bottom: 5 }, 160, 120, 8);
+    expect(Number.isFinite(p.scale)).toBe(true);
+    expect(Number.isFinite(p.offsetX)).toBe(true);
+    expect(Number.isFinite(p.offsetY)).toBe(true);
+  });
+
+  it("worldFromMinimapPoint 与投影互逆：小地图中心对应包围盒中心", () => {
+    const bounds = computeWorldBounds([image, text, stroke]);
+    expect(bounds).not.toBeNull();
+    const projection = computeMinimapProjection(bounds!, 160, 120, 8);
+    const centerX = (bounds!.left + bounds!.right) / 2;
+    const centerY = (bounds!.top + bounds!.bottom) / 2;
+    const miniCenter = {
+      x: centerX * projection.scale + projection.offsetX,
+      y: centerY * projection.scale + projection.offsetY,
+    };
+    const world = worldFromMinimapPoint(miniCenter, projection);
+    expect(world.x).toBeCloseTo(centerX);
+    expect(world.y).toBeCloseTo(centerY);
   });
 });

@@ -242,6 +242,61 @@ export function getVisibleItems(
   return items.filter((item) => intersects(itemBounds(item), viewRect));
 }
 
+/** 全部元素的世界坐标包围盒；空画布返回 null。 */
+export function computeWorldBounds(items: CanvasItem[]): WorldRect | null {
+  if (items.length === 0) return null;
+  let left = Infinity;
+  let top = Infinity;
+  let right = -Infinity;
+  let bottom = -Infinity;
+  for (const item of items) {
+    const bounds = itemBounds(item);
+    if (bounds.left < left) left = bounds.left;
+    if (bounds.top < top) top = bounds.top;
+    if (bounds.right > right) right = bounds.right;
+    if (bounds.bottom > bottom) bottom = bounds.bottom;
+  }
+  return { left, top, right, bottom };
+}
+
+/** 世界坐标 → 小地图坐标的投影：mini = world * scale + offset。 */
+export interface MinimapProjection {
+  scale: number;
+  offsetX: number;
+  offsetY: number;
+}
+
+/**
+ * 计算世界包围盒到小地图的投影：等比缩放并在容器内居中，四周留 padding 边距。
+ * 包围盒退化为单点（宽高为 0）时按 1 个世界单位处理，避免除零产生 Infinity。
+ */
+export function computeMinimapProjection(
+  bounds: WorldRect,
+  width: number,
+  height: number,
+  padding = 8,
+): MinimapProjection {
+  const innerWidth = Math.max(width - padding * 2, 1);
+  const innerHeight = Math.max(height - padding * 2, 1);
+  const worldWidth = Math.max(bounds.right - bounds.left, 1);
+  const worldHeight = Math.max(bounds.bottom - bounds.top, 1);
+  const scale = Math.min(innerWidth / worldWidth, innerHeight / worldHeight);
+  const offsetX = (width - worldWidth * scale) / 2 - bounds.left * scale;
+  const offsetY = (height - worldHeight * scale) / 2 - bounds.top * scale;
+  return { scale, offsetX, offsetY };
+}
+
+/** 小地图坐标 → 世界坐标（与 computeMinimapProjection 互逆）。 */
+export function worldFromMinimapPoint(
+  point: CanvasPoint,
+  projection: MinimapProjection,
+): CanvasPoint {
+  return {
+    x: (point.x - projection.offsetX) / projection.scale,
+    y: (point.y - projection.offsetY) / projection.scale,
+  };
+}
+
 /** 将画布元素序列化为后端存储的场景 JSON。 */
 export function serializeCanvasScene(items: CanvasItem[]): string {
   return JSON.stringify({ items });

@@ -24,6 +24,7 @@ import {
   saveSharedCanvas,
   uploadCanvasAsset,
 } from "@/lib/canvas-api";
+import { CanvasMinimap } from "./canvas-minimap";
 import {
   canvasReducer,
   createCanvasState,
@@ -394,6 +395,18 @@ export function InfiniteCanvas() {
         y: centerY - (centerY - prev.y) * ratio,
       };
     });
+  }, []);
+
+  // 小地图点击/拖拽：把视口中心平移到指定世界坐标（zoom 不变）
+  const centerViewportAt = React.useCallback((worldPoint: CanvasPoint) => {
+    const rect = containerRef.current?.getBoundingClientRect();
+    const width = rect?.width ?? 0;
+    const height = rect?.height ?? 0;
+    setView((prev) => ({
+      ...prev,
+      x: width / 2 - worldPoint.x * prev.zoom,
+      y: height / 2 - worldPoint.y * prev.zoom,
+    }));
   }, []);
 
   const addImageFiles = React.useCallback(
@@ -1168,12 +1181,14 @@ export function InfiniteCanvas() {
         </button>
       </div>
 
-      {/* 操作提示 */}
-      <div className="pointer-events-none absolute bottom-4 right-4 z-20 hidden max-w-[min(28rem,calc(100%-14rem))] rounded-xl border border-border bg-background/85 px-3 py-2 text-right text-[0.6875rem] leading-relaxed text-muted-foreground shadow-sm backdrop-blur md:block">
-        滚轮平移 · Ctrl/⌘+滚轮缩放 · 空格+拖拽平移 · 双击文字编辑
-        <br />
-        选中元素后可按 Delete 删除 · 支持拖入或粘贴图片
-      </div>
+      {/* 小地图：始终显示，点击/拖拽定位视口 */}
+      <CanvasMinimap
+        items={items}
+        view={view}
+        canvasWidth={canvasSize.width}
+        canvasHeight={canvasSize.height}
+        onViewportCenter={centerViewportAt}
+      />
 
       {/* 拖拽图片提示 */}
       {dragActive ? (
