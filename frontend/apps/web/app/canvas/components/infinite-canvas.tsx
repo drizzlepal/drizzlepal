@@ -12,6 +12,7 @@ import {
   Plus,
   Redo2,
   RotateCcw,
+  Trash2,
   Type as TypeIcon,
   Undo2,
   type LucideIcon,
@@ -163,7 +164,7 @@ export function InfiniteCanvas() {
   const containerRef = React.useRef<HTMLElement | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
   const [state, dispatch] = React.useReducer(canvasReducer, undefined, () => createCanvasState());
-  const { items } = state;
+  const { items, sessionItemIds } = state;
 
   const [tool, setTool] = React.useState<Tool>("select");
   const [color, setColor] = React.useState("#2563eb");
@@ -521,6 +522,8 @@ export function InfiniteCanvas() {
         return;
       }
       if ((event.key === "Delete" || event.key === "Backspace") && selectedId) {
+        // 只能删除本次会话新增的项，不得碰触共享画布已有内容
+        if (!sessionItemIds.includes(selectedId)) return;
         event.preventDefault();
         dispatch({
           type: "commit",
@@ -911,6 +914,11 @@ export function InfiniteCanvas() {
       setEditingId(null);
       dispatch({ type: "endGesture" });
       if (!text.trim()) {
+        // 只能删除本次会话新增的项，不得碰触共享画布已有内容
+        if (!sessionItemIds.includes(id)) {
+          setSelectedId(null);
+          return;
+        }
         dispatch({
           type: "commit",
           updater: (currentItems) => currentItems.filter((item) => item.id !== id),
@@ -918,7 +926,7 @@ export function InfiniteCanvas() {
         setSelectedId((current) => (current === id ? null : current));
       }
     },
-    [],
+    [sessionItemIds],
   );
 
   const updateText = React.useCallback((id: string, text: string) => {
@@ -1326,6 +1334,20 @@ export function InfiniteCanvas() {
           className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-35"
         >
           <Redo2 className="size-4" />
+        </button>
+        <button
+          type="button"
+          title="清空画布"
+          aria-label="清空画布"
+          disabled={items.length === 0}
+          onClick={() => {
+            dispatch({ type: "commit", updater: () => [] });
+            setSelectedId(null);
+            setEditingId(null);
+          }}
+          className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:cursor-not-allowed disabled:opacity-35"
+        >
+          <Trash2 className="size-4" />
         </button>
       </div>
 
