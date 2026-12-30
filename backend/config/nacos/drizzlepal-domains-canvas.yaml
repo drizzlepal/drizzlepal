@@ -1,0 +1,4 @@
+# canvas 域专属（可按需动态调整）
+logging:
+  level:
+    com.drizzlepal.domains.canvas: INFO

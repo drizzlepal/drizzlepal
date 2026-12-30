@@ -25,7 +25,7 @@ spring:
       max-lifetime: ${DB_POOL_MAX_LIFETIME:120000}
       keepalive-time: ${DB_POOL_KEEPALIVE_TIME:45000}
       idle-timeout: ${DB_POOL_IDLE_TIMEOUT:60000}
-      connection-init-sql: CREATE SCHEMA IF NOT EXISTS drizzlepal; CREATE SCHEMA IF NOT EXISTS audit; CREATE SCHEMA IF NOT EXISTS message; CREATE SCHEMA IF NOT EXISTS schedule; CREATE SCHEMA IF NOT EXISTS tag; CREATE SCHEMA IF NOT EXISTS content; CREATE SCHEMA IF NOT EXISTS tool; CREATE SCHEMA IF NOT EXISTS resume; CREATE SCHEMA IF NOT EXISTS risk; CREATE SCHEMA IF NOT EXISTS auth; CREATE SCHEMA IF NOT EXISTS medgo; CREATE SCHEMA IF NOT EXISTS agentic; CREATE SCHEMA IF NOT EXISTS port
+      connection-init-sql: CREATE SCHEMA IF NOT EXISTS drizzlepal; CREATE SCHEMA IF NOT EXISTS audit; CREATE SCHEMA IF NOT EXISTS message; CREATE SCHEMA IF NOT EXISTS schedule; CREATE SCHEMA IF NOT EXISTS tag; CREATE SCHEMA IF NOT EXISTS content; CREATE SCHEMA IF NOT EXISTS tool; CREATE SCHEMA IF NOT EXISTS resume; CREATE SCHEMA IF NOT EXISTS risk; CREATE SCHEMA IF NOT EXISTS auth; CREATE SCHEMA IF NOT EXISTS medgo; CREATE SCHEMA IF NOT EXISTS agentic; CREATE SCHEMA IF NOT EXISTS port; CREATE SCHEMA IF NOT EXISTS canvas
   data:
     redis:
       password: ${REDIS_PASSWORD:}
@@ -102,6 +102,13 @@ drizzlepal:
       host: ${ELASTICSEARCH_HOST:127.0.0.1}
       port: ${ELASTICSEARCH_PORT:19200}
       index: ${ELASTICSEARCH_CONTENT_INDEX:drizzlepal-content}
+  canvas:
+    storage:
+      endpoint: ${MINIO_ENDPOINT:http://127.0.0.1:19000}
+      asset-proxy-base-url: ${CANVAS_ASSET_PROXY_BASE_URL:/api/canvases}
+      access-key: ${MINIO_ACCESS_KEY:minioadmin}
+      secret-key: ${MINIO_SECRET_KEY:minioadmin}
+      bucket: ${MINIO_CANVAS_BUCKET:drizzlepal-canvas}
   backup:
     storage:
       endpoint: ${MINIO_ENDPOINT:http://127.0.0.1:19000}

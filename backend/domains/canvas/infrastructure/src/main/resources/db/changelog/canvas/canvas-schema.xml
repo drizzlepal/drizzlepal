@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
+
+    <!-- canvas 域 schema：全局唯一共享画布与图片资产。 -->
+    <changeSet id="canvas-0001-schema" author="codex">
+        <createTable schemaName="canvas" tableName="canvas">
+            <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="scene_json" type="text"><constraints nullable="false"/></column>
+            <column name="version" type="bigint" defaultValueNumeric="1"><constraints nullable="false"/></column>
+            <column name="deleted" type="boolean" defaultValueBoolean="false"><constraints nullable="false"/></column>
+            <column name="created_by" type="varchar(64)"/>
+            <column name="created_at" type="timestamp"><constraints nullable="false"/></column>
+            <column name="updated_by" type="varchar(64)"/>
+            <column name="updated_at" type="timestamp"><constraints nullable="false"/></column>
+            <column name="deleted_by" type="varchar(64)"/>
+            <column name="deleted_at" type="timestamp"/>
+        </createTable>
+
+        <createTable schemaName="canvas" tableName="canvas_asset">
+            <column name="id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="object_key" type="varchar(512)"><constraints nullable="false"/></column>
+            <column name="file_name" type="varchar(255)"><constraints nullable="false"/></column>
+            <column name="mime_type" type="varchar(128)"><constraints nullable="false"/></column>
+            <column name="size_bytes" type="bigint"><constraints nullable="false"/></column>
+            <column name="deleted" type="boolean" defaultValueBoolean="false"><constraints nullable="false"/></column>
+            <column name="created_by" type="varchar(64)"/>
+            <column name="created_at" type="timestamp"><constraints nullable="false"/></column>
+            <column name="updated_by" type="varchar(64)"/>
+            <column name="updated_at" type="timestamp"><constraints nullable="false"/></column>
+            <column name="deleted_by" type="varchar(64)"/>
+            <column name="deleted_at" type="timestamp"/>
+        </createTable>
+
+        <sql dbms="postgresql">
+            INSERT INTO canvas.canvas (id, scene_json, version, deleted, created_by, created_at,
+                updated_by, updated_at)
+            VALUES ('shared', '{}', 1, false, 'system', CURRENT_TIMESTAMP, 'system', CURRENT_TIMESTAMP)
+            ON CONFLICT(id) DO NOTHING;
+        </sql>
+
+        <rollback>
+            <dropTable schemaName="canvas" tableName="canvas_asset"/>
+            <dropTable schemaName="canvas" tableName="canvas"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

@@ -99,6 +99,15 @@ spring:
               uri: lb://drizzlepal-domains-resume
               predicates:
                 - Path=/docs/resume/**
+            - id: canvas
+              uri: lb://drizzlepal-domains-canvas
+              predicates:
+                - Path=/api/canvases/**
+            # canvas 服务的文档（swagger-ui / api-docs），服务端已挂在 /docs/canvas 前缀下，直通
+            - id: canvas-docs
+              uri: lb://drizzlepal-domains-canvas
+              predicates:
+                - Path=/docs/canvas/**
             - id: audit
               uri: lb://drizzlepal-domains-audit
               predicates:
