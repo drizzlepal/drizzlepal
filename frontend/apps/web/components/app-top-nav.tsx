@@ -4,11 +4,12 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronDown, LogIn, LogOut, Palette, Settings2, UserRound } from "lucide-react";
-import { NavBar } from "@workspace/ui/components/navbar";
+import { NavBar, type NavBarItem } from "@workspace/ui/components/navbar";
 import { Button } from "@workspace/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -79,6 +80,25 @@ export function AppTopNav() {
     [user],
   );
   const isGuest = !user || user.anonymous === true;
+  // 顶部条宽度不足时被 NavBar 收起的导航项 id，渲染到登录下拉里
+  const [overflowedIds, setOverflowedIds] = React.useState<string[]>([]);
+
+  const handleOverflowChange = React.useCallback((ids: string[]) => {
+    setOverflowedIds(ids);
+  }, []);
+
+  const overflowedNavItems = React.useMemo(
+    () => visibleNavItems.filter((item) => overflowedIds.includes(item.id)),
+    [visibleNavItems, overflowedIds],
+  );
+
+  const handleOverflowItemClick = React.useCallback(
+    (item: NavBarItem) => {
+      if (item.href) router.push(item.href);
+    },
+    [router],
+  );
+
   const [appearanceDrawerOpen, setAppearanceDrawerOpen] = React.useState(false);
   const [systemSettingsDrawerOpen, setSystemSettingsDrawerOpen] =
     React.useState(false);
@@ -108,6 +128,7 @@ export function AppTopNav() {
           const item = TOP_NAV_ITEMS.find((nav) => nav.id === id);
           if (item?.href) router.push(item.href);
         }}
+        onOverflowChange={handleOverflowChange}
         brand={
           <Link href="/" className="flex min-w-0 items-center gap-3">
             {/* 品牌图标：外观设置可配置（branding.icons.svg），正方形 1:1 自动缩放。
@@ -148,6 +169,23 @@ export function AppTopNav() {
                     </span>
                   </div>
                 </DropdownMenuLabel>
+                {overflowedNavItems.length > 0 && (
+                  <DropdownMenuGroup>
+                    {overflowedNavItems.map((item) => {
+                      const isActive = resolveActiveId(pathname) === item.id;
+                      return (
+                        <DropdownMenuItem
+                          key={item.id}
+                          onSelect={() => handleOverflowItemClick(item)}
+                          className={isActive ? "bg-accent text-accent-foreground" : undefined}
+                        >
+                          {item.icon ? <item.icon className="size-4 shrink-0" /> : null}
+                          {item.label}
+                        </DropdownMenuItem>
+                      );
+                    })}
+                  </DropdownMenuGroup>
+                )}
                 <DropdownMenuSeparator />
                 {isGuest ? (
                   <>
