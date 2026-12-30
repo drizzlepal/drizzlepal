@@ -97,7 +97,8 @@ function pushPast(past: CanvasItem[][], snapshot: CanvasItem[]): CanvasItem[][] 
 export function canvasReducer(state: CanvasState, action: CanvasAction): CanvasState {
   switch (action.type) {
     case "reset":
-      return createCanvasState(action.items);
+      // 重置画布内容时保留当前会话项 ID，避免页面刷新后 sessionItemIds 被清空
+      return { ...createCanvasState(action.items), sessionItemIds: state.sessionItemIds };
     case "beginGesture": {
       if (state.gestureBase) return state;
       return { ...state, gestureBase: state.items, gestureChanged: false };
