@@ -104,17 +104,37 @@ describe("canvasReducer", () => {
   });
 
   it("eraseAt 命中文字/图片/笔迹并可整体撤销", () => {
-    let state = createCanvasState([text, image, stroke]);
+    // 仅本次会话新增的项才会被橡皮擦擦除
+    let state = createCanvasState();
+    state = canvasReducer(state, {
+      type: "commit",
+      updater: (items) => [...items, text, image, stroke],
+    });
+    expect(state.sessionItemIds).toEqual(["text-1", "image-1", "stroke-1"]);
     state = canvasReducer(state, { type: "beginGesture" });
     state = canvasReducer(state, { type: "eraseAt", x: 15, y: 25, radius: 2 });
     expect(state.items.map((item) => item.id)).toEqual(["image-1", "stroke-1"]);
     state = canvasReducer(state, { type: "eraseAt", x: 5, y: 0, radius: 4 });
     expect(state.items.map((item) => item.id)).toEqual(["image-1"]);
     state = canvasReducer(state, { type: "endGesture" });
-    expect(state.past).toHaveLength(1);
+    // commit 已压入 1 个历史（空快照），endGesture 又压入手势基准快照，共 2 个
+    expect(state.past).toHaveLength(2);
 
     state = canvasReducer(state, { type: "undo" });
     expect(state.items).toHaveLength(3);
+  });
+
+  it("eraseAt 不擦除共享画布已有项（非当前会话新增）", () => {
+    // reset 加载的共享画布项不在 sessionItemIds 中，橡皮擦不应碰触
+    let state = createCanvasState([text, image, stroke]);
+    expect(state.sessionItemIds).toEqual([]);
+    state = canvasReducer(state, { type: "beginGesture" });
+    state = canvasReducer(state, { type: "eraseAt", x: 15, y: 25, radius: 2 });
+    expect(state.items.map((item) => item.id)).toEqual(["text-1", "image-1", "stroke-1"]);
+    state = canvasReducer(state, { type: "eraseAt", x: 5, y: 0, radius: 4 });
+    expect(state.items.map((item) => item.id)).toEqual(["text-1", "image-1", "stroke-1"]);
+    state = canvasReducer(state, { type: "endGesture" });
+    expect(state.past).toHaveLength(0);
   });
 
   it("eraseAt 未命中时返回原引用", () => {

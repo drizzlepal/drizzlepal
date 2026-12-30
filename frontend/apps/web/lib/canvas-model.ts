@@ -63,6 +63,9 @@ export interface CanvasState {
   /** 手势开始时的快照：手势期间的连续 live 更新只在结束时合并成一步历史。 */
   gestureBase: CanvasItem[] | null;
   gestureChanged: boolean;
+  /** 本次会话新增的项 ID。加载的共享画布项不在此列，仅本次会话新增的笔迹/文字/图片才会记录。
+   * 橡皮擦仅擦除此列表中的项，避免误删共享画布已有内容。 */
+  sessionItemIds: string[];
 }
 
 export type CanvasAction =
@@ -76,7 +79,14 @@ export type CanvasAction =
   | { type: "redo" };
 
 export function createCanvasState(items: CanvasItem[] = []): CanvasState {
-  return { items, past: [], future: [], gestureBase: null, gestureChanged: false };
+  return {
+    items,
+    past: [],
+    future: [],
+    gestureBase: null,
+    gestureChanged: false,
+    sessionItemIds: [],
+  };
 }
 
 function pushPast(past: CanvasItem[][], snapshot: CanvasItem[]): CanvasItem[][] {
@@ -107,21 +117,32 @@ export function canvasReducer(state: CanvasState, action: CanvasAction): CanvasS
         future: [],
         gestureBase: null,
         gestureChanged: false,
+        sessionItemIds: state.sessionItemIds,
       };
     }
     case "commit": {
       const next = action.updater(state.items);
       if (next === state.items) return state;
+      // 将本次 commit 新增的项 ID 记入当前会话集合，供橡皮擦过滤使用
+      const oldIds = new Set(state.items.map((item) => item.id));
+      const newSessionIds = next
+        .filter((item) => !oldIds.has(item.id))
+        .map((item) => item.id);
       return {
         items: next,
         past: pushPast(state.past, state.items),
         future: [],
         gestureBase: null,
         gestureChanged: false,
+        sessionItemIds: [...state.sessionItemIds, ...newSessionIds],
       };
     }
     case "eraseAt": {
-      const next = state.items.filter((item) => !itemHitsPoint(item, action.x, action.y, action.radius));
+      // 橡皮擦仅擦除本次会话新增的项，不得碰触共享画布已有内容
+      const next = state.items.filter((item) => {
+        if (!state.sessionItemIds.includes(item.id)) return true;
+        return !itemHitsPoint(item, action.x, action.y, action.radius);
+      });
       if (next.length === state.items.length) return state;
       return { ...state, items: next, gestureChanged: state.gestureBase ? true : state.gestureChanged };
     }
@@ -135,6 +156,7 @@ export function canvasReducer(state: CanvasState, action: CanvasAction): CanvasS
         future: [state.items, ...state.future].slice(0, MAX_HISTORY),
         gestureBase: null,
         gestureChanged: false,
+        sessionItemIds: state.sessionItemIds.filter((id) => previous.some((item) => item.id === id)),
       };
     }
     case "redo": {
@@ -147,6 +169,7 @@ export function canvasReducer(state: CanvasState, action: CanvasAction): CanvasS
         future: state.future.slice(1),
         gestureBase: null,
         gestureChanged: false,
+        sessionItemIds: state.sessionItemIds.filter((id) => next.some((item) => item.id === id)),
       };
     }
     default:
