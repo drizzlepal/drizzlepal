@@ -297,8 +297,8 @@ export function worldFromMinimapPoint(
   };
 }
 
-export const MIN_ZOOM = 0.1;
-export const MAX_ZOOM = 4;
+export const MIN_ZOOM = 0.01;
+export const MAX_ZOOM = 10;
 
 /** 缩放比例限制在允许范围内。 */
 export function clampZoom(zoom: number): number {

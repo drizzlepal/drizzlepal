@@ -311,16 +311,19 @@ describe("pinch gesture", () => {
 
   it("距离超过最大缩放时钳制，平移仍以中点锚定", () => {
     const state = beginPinch(p1, p2, viewport);
-    // 距离拉到 1000px → 名义 zoom=10，钳制为 MAX_ZOOM=4
-    const next = pinchToViewport(state, { x: -350, y: 130 }, { x: 650, y: 130 });
+    // 距离拉到 2000px → 名义 zoom=20，钳制为 MAX_ZOOM=10
+    const next = pinchToViewport(state, { x: -850, y: 130 }, { x: 1150, y: 130 });
     expect(next.zoom).toBe(MAX_ZOOM);
     expect(next.x).toBeCloseTo(150 - 110 * MAX_ZOOM);
     expect(next.y).toBeCloseTo(130 - 100 * MAX_ZOOM);
   });
 
   it("clampZoom 限制在 [MIN_ZOOM, MAX_ZOOM]", () => {
-    expect(clampZoom(0.01)).toBe(MIN_ZOOM);
+    expect(clampZoom(0.001)).toBe(MIN_ZOOM);
     expect(clampZoom(99)).toBe(MAX_ZOOM);
     expect(clampZoom(2)).toBe(2);
+    // 边界值原样保留（1% / 1000% 均可达）
+    expect(clampZoom(MIN_ZOOM)).toBe(MIN_ZOOM);
+    expect(clampZoom(MAX_ZOOM)).toBe(MAX_ZOOM);
   });
 });
