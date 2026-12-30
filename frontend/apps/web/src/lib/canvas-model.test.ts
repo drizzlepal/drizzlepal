@@ -7,13 +7,16 @@ import {
   computeMinimapProjection,
   computeWorldBounds,
   createCanvasState,
+  fitImageToViewport,
   getVisibleItems,
   itemHitsPoint,
   MAX_ZOOM,
+  MIN_IMAGE_SIZE,
   MIN_ZOOM,
   parseCanvasScene,
   pinchToViewport,
   pointsToPath,
+  resizeImageAroundCenter,
   serializeCanvasScene,
   worldFromMinimapPoint,
   type CanvasItem,
@@ -325,5 +328,71 @@ describe("pinch gesture", () => {
     // 边界值原样保留（1% / 1000% 均可达）
     expect(clampZoom(MIN_ZOOM)).toBe(MIN_ZOOM);
     expect(clampZoom(MAX_ZOOM)).toBe(MAX_ZOOM);
+  });
+
+  it("pinchToViewport 支持自定义缩放范围（如全屏查看器 10%~1000%）", () => {
+    const state = beginPinch(p1, p2, viewport);
+    // 名义 zoom = 1*2000/100 = 20 → 钳制到自定义上限 10
+    const zoomedIn = pinchToViewport(
+      state,
+      { x: -850, y: 130 },
+      { x: 1150, y: 130 },
+      { minZoom: 0.1, maxZoom: 10 },
+    );
+    expect(zoomedIn.zoom).toBe(10);
+    // 名义 zoom = 1*5/100 = 0.05 → 钳制到自定义下限 0.1
+    const zoomedOut = pinchToViewport(
+      state,
+      { x: 147.5, y: 130 },
+      { x: 152.5, y: 130 },
+      { minZoom: 0.1, maxZoom: 10 },
+    );
+    expect(zoomedOut.zoom).toBe(0.1);
+  });
+});
+
+describe("image resize & fullscreen fit", () => {
+  it("resizeImageAroundCenter 以中心为锚点等比缩放", () => {
+    const item: ImageItem = { ...image, x: 100, y: 200, width: 200, height: 100 };
+    const bigger = resizeImageAroundCenter(item, 1.1);
+    expect(bigger.width).toBeCloseTo(220);
+    expect(bigger.height).toBeCloseTo(110);
+    // 中心 (200, 250) 保持不动
+    expect(bigger.x + bigger.width / 2).toBeCloseTo(200);
+    expect(bigger.y + bigger.height / 2).toBeCloseTo(250);
+
+    const smaller = resizeImageAroundCenter(item, 0.9);
+    expect(smaller.width).toBeCloseTo(180);
+    expect(smaller.height).toBeCloseTo(90);
+    expect(smaller.x + smaller.width / 2).toBeCloseTo(200);
+    expect(smaller.y + smaller.height / 2).toBeCloseTo(250);
+  });
+
+  it("resizeImageAroundCenter 最小尺寸钳制且保持宽高比", () => {
+    const tiny: ImageItem = { ...image, x: 0, y: 0, width: 40, height: 20 };
+    const shrunk = resizeImageAroundCenter(tiny, 0.1);
+    // 名义 4×2 低于 MIN_IMAGE_SIZE → 宽钳制到 24，高按 2:1 比例为 12
+    expect(shrunk.width).toBe(MIN_IMAGE_SIZE);
+    expect(shrunk.height).toBeCloseTo(MIN_IMAGE_SIZE / 2);
+    // 中心 (20, 10) 保持不动
+    expect(shrunk.x + shrunk.width / 2).toBeCloseTo(20);
+    expect(shrunk.y + shrunk.height / 2).toBeCloseTo(10);
+  });
+
+  it("fitImageToViewport 横图竖图都 contain 适应并留边", () => {
+    // 横图 800×400 在 400×300 视口：受宽度约束 → 368×184（留 8% 边）
+    const landscape = fitImageToViewport(800, 400, 400, 300);
+    expect(landscape.width).toBeCloseTo(368);
+    expect(landscape.height).toBeCloseTo(184);
+    // 竖图 400×800 在 400×300 视口：受高度约束 → 138×276
+    const portrait = fitImageToViewport(400, 800, 400, 300);
+    expect(portrait.width).toBeCloseTo(138);
+    expect(portrait.height).toBeCloseTo(276);
+  });
+
+  it("fitImageToViewport 比视口小的图片放大到适应（不缩小）", () => {
+    const fit = fitImageToViewport(80, 60, 400, 300);
+    expect(fit.width).toBeCloseTo(368);
+    expect(fit.height).toBeCloseTo(276);
   });
 });

@@ -5,6 +5,7 @@ import {
   Eraser,
   Hand,
   ImagePlus,
+  Maximize2,
   Minus,
   MousePointer2,
   Pencil,
@@ -24,6 +25,7 @@ import {
   saveSharedCanvas,
   uploadCanvasAsset,
 } from "@/lib/canvas-api";
+import { CanvasImageViewer } from "./canvas-image-viewer";
 import { CanvasMinimap } from "./canvas-minimap";
 import {
   beginPinch,
@@ -34,6 +36,7 @@ import {
   parseCanvasScene,
   pinchToViewport,
   pointsToPath,
+  resizeImageAroundCenter,
   serializeCanvasScene,
   type CanvasPoint,
   type CanvasViewport,
@@ -174,6 +177,8 @@ export function InfiniteCanvas() {
   const [spaceHeld, setSpaceHeld] = React.useState(false);
   const [dragActive, setDragActive] = React.useState(false);
   const [syncStatus, setSyncStatus] = React.useState<SyncStatus>("loading");
+  /** 全屏查看中的图片（null 表示查看器关闭）。 */
+  const [viewerImage, setViewerImage] = React.useState<ImageItem | null>(null);
   const [syncMessage, setSyncMessage] = React.useState("正在加载共享画布…");
 
   const viewRef = React.useRef(view);
@@ -185,6 +190,12 @@ export function InfiniteCanvas() {
   const touchPointersRef = React.useRef(new Map<number, CanvasPoint>());
   /** 双指捏合状态与参与捏合的两根手指 ID。 */
   const pinchRef = React.useRef<{ state: PinchState; ids: [number, number] } | null>(null);
+  /** 全屏查看器是否打开：打开时屏蔽主画布全部快捷键（键盘监听里短路）。 */
+  const viewerOpenRef = React.useRef(false);
+
+  React.useEffect(() => {
+    viewerOpenRef.current = viewerImage !== null;
+  }, [viewerImage]);
   const itemsRef = React.useRef(items);
   const versionRef = React.useRef(0);
   const loadedRef = React.useRef(false);
@@ -484,9 +495,10 @@ export function InfiniteCanvas() {
     return () => window.removeEventListener("paste", onPaste);
   }, [addImageFiles]);
 
-  // 键盘：工具切换、撤销重做、删除、空格抓手
+  // 键盘：工具切换、撤销重做、删除、空格抓手（全屏查看器打开时全部失效）
   React.useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (viewerOpenRef.current) return;
       if (event.code === "Space" && !isEditableTarget(event.target)) {
         event.preventDefault();
         if (!spaceRef.current) {
@@ -1081,26 +1093,93 @@ export function InfiniteCanvas() {
                 height: item.height,
               }}
               onPointerDown={(event) => handleItemPointerDown(event, item)}
+              onDoubleClick={(event) => {
+                if (tool !== "select") return;
+                event.stopPropagation();
+                setViewerImage(item);
+              }}
             >
               <img
                 src={item.src}
                 alt="画布图片"
                 draggable={false}
                 className="block h-full w-full rounded object-fill select-none"
+                onDoubleClick={(event) => event.stopPropagation()}
               />
               {selectedId === item.id && tool === "select" ? (
-                <button
-                  type="button"
-                  aria-label="调整图片大小"
-                  onPointerDown={(event) => handleResizePointerDown(event, item)}
-                  className="absolute block cursor-nwse-resize rounded-sm border-2 border-background bg-primary shadow"
-                  style={{
-                    width: 12 / view.zoom,
-                    height: 12 / view.zoom,
-                    right: -6 / view.zoom,
-                    bottom: -6 / view.zoom,
-                  }}
-                />
+                <>
+                  {/* 图片上方浮动按钮组：缩小 / 全屏 / 放大（屏幕恒定尺寸，计入撤销历史） */}
+                  <div
+                    className="absolute left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-lg border border-border bg-background/95 p-0.5 shadow"
+                    style={{
+                      bottom: `calc(100% + ${6 / view.zoom}px)`,
+                      transform: `translateX(-50%) scale(${1 / view.zoom})`,
+                      transformOrigin: "bottom center",
+                    }}
+                    onPointerDown={(event) => event.stopPropagation()}
+                    onDoubleClick={(event) => event.stopPropagation()}
+                  >
+                    <button
+                      type="button"
+                      title="缩小（10%）"
+                      aria-label="缩小图片"
+                      onClick={() =>
+                        dispatch({
+                          type: "commit",
+                          updater: (currentItems) =>
+                            currentItems.map((current) =>
+                              current.id === item.id && current.kind === "image"
+                                ? resizeImageAroundCenter(current, 0.9)
+                                : current,
+                            ),
+                        })
+                      }
+                      className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    >
+                      <Minus className="size-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      title="全屏查看（或双击图片）"
+                      aria-label="全屏查看图片"
+                      onClick={() => setViewerImage(item)}
+                      className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    >
+                      <Maximize2 className="size-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      title="放大（10%）"
+                      aria-label="放大图片"
+                      onClick={() =>
+                        dispatch({
+                          type: "commit",
+                          updater: (currentItems) =>
+                            currentItems.map((current) =>
+                              current.id === item.id && current.kind === "image"
+                                ? resizeImageAroundCenter(current, 1.1)
+                                : current,
+                            ),
+                        })
+                      }
+                      className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    >
+                      <Plus className="size-3.5" />
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="调整图片大小"
+                    onPointerDown={(event) => handleResizePointerDown(event, item)}
+                    className="absolute block cursor-nwse-resize rounded-sm border-2 border-background bg-primary shadow"
+                    style={{
+                      width: 12 / view.zoom,
+                      height: 12 / view.zoom,
+                      right: -6 / view.zoom,
+                      bottom: -6 / view.zoom,
+                    }}
+                  />
+                </>
               ) : null}
             </div>
           );
@@ -1319,6 +1398,11 @@ export function InfiniteCanvas() {
             松开以添加图片
           </div>
         </div>
+      ) : null}
+
+      {/* 双击图片的全屏查看器 */}
+      {viewerImage ? (
+        <CanvasImageViewer image={viewerImage} onClose={() => setViewerImage(null)} />
       ) : null}
     </main>
   );

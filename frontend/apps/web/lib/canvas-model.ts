@@ -312,6 +312,12 @@ export interface PinchState {
   startMidWorld: CanvasPoint;
 }
 
+/** 缩放范围（可选自定义，默认使用 MIN_ZOOM/MAX_ZOOM）。 */
+export interface ZoomLimits {
+  minZoom: number;
+  maxZoom: number;
+}
+
 /**
  * 开始一次双指捏合：记录两指距离与中点对应的世界坐标。
  * 两指几乎重合（距离趋近 0）时按 1px 处理，避免后续除零。
@@ -335,14 +341,19 @@ export function beginPinch(
 /**
  * 根据两指当前位置计算新视口：缩放按距离比例变化（限制在允许范围），
  * 并保持起始中点的世界坐标始终位于当前两指中点——即中点锚定缩放 + 双指平移。
+ * limits 缺省时使用画布全局范围（MIN_ZOOM~MAX_ZOOM）。
  */
 export function pinchToViewport(
   state: PinchState,
   p1: CanvasPoint,
   p2: CanvasPoint,
+  limits?: ZoomLimits,
 ): CanvasViewport {
   const dist = Math.max(Math.hypot(p2.x - p1.x, p2.y - p1.y), 1);
-  const zoom = clampZoom((state.startZoom * dist) / state.startDist);
+  const raw = (state.startZoom * dist) / state.startDist;
+  const zoom = limits
+    ? Math.min(limits.maxZoom, Math.max(limits.minZoom, raw))
+    : clampZoom(raw);
   const midX = (p1.x + p2.x) / 2;
   const midY = (p1.y + p2.y) / 2;
   return {
@@ -350,6 +361,47 @@ export function pinchToViewport(
     x: midX - state.startMidWorld.x * zoom,
     y: midY - state.startMidWorld.y * zoom,
   };
+}
+
+/** 图片等比缩放的最小边长（与拖拽手柄一致），低于该值不再缩小。 */
+export const MIN_IMAGE_SIZE = 24;
+
+/**
+ * 以图片中心为锚点等比缩放：宽高按 factor 变化，宽度低于 MIN_IMAGE_SIZE 时
+ * 钳制到最小值并保持原宽高比，位置补偿使中心点不动。
+ */
+export function resizeImageAroundCenter(item: ImageItem, factor: number): ImageItem {
+  const aspect = item.width > 0 && item.height > 0 ? item.width / item.height : 1;
+  const width = Math.max(MIN_IMAGE_SIZE, item.width * factor);
+  const height = width / aspect;
+  const centerX = item.x + item.width / 2;
+  const centerY = item.y + item.height / 2;
+  return {
+    ...item,
+    width,
+    height,
+    x: centerX - width / 2,
+    y: centerY - height / 2,
+  };
+}
+
+/**
+ * 图片在视口内 contain 适应的显示尺寸（等比、完整可见）。
+ * margin 为四周留白比例（如 0.08 表示各留 8%）。
+ */
+export function fitImageToViewport(
+  imageWidth: number,
+  imageHeight: number,
+  viewportWidth: number,
+  viewportHeight: number,
+  margin = 0.08,
+): { width: number; height: number } {
+  const safeWidth = Math.max(imageWidth, 1);
+  const safeHeight = Math.max(imageHeight, 1);
+  const availWidth = Math.max(viewportWidth * (1 - margin), 1);
+  const availHeight = Math.max(viewportHeight * (1 - margin), 1);
+  const scale = Math.min(availWidth / safeWidth, availHeight / safeHeight);
+  return { width: safeWidth * scale, height: safeHeight * scale };
 }
 
 /** 将画布元素序列化为后端存储的场景 JSON。 */
