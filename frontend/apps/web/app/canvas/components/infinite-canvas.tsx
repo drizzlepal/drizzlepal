@@ -12,7 +12,6 @@ import {
   Plus,
   Redo2,
   RotateCcw,
-  Trash2,
   Type as TypeIcon,
   Undo2,
   type LucideIcon,
@@ -1334,20 +1333,6 @@ export function InfiniteCanvas() {
           className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-35"
         >
           <Redo2 className="size-4" />
-        </button>
-        <button
-          type="button"
-          title="清空画布"
-          aria-label="清空画布"
-          disabled={items.length === 0}
-          onClick={() => {
-            dispatch({ type: "commit", updater: () => [] });
-            setSelectedId(null);
-            setEditingId(null);
-          }}
-          className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:cursor-not-allowed disabled:opacity-35"
-        >
-          <Trash2 className="size-4" />
         </button>
       </div>
 
