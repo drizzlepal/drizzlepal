@@ -8,6 +8,9 @@ vi.mock("next/headers", () => ({
   cookies: vi.fn(() => ({
     get: vi.fn(() => ({ value: undefined })),
   })),
+  headers: vi.fn(() => ({
+    get: vi.fn(() => undefined),
+  })),
 }));
 
 globalThis.fetch = fetchMock;

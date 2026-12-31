@@ -29,12 +29,17 @@ async function callServerApi(
   }
 
   let token: string | null = null;
+  let baseUrl = "";
   if (typeof window === "undefined") {
-    // 服务端（RSC / Server Action）：从 httpOnly Cookie 读取访问令牌，
-    // 手动注入 Authorization 头及追踪头，与 serverFetch / backend-proxy 对齐。
-    const { cookies } = await import("next/headers");
+    // 服务端（RSC / Server Action）：Node fetch 不支持相对 URL，必须拼成绝对 URL；
+    // 从 headers 读取当前请求的 host / proto，与 httpOnly Cookie 一起手动注入。
+    const { cookies, headers: headerApi } = await import("next/headers");
     const store = await cookies();
     token = store.get("drizzlepal_access_token")?.value ?? null;
+    const headerStore = await headerApi();
+    const host = headerStore.get("host");
+    const proto = headerStore.get("x-forwarded-proto") || "http";
+    baseUrl = host ? `${proto}://${host}` : "";
     const deviceId = store.get("drizzlepal_device_id")?.value;
     const deviceFingerprint = store.get("drizzlepal_device_fingerprint")?.value;
     const traceId = store.get("drizzlepal_trace_id")?.value;
@@ -51,19 +56,20 @@ async function callServerApi(
     headers["authorization"] = `Bearer ${token}`;
   }
 
+  const url = baseUrl
+    ? `${baseUrl}/api/bff/${encodeURIComponent(scope)}/${encodeURIComponent(method)}`
+    : `/api/bff/${encodeURIComponent(scope)}/${encodeURIComponent(method)}`;
+
   let response: Response;
   try {
-    response = await fetch(
-      `/api/bff/${encodeURIComponent(scope)}/${encodeURIComponent(method)}`,
-      {
-        method: "POST",
-        headers,
-        body,
-        // 浏览器自动携带 httpOnly Cookie；服务端已手动注入 token，无需 credentials
-        ...(typeof window !== "undefined" ? { credentials: "include" } : {}),
-        cache: "no-store",
-      },
-    );
+    response = await fetch(url, {
+      method: "POST",
+      headers,
+      body,
+      // 浏览器自动携带 httpOnly Cookie；服务端已手动注入 token，无需 credentials
+      ...(typeof window !== "undefined" ? { credentials: "include" } : {}),
+      cache: "no-store",
+    });
   } catch (error) {
     // 网络层错误（fetch 失败等）不包装为 ApiError，由上层（如 canvas-api 的 wrap）
     // 决定如何向用户展示友好提示；HTTP 层面的业务错误仍按信封格式处理。
