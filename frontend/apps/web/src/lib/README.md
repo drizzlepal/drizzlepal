@@ -105,7 +105,7 @@ lib/
 
 | 文件 | 职责 |
 |------|------|
-| `api-client.ts` | 跨端 API 调用代理：浏览器经 `/api/bff` 请求，服务端直接调用 `invokeServerApi` |
+| `api-client.ts` | 跨端 API 调用代理：浏览器与服务端均经 `/api/bff` → Route Handler 请求，统一走拦截链路 |
 | `fetch-with-auth-refresh.ts` | 客户端 `fetch` 封装：401 时自动调用刷新接口并重试原请求 |
 | `session-auth-info.ts` | 浏览器请求当前会话权限信息（`/api/session/info`） |
 | `device-fingerprint.ts` | 浏览器设备指纹生成，用于设备标识与登录会话绑定 |

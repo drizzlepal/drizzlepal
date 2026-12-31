@@ -1,10 +1,27 @@
 import { afterEach, describe, expect, it, vi, beforeEach } from "vitest";
 
-vi.mock("@/lib/server/http/fetch", () => ({
-  serverFetch: vi.fn(),
+const { fetchMock } = vi.hoisted(() => ({
+  fetchMock: vi.fn(),
 }));
 
-import { serverFetch } from "@/lib/server/http/fetch";
+vi.mock("next/headers", () => ({
+  cookies: vi.fn(() => ({
+    get: vi.fn(() => ({ value: undefined })),
+  })),
+}));
+
+globalThis.fetch = fetchMock;
+vi.stubGlobal("window", undefined);
+
+function mockApiResponse(value: unknown, status = 200) {
+  fetchMock.mockResolvedValue(
+    new Response(JSON.stringify({ ok: true, value }), {
+      status,
+      headers: { "Content-Type": "application/json" },
+    }),
+  );
+}
+
 import {
   fetchMessages,
   markMessageRead,
@@ -13,8 +30,6 @@ import {
   createComment,
   deleteComment,
 } from "@/lib/client/apis/message-api";
-
-const mockedServerFetch = serverFetch as ReturnType<typeof vi.fn>;
 
 const messagePageResult = {
   records: [
@@ -56,9 +71,9 @@ const commentPageResult = {
 };
 
 beforeEach(() => {
-  // 这些用例验证服务端调用直接经过 serverFetch
-  vi.stubGlobal("window", undefined);
-  vi.resetAllMocks();
+  // 服务端调用统一走 /api/bff/message/{method} → Route Handler
+  fetchMock.mockReset();
+  mockApiResponse({});
 });
 
 afterEach(() => {
@@ -67,33 +82,47 @@ afterEach(() => {
 
 describe("fetchMessages", () => {
   it("queries page 1 with default size", async () => {
-    mockedServerFetch.mockResolvedValue(messagePageResult);
+    mockApiResponse(messagePageResult);
 
     const result = await fetchMessages({ page: 1, size: 20 });
 
-    expect(mockedServerFetch).toHaveBeenCalledWith(
-      "/api/message/messages?page=1&size=20",
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/bff/message/fetchMessages",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ args: [{ page: 1, size: 20 }] }),
+      }),
     );
     expect(result).toEqual(messagePageResult);
   });
 
   it("passes readStatus and relatedId when provided", async () => {
-    mockedServerFetch.mockResolvedValue(messagePageResult);
+    mockApiResponse(messagePageResult);
 
     await fetchMessages({ page: 2, size: 10, readStatus: false, relatedId: "7" });
 
-    expect(mockedServerFetch).toHaveBeenCalledWith(
-      "/api/message/messages?page=2&size=10&readStatus=false&relatedId=7",
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/bff/message/fetchMessages",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({
+          args: [{ page: 2, size: 10, readStatus: false, relatedId: "7" }],
+        }),
+      }),
     );
   });
 
   it("omits optional filters when undefined", async () => {
-    mockedServerFetch.mockResolvedValue(messagePageResult);
+    mockApiResponse(messagePageResult);
 
     await fetchMessages({ page: 1, size: 20 });
 
-    expect(mockedServerFetch).toHaveBeenCalledWith(
-      "/api/message/messages?page=1&size=20",
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/bff/message/fetchMessages",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ args: [{ page: 1, size: 20 }] }),
+      }),
     );
   });
 });
@@ -101,13 +130,16 @@ describe("fetchMessages", () => {
 describe("markMessageRead", () => {
   it("posts to the per-message read endpoint and returns updated DTO", async () => {
     const updated = { ...messagePageResult.records[0], readStatus: true };
-    mockedServerFetch.mockResolvedValue(updated);
+    mockApiResponse(updated);
 
     const result = await markMessageRead("1001");
 
-    expect(mockedServerFetch).toHaveBeenCalledWith(
-      "/api/message/messages/1001/read",
-      { method: "POST" },
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/bff/message/markMessageRead",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ args: ["1001"] }),
+      }),
     );
     expect(result).toEqual(updated);
     expect(result.readStatus).toBe(true);
@@ -116,32 +148,38 @@ describe("markMessageRead", () => {
 
 describe("markAllMessagesRead", () => {
   it("posts without body to mark all as read", async () => {
-    mockedServerFetch.mockResolvedValue({ success: true, processedCount: 3 });
+    mockApiResponse({ success: true, processedCount: 3 });
 
     const result = await markAllMessagesRead();
 
-    expect(mockedServerFetch).toHaveBeenCalledWith(
-      "/api/message/messages/read-all",
-      { method: "POST" },
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/bff/message/markAllMessagesRead",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ args: [] }),
+      }),
     );
     expect(result).toEqual({ success: true, processedCount: 3 });
   });
 
   it("posts messageIds body when provided", async () => {
-    mockedServerFetch.mockResolvedValue({ success: true, processedCount: 2 });
+    mockApiResponse({ success: true, processedCount: 2 });
 
     await markAllMessagesRead(["1001", "1002"]);
 
-    expect(mockedServerFetch).toHaveBeenCalledWith(
-      "/api/message/messages/read-all",
-      { method: "POST", body: JSON.stringify(["1001", "1002"]) },
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/bff/message/markAllMessagesRead",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ args: [["1001", "1002"]] }),
+      }),
     );
   });
 });
 
 describe("fetchComments", () => {
   it("queries comments by target with pagination", async () => {
-    mockedServerFetch.mockResolvedValue(commentPageResult);
+    mockApiResponse(commentPageResult);
 
     const result = await fetchComments({
       targetType: "POST",
@@ -150,8 +188,14 @@ describe("fetchComments", () => {
       size: 20,
     });
 
-    expect(mockedServerFetch).toHaveBeenCalledWith(
-      "/api/message/comments?targetType=POST&targetId=7001&page=1&size=20",
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/bff/message/fetchComments",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({
+          args: [{ targetType: "POST", targetId: "7001", page: 1, size: 20 }],
+        }),
+      }),
     );
     expect(result).toEqual(commentPageResult);
   });
@@ -172,7 +216,7 @@ describe("createComment", () => {
       createdAt: "2026-10-22T11:05:00",
       children: [],
     };
-    mockedServerFetch.mockResolvedValue(created);
+    mockApiResponse(created);
 
     const result = await createComment({
       targetType: "POST",
@@ -181,28 +225,38 @@ describe("createComment", () => {
       content: "谢谢夸奖",
     });
 
-    expect(mockedServerFetch).toHaveBeenCalledWith("/api/message/comments", {
-      method: "POST",
-      body: JSON.stringify({
-        targetType: "POST",
-        targetId: "7001",
-        parentId: "5001",
-        content: "谢谢夸奖",
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/bff/message/createComment",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({
+          args: [
+            {
+              targetType: "POST",
+              targetId: "7001",
+              parentId: "5001",
+              content: "谢谢夸奖",
+            },
+          ],
+        }),
       }),
-    });
+    );
     expect(result).toEqual(created);
   });
 });
 
 describe("deleteComment", () => {
   it("deletes by comment id with no body", async () => {
-    mockedServerFetch.mockResolvedValue(undefined);
+    mockApiResponse(undefined);
 
     await deleteComment("5002");
 
-    expect(mockedServerFetch).toHaveBeenCalledWith(
-      "/api/message/comments/5002",
-      { method: "DELETE" },
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/bff/message/deleteComment",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ args: ["5002"] }),
+      }),
     );
   });
 });

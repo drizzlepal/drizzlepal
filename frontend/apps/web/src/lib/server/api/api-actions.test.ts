@@ -1,12 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { serverFetchMock } = vi.hoisted(() => ({
+const { fetchMock, serverFetchMock } = vi.hoisted(() => ({
+  fetchMock: vi.fn(),
   serverFetchMock: vi.fn(),
+}));
+
+vi.mock("next/headers", () => ({
+  cookies: vi.fn(() => ({
+    get: vi.fn(() => ({ value: undefined })),
+  })),
 }));
 
 vi.mock("@/lib/server/http/fetch", () => ({
   serverFetch: serverFetchMock,
 }));
+
+globalThis.fetch = fetchMock;
+vi.stubGlobal("window", undefined);
 
 import {
   ApiError,
@@ -18,11 +28,32 @@ import {
 import { createTag, fetchTags } from "@/lib/client/apis/tag-api";
 import { invokeServerApi } from "@/lib/server/api/api-actions";
 
+function mockApiResponse(value: unknown, status = 200) {
+  fetchMock.mockResolvedValue(
+    new Response(JSON.stringify({ ok: true, value }), {
+      status,
+      headers: { "Content-Type": "application/json" },
+    }),
+  );
+}
+
+function mockApiError(message: string, status: number) {
+  fetchMock.mockResolvedValue(
+    new Response(
+      JSON.stringify({ ok: false, error: { name: "ApiError", message, status } }),
+      {
+        status,
+        headers: { "Content-Type": "application/json" },
+      },
+    ),
+  );
+}
+
 describe("server action error middleware", () => {
   beforeEach(() => {
-    // 这些用例验证服务端直接调用分支（浏览器侧会走 /api/bff）
-    vi.stubGlobal("window", undefined);
+    fetchMock.mockReset();
     serverFetchMock.mockReset();
+    mockApiResponse({});
   });
 
   afterEach(() => {
@@ -31,17 +62,15 @@ describe("server action error middleware", () => {
 
   it("returns successful values transparently", async () => {
     const page = { records: [], total: 0, page: 1, size: 20 };
-    serverFetchMock.mockResolvedValue(page);
+    mockApiResponse(page);
 
     await expect(fetchTags({ page: 1, size: 20 })).resolves.toEqual(page);
   });
 
   it("serializes business errors at the Server Action boundary and restores ApiError for callers", async () => {
-    serverFetchMock.mockRejectedValue(
-      new ApiError(
-        "该颜色已被其他标签占用: rgba(59, 130, 246, 1) [traceId: trace-1]",
-        400,
-      ),
+    mockApiError(
+      "该颜色已被其他标签占用: rgba(59, 130, 246, 1) [traceId: trace-1]",
+      400,
     );
 
     let caught: unknown;
@@ -60,7 +89,9 @@ describe("server action error middleware", () => {
   });
 
   it("never throws business errors across the Server Action boundary", async () => {
-    serverFetchMock.mockRejectedValue(new ApiError("当前用户不存在或访问令牌无效", 401));
+    serverFetchMock.mockRejectedValue(
+      new ApiError("当前用户不存在或访问令牌无效", 401),
+    );
 
     const result = await invokeServerApi("tag", "createTag", [
       { name: "日程", categoryIds: ["cat-1"] },
