@@ -28,23 +28,30 @@ flowchart TD
     Entry --> Branch
     SEntry --> Branch
 
-    subgraph Edge["src/proxy.ts（边缘代理）"]
+    Branch -->|"浏览器：fetch + credentials<br/>utils/rpc-codec.ts 编码参数"| BFFReq["POST /api/bff/&#123;scope&#125;/&#123;method&#125;"]
+    Branch -->|"服务端：fetch + 手动注入<br/>Authorization / 追踪头"| BFFReq
+
+    subgraph Edge["浏览器专用：src/proxy.ts（边缘中间件）"]
         Trace["traceId 注入、匿名访客放行、token 过期预检<br/>鉴权核心：server/session/proxy-auth-core.ts"]
     end
 
-    Branch -->|"浏览器：utils/rpc-codec.ts 编码参数<br/>credentials: include（自动带 Cookie）"| BFF["POST /api/bff/&#123;scope&#125;/&#123;method&#125;"]
-    Branch -->|"服务端：从 httpOnly Cookie 读取 token<br/>手动注入 Authorization / 追踪头"| BFF
+    BFFReq -->|"浏览器请求先经过"| Edge
+    Edge -->|"再到 Route Handler"| Route
+    BFFReq -->|"服务端请求直接命中<br/>（不经过 middleware）"| Route
 
-    FWA -->|"直连 /api/canvases/shared 等非 BFF 路径"| Trace
-    SessReq["/api/session/**<br/>登录/刷新/登出/info/外观"] --> Trace
-    ShareReq["/api/public/share/[token]"] --> Trace
+    FWA -->|"canvas-api 等非 BFF 路径<br/>浏览器先经过 proxy"| Edge
+    FWA -->|"服务端直接命中 Route Handler"| Route
+    SessReq["/api/session/**<br/>登录/刷新/登出/info/外观"] --> Edge
+    SessReq -->|"服务端直接命中"| Route
+    ShareReq["/api/public/share/[token]"] --> Edge
+    ShareReq -->|"服务端直接命中"| Route
 
     subgraph Route["唯一 Route Handler：src/app/api/[...path]/route.ts"]
         Log["AbstractRouteHandler<br/>计时 + 单条 JSONL 日志"]
         Dispatch["server/http/api-dispatch.ts<br/>策略顺序：session → bff → public-share → gateway-proxy"]
     end
 
-    Trace --> Log --> Dispatch
+    Route --> Log --> Dispatch
 
     Dispatch --> S1["strategies/session.ts"]
     Dispatch --> S2["strategies/bff.ts"]
@@ -80,7 +87,7 @@ flowchart TD
 | 1. 调用入口 | `client/apis/*-api.ts` | 业务域 API 入口（admin/tag/content/message 等），由 `createServerApiClient` 生成，页面/组件只 import 这里 |
 | 2. 跨端代理 | `client/api-client.ts` | 浏览器与服务端均把调用编码为 `POST /api/bff/{scope}/{method}`；服务端从 httpOnly Cookie 读取 access token，注入 `Authorization` 及 `x-trace-id`、`x-device-id`、`user-agent` 等追踪头 |
 | 3. 参数编码 | `utils/rpc-codec.ts` | 请求参数编解码（JSON 与 multipart 文件），错误信封还原为 `ApiError` |
-| 4. 边缘代理 | `src/proxy.ts`（项目根 `src/`，非 lib 内） | 浏览器请求经过 Next.js middleware：注入 `x-trace-id`、匿名访客菜单资源码放行、token 过期预检；鉴权核心在 `server/session/proxy-auth-core.ts` |
+| 4. 边缘代理 | `src/proxy.ts`（项目根 `src/`，非 lib 内） | **仅浏览器请求经过** Next.js middleware：注入 `x-trace-id`、匿名访客菜单资源码放行、token 过期预检；鉴权核心在 `server/session/proxy-auth-core.ts`。**服务端组件的 `fetch` 不会经过此 middleware，直接命中 Route Handler。** |
 | 5. 统一入口 | `src/app/api/[...path]/route.ts` | 唯一 Route Handler，`AbstractRouteHandler` 计时并输出单条 JSONL 日志 |
 | 6. 分发 | `server/http/api-dispatch.ts` | 按策略顺序匹配 URL：session → bff → public-share → gateway-proxy |
 | 7. BFF 策略 | `server/http/strategies/bff.ts` | 解析 `{scope}/{method}`，调用 `invokeServerApi` |
