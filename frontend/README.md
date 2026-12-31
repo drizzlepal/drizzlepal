@@ -105,8 +105,8 @@ sequenceDiagram
     SA-->>C: 结果 / 错误(isAuthError→登录过期)
 ```
 
-- **服务端**：`apps/web/lib/server/fetch.ts`（httpOnly token + 网关直连）
-- **浏览器**：`apps/web/lib/client.ts`（解包 `{success,data,message}` 信封）
+- **服务端**：`apps/web/src/lib/server/http/fetch.ts`（httpOnly token + 网关直连）
+- **浏览器**：`apps/web/src/lib/client/api-client.ts`（解包 `{success,data,message}` 信封）
 - **认证错误**：`packages/commons/src/errors/index.ts` 提供 `TOKEN_INVALID_MESSAGE` 与 `isAuthError()`；捕获后提示"登录已过期"并跳 `/login?reason=expired`
 
 ---
@@ -143,9 +143,9 @@ flowchart LR
 
 ## 📌 要点
 
-- API 调用：服务端 `apps/web/lib/server/fetch.ts`（httpOnly token + 网关直连）；浏览器 `apps/web/lib/client.ts`（解包信封）
+- API 调用：服务端 `apps/web/src/lib/server/http/fetch.ts`（httpOnly token + 网关直连）；浏览器 `apps/web/src/lib/client/api-client.ts`（解包信封）
 - 后端接口映射见 `frontend/.opencode/skills/backend-api/SKILL.md`
-- 认证：`apps/web/components/auth-context.tsx`（sessionStorage 持久化 + 客户端权限过滤）
+- 认证：`apps/web/src/components/auth-context.tsx`（sessionStorage 持久化 + 客户端权限过滤）
 - 默认网关地址 `http://127.0.0.1:9005`（可用 `GATEWAY_BASE_URL` 覆盖）
 - **依赖变更后必须重启 dev server**：`pnpm install` 会重写 `node_modules/.pnpm` 路径，旧进程会 `ENOENT`/`MODULE_NOT_FOUND`
 - 无根 `test`/`typecheck` 脚本，按包执行

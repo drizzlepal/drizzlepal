@@ -1,6 +1,13 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
+import os from 'node:os'
+import path from 'node:path'
 import { afterEach, vi } from 'vitest'
+
+// 测试环境将文件日志默认写入系统临时目录，避免污染工作区
+if (!process.env.API_LOG_DIR) {
+  process.env.API_LOG_DIR = path.join(os.tmpdir(), 'drizzlepal-web-test-logs')
+}
 
 // Cleanup after each test
 afterEach(() => {

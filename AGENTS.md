@@ -134,21 +134,21 @@ Quirks:
 - `reactStrictMode: false` in `next.config.mjs` (FlowRendererRegistry crash under double-invocation).
 - Port 3000 is often held by a **standalone preview server** (`next start` running from `.next/standalone/apps/web`) serving the last production build — it does NOT hot-reload source edits. For testing source changes use `pnpm --filter web dev:test` (port 10003) or restart the preview via a fresh `next build`.
 - **Restart dev servers after dependency changes**: `pnpm install` rewrites `node_modules/.pnpm` paths (hash changes with the dep tree); a dev server started before the install keeps stale module paths and every SSR render fails with `ENOENT`/`MODULE_NOT_FOUND` (jest-worker) → plain 500s. Symptom seen as "Internal Server Error" on pages the gateway serves fine.
-- Theme flash-free refresh: theme is resolved pre-paint by the inline `theme-init` script in `app/layout.tsx`, which mirrors the resolved preference/mode into `drizzlepal_theme` / `drizzlepal_theme_mode` cookies; SSR (`getThemeCookieOverride` in `lib/server/appearance-session.ts`) reads them first, so the nav ThemeToggle (localStorage-only) still SSRs consistently. Don't reintroduce `next/script afterInteractive` for it.
-- Hydration mismatch reports full of `--darkreader-inline-*` / `data-darkreader-inline-*` attrs = the **Dark Reader browser extension** mutating the DOM pre-hydration (not app code). The app self-hosts dark mode, so `<meta name="darkreader-lock" />` in `app/layout.tsx` disables the extension for this site — keep it.
-- API calls: server `apps/web/lib/server/fetch.ts` (httpOnly token + gateway direct); browser `apps/web/lib/client.ts` (unpacks `{success,data,message}` envelope).
+- Theme flash-free refresh: theme is resolved pre-paint by the inline `theme-init` script in `src/app/layout.tsx`, which mirrors the resolved preference/mode into `drizzlepal_theme` / `drizzlepal_theme_mode` cookies; SSR (`getThemeCookieOverride` in `src/lib/server/session/appearance-session.ts`) reads them first, so the nav ThemeToggle (localStorage-only) still SSRs consistently. Don't reintroduce `next/script afterInteractive` for it.
+- Hydration mismatch reports full of `--darkreader-inline-*` / `data-darkreader-inline-*` attrs = the **Dark Reader browser extension** mutating the DOM pre-hydration (not app code). The app self-hosts dark mode, so `<meta name="darkreader-lock" />` in `src/app/layout.tsx` disables the extension for this site — keep it.
+- API calls: server `apps/web/src/lib/server/http/fetch.ts` (httpOnly token + gateway direct); browser `apps/web/src/lib/client/api-client.ts` (unified API proxy, `{success,data,message}` envelope).
 - 认证错误处理：`packages/commons/src/errors/index.ts` 提供 `TOKEN_INVALID_MESSAGE` 常量和 `isAuthError()` 函数，用于判断错误是否由令牌过期/认证失败导致（状态码 401 或消息等于 "当前用户不存在或访问令牌无效"）。客户端组件在捕获 Server Action 错误时，应先调用 `isAuthError(err)`，若为真则提示"登录已过期，请重新登录"并 `router.push("/login?reason=expired")`；否则显示通用错误提示。已应用于 `comment-list.tsx`、`message-list.tsx`、`compose-page-client.tsx`、`notifications-page-client.tsx`。
-- Auth: `apps/web/components/auth-context.tsx` (sessionStorage + client permission filtering).
+- Auth: `apps/web/src/components/auth-context.tsx` (sessionStorage + client permission filtering).
 - Default gateway base URL: `http://127.0.0.1:9005` (overridable via `GATEWAY_BASE_URL`/`NEXT_PUBLIC_GATEWAY_BASE_URL`).
 - Route rewrites in `next.config.mjs` map `/api/*` to gateway/backend paths — check there before adding new API proxies.
 - Vitest aliases `@workspace/*` → `packages/*/src` (no build step for UI packages).
-- 文章详情页左侧大纲导航（`apps/web/components/article-toc.tsx`）：
+- 文章详情页左侧大纲导航（`apps/web/src/components/article-toc.tsx`）：
   - `packages/ui/src/lib/markdown.ts` 的 `renderToken` heading case 会给每个标题注入 `id="<slug>"`（中文保留，重复追加 `-N` 后缀），所有 markdown 消费方受益；TOC 从水合后的 `.markdown-body h[id]` 提取标题列表，SSR 先渲染为空避免水合差异。
   - TOC 是 `fixed` 定位左侧悬浮 rail，`left-[calc(50%-40.5rem)]` 配合 `max-w-3xl`（48rem）+ `px-6` 版心，右侧留 3rem（48px）间隙，`w-60`（15rem）宽；`top-40` 位于导航头（h-16）与粘性元信息条之下；仅 `2xl` 以上显示（窄视口无法并置）。
   - 点击条目按导航高度 + 粘性元信息条高度（`data-article-sticky` 标记，h-16 + 约 12px 余量）滚动定位，并把 `history.replaceState` 的 `#<id>` 写回地址栏；滚动监听（rAF 节流的 `scroll` 监听器）按视口阈值高亮当前章节，滚到底部兜底点亮最后一项。
-  - 页面需在 `app/article/[id]/page.tsx` 的 `<article>` 内渲染 `<ArticleToc />`，并把吸顶容器标上 `data-article-sticky` 供 TOC 读取实际高度。
+  - 页面需在 `src/app/article/[id]/page.tsx` 的 `<article>` 内渲染 `<ArticleToc />`，并把吸顶容器标上 `data-article-sticky` 供 TOC 读取实际高度。
   - 只在 `bodyFormat === "MARKDOWN"` 路径有效（`MarkdownPreview` 渲染），纯文本/`pre` 路径无标题，TOC 自动隐藏。
-- 首页标签云吸顶（`apps/web/app/components/home-article-feed.tsx` + `apps/web/components/blog-shell.tsx`）：
+- 首页标签云吸顶（`apps/web/src/app/page.tsx` + `apps/web/src/components/blog-shell.tsx`）：
   - `blog-shell.tsx` 移除了 `<main>` 的 `overflow-auto`，页面统一在 html 层面滚动；否则侧边栏的 `position: sticky` 相对未滚动的 main 会失效，随文档一起滚出视口。
   - `home-article-feed.tsx` 里标签云 `<aside>` 的 `lg:top-6` 改为 `lg:top-24`（`top-24` = 6rem = 导航头高度 `h-16` 再加 2rem 间距），并加 `z-20`，使标签云滚动时紧贴吸顶导航头下方且与顶部保留一定间距，不被导航遮挡。
 - 页面中间区域最低高度（`packages/ui/src/components/page-layout.tsx`）：

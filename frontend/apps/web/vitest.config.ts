@@ -8,9 +8,9 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
-    include: ['src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}', 'app/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
+    include: ['src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
     alias: {
-      '@': path.resolve(__dirname, './'),
+      '@': path.resolve(__dirname, './src'),
       '@workspace/commons': path.resolve(__dirname, '../../packages/commons/src'),
       '@workspace/domains-common': path.resolve(__dirname, '../../packages/domains/common/src'),
       '@workspace/domains-auth': path.resolve(__dirname, '../../packages/domains/auth/src'),
@@ -28,7 +28,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './'),
+      '@': path.resolve(__dirname, './src'),
       '@workspace/commons': path.resolve(__dirname, '../../packages/commons/src'),
       '@workspace/domains-common': path.resolve(__dirname, '../../packages/domains/common/src'),
       '@workspace/domains-auth': path.resolve(__dirname, '../../packages/domains/auth/src'),
