@@ -2,7 +2,7 @@
 
 本文说明 Web 应用里**所有请求分别经过 `src/lib/` 下哪些文件夹**。目录与文件职责索引见 [README.md](./README.md)。
 
-一共有 4 条链路：1 条 BFF 统一链路（浏览器 + 服务端组件都走），3 条按 URL 前缀分发的链路（会话、公开分享、网关兜底）。所有链路的出网口都是同一个后端网关（默认 `http://127.0.0.1:9005`）。
+一共有 4 条链路：1 条 BFF 统一链路（浏览器 + 服务端组件都走，涵盖全部 16 个业务域），3 条按 URL 前缀分发的链路（会话、公开分享、网关兜底）。所有链路的出网口都是同一个后端网关（默认 `http://127.0.0.1:9005`）。
 
 ## 全链路总览
 
@@ -10,9 +10,7 @@
 flowchart TD
     subgraph Browser["浏览器"]
         Comp["页面 / 组件（客户端组件）"]
-        Entry["client/apis/*-api.ts<br/>16 个业务域入口"]
-        Canvas["canvas-api.ts<br/>（16 个入口中唯一不走 BFF 的）"]
-        FWA["client/fetch-with-auth-refresh.ts<br/>401 自动刷新"]
+        Entry["client/apis/*-api.ts<br/>全部 16 个业务域入口"]
     end
 
     subgraph Server["服务端（RSC 页面 / Server Action）"]
@@ -22,7 +20,6 @@ flowchart TD
 
     Comp -->|"调用"| Entry
     SComp -->|"调用"| SEntry
-    Canvas --> FWA
 
     Branch{"client/api-client.ts<br/>始终走 HTTP"}
     Entry --> Branch
@@ -39,8 +36,6 @@ flowchart TD
     Edge -->|"再到 Route Handler"| Route
     BFFReq -->|"服务端请求直接命中<br/>（不经过 middleware）"| Route
 
-    FWA -->|"canvas-api 等非 BFF 路径<br/>浏览器先经过 proxy"| Edge
-    FWA -->|"服务端直接命中 Route Handler"| Route
     SessReq["/api/session/**<br/>登录/刷新/登出/info/外观"] --> Edge
     SessReq -->|"服务端直接命中"| Route
     ShareReq["/api/public/share/[token]"] --> Edge
@@ -61,7 +56,7 @@ flowchart TD
     subgraph ServerApi["server/api/"]
         Actions["api-actions.ts<br/>Server Action 中间件、错误序列化"]
         Reg["api-registry.ts<br/>scope → 实现映射"]
-        Domains["domains/*-api.ts<br/>14 个业务域服务端实现"]
+        Domains["domains/*-api.ts<br/>15 个业务域服务端实现"]
     end
 
     S2 --> Actions
@@ -121,7 +116,7 @@ flowchart TD
 
 ## 链路 4：网关兜底代理（其余全部 `/api/**`）
 
-不匹配上述前缀的一切 `/api/*` 请求原样转发到网关。典型流量：共享画布 `/api/canvases/shared`（`canvas-api.ts` 是 16 个域入口中唯一不走 BFF 的，经 `client/fetch-with-auth-refresh.ts` 直达本链路）、内容附件 raw（`<img src="/api/contents/.../raw">`）等。
+不匹配上述前缀的一切 `/api/*` 请求原样转发到网关。典型流量：内容附件 raw（`<img src="/api/contents/.../raw">`）等。
 
 | 环节 | 文件 | 职责 |
 |------|------|------|
@@ -146,5 +141,5 @@ flowchart TD
 | `POST /api/bff/{scope}/{method}` | `bff.ts` → `server/api/*` | `serverFetch` |
 | `/api/session/**` | `session.ts` | `serverFetch` / `backend-proxy` |
 | `/api/public/share/**` | `public-share.ts` | `serverFetch` |
-| 其余 `/api/**`（含 `/api/canvases/**`） | `gateway-proxy.ts` | `backend-proxy` |
+| 其余 `/api/**` | `gateway-proxy.ts` | `backend-proxy` |
 | 页面路由（非 `/api`） | 不进 Route Handler，仅过 `src/proxy.ts` | — |

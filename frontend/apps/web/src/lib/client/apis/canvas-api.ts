@@ -1,29 +1,50 @@
-/**
- * 共享无限画布浏览器端接口封装。
- *
- * 所有接口都面向全局唯一的共享画布 `shared`，任何访客都可以读取与写入，
- * 不依赖登录态与权限头；浏览器直接经 Next.js rewrite 代理到网关。
- */
+// 共享无限画布浏览器端接口封装。
+//
+// 所有接口都面向全局唯一的共享画布 `shared`，任何访客都可以读取与写入，
+// 不依赖登录态与权限头；通过 /api/bff/canvas/* → Route Handler → 后端，
+// 与其他业务域走同一套拦截链路。
 
-import { fetchWithAuthRefresh } from "../fetch-with-auth-refresh";
+import { ApiError } from "@workspace/commons/errors";
 
-export interface CanvasDocument {
-  id: string;
-  sceneJson: string;
-  version: number;
-  createdAt?: string;
-  updatedAt?: string;
+import { createServerApiClient } from "../api-client";
+
+const api = createServerApiClient<
+  typeof import("../../server/api/domains/canvas-api")
+>("canvas");
+
+async function wrap<T>(call: () => Promise<T>): Promise<T> {
+  try {
+    return await call();
+  } catch (error) {
+    if (error instanceof ApiError) {
+      throw new CanvasApiError(error.message, error.status ?? 0);
+    }
+    // fetch 等网络层错误（TypeError）：统一给出友好中文提示
+    throw new CanvasApiError("无法连接画布服务，请稍后重试", 0);
+  }
 }
 
-export interface CanvasAsset {
-  id: string;
-  fileName: string;
-  mimeType: string;
-  sizeBytes: number;
-  url: string;
+/** 读取共享画布内容。 */
+export async function fetchSharedCanvas(): Promise<CanvasDocument> {
+  return wrap(() => api.fetchSharedCanvas());
 }
 
-export const SHARED_CANVAS_PATH = "/api/canvases/shared";
+/** 写入共享画布内容（带乐观锁版本）。 */
+export async function saveSharedCanvas(
+  sceneJson: string,
+  expectedVersion: number,
+): Promise<CanvasDocument> {
+  return wrap(() => api.saveSharedCanvas(sceneJson, expectedVersion));
+}
+
+/** 上传画布图片到对象存储，返回可由浏览器加载的代理地址。 */
+export async function uploadCanvasAsset(file: File): Promise<CanvasAsset> {
+  return wrap(() => api.uploadCanvasAsset(file));
+}
+
+import type { CanvasDocument, CanvasAsset } from "../../server/api/domains/canvas-api";
+
+export type { CanvasDocument, CanvasAsset };
 
 export class CanvasApiError extends Error {
   readonly status: number;
@@ -33,58 +54,4 @@ export class CanvasApiError extends Error {
     this.name = "CanvasApiError";
     this.status = status;
   }
-}
-
-async function readErrorMessage(response: Response): Promise<string> {
-  const text = await response.text().catch(() => "");
-  if (!text) return `请求失败 (${response.status})`;
-  try {
-    const payload = JSON.parse(text) as { message?: string };
-    if (payload && typeof payload.message === "string" && payload.message) {
-      return payload.message;
-    }
-  } catch {
-    // 非 JSON 错误体直接使用原文
-  }
-  return text;
-}
-
-async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
-  let response: Response;
-  try {
-    response = await fetchWithAuthRefresh(url, { cache: "no-store", ...init });
-  } catch {
-    throw new CanvasApiError("无法连接画布服务，请稍后重试", 0);
-  }
-  if (!response.ok) {
-    throw new CanvasApiError(await readErrorMessage(response), response.status);
-  }
-  return (await response.json()) as T;
-}
-
-/** 读取共享画布内容。 */
-export function fetchSharedCanvas(): Promise<CanvasDocument> {
-  return requestJson<CanvasDocument>(SHARED_CANVAS_PATH);
-}
-
-/** 写入共享画布内容（带乐观锁版本）。 */
-export function saveSharedCanvas(
-  sceneJson: string,
-  expectedVersion: number,
-): Promise<CanvasDocument> {
-  return requestJson<CanvasDocument>(SHARED_CANVAS_PATH, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ sceneJson, expectedVersion }),
-  });
-}
-
-/** 上传画布图片到对象存储，返回可由浏览器加载的代理地址。 */
-export function uploadCanvasAsset(file: File): Promise<CanvasAsset> {
-  const form = new FormData();
-  form.append("file", file, file.name || "image");
-  return requestJson<CanvasAsset>("/api/canvases/assets", {
-    method: "POST",
-    body: form,
-  });
 }

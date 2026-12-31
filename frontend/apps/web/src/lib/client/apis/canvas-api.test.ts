@@ -4,15 +4,18 @@ import {
   CanvasApiError,
   fetchSharedCanvas,
   saveSharedCanvas,
-  SHARED_CANVAS_PATH,
   uploadCanvasAsset,
 } from "@/lib/client/apis/canvas-api";
 
-function jsonResponse(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
+function apiResponse(value: unknown, status = 200): Response {
+  return new Response(JSON.stringify({ ok: true, value }), {
     status,
     headers: { "Content-Type": "application/json" },
   });
+}
+
+function bffUrl(method: string) {
+  return `/api/bff/canvas/${method}`;
 }
 
 describe("canvas-api", () => {
@@ -23,32 +26,44 @@ describe("canvas-api", () => {
 
   it("读取共享画布", async () => {
     const document = { id: "shared", sceneJson: "{}", version: 3 };
-    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(document));
-    vi.stubGlobal("fetch", fetchMock);
+    const fetchMock = vi.fn().mockResolvedValue(apiResponse(document));
+    globalThis.fetch = fetchMock;
 
     await expect(fetchSharedCanvas()).resolves.toEqual(document);
-    expect(fetchMock).toHaveBeenCalledWith(SHARED_CANVAS_PATH, { cache: "no-store" });
+    expect(fetchMock).toHaveBeenCalledWith(
+      bffUrl("fetchSharedCanvas"),
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ args: [] }),
+      }),
+    );
   });
 
   it("写入共享画布并携带乐观锁版本", async () => {
     const saved = { id: "shared", sceneJson: '{"items":[]}', version: 4 };
-    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(saved));
-    vi.stubGlobal("fetch", fetchMock);
+    const fetchMock = vi.fn().mockResolvedValue(apiResponse(saved));
+    globalThis.fetch = fetchMock;
 
     await expect(saveSharedCanvas('{"items":[]}', 3)).resolves.toEqual(saved);
-    expect(fetchMock).toHaveBeenCalledWith(SHARED_CANVAS_PATH, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ sceneJson: '{"items":[]}', expectedVersion: 3 }),
-      cache: "no-store",
-    });
+    expect(fetchMock).toHaveBeenCalledWith(
+      bffUrl("saveSharedCanvas"),
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({
+          args: ['{"items":[]}', 3],
+        }),
+      }),
+    );
   });
 
-  it("后端错误信息转换为 CanvasApiError", async () => {
+  it("后端业务错误转换为 CanvasApiError", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
-      jsonResponse({ message: "画布版本冲突: shared，期望版本 1，当前版本 2" }, 400),
+      new Response(
+        JSON.stringify({ ok: false, error: { name: "ApiError", message: "画布版本冲突", status: 400 } }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      ),
     );
-    vi.stubGlobal("fetch", fetchMock);
+    globalThis.fetch = fetchMock;
 
     const error = await saveSharedCanvas("{}", 1).catch((caught: unknown) => caught);
     expect(error).toBeInstanceOf(CanvasApiError);
@@ -57,13 +72,14 @@ describe("canvas-api", () => {
   });
 
   it("网络不可用时给出友好提示", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
+    globalThis.fetch = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));
 
-    await expect(fetchSharedCanvas()).rejects.toMatchObject({
-      name: "CanvasApiError",
-      status: 0,
-      message: "无法连接画布服务，请稍后重试",
-    });
+    const error = await fetchSharedCanvas().catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(CanvasApiError);
+    expect((error as CanvasApiError).status).toBe(0);
+    expect((error as CanvasApiError).message).toBe(
+      "无法连接画布服务，请稍后重试",
+    );
   });
 
   it("上传图片使用 multipart 表单", async () => {
@@ -74,15 +90,15 @@ describe("canvas-api", () => {
       sizeBytes: 3,
       url: "/api/canvases/assets/asset-1/raw",
     };
-    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(asset));
-    vi.stubGlobal("fetch", fetchMock);
+    const fetchMock = vi.fn().mockResolvedValue(apiResponse(asset));
+    globalThis.fetch = fetchMock;
     const file = new File([new Uint8Array([1, 2, 3])], "a.png", { type: "image/png" });
 
     await expect(uploadCanvasAsset(file)).resolves.toEqual(asset);
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe("/api/canvases/assets");
+    expect(url).toBe(bffUrl("uploadCanvasAsset"));
     expect(init.method).toBe("POST");
     expect(init.body).toBeInstanceOf(FormData);
-    expect((init.body as FormData).get("file")).toBeInstanceOf(File);
+    expect((init.body as FormData).get("file_0")).toBeInstanceOf(File);
   });
 });

@@ -65,7 +65,9 @@ async function callServerApi(
       },
     );
   } catch (error) {
-    throw new ApiError(error instanceof Error ? error.message : "请求失败");
+    // 网络层错误（fetch 失败等）不包装为 ApiError，由上层（如 canvas-api 的 wrap）
+    // 决定如何向用户展示友好提示；HTTP 层面的业务错误仍按信封格式处理。
+    throw error;
   }
 
   let result: ApiActionResult;

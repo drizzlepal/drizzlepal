@@ -4,6 +4,7 @@
 import * as adminApi from "./domains/admin-api";
 import * as agenticApi from "./domains/agentic-api";
 import * as auditApi from "./domains/audit-api";
+import * as canvasApi from "./domains/canvas-api";
 import * as contentApi from "./domains/content-api";
 import * as medgoApi from "./domains/medgo-api";
 import * as messageApi from "./domains/message-api";
@@ -20,6 +21,7 @@ export const serverApiRegistry: Record<string, Record<string, unknown>> = {
   admin: adminApi,
   agentic: agenticApi,
   audit: auditApi,
+  canvas: canvasApi,
   content: contentApi,
   medgo: medgoApi,
   message: messageApi,
