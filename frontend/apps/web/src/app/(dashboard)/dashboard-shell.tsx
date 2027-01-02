@@ -3,56 +3,14 @@
 import * as React from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ThemeProvider, useTheme } from "@workspace/ui/components/theme-provider";
-import {
-  Bell,
-  Boxes,
-  KeyRound,
-  LayoutDashboard,
-  ScrollText,
-  Shield,
-  Users,
-} from "lucide-react";
+import { Bell, Shield } from "lucide-react";
 import { SidebarNav, type NavItem } from "@workspace/ui/components/SidebarNav";
 import { Badge } from "@workspace/ui/components/badge";
-import { hasAuthCenterAccess, hasResourceAccess, useAuth } from "@/components/auth-context";
+import { hasAuthCenterAccess, useAuth } from "@/components/auth-context";
 import { PageTransition } from "@/components/page-transition";
 import { fetchUnreadCount } from "@/lib/client/apis/message-api";
 import { AuthGuard } from "@/components/auth-guard";
-
-const AUTH_NAV_ITEMS: NavItem[] = [
-  { key: "users", label: "用户管理", icon: Users, href: "/auth/users" },
-  { key: "roles", label: "角色管理", icon: Shield, href: "/auth/roles" },
-  {
-    key: "permissions",
-    label: "权限管理",
-    icon: KeyRound,
-    href: "/auth/permissions",
-  },
-  { key: "resources", label: "资源管理", icon: Boxes, href: "/auth/resources" },
-  {
-    key: "organizations",
-    label: "组织管理",
-    icon: Boxes,
-    href: "/auth/organizations",
-  },
-  { key: "logs", label: "日志管理", icon: ScrollText, href: "/auth/logs" },
-  {
-    key: "overview",
-    label: "站长大屏",
-    icon: LayoutDashboard,
-    href: "/overview",
-  },
-];
-
-const AUTH_MENU_RESOURCES: Record<string, string> = {
-  users: "menu.admin.users",
-  roles: "menu.admin.roles",
-  permissions: "menu.admin.permissions",
-  resources: "menu.admin.resources",
-  organizations: "menu.admin.organizations",
-  logs: "menu.admin.logs",
-  overview: "menu.admin.overview",
-};
+import { getVisibleAuthCenterNavItems } from "@/lib/models/auth-nav";
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -125,9 +83,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   }, [pollTimer, refreshUnreadCount]);
 
   const visibleNavItems = [
-    ...AUTH_NAV_ITEMS.filter((item) =>
-      hasResourceAccess(user, AUTH_MENU_RESOURCES[item.key] ?? ""),
-    ),
+    ...getVisibleAuthCenterNavItems(user?.resourceIds),
     ...(isGuest ? [] : PERSONAL_NAV_ITEMS),
   ];
 

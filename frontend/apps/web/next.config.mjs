@@ -36,15 +36,6 @@ const nextConfig = {
     // proxy 中会为请求体做缓冲，默认 10MB 会截断大文件上传，这里对齐后端上限。
     proxyClientMaxBodySize: "512mb",
   },
-  async redirects() {
-    return [
-      {
-        source: "/auth",
-        destination: "/auth/users",
-        permanent: false,
-      },
-    ];
-  },
 }
 
 export default nextConfig
