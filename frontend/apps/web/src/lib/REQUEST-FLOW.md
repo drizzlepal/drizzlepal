@@ -89,7 +89,7 @@ flowchart TD
 | 8. 中间件 | `server/api/api-actions.ts` | 统一捕获异常并序列化为 `SerializedApiError` 信封 |
 | 9. 注册表 | `server/api/api-registry.ts` | scope（如 `"tag"`）→ 服务端实现的映射 |
 | 10. 域实现 | `server/api/domains/*-api.ts` | 14 个业务域的服务端实现（工具图标上传用 `server/assets/tool-assets.ts`） |
-| 11. 出网 | `server/http/fetch.ts`（`serverFetch`） | 读 httpOnly cookie 中的访问令牌，直连网关，解析错误 |
+| 11. 出网 | `server/http/fetch.ts`（`serverFetch`） | 读 httpOnly cookie 中的访问令牌，直连网关，解析错误；认证过期时用刷新令牌调用后端 `/api/auth/refresh` 续期并重试一次，Route Handler 上下文中写回 Cookie 并标记响应头 |
 | 12. 后端 | 网关 `:9005` | Spring Cloud Gateway 及下游微服务 |
 
 ## 链路 2：会话请求 `/api/session/**`
@@ -130,7 +130,7 @@ flowchart TD
 | 关注点 | 文件 | 说明 |
 |--------|------|------|
 | 统一日志 | `server/http/abstract-route-handler.ts` + `server/logging/file-logger.ts` | 每请求一条 JSONL（`time/level/scope/method/path/status/durationMs/traceId`），控制台与 `<API_LOG_DIR>/<scope>/<level>.log` 双写；`scope` 即链路标识：`session` / `bff` / `public-share` / `gateway-proxy` |
-| 401 自动刷新 | `client/fetch-with-auth-refresh.ts` | 浏览器请求收到 401 时，先走链路 2 刷新令牌再重试原请求（含并发去重）。服务端组件不自动刷新，由 Route Handler 返回 401 给调用方处理 |
+| 401 自动刷新与菜单同步 | `client/fetch-with-auth-refresh.ts`、`server/http/fetch.ts`、`client/session-events.ts` | 浏览器请求（含 `api-client` 的 BFF 信封 401）收到 401 时先走链路 2 刷新令牌再重试原请求（含并发去重）；`serverFetch` 在服务端用刷新令牌调用后端 `/api/auth/refresh` 续期并重试一次，Route Handler 写回 Cookie 并返回 `x-drizzlepal-session-refreshed: 1`；续期成功后广播 `drizzlepal:session-refreshed`，`AuthProvider` 立即重新拉取 `/api/session/info` 刷新菜单 |
 | 设备指纹 | `client/device-fingerprint.ts` | 浏览器生成设备指纹，链路 4/登录时经头传给后端 |
 | 边缘鉴权核心 | `server/session/proxy-auth-core.ts` | `src/proxy.ts` 的运行时无 `next/headers`，故把 token 判定/刷新做成 runtime-agnostic 模块 |
 

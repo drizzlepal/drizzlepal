@@ -1,8 +1,10 @@
 "use client";
 
 import * as React from "react";
+import { usePathname } from "next/navigation";
 import { ANONYMOUS_USER_ID, type AuthUser } from "@workspace/domains-auth/domain";
 import { fetchSessionAuthInfo } from "@/lib/client/session-auth-info";
+import { SESSION_REFRESHED_EVENT } from "@/lib/client/session-events";
 import { getDeviceFingerprint } from "@/lib/client/device-fingerprint";
 import { clearPublicKeyCache, encryptPassword } from "@workspace/commons/crypto";
 
@@ -59,22 +61,30 @@ export function hasResourceAccess(user: AuthUser | null, resourceId: string): bo
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = React.useState<AuthUser | null>(null);
   const [hydrated, setHydrated] = React.useState(false);
+  const pathname = usePathname();
+  const refreshSeqRef = React.useRef(0);
+  const previousPathnameRef = React.useRef<string | null>(null);
 
   /**
    * 从服务端会话（/api/session/info）恢复用户信息。
    * 该端点由服务端从 httpOnly Cookie 读取 access token 并调用后端 /api/auth/info，
    * 因此客户端无需持有 token，也不依赖 sessionStorage。
+   * 用请求序号避免旧响应覆盖较新的登录态/权限结果。
    */
   const refreshUser = React.useCallback(async () => {
+    const seq = ++refreshSeqRef.current;
     try {
       const info = await fetchSessionAuthInfo();
+      if (seq !== refreshSeqRef.current) return;
       if (info) {
         setUser(mapSessionAuthInfoToUser(info));
       } else {
         setUser(null);
       }
     } catch {
-      setUser(null);
+      if (seq === refreshSeqRef.current) {
+        setUser(null);
+      }
     }
   }, []);
 
@@ -98,6 +108,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       void refreshUser();
     };
 
+    const handleSessionRefreshed = () => {
+      // 令牌自动续期成功后立即拉取最新认证信息，菜单无需等待轮询或手动刷新
+      void refreshUser();
+    };
+
     const handleFocus = () => {
       if (document.visibilityState === "visible") {
         void refreshUser();
@@ -117,15 +132,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }, 60_000);
 
     window.addEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+    window.addEventListener(SESSION_REFRESHED_EVENT, handleSessionRefreshed);
     window.addEventListener("focus", handleFocus);
     document.addEventListener("visibilitychange", handleVisibilityChange);
     return () => {
       window.clearInterval(timer);
       window.removeEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+      window.removeEventListener(SESSION_REFRESHED_EVENT, handleSessionRefreshed);
       window.removeEventListener("focus", handleFocus);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, [refreshUser]);
+
+  /**
+   * 客户端路由切换时重新拉取认证信息：proxy.ts 可能在本次导航中完成了
+   * 令牌续期，重新获取可立即用最新权限刷新菜单。
+   */
+  React.useEffect(() => {
+    if (previousPathnameRef.current === null) {
+      previousPathnameRef.current = pathname;
+      return;
+    }
+    if (previousPathnameRef.current === pathname) return;
+    previousPathnameRef.current = pathname;
+    void refreshUser();
+  }, [pathname, refreshUser]);
 
   /**
    * 登录：在客户端生成浏览器指纹，随登录请求一并发给服务端。

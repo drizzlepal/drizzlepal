@@ -31,6 +31,7 @@ import {
   getAccessToken,
   getAnonymousToken,
   getRefreshToken,
+  refreshSessionTokens,
   refreshTokenCookieOptions,
 } from "@/lib/server/session/session";
 
@@ -277,21 +278,25 @@ async function sessionInfo(): Promise<Response> {
       const refreshToken = await getRefreshToken();
       if (refreshToken) {
         try {
-          const token = await backendSessionApi.refresh(refreshToken);
-          const data = await fetchAuthInfo(token.accessToken);
-          const response = NextResponse.json({ success: true, data });
-          response.cookies.set(ACCESS_TOKEN_COOKIE, token.accessToken, {
-            ...accessTokenCookieOptions,
-            maxAge: cookieMaxAgeFrom(token.accessTokenExpiresAt),
-          });
-          if (token.refreshToken) {
-            response.cookies.set(REFRESH_TOKEN_COOKIE, token.refreshToken, {
-              ...refreshTokenCookieOptions,
-              maxAge: cookieMaxAgeFrom(token.refreshTokenExpiresAt),
+          const token = await refreshSessionTokens(refreshToken, (value) =>
+            backendSessionApi.refresh(value),
+          );
+          if (token) {
+            const data = await fetchAuthInfo(token.accessToken);
+            const response = NextResponse.json({ success: true, data });
+            response.cookies.set(ACCESS_TOKEN_COOKIE, token.accessToken, {
+              ...accessTokenCookieOptions,
+              maxAge: cookieMaxAgeFrom(token.accessTokenExpiresAt),
             });
+            if (token.refreshToken) {
+              response.cookies.set(REFRESH_TOKEN_COOKIE, token.refreshToken, {
+                ...refreshTokenCookieOptions,
+                maxAge: cookieMaxAgeFrom(token.refreshTokenExpiresAt),
+              });
+            }
+            await syncAppearanceCookie(response, token.accessToken);
+            return response;
           }
-          await syncAppearanceCookie(response, token.accessToken);
-          return response;
         } catch {
           // 刷新失败说明会话确已失效，继续走匿名访客兜底
         }

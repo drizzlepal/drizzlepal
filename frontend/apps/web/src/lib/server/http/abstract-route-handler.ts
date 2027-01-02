@@ -5,6 +5,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { emitApiLog, type ApiLogEntry, type LogLevel } from "../logging/file-logger";
+import { SESSION_REFRESHED_HEADER } from "../../client/session-events";
+import { runWithSessionRefreshState } from "../session/refresh-context";
 import type { RequestLogContext } from "./strategies/types";
 
 function resolveTraceId(request: NextRequest): string {
@@ -84,8 +86,21 @@ export abstract class AbstractRouteHandler {
       browserFingerprint,
     };
 
+    const refreshState = { refreshed: false };
+
     try {
-      const response = await this.handleRequest(request, context);
+      const response = await runWithSessionRefreshState(refreshState, () =>
+        this.handleRequest(request, context),
+      );
+
+      // 本次请求在服务端发生过令牌续期时标记响应，浏览器端据此立即刷新菜单
+      if (refreshState.refreshed) {
+        try {
+          response.headers.set(SESSION_REFRESHED_HEADER, "1");
+        } catch {
+          // 不可变响应头时忽略标记，不影响主流程
+        }
+      }
 
       // 首次访问（无浏览器指纹 Cookie）时，在响应中写入 Set-Cookie，
       // 确保后续请求都能透传指纹到后端日志链路。

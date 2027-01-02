@@ -17,6 +17,16 @@ vi.mock("@/lib/server/session/session", () => ({
   getAccessToken: mocks.getAccessTokenMock,
   getAnonymousToken: mocks.getAnonymousTokenMock,
   getRefreshToken: mocks.getRefreshTokenMock,
+  refreshSessionTokens: async (
+    refreshToken: string,
+    refresh: (token: string) => Promise<unknown>,
+  ) => {
+    try {
+      return await refresh(refreshToken);
+    } catch {
+      return null;
+    }
+  },
   cookieOptions: { httpOnly: true, path: "/", sameSite: "lax" },
   accessTokenCookieOptions: { httpOnly: true, path: "/", sameSite: "lax", maxAge: 43200 },
   refreshTokenCookieOptions: { httpOnly: true, path: "/", sameSite: "lax", maxAge: 2592000 },
@@ -153,6 +163,32 @@ describe("session info route", () => {
     mocks.getAnonymousTokenMock.mockResolvedValue("anon-token");
     mocks.serverFetchMock
       .mockRejectedValueOnce(new ApiError("当前用户不存在或访问令牌无效", 401))
+      .mockResolvedValueOnce({
+        userId: "anonymous.user",
+        username: "anonymous",
+        roleIds: ["anonymous"],
+        permissionIds: [],
+        resourceIds: ["menu.contents"],
+      });
+
+    const response = await infoGet();
+
+    expect(response.status).toBe(200);
+    expect(response.cookies.get("drizzlepal_access_token")?.value).toBe("");
+    expect(response.cookies.get("drizzlepal_refresh_token")?.value).toBe("");
+    await expect(response.json()).resolves.toMatchObject({
+      success: true,
+      data: { userId: "anonymous.user", resourceIds: ["menu.contents"] },
+    });
+  });
+
+  it("clears cookies and falls back to anonymous guest when refresh token is dead", async () => {
+    mocks.getAccessTokenMock.mockResolvedValue("expired-access");
+    mocks.getAnonymousTokenMock.mockResolvedValue("anon-token");
+    mocks.getRefreshTokenMock.mockResolvedValue("dead-refresh");
+    mocks.serverFetchMock
+      .mockRejectedValueOnce(new ApiError("当前用户不存在或访问令牌无效", 401))
+      .mockRejectedValueOnce(new ApiError("refresh token invalid", 401))
       .mockResolvedValueOnce({
         userId: "anonymous.user",
         username: "anonymous",

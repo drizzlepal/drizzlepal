@@ -11,6 +11,7 @@ import {
   type TokenBundle,
 } from "./lib/server/session/proxy-auth-core";
 import { randomUUID } from "node:crypto";
+import { SESSION_REFRESHED_HEADER } from "./lib/client/session-events";
 
 // Keep in sync with lib/server/session.ts. Importing that module here would pull
 // in next/headers (unavailable in the proxy runtime), so the auth logic lives in
@@ -104,6 +105,53 @@ function resolveTraceId(req: NextRequest): string {
   return incoming ?? randomUUID();
 }
 
+/**
+ * 把续期后的 access/refresh token 写入转发请求的 Cookie 头，
+ * 让本次 SSR 的 cookies()/serverFetch 直接使用新令牌而不是旧的过期令牌。
+ */
+function withRefreshedCookies(headers: Headers, bundle: TokenBundle): Headers {
+  const updates: Record<string, string> = {
+    [ACCESS_TOKEN_COOKIE]: bundle.accessToken,
+  };
+  if (bundle.refreshToken) {
+    updates[REFRESH_TOKEN_COOKIE] = bundle.refreshToken;
+  }
+  const existing = headers.get("cookie") ?? "";
+  const kept = existing
+    .split(";")
+    .map((part) => part.trim())
+    .filter((part) => {
+      if (!part) return false;
+      const name = part.split("=")[0]?.trim();
+      return name !== undefined && !(name in updates);
+    });
+  const merged = [
+    ...kept,
+    ...Object.entries(updates).map(([name, value]) => `${name}=${encodeURIComponent(value)}`),
+  ].join("; ");
+  headers.set("cookie", merged);
+  return headers;
+}
+
+/** 续期成功时同时更新响应 Cookie 与转发请求上下文，并标记续期。 */
+function applyRefreshedToken(
+  response: NextResponse,
+  bundle: TokenBundle,
+): NextResponse {
+  response.cookies.set(ACCESS_TOKEN_COOKIE, bundle.accessToken, {
+    ...accessTokenCookieOptions(),
+    maxAge: cookieMaxAgeSeconds(bundle.accessTokenExpiresAt),
+  });
+  if (bundle.refreshToken) {
+    response.cookies.set(REFRESH_TOKEN_COOKIE, bundle.refreshToken, {
+      ...refreshTokenCookieOptions(),
+      maxAge: cookieMaxAgeSeconds(bundle.refreshTokenExpiresAt),
+    });
+  }
+  response.headers.set(SESSION_REFRESHED_HEADER, "1");
+  return response;
+}
+
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
@@ -184,18 +232,12 @@ export async function proxy(req: NextRequest) {
     if (token) {
       headers.set("authorization", `Bearer ${token}`);
     }
+    if (rotated) {
+      withRefreshedCookies(headers, rotated);
+    }
     const response = NextResponse.next({ request: { headers } });
     if (rotated) {
-      response.cookies.set(ACCESS_TOKEN_COOKIE, rotated.accessToken, {
-        ...accessTokenCookieOptions(),
-        maxAge: cookieMaxAgeSeconds(rotated.accessTokenExpiresAt),
-      });
-      if (rotated.refreshToken) {
-        response.cookies.set(REFRESH_TOKEN_COOKIE, rotated.refreshToken, {
-          ...refreshTokenCookieOptions(),
-          maxAge: cookieMaxAgeSeconds(rotated.refreshTokenExpiresAt),
-        });
-      }
+      applyRefreshedToken(response, rotated);
     }
     return setTraceIdAndUA(response);
   }
@@ -221,17 +263,10 @@ export async function proxy(req: NextRequest) {
   if (refreshToken) {
     const bundle = await refreshTokens(refreshToken, BACKEND_BASE);
     if (bundle) {
-      const response = NextResponse.next({ request: { headers: withTraceHeaders() } });
-      response.cookies.set(ACCESS_TOKEN_COOKIE, bundle.accessToken, {
-        ...accessTokenCookieOptions(),
-        maxAge: cookieMaxAgeSeconds(bundle.accessTokenExpiresAt),
-      });
-      if (bundle.refreshToken) {
-        response.cookies.set(REFRESH_TOKEN_COOKIE, bundle.refreshToken, {
-          ...refreshTokenCookieOptions(),
-          maxAge: cookieMaxAgeSeconds(bundle.refreshTokenExpiresAt),
-        });
-      }
+      // 新令牌同时写入转发请求 Cookie，供本次 SSR 的 cookies()/serverFetch 使用
+      const headers = withRefreshedCookies(withTraceHeaders(), bundle);
+      const response = NextResponse.next({ request: { headers } });
+      applyRefreshedToken(response, bundle);
       return setTraceIdAndUA(response);
     }
 

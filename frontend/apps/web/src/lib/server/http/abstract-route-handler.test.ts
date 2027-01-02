@@ -5,6 +5,8 @@ import { join } from "node:path";
 import { NextRequest } from "next/server";
 
 import { AbstractRouteHandler } from "@/lib/server/http/abstract-route-handler";
+import { SESSION_REFRESHED_HEADER } from "@/lib/client/session-events";
+import { markSessionRefreshed } from "@/lib/server/session/refresh-context";
 import type { RequestLogContext } from "@/lib/server/http/strategies/types";
 
 class TestHandler extends AbstractRouteHandler {
@@ -217,6 +219,21 @@ describe("AbstractRouteHandler", () => {
       "192.0.2.9",
       "-",
     ]);
+  });
+
+  it("marks the response when session tokens were refreshed during the request", async () => {
+    const handler = new TestHandler(() => {
+      markSessionRefreshed();
+      return new Response("ok");
+    });
+
+    const marked = await handler.handle(new NextRequest("http://localhost/api/refreshed"));
+    const plain = await new TestHandler(() => new Response("ok")).handle(
+      new NextRequest("http://localhost/api/plain"),
+    );
+
+    expect(marked.headers.get(SESSION_REFRESHED_HEADER)).toBe("1");
+    expect(plain.headers.get(SESSION_REFRESHED_HEADER)).toBeNull();
   });
 
   it("logs once total when a child handler shares the parent log context", async () => {

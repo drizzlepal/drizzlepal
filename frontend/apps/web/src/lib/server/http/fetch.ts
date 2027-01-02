@@ -2,7 +2,14 @@
 // calls the backend gateway directly (mirrors next.config.mjs rewrites).
 
 import { cookies, headers } from "next/headers";
-import { getAccessToken, getAnonymousToken } from "../session/session";
+import {
+  getAccessToken,
+  getAnonymousToken,
+  getRefreshToken,
+  persistSessionTokens,
+  refreshSessionTokens,
+} from "../session/session";
+import { markSessionRefreshed } from "../session/refresh-context";
 import { ApiError } from "@workspace/commons/errors";
 import { randomUUID } from "node:crypto";
 
@@ -111,14 +118,16 @@ export async function serverFetch<T>(
   const RETRY_DELAY_MS = 1000;
 
   let lastError: unknown = null;
+  let activeToken = resolvedToken;
+  let refreshAttempted = false;
 
   /**
    * 使用指定令牌执行一次完整请求。如遇 401 且未启用 allowUnauthorized，
-   * 会尝试用 /api/session/refresh 刷新访问令牌，刷新成功后用新令牌重试一次。
-   * 刷新失败或重试后仍 401，则抛出原始 ApiError。
-   * 网络错误不在此处重试，由外层循环统一处理。
+   * 会用当前请求的刷新令牌调用后端 /api/auth/refresh 续期，成功后用新令牌
+   * 重试一次（retried=true，避免无限递归）。刷新失败或重试后仍 401，则抛出
+   * 原始 ApiError。网络错误不在此处重试，由外层循环统一处理。
    */
-  async function doFetchWithToken(token: string | null): Promise<T> {
+  async function doFetchWithToken(token: string | null, retried = false): Promise<T> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -151,31 +160,23 @@ export async function serverFetch<T>(
         const baseMessage = message || `请求失败 (${response.status})`;
         const detail = traceId ? `${baseMessage} [traceId: ${traceId}]` : baseMessage;
 
-        // 认证过期且未启用 allowUnauthorized：尝试用刷新令牌续期后重试一次
+        // 认证过期且未启用 allowUnauthorized：用刷新令牌续期后重试一次
         if (
           isAuthExpired(response.status, message) &&
           !allowUnauthorized &&
-          token !== null
+          token !== null &&
+          !retried &&
+          !refreshAttempted
         ) {
-          try {
-            const refreshRes = await fetch(`${resolveBackendUrl("/api/session/refresh")}`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              // 同域请求会自动携带 httpOnly 的 refresh token cookie
-              credentials: "include",
-            });
-            if (refreshRes.ok) {
-              const refreshJson = (await refreshRes.json()) as {
-                ok?: boolean;
-                accessToken?: string;
-              };
-              if (refreshJson.ok && refreshJson.accessToken) {
-                // 用新令牌递归重试一次（不再递归刷新，避免死循环）
-                return await doFetchWithToken(refreshJson.accessToken);
-              }
-            }
-          } catch {
-            // 刷新失败，继续抛出原始 401 错误
+          refreshAttempted = true;
+          const refreshToken = await getRefreshToken();
+          const refreshed = await refreshSessionTokens(refreshToken ?? "");
+          if (refreshed) {
+            activeToken = refreshed.accessToken;
+            await persistSessionTokens(refreshed);
+            markSessionRefreshed();
+            // 用新令牌重试一次（已标记 retried，避免死循环）
+            return await doFetchWithToken(refreshed.accessToken, true);
           }
         }
 
@@ -201,7 +202,7 @@ export async function serverFetch<T>(
 
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
     try {
-      return await doFetchWithToken(resolvedToken);
+      return await doFetchWithToken(activeToken);
     } catch (err) {
       lastError = err;
       // 401 认证错误（已在 doFetchWithToken 内尝试刷新）不应重试，直接抛出

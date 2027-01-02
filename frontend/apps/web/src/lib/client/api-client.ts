@@ -1,6 +1,7 @@
 // 客户端/服务端同构的 API 中间件代理：
 // - 浏览器侧：通过同源 Route Handler `/api/bff/[scope]/[method]` 调用服务端
 //   API 实现（浏览器 → proxy.ts → Route Handler → 9005），并把错误信封还原为 ApiError；
+//   遇到 401 时自动走同源 /api/session/refresh 刷新并重试一次；
 // - 服务端（RSC/Server Action）：同通过 fetch 调用同源 Route Handler，统一走
 //   Route Handler 拦截链路（proxy.ts 注入的追踪头在服务端按需手动透传），不再进程内直调。
 //
@@ -10,11 +11,36 @@ import { ApiError } from "@workspace/commons/errors";
 
 import { buildRpcRequest } from "../utils/rpc-codec";
 import type { ApiActionResult, SerializedApiError } from "../server/api/api-action-types";
+import {
+  notifySessionRefreshedIfMarked,
+  refreshAccessToken,
+} from "./fetch-with-auth-refresh";
 
 function deserializeApiError(payload: SerializedApiError): ApiError {
   const error = new ApiError(payload.message, payload.status);
   if (payload.name) error.name = payload.name;
   return error;
+}
+
+async function readActionResult(response: Response): Promise<ApiActionResult | null> {
+  try {
+    return (await response.json()) as ApiActionResult;
+  } catch {
+    return null;
+  }
+}
+
+function isUnauthorizedResult(
+  response: Response,
+  result: ApiActionResult | null,
+): boolean {
+  if (response.status === 401) return true;
+  return Boolean(
+    result &&
+      typeof result === "object" &&
+      result.ok === false &&
+      result.error?.status === 401,
+  );
 }
 
 async function callServerApi(
@@ -60,9 +86,10 @@ async function callServerApi(
     ? `${baseUrl}/api/bff/${encodeURIComponent(scope)}/${encodeURIComponent(method)}`
     : `/api/bff/${encodeURIComponent(scope)}/${encodeURIComponent(method)}`;
 
-  let response: Response;
-  try {
-    response = await fetch(url, {
+  // 网络层错误（fetch 失败等）不包装为 ApiError，由上层（如 canvas-api 的 wrap）
+  // 决定如何向用户展示友好提示；HTTP 层面的业务错误仍按信封格式处理。
+  const send = async (): Promise<Response> =>
+    fetch(url, {
       method: "POST",
       headers,
       body,
@@ -70,17 +97,27 @@ async function callServerApi(
       ...(typeof window !== "undefined" ? { credentials: "include" } : {}),
       cache: "no-store",
     });
-  } catch (error) {
-    // 网络层错误（fetch 失败等）不包装为 ApiError，由上层（如 canvas-api 的 wrap）
-    // 决定如何向用户展示友好提示；HTTP 层面的业务错误仍按信封格式处理。
-    throw error;
+
+  let response = await send();
+  let result = await readActionResult(response);
+  let refreshedLocally = false;
+
+  // 浏览器侧遇到 401（含 BFF 信封 error.status=401）时刷新令牌并重试一次
+  if (
+    typeof window !== "undefined" &&
+    isUnauthorizedResult(response, result)
+  ) {
+    const refreshed = await refreshAccessToken();
+    if (refreshed) {
+      refreshedLocally = true;
+      response = await send();
+      result = await readActionResult(response);
+    }
   }
 
-  let result: ApiActionResult;
-  try {
-    result = (await response.json()) as ApiActionResult;
-  } catch {
-    throw new ApiError(`请求失败 (${response.status})`, response.status);
+  if (typeof window !== "undefined" && !refreshedLocally) {
+    // 服务端 Route Handler 在本次请求内完成续期时带响应标记，浏览器端据此刷新菜单
+    notifySessionRefreshedIfMarked(response);
   }
 
   if (!result || typeof result !== "object" || typeof result.ok !== "boolean") {
