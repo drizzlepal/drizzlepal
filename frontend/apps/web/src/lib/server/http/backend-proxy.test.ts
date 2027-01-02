@@ -16,7 +16,7 @@ describe("resolveBackendPath", () => {
     ["/api/admin/logs/stats", "/api/admin/logs/stats"],
     ["/api/tags/t1", "/tag/t1"],
     ["/api/tag-categories/tree", "/tag/categories/tree"],
-    ["/api/settings/effective", "/auth/settings/effective"],
+    ["/api/settings/effective", "/api/settings/effective"],
     ["/api/documents/d1", "/content/documents/d1"],
     ["/api/task-center/tasks", "/api/admin/task-center/tasks"],
     ["/api/files/proxy/bucket/a.png", "/content/files/proxy/bucket/a.png"],

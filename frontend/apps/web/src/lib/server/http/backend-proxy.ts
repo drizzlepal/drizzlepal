@@ -35,7 +35,6 @@ const PATH_PREFIX_MAP: Array<[string, string]> = [
   ["/api/contents", "/api/contents"],
   ["/api/admin", "/api/admin"],
   ["/api/tags", "/tag"],
-  ["/api/settings", "/auth/settings"],
   ["/api/documents", "/content/documents"],
   ["/api/task-center", "/api/admin/task-center"],
   ["/api/files", "/content/files"],
