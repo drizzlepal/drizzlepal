@@ -10,12 +10,13 @@ import java.util.stream.Collectors;
 import com.drizzlepal.domains.common.domain.port.DomainLogger;
 import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
+import com.drizzlepal.domains.schedule.application.dto.ScheduleAppDto;
+import com.drizzlepal.domains.schedule.domain.exception.ScheduleNotBelongToUserExceptionDomainException;
+import com.drizzlepal.domains.schedule.domain.exception.ScheduleNotFoundExceptionDomainException;
 import com.drizzlepal.domains.schedule.domain.model.aggregate.ScheduleDomainAggregate;
 import com.drizzlepal.domains.schedule.domain.model.valueobject.ScheduleIdDomainValueObj;
 import com.drizzlepal.domains.schedule.domain.model.valueobject.TagInfoDomainValueObj;
 import com.drizzlepal.domains.schedule.domain.port.TagQueryPortDomainPort;
-
-import com.drizzlepal.domains.schedule.application.dto.ScheduleAppDto;
 import com.drizzlepal.domains.schedule.domain.repository.ScheduleRepositoryDomainRepository;
 
 public class ScheduleAdminAppServiceImpl implements ScheduleAdminAppService {
@@ -49,14 +50,15 @@ public class ScheduleAdminAppServiceImpl implements ScheduleAdminAppService {
 
     @Override
     public ScheduleAppDto findById(String id, String operatorId) {
-        return scheduleRepository.findById(new ScheduleIdDomainValueObj(id)).map(this::toResult).get();
+        return toResult(requireOwnedSchedule(id, operatorId));
     }
 
     @Override
     public PageResult<ScheduleAppDto> page(Pageable pageable, String keyword, String ownerId, LocalDateTime startTime,
             LocalDateTime endTime, List<String> tagIds, String operatorId) {
+        // 日程仅本人可见：忽略外部传入的 ownerId，始终按当前登录用户过滤
         PageResult<ScheduleDomainAggregate> result = scheduleRepository.findPage(pageable.getPage(), pageable.getSize(),
-                keyword, ownerId, startTime, endTime, tagIds);
+                keyword, operatorId, startTime, endTime, tagIds);
         List<ScheduleDomainAggregate> records = result.getRecords();
         Map<String, TagInfoDomainValueObj> tagIndex = loadTagIndex(
                 records.stream().flatMap(schedule -> schedule.getTagIds().stream()).toList());
@@ -67,8 +69,18 @@ public class ScheduleAdminAppServiceImpl implements ScheduleAdminAppService {
     @Override
     public void delete(String id, String operatorId) {
         long start = System.currentTimeMillis();
-        scheduleRepository.deleteById(new ScheduleIdDomainValueObj(id));
+        ScheduleDomainAggregate schedule = requireOwnedSchedule(id, operatorId);
+        scheduleRepository.deleteById(schedule.getId());
         domainLogger.trace(start, "管理员删除日程", Map.of("scheduleId", id));
+    }
+
+    private ScheduleDomainAggregate requireOwnedSchedule(String id, String operatorId) {
+        ScheduleDomainAggregate schedule = scheduleRepository.findById(new ScheduleIdDomainValueObj(id))
+                .orElseThrow(() -> new ScheduleNotFoundExceptionDomainException(id));
+        if (!schedule.getOwnerId().equals(operatorId)) {
+            throw new ScheduleNotBelongToUserExceptionDomainException(id);
+        }
+        return schedule;
     }
 
     private Map<String, TagInfoDomainValueObj> loadTagIndex(List<String> tagIds) {

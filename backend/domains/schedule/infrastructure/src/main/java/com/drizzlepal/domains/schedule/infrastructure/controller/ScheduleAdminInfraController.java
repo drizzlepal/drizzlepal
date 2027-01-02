@@ -73,7 +73,7 @@ public class ScheduleAdminInfraController implements InfrastructureController {
      * @param page      页码
      * @param size      每页数量
      * @param keyword   标题关键字
-     * @param ownerId   归属人标识
+     * @param ownerId   归属人标识（已忽略，始终按当前登录用户过滤）
      * @param startTime 起始时间
      * @param endTime   结束时间
      * @param tagIds    标签标识列表

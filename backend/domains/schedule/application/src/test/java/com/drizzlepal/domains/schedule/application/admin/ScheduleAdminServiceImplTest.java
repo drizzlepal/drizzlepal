@@ -17,6 +17,8 @@ import com.drizzlepal.domains.common.domain.repository.PageResult;
 import com.drizzlepal.domains.common.domain.repository.Pageable;
 import com.drizzlepal.domains.schedule.application.service.ScheduleAdminAppService;
 import com.drizzlepal.domains.schedule.application.service.ScheduleAdminAppServiceImpl;
+import com.drizzlepal.domains.schedule.domain.exception.ScheduleNotBelongToUserExceptionDomainException;
+import com.drizzlepal.domains.schedule.domain.exception.ScheduleNotFoundExceptionDomainException;
 import com.drizzlepal.domains.schedule.domain.model.aggregate.ScheduleDomainAggregate;
 import com.drizzlepal.domains.schedule.domain.model.enums.SchedulePriorityDomainEnum;
 import com.drizzlepal.domains.schedule.domain.model.enums.ScheduleStatusDomainEnum;
@@ -55,13 +57,13 @@ class ScheduleAdminServiceImplTest {
     }
 
     @Test
-    void page_shouldFilterByOwnerId() {
+    void page_shouldForceCurrentOperatorAsOwner() {
         scheduleRepository.save(schedule("sch-1", "user-1", "会议"));
         scheduleRepository.save(schedule("sch-2", "user-2", "培训"));
 
-        var result = service.page(new Pageable(1, 10), null, "user-1", null, null, null, "op-granted");
+        var result = service.page(new Pageable(1, 10), null, "user-2", null, null, null, "user-1");
 
-        TestIo.input("ownerId", "user-1");
+        TestIo.input("ownerId", "user-2");
         TestIo.output("total", result.getTotal());
         assertEquals(1, result.getTotal());
         assertEquals("会议", result.getRecords().get(0).getTitle());
@@ -71,7 +73,7 @@ class ScheduleAdminServiceImplTest {
     void page_shouldEnrichTags() {
         scheduleRepository.save(schedule("sch-1", "user-1", "会议", List.of("tag-1")));
 
-        var result = service.page(new Pageable(1, 10), null, null, null, null, null, "op-granted");
+        var result = service.page(new Pageable(1, 10), null, null, null, null, null, "user-1");
 
         TestIo.input("scheduleId", "sch-1");
         TestIo.output("tagName", result.getRecords().get(0).getTags().get(0).getName());
@@ -84,7 +86,7 @@ class ScheduleAdminServiceImplTest {
         scheduleRepository.save(schedule("sch-1", "user-1", "会议", List.of("tag-1")));
         scheduleRepository.save(schedule("sch-2", "user-1", "培训", List.of("tag-2")));
 
-        var result = service.page(new Pageable(1, 10), null, null, null, null, List.of("tag-1"), "op-granted");
+        var result = service.page(new Pageable(1, 10), null, null, null, null, List.of("tag-1"), "user-1");
 
         TestIo.input("tagId", "tag-1");
         TestIo.output("total", result.getTotal());
@@ -96,11 +98,46 @@ class ScheduleAdminServiceImplTest {
     void delete_shouldRemoveSchedule() {
         scheduleRepository.save(schedule("sch-1", "user-1", "会议"));
 
-        service.delete("sch-1", "op-granted");
+        service.delete("sch-1", "user-1");
 
         TestIo.input("scheduleId", "sch-1");
         TestIo.output("exists", scheduleRepository.findById(new ScheduleIdDomainValueObj("sch-1")).isPresent());
         assertTrue(scheduleRepository.findById(new ScheduleIdDomainValueObj("sch-1")).isEmpty());
+    }
+
+    @Test
+    void delete_shouldThrowWhenNotOwner() {
+        scheduleRepository.save(schedule("sch-1", "user-2", "会议"));
+
+        TestIo.input("scheduleId", "sch-1");
+        TestIo.output("exception", ScheduleNotBelongToUserExceptionDomainException.class.getSimpleName());
+        assertThrows(ScheduleNotBelongToUserExceptionDomainException.class, () -> service.delete("sch-1", "user-1"));
+        assertTrue(scheduleRepository.findById(new ScheduleIdDomainValueObj("sch-1")).isPresent());
+    }
+
+    @Test
+    void delete_shouldThrowWhenNotFound() {
+        TestIo.input("scheduleId", "missing");
+        TestIo.output("exception", ScheduleNotFoundExceptionDomainException.class.getSimpleName());
+        assertThrows(ScheduleNotFoundExceptionDomainException.class, () -> service.delete("missing", "user-1"));
+    }
+
+    @Test
+    void findById_shouldReturnWhenOwner() {
+        scheduleRepository.save(schedule("sch-1", "user-1", "会议"));
+
+        TestIo.input("scheduleId", "sch-1");
+        TestIo.output("title", service.findById("sch-1", "user-1").getTitle());
+        assertEquals("会议", service.findById("sch-1", "user-1").getTitle());
+    }
+
+    @Test
+    void findById_shouldThrowWhenNotOwner() {
+        scheduleRepository.save(schedule("sch-1", "user-2", "会议"));
+
+        TestIo.input("scheduleId", "sch-1");
+        TestIo.output("exception", ScheduleNotBelongToUserExceptionDomainException.class.getSimpleName());
+        assertThrows(ScheduleNotBelongToUserExceptionDomainException.class, () -> service.findById("sch-1", "user-1"));
     }
 
     private ScheduleDomainAggregate schedule(String id, String ownerId, String title) {
