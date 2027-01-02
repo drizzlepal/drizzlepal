@@ -97,6 +97,16 @@ public class RedisRefreshTokenInfraRepository
     }
 
     @Override
+    public Optional<RefreshTokenDomainAggregate> findByTokenHashIncludeRevoked(String tokenHash) {
+        String refreshTokenId = stringRedisTemplate.opsForValue().get(refreshTokenHashKey(tokenHash));
+        if (refreshTokenId == null || refreshTokenId.isBlank()) {
+            return Optional.empty();
+        }
+        return findById(new RefreshTokenIdDomainValueObj(refreshTokenId))
+                .filter(token -> token.getExpiresAt().isAfter(LocalDateTime.now()));
+    }
+
+    @Override
     public Optional<RefreshTokenDomainAggregate> findActiveBySessionId(SessionIdDomainValueObj sessionId) {
         List<RefreshTokenDomainAggregate> tokens = loadBySessionId(sessionId);
         return tokens.stream().filter(this::isActive)

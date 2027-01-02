@@ -249,7 +249,6 @@ class AuditLogOutputStrategyTest {
         assertTrue(invokeIsAuditEventType(strategy, AuditLogOutputStrategy.EVENT_LOGOUT));
         assertTrue(invokeIsAuditEventType(strategy, AuditLogOutputStrategy.EVENT_LOGOUT_ALL));
         assertTrue(invokeIsAuditEventType(strategy, AuditLogOutputStrategy.EVENT_REFRESH_REJECT));
-        assertTrue(invokeIsAuditEventType(strategy, AuditLogOutputStrategy.EVENT_PERMISSION_GRANTED));
         assertTrue(invokeIsAuditEventType(strategy, AuditLogOutputStrategy.EVENT_RESOURCE_ACCESS_GRANTED));
         assertTrue(invokeIsAuditEventType(strategy, AuditLogOutputStrategy.EVENT_DATA_SCOPE_RESOLVED));
         assertTrue(invokeIsAuditEventType(strategy, AuditLogOutputStrategy.EVENT_USER_SCOPE_CHECKED));

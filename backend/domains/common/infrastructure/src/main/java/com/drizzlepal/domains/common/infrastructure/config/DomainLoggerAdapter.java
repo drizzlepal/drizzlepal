@@ -31,6 +31,8 @@ public class DomainLoggerAdapter implements DomainLogger {
     public void auditEvent(String eventType, Map<String, Object> payload) {
         Map<String, Object> safePayload = payload == null ? new LinkedHashMap<>() : new LinkedHashMap<>(payload);
         safePayload.values().removeIf(Objects::isNull);
+        // 补充当前链路 traceId，使审计日志消息中可关联同一请求，便于问题排查
+        LogContext.getTraceId().ifPresent(tid -> safePayload.putIfAbsent("traceId", tid));
         LogUtils.audit(eventType, safePayload);
     }
 

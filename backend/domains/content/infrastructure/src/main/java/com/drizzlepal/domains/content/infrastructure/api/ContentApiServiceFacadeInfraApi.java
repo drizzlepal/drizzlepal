@@ -1,7 +1,6 @@
 package com.drizzlepal.domains.content.infrastructure.api;
 
 import com.drizzlepal.commons.logging.annotation.TraceLog;
-import com.drizzlepal.commons.security.annotation.RequirePermission;
 import com.drizzlepal.domains.common.infrastructure.api.InfrastructureApi;
 
 import java.util.List;
@@ -35,7 +34,6 @@ public class ContentApiServiceFacadeInfraApi implements ContentRpcApi, Infrastru
 
     @Override
     @TraceLog
-    @RequirePermission("api.content.public.read")
     public ContentRpcApiResult getContentById(GetContentByIdRpcApiCommand command) {
         return contentRepository.findById(new ContentIdDomainValueObj(command.getId())).map(content -> {
             List<ContentTagRpcApiResult> tags = tagQueryPort.findByIds(content.getTagIds()).stream()

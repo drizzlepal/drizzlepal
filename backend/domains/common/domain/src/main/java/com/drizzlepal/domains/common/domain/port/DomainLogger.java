@@ -95,7 +95,27 @@ public interface DomainLogger extends DomainPort {
      * @param payload   载荷映射（FIELD_* 键，允许缺省，缺失字段由审计侧回退日志上下文）
      */
     default void auditEvent(String eventType, Map<String, Object> payload) {
-        audit("{}", eventType + "|" + payload);
+        // 手动构造标准 JSON 载荷，避免依赖外部 JSON 库（domain 层不可依赖 commons/logging）。
+        // 输出格式：事件类型|{"key":"value",...}，供 commons/logging 的 AuditLogOutputStrategy 解析上送。
+        StringBuilder json = new StringBuilder("{");
+        boolean first = true;
+        for (Map.Entry<String, Object> entry : payload.entrySet()) {
+            if (!first) {
+                json.append(",");
+            }
+            first = false;
+            json.append('"').append(entry.getKey()).append('"').append(':');
+            Object value = entry.getValue();
+            if (value == null) {
+                json.append("null");
+            } else if (value instanceof String) {
+                json.append('"').append(((String) value).replace("\\", "\\\\").replace("\"", "\\\"")).append('"');
+            } else {
+                json.append(value);
+            }
+        }
+        json.append('}');
+        audit("{}", eventType + "|" + json);
     }
 
     /**

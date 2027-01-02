@@ -9,7 +9,6 @@ import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.stereotype.Component;
 
 import com.drizzlepal.commons.security.TokenContextProvider;
-import com.drizzlepal.commons.security.annotation.RequirePermission;
 
 import com.drizzlepal.domains.common.application.exception.AccessDeniedException;
 import com.drizzlepal.domains.tag.api.TagRpcApi;
@@ -61,14 +60,12 @@ public class TagInfraApi implements TagRpcApi, InfrastructureApi {
 
     @Override
     @TraceLog
-    @RequirePermission("api.admin.tags.detail")
     public TagDetailRpcApiResult getTagById(GetTagByIdRpcApiCommand command) {
         return toDetailResult(tagAdminService.findById(command.getId(), currentUserId()));
     }
 
     @Override
     @TraceLog
-    @RequirePermission("api.admin.tags.all")
     public List<TagDetailRpcApiResult> getTagsByIds(List<String> ids) {
         return tagAdminService.findByIds(ids, currentUserId()).stream().map(this::toDetailResult).toList();
     }
@@ -81,21 +78,18 @@ public class TagInfraApi implements TagRpcApi, InfrastructureApi {
 
     @Override
     @TraceLog
-    @RequirePermission("api.admin.tag-categories.tree")
     public List<TagCategoryTreeNodeRpcApiResult> getTagCategoryTree() {
         return tagCategoryAdminService.findTree(currentUserId()).stream().map(this::toTreeResult).toList();
     }
 
     @Override
     @TraceLog
-    @RequirePermission("api.admin.tag-categories.tree")
     public List<TagCategoryTagTreeNodeRpcApiResult> getTagCategoryTagTree() {
         return tagCategoryAdminService.findTagTree(currentUserId()).stream().map(this::toTagTreeResult).toList();
     }
 
     @Override
     @TraceLog
-    @RequirePermission("api.admin.tag-categories.tree")
     public List<TagCategoryTagTreeNodeRpcApiResult> getTagCategoryTagTree(GetTagCategoryTagTreeRpcApiCommand command) {
         return tagCategoryAdminService.findTagTree(currentUserId(), command.getCategoryIds()).stream()
                 .map(this::toTagTreeResult).toList();

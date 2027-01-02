@@ -1,7 +1,6 @@
 package com.drizzlepal.domains.content.infrastructure.api;
 
 import com.drizzlepal.commons.logging.annotation.TraceLog;
-import com.drizzlepal.commons.security.annotation.RequirePermission;
 import com.drizzlepal.domains.common.infrastructure.api.InfrastructureApi;
 
 import org.apache.dubbo.config.annotation.DubboService;
@@ -27,14 +26,12 @@ public class ContentTagReferenceInfraApi implements ContentTagReferenceRpcApi, I
 
     @Override
     @TraceLog
-    @RequirePermission("api.admin.tag-metadata.read")
     public long countTagReferences(String tagId) {
         return contentTagMapper.countByTagId(tagId);
     }
 
     @Override
     @TraceLog
-    @RequirePermission("api.admin.tags.update")
     public long remapTagReferences(String fromTagId, String toTagId) {
         return contentTagMapper.remapTagId(fromTagId, toTagId);
     }

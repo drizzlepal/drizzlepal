@@ -3,7 +3,6 @@ package com.drizzlepal.domains.audit.infrastructure.api;
 import com.drizzlepal.commons.logging.LogUtils;
 import com.drizzlepal.commons.logging.annotation.TraceLog;
 import com.drizzlepal.commons.logging.sink.RecordPolicy;
-import com.drizzlepal.commons.security.annotation.RequirePermission;
 import com.drizzlepal.domains.audit.api.LogRpcApi;
 import com.drizzlepal.domains.audit.api.command.AuditLogRpcApiCommand;
 import com.drizzlepal.domains.audit.api.command.SystemLogRpcApiCommand;
@@ -47,7 +46,6 @@ public class TraceLogInfraApi implements LogRpcApi, InfrastructureApi {
      */
     @Override
     @TraceLog(recordPolicy = RecordPolicy.NEVER)
-    @RequirePermission("api.admin.audit.log")
     public void recordAuditLog(AuditLogRpcApiCommand command) {
         // 采集契约：绝不向业务域抛异常，缓冲满丢弃计数即可
         try {
@@ -79,7 +77,6 @@ public class TraceLogInfraApi implements LogRpcApi, InfrastructureApi {
      */
     @Override
     @TraceLog(recordPolicy = RecordPolicy.NEVER)
-    @RequirePermission("api.admin.audit.log")
     public void recordTraceLog(TraceLogRpcApiCommand command) {
         try {
             ingestService.enqueueOperation(
@@ -99,7 +96,6 @@ public class TraceLogInfraApi implements LogRpcApi, InfrastructureApi {
      */
     @Override
     @TraceLog(recordPolicy = RecordPolicy.NEVER)
-    @RequirePermission("api.admin.audit.log")
     public void recordSystemLog(SystemLogRpcApiCommand command) {
         try {
             ingestService.enqueueRuntime(new RuntimeLogAppDto(command.getOccurredAt(), command.getLevel(),

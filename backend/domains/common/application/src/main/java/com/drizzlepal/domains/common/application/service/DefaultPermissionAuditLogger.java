@@ -28,11 +28,7 @@ public class DefaultPermissionAuditLogger implements PermissionAuditLogger {
 
     @Override
     public void logGranted(String userId, String resourceId, String reason) {
-        domainLogger.auditEvent(DomainLogger.EVENT_PERMISSION_GRANTED,
-                Map.of(DomainLogger.FIELD_USER_ID, userId,
-                        DomainLogger.FIELD_RESOURCE_ID, resourceId,
-                        DomainLogger.FIELD_RESULT, "granted",
-                        DomainLogger.FIELD_REASON, reason));
+        // 权限校验通过属于正常流程，不记录审计日志，仅记录拒绝事件
     }
 
     @Override
@@ -53,5 +49,4 @@ public class DefaultPermissionAuditLogger implements PermissionAuditLogger {
     public void logDenied(String userId, String resourceId, String reason, Map<String, Object> extra) {
         logDenied(userId, resourceId, reason);
     }
-
 }

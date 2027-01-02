@@ -201,15 +201,31 @@ public class AuditLogOutputStrategy implements LogOutputStrategy {
      * @param event 日志事件
      */
     private void outputAuditLog(ILoggingEvent event) {
-        // 审计事件类型与载荷已由 LogUtils.audit 写入 MDC，worker 线程通过 LogContext.threadExtends
-        // 恢复后可直接读取，不再从消息字符串解析（避免前缀/分隔符干扰）。
+        // 审计事件类型与载荷已由 LogUtils.audit(eventType, payload) 写入 MDC，worker 线程通过
+        // LogContext.threadExtends 恢复后可直接读取，优先从 MDC 读取。
+        // 若 MDC 中无事件类型（如通过 DomainLogger.auditEvent() 默认实现输出的非结构化审计日志），
+        // 则尝试从消息字符串「安全审计日志：<eventType>|<json>」中回退解析。
         String eventType = LogContext.getAuditEventType().orElse(null);
+        String payloadJson = LogContext.getAuditPayload().orElse(null);
+        if (eventType == null) {
+            String msg = event.getFormattedMessage();
+            if (msg != null && msg.startsWith(AUDIT_LOG_PREFIX)) {
+                String rest = msg.substring(AUDIT_LOG_PREFIX.length());
+                int pipeIdx = rest.indexOf('|');
+                if (pipeIdx > 0) {
+                    eventType = rest.substring(0, pipeIdx).trim();
+                    payloadJson = rest.substring(pipeIdx + 1).trim();
+                }
+            }
+        }
         if (eventType == null || !isAuditEventType(eventType)) {
             LogUtils.debug("非结构化审计日志，仅落审计文件不上送认证审计日志: {}", event.getFormattedMessage());
             return;
         }
         try {
-            String payloadJson = LogContext.getAuditPayload().orElse("{}");
+            if (payloadJson == null) {
+                payloadJson = "{}";
+            }
             JSONObject payload = JSON.parseObject(payloadJson);
             String occurredAt = LocalDateTime
                     .ofInstant(Instant.ofEpochMilli(event.getTimeStamp()), ZoneId.systemDefault())
@@ -267,7 +283,8 @@ public class AuditLogOutputStrategy implements LogOutputStrategy {
         return EVENT_LOGIN_SUCCESS.equals(eventType) || EVENT_LOGIN_FAIL.equals(eventType)
                 || EVENT_LOGIN_LOCKED.equals(eventType) || EVENT_LOGOUT.equals(eventType)
                 || EVENT_LOGOUT_ALL.equals(eventType) || EVENT_REFRESH_REJECT.equals(eventType)
-                || EVENT_PERMISSION_GRANTED.equals(eventType) || EVENT_RESOURCE_ACCESS_GRANTED.equals(eventType)
+                || EVENT_PERMISSION_DENIED.equals(eventType)
+                || EVENT_RESOURCE_ACCESS_GRANTED.equals(eventType)
                 || EVENT_DATA_SCOPE_RESOLVED.equals(eventType) || EVENT_USER_SCOPE_CHECKED.equals(eventType);
     }
 
