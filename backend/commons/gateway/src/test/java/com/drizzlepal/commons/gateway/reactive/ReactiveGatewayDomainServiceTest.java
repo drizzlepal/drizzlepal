@@ -3,6 +3,7 @@ package com.drizzlepal.commons.gateway.reactive;
 import java.net.InetSocketAddress;
 import java.util.Map;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.MDC;
 import org.springframework.core.Ordered;
@@ -17,6 +18,7 @@ import com.drizzlepal.commons.gateway.config.GatewayProperties.RateLimit;
 import com.drizzlepal.commons.gateway.config.SpecHeaders;
 import com.drizzlepal.commons.gateway.service.ReactiveRateLimitService;
 import com.drizzlepal.commons.gateway.service.ReactiveTrafficStatisticsService;
+import com.drizzlepal.commons.logging.LogContext;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -29,6 +31,11 @@ import com.drizzlepal.commons.test.TestIo;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ReactiveGatewayDomainServiceTest {
+
+    @AfterEach
+    void clearLogContext() {
+        LogContext.clear();
+    }
 
     private MockServerWebExchange exchange(String path) {
         return MockServerWebExchange.from(MockServerHttpRequest.get(path).build());

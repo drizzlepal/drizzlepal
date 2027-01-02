@@ -18,16 +18,12 @@ class DefaultPermissionAuditLoggerTest {
     DomainLogger domainLogger;
 
     @Test
-    void logGrantedShouldCallDomainLogger() {
+    void logGrantedShouldNotCallDomainLogger() {
         PermissionAuditLogger logger = new DefaultPermissionAuditLogger(domainLogger);
 
         logger.logGranted("user1", "user:read", "权限校验通过");
 
-        verify(domainLogger).auditEvent(eq(DomainLogger.EVENT_PERMISSION_GRANTED), argThat(map ->
-                "user1".equals(map.get(DomainLogger.FIELD_USER_ID))
-                        && "user:read".equals(map.get(DomainLogger.FIELD_RESOURCE_ID))
-                        && "granted".equals(map.get(DomainLogger.FIELD_RESULT))
-                        && "权限校验通过".equals(map.get(DomainLogger.FIELD_REASON))));
+        verifyNoInteractions(domainLogger);
     }
 
     @Test
@@ -44,16 +40,12 @@ class DefaultPermissionAuditLoggerTest {
     }
 
     @Test
-    void logGrantedWithExtraShouldDelegateToBaseMethod() {
+    void logGrantedWithExtraShouldNotCallDomainLogger() {
         PermissionAuditLogger logger = new DefaultPermissionAuditLogger(domainLogger);
 
         logger.logGranted("user1", "user:read", "reason", Map.of("extra", "data"));
 
-        verify(domainLogger).auditEvent(eq(DomainLogger.EVENT_PERMISSION_GRANTED), argThat(map ->
-                "user1".equals(map.get(DomainLogger.FIELD_USER_ID))
-                        && "user:read".equals(map.get(DomainLogger.FIELD_RESOURCE_ID))
-                        && "granted".equals(map.get(DomainLogger.FIELD_RESULT))
-                        && "reason".equals(map.get(DomainLogger.FIELD_REASON))));
+        verifyNoInteractions(domainLogger);
     }
 
     @Test

@@ -36,7 +36,9 @@ public class RequestContextFilterOrder01 implements Filter {
             // 确保后端日志链路能记录到浏览器指纹。
             if (!LogContext.getDeviceId().isPresent()) {
                 String fp = httpRequest.getHeader(SpecHeaders.DEVICE_FINGERPRINT);
-                if (fp != null) LogContext.setDeviceId(fp);
+                if (fp != null) {
+                    LogContext.setDeviceId(fp);
+                }
             }
             LogContext.setRemoteClientIp(RemoteAddressResolver.resolve(httpRequest));
             // 记录完整路径（含查询串），便于追踪日志还原请求参数（分页/检索/范围等）
