@@ -1,4 +1,3 @@
-import { unstable_cache } from "next/cache";
 import * as React from "react";
 
 import { cookies, headers } from "next/headers";
@@ -7,16 +6,11 @@ import { fetchEffectiveSetting } from "@/lib/client/apis/settings-api";
 import { CopyrightYear } from "./copyright-year";
 
 /** 网站页脚：所有页面共用，展示备案信息与版权。备案信息从后端系统设置 `site.icp.record` 读取，
- * 支持在系统设置页面中配置修改。客户端 IP 取请求头 `X-Forwarded-For`（代理链中最左侧一跳）。
- * 备案信息不常变动，缓存 1 小时，避免每次 SSR 都打后端。 */
-const getIcpRecord = unstable_cache(
-  async () => {
-    const entry = await fetchEffectiveSetting("site.icp.record");
-    return (entry?.value as string | undefined) ?? null;
-  },
-  ["site-icp-record"],
-  { revalidate: 3600 },
-);
+ * 支持在系统设置页面中配置修改。客户端 IP 取请求头 `X-Forwarded-For`（代理链中最左侧一跳）。 */
+async function getIcpRecord(): Promise<string | null> {
+  const entry = await fetchEffectiveSetting("site.icp.record");
+  return (entry?.value as string | undefined) ?? null;
+}
 
 export async function SiteFooter() {
   "use server";
