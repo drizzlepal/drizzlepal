@@ -109,11 +109,17 @@ class GatewayConfigurationDomainServiceTest {
         when(request.getHeader(SpecHeaders.CLIENT_IP)).thenReturn(null);
         when(request.getRemoteAddr()).thenReturn("3.3.3.3");
         assertEquals("3.3.3.3", RemoteAddressResolver.resolve(request));
+        when(request.getHeader("X-Real-IP")).thenReturn("5.5.5.5");
+        assertEquals("5.5.5.5", RemoteAddressResolver.resolve(request));
 
         ServerHttpRequest reactiveRequest = MockServerHttpRequest.get("/x")
                 .header(SpecHeaders.CLIENT_IP, "4.4.4.4").build();
         assertEquals("4.4.4.4", RemoteAddressResolver.resolve(reactiveRequest));
         assertEquals("4.4.4.4", ReactiveAddressResolver.resolve(reactiveRequest));
+        ServerHttpRequest reactiveRealIp = MockServerHttpRequest.get("/x")
+                .header("X-Real-IP", "6.6.6.6").build();
+        assertEquals("6.6.6.6", RemoteAddressResolver.resolve(reactiveRealIp));
+        assertEquals("6.6.6.6", ReactiveAddressResolver.resolve(reactiveRealIp));
 
         assertNotNull(SpecHeaders.DEVICE_ID);
         assertNotNull(SpecHeaders.USER_AGENT);

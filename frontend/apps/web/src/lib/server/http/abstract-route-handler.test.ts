@@ -93,6 +93,7 @@ describe("AbstractRouteHandler", () => {
       path: "/api/demo?x=1",
       status: 200,
       traceId: "trace-header",
+      clientIp: "-",
     });
     expect(typeof entries[0].time).toBe("string");
     expect(typeof entries[0].durationMs).toBe("number");
@@ -146,6 +147,7 @@ describe("AbstractRouteHandler", () => {
       level: "error",
       status: 500,
       traceId: "trace-cookie",
+      clientIp: "-",
       error: { name: "Error", message: "boom" },
     });
     expect(entries[0].error.stack).toContain("boom");
@@ -178,6 +180,42 @@ describe("AbstractRouteHandler", () => {
       expect.stringMatching(
         /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
       ),
+    ]);
+  });
+
+  it("resolves clientIp from x-forwarded-for first hop, x-real-ip, cookie, then dash", async () => {
+    const handler = new TestHandler(() => new Response("ok"));
+
+    await handler.handle(
+      new NextRequest("http://localhost/api/ip", {
+        headers: {
+          "x-forwarded-for": "203.0.113.5, 10.0.0.1",
+          "x-real-ip": "198.51.100.7",
+          cookie: "drizzlepal_client_ip=192.0.2.9",
+        },
+      }),
+    );
+    await handler.handle(
+      new NextRequest("http://localhost/api/ip", {
+        headers: {
+          "x-real-ip": "198.51.100.7",
+          cookie: "drizzlepal_client_ip=192.0.2.9",
+        },
+      }),
+    );
+    await handler.handle(
+      new NextRequest("http://localhost/api/ip", {
+        headers: { cookie: "drizzlepal_client_ip=192.0.2.9%20" },
+      }),
+    );
+    await handler.handle(new NextRequest("http://localhost/api/ip"));
+
+    const entries = await readLogEntries(dir, "test-scope", "info");
+    expect(entries.map((entry) => entry.clientIp)).toEqual([
+      "203.0.113.5",
+      "198.51.100.7",
+      "192.0.2.9",
+      "-",
     ]);
   });
 

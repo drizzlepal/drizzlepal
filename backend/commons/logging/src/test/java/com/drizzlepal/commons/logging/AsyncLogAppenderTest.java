@@ -235,6 +235,45 @@ class AsyncLogAppenderTest {
     }
 
     @Test
+    void shouldWriteClientIpIntoFileOutput() throws Exception {
+        LoggerContext context = (LoggerContext) LoggerFactory.getILoggerFactory();
+        context.start();
+        AsyncLogAppender appender = new AsyncLogAppender();
+        appender.setContext(context);
+        appender.setDomain("auth");
+        appender.setLogPath(tempDir.toString());
+        appender.setFileName("app");
+        appender.start();
+
+        Logger logger = (Logger) LoggerFactory.getLogger(AsyncLogAppenderTest.class);
+        logger.addAppender(appender);
+        logger.setLevel(Level.INFO);
+        try {
+            LogContext.setTraceId("trace-client-ip");
+            LogContext.setRemoteClientIp("203.0.113.5");
+            logger.info("request with client ip");
+            LogContext.clear();
+            logger.info("request without client ip");
+        } finally {
+            LogContext.clear();
+            appender.stop();
+            logger.detachAppender(appender);
+        }
+
+        Path logFile = tempDir.resolve("auth/app.log");
+        String content = Files.readString(logFile, StandardCharsets.UTF_8);
+        TestIo.input("clientIp", "203.0.113.5");
+        TestIo.output("fileContent", content);
+        assertTrue(content.lines()
+                .anyMatch(line -> line.contains("request with client ip")
+                        && line.contains("[] [203.0.113.5]")),
+                "文件日志应包含 MDC 中的客户端 IP: " + content);
+        assertTrue(content.lines()
+                .anyMatch(line -> line.contains("request without client ip") && line.contains("[] [-] ")),
+                "缺少客户端 IP 时文件日志应输出占位符 -: " + content);
+    }
+
+    @Test
     void shouldRefuseToStartWithoutDomain() {
         LoggerContext context = newContext("AsyncLogAppenderTest-no-domain");
         AsyncLogAppender appender = new AsyncLogAppender();

@@ -32,10 +32,10 @@ public class FileLogOutputStrategy implements LogOutputStrategy {
 
     /** 默认日志格式模板，无 Marker 时使用。 */
     private static final String BASE_PATTERN = "%d{yyyy-MM-dd HH:mm:ss.SSS} %5p [%domain%] "
-            + "[%t] [%X{traceId:-}] %-40.40logger{39} : %m%n%ex";
+            + "[%t] [%X{traceId:-}] [%X{LogContext.remoteClientIp:--}] %-40.40logger{39} : %m%n%ex";
     /** 带 Marker 分类标识的日志格式模板。 */
     private static final String MARKER_PATTERN = "%d{yyyy-MM-dd HH:mm:ss.SSS} %5p [%domain%] [%marker] "
-            + "[%t] [%X{traceId:-}] %-40.40logger{39} : %m%n%ex";
+            + "[%t] [%X{traceId:-}] [%X{LogContext.remoteClientIp:--}] %-40.40logger{39} : %m%n%ex";
 
     /** 日志域，用于日志目录隔离。 */
     private final String domain;

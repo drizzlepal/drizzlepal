@@ -8,6 +8,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
+import com.drizzlepal.commons.logging.LogContext;
 import com.drizzlepal.commons.logging.TraceId;
 import com.drizzlepal.commons.security.AnonymousPrincipal;
 import com.drizzlepal.commons.security.AuthorizationHeaderUtils;
@@ -73,6 +74,58 @@ class WebFiltersDomainServiceTest {
         TestIo.output("header", response.getHeader(TraceId.HTTP_HEADER));
         assertEquals("trace-mvc", response.getHeader(TraceId.HTTP_HEADER));
         assertNull(TraceId.get());
+    }
+
+    @Test
+    void shouldBindClientIpAndClearAfterRequest() throws Exception {
+        TraceIdFilter filter = new TraceIdFilter();
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/x");
+        request.addHeader("X-Forwarded-For", "203.0.113.5, 10.0.0.1");
+        request.addHeader("X-Real-IP", "198.51.100.7");
+        request.setRemoteAddr("192.168.1.5");
+        String[] captured = new String[1];
+        TestIo.input("forwardedFor", "203.0.113.5, 10.0.0.1");
+        filter.doFilter(request, new MockHttpServletResponse(), (req, res) -> captured[0] = LogContext
+                .getRemoteClientIp().orElse(null));
+        TestIo.output("clientIp", captured[0]);
+        assertEquals("203.0.113.5", captured[0]);
+        assertTrue(LogContext.getRemoteClientIp().isEmpty());
+    }
+
+    @Test
+    void shouldFallbackClientIpToRealIpThenRemoteAddr() throws Exception {
+        TraceIdFilter filter = new TraceIdFilter();
+        MockHttpServletRequest realIpRequest = new MockHttpServletRequest("GET", "/x");
+        realIpRequest.addHeader("X-Real-IP", "198.51.100.7");
+        realIpRequest.setRemoteAddr("192.168.1.5");
+        String[] captured = new String[2];
+        TestIo.input("realIp", "198.51.100.7");
+        filter.doFilter(realIpRequest, new MockHttpServletResponse(),
+                (req, res) -> captured[0] = LogContext.getRemoteClientIp().orElse(null));
+        MockHttpServletRequest remoteAddrRequest = new MockHttpServletRequest("GET", "/x");
+        remoteAddrRequest.setRemoteAddr("192.168.1.5");
+        filter.doFilter(remoteAddrRequest, new MockHttpServletResponse(),
+                (req, res) -> captured[1] = LogContext.getRemoteClientIp().orElse(null));
+        TestIo.output("captured", captured[0] + "," + captured[1]);
+        assertEquals("198.51.100.7", captured[0]);
+        assertEquals("192.168.1.5", captured[1]);
+        assertTrue(LogContext.getRemoteClientIp().isEmpty());
+    }
+
+    @Test
+    void shouldIgnoreBlankClientIpHeadersAndFallback() throws Exception {
+        TraceIdFilter filter = new TraceIdFilter();
+        MockHttpServletRequest blankHeaders = new MockHttpServletRequest("GET", "/x");
+        blankHeaders.addHeader("X-Forwarded-For", "   ");
+        blankHeaders.addHeader("X-Real-IP", "  ");
+        blankHeaders.setRemoteAddr("");
+        String[] captured = new String[1];
+        TestIo.input("blankHeaders", true);
+        filter.doFilter(blankHeaders, new MockHttpServletResponse(),
+                (req, res) -> captured[0] = LogContext.getRemoteClientIp().orElse(null));
+        TestIo.output("captured", captured[0]);
+        assertNull(captured[0]);
+        assertTrue(LogContext.getRemoteClientIp().isEmpty());
     }
 
     @Test

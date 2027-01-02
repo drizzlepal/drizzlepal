@@ -26,11 +26,12 @@ class MvcGatewayFilterDomainServiceTest {
         request.addHeader(SpecHeaders.DEVICE_ID, "device-1");
         request.addHeader(SpecHeaders.USER_AGENT, "junit");
         request.setRemoteAddr("8.8.8.8");
-        final String[] captured = new String[3];
+        final String[] captured = new String[4];
         FilterChain chain = (req, res) -> {
             captured[0] = LogContext.getTraceId().orElse(null);
             captured[1] = LogContext.getDeviceId().orElse(null);
             captured[2] = LogContext.getHttpPath().orElse(null);
+            captured[3] = LogContext.getRemoteClientIp().orElse(null);
         };
         TestIo.input("uri", "/api/admin/x");
         filter.doFilter(request, new MockHttpServletResponse(), chain);
@@ -38,7 +39,9 @@ class MvcGatewayFilterDomainServiceTest {
         assertEquals("tid-mvc", captured[0]);
         assertEquals("device-1", captured[1]);
         assertEquals("/api/admin/x", captured[2]);
+        assertEquals("8.8.8.8", captured[3]);
         assertTrue(LogContext.getTraceId().isEmpty());
+        assertTrue(LogContext.getRemoteClientIp().isEmpty());
     }
 
     @Test
