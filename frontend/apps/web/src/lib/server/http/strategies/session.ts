@@ -274,34 +274,38 @@ async function sessionInfo(): Promise<Response> {
         );
       }
       sessionExpired = true;
-
-      const refreshToken = await getRefreshToken();
-      if (refreshToken) {
-        try {
-          const token = await refreshSessionTokens(refreshToken, (value) =>
-            backendSessionApi.refresh(value),
-          );
-          if (token) {
-            const data = await fetchAuthInfo(token.accessToken);
-            const response = NextResponse.json({ success: true, data });
-            response.cookies.set(ACCESS_TOKEN_COOKIE, token.accessToken, {
-              ...accessTokenCookieOptions,
-              maxAge: cookieMaxAgeFrom(token.accessTokenExpiresAt),
-            });
-            if (token.refreshToken) {
-              response.cookies.set(REFRESH_TOKEN_COOKIE, token.refreshToken, {
-                ...refreshTokenCookieOptions,
-                maxAge: cookieMaxAgeFrom(token.refreshTokenExpiresAt),
-              });
-            }
-            await syncAppearanceCookie(response, token.accessToken);
-            return response;
-          }
-        } catch {
-          // 刷新失败说明会话确已失效，继续走匿名访客兜底
-        }
-      }
     }
+  }
+
+  // 访问令牌 Cookie 到期后会被浏览器直接删除，此时仅剩刷新令牌；
+  // 访问令牌缺失或失效都应先尝试续期，避免把已登录用户误判成匿名访客。
+  const refreshToken = await getRefreshToken();
+  if (refreshToken) {
+    try {
+      const token = await refreshSessionTokens(refreshToken, (value) =>
+        backendSessionApi.refresh(value),
+      );
+      if (token) {
+        const data = await fetchAuthInfo(token.accessToken);
+        const response = NextResponse.json({ success: true, data });
+        response.cookies.set(ACCESS_TOKEN_COOKIE, token.accessToken, {
+          ...accessTokenCookieOptions,
+          maxAge: cookieMaxAgeFrom(token.accessTokenExpiresAt),
+        });
+        if (token.refreshToken) {
+          response.cookies.set(REFRESH_TOKEN_COOKIE, token.refreshToken, {
+            ...refreshTokenCookieOptions,
+            maxAge: cookieMaxAgeFrom(token.refreshTokenExpiresAt),
+          });
+        }
+        await syncAppearanceCookie(response, token.accessToken);
+        return response;
+      }
+    } catch {
+      // 刷新失败说明会话确已失效，继续走匿名访客兜底
+    }
+    // 刷新令牌已存在但续期失败，需清理残留登录 Cookie
+    sessionExpired = true;
   }
 
   try {

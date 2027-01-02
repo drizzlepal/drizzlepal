@@ -245,4 +245,81 @@ describe("session info route", () => {
       data: { userId: "u1", resourceIds: ["menu.admin.users"] },
     });
   });
+
+  it("renews the session with refresh token when the access token cookie is gone", async () => {
+    // 访问令牌 Cookie 到期被浏览器删除后仅剩刷新令牌：应先用刷新令牌续期，
+    // 而不是因为 access token 缺失直接回落匿名访客。
+    mocks.getAccessTokenMock.mockResolvedValue(null);
+    mocks.getRefreshTokenMock.mockResolvedValue("refresh-1");
+    mocks.serverFetchMock
+      .mockResolvedValueOnce({
+        userId: "u1",
+        sessionId: "s1",
+        accessToken: "access-2",
+        refreshToken: "refresh-2",
+        accessTokenExpiresAt: new Date(Date.now() + 3600_000).toISOString(),
+        refreshTokenExpiresAt: new Date(Date.now() + 86400_000).toISOString(),
+      })
+      .mockResolvedValueOnce({
+        userId: "u1",
+        username: "admin",
+        sessionId: "s1",
+        resourceIds: ["menu.auth", "menu.admin.overview"],
+      })
+      .mockResolvedValueOnce(null);
+
+    const response = await infoGet();
+
+    expect(response.status).toBe(200);
+    expect(mocks.serverFetchMock).toHaveBeenNthCalledWith(1, "/api/auth/refresh", {
+      method: "POST",
+      body: JSON.stringify({ refreshToken: "refresh-1" }),
+      token: null,
+      allowUnauthorized: true,
+    });
+    expect(mocks.serverFetchMock).toHaveBeenNthCalledWith(2, "/auth/info", {
+      token: "access-2",
+      allowUnauthorized: true,
+    });
+    expect(mocks.getAnonymousTokenMock).not.toHaveBeenCalled();
+    expect(mocks.serverFetchMock).not.toHaveBeenCalledWith(
+      "/auth/anonymous",
+      expect.anything(),
+    );
+    expect(response.cookies.get("drizzlepal_access_token")?.value).toBe("access-2");
+    expect(response.cookies.get("drizzlepal_refresh_token")?.value).toBe("refresh-2");
+    expect(response.headers.get("set-cookie")).toContain("Max-Age=3600");
+    await expect(response.json()).resolves.toMatchObject({
+      success: true,
+      data: {
+        userId: "u1",
+        resourceIds: ["menu.auth", "menu.admin.overview"],
+      },
+    });
+  });
+
+  it("clears cookies when the access token cookie is gone and the refresh token is dead", async () => {
+    mocks.getAccessTokenMock.mockResolvedValue(null);
+    mocks.getRefreshTokenMock.mockResolvedValue("dead-refresh");
+    mocks.getAnonymousTokenMock.mockResolvedValue("anon-token");
+    mocks.serverFetchMock
+      .mockRejectedValueOnce(new ApiError("refresh token invalid", 401))
+      .mockResolvedValueOnce({
+        userId: "anonymous.user",
+        username: "anonymous",
+        roleIds: ["anonymous"],
+        permissionIds: [],
+        resourceIds: ["menu.tools"],
+      });
+
+    const response = await infoGet();
+
+    expect(response.status).toBe(200);
+    expect(response.cookies.get("drizzlepal_access_token")?.value).toBe("");
+    expect(response.cookies.get("drizzlepal_refresh_token")?.value).toBe("");
+    await expect(response.json()).resolves.toMatchObject({
+      success: true,
+      data: { userId: "anonymous.user", resourceIds: ["menu.tools"] },
+    });
+  });
 });
