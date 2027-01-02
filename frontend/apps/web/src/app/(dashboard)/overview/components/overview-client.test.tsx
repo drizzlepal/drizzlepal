@@ -1,5 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
+import { ThemeProvider } from "@workspace/ui/components/theme-provider";
 import { OverviewClient } from "./overview-client";
 import type { AuditRegionStat, AuditStats, OperationLog, RuntimeLog } from "@workspace/domains-audit/infrastructure";
 import type { AuditPollingApi } from "@workspace/domains-audit/infrastructure";
@@ -124,38 +125,48 @@ describe("OverviewClient", () => {
     mockPush.mockClear();
     mockReplace.mockClear();
     mockRefresh.mockClear();
+    Object.defineProperty(HTMLElement.prototype, "requestFullscreen", {
+      configurable: true,
+      value: vi.fn().mockResolvedValue(undefined),
+    });
+    Object.defineProperty(document, "exitFullscreen", {
+      configurable: true,
+      value: vi.fn().mockResolvedValue(undefined),
+    });
   });
 
   const renderOverview = (overrides = {}) => {
     return render(
-      <OverviewClient
-        initialStats={mockInitialStats}
-        initialRegionStats={mockInitialRegionStats}
-        initialOperations={mockOperations}
-        initialRuntimeLogs={mockRuntimeLogs}
-        initialPeriod="7d"
-        pollingApi={mockPollingApi}
-        {...overrides}
-      />
+      <ThemeProvider defaultTheme="dark">
+        <OverviewClient
+          initialStats={mockInitialStats}
+          initialRegionStats={mockInitialRegionStats}
+          initialOperations={mockOperations}
+          initialRuntimeLogs={mockRuntimeLogs}
+          initialPeriod="7d"
+          pollingApi={mockPollingApi}
+          {...overrides}
+        />
+      </ThemeProvider>
     );
   };
 
   it("renders ConsoleTopBar with correct period", () => {
     renderOverview();
-    expect(screen.getByText("7d")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "近 7 天" })).toHaveClass("bg-tel-cyan");
   });
 
   it("renders KpiStrip with computed KPIs", () => {
     renderOverview();
-    expect(screen.getByText("操作总量")).toBeInTheDocument();
-    expect(screen.getByText("审计成功率")).toBeInTheDocument();
+    expect(screen.getByText("今日操作")).toBeInTheDocument();
+    expect(screen.getByText("审计成功")).toBeInTheDocument();
   });
 
   it("renders GeoChart with region data", () => {
     renderOverview();
     expect(screen.getByText("访客地域分布")).toBeInTheDocument();
-    expect(screen.getByText("广东省")).toBeInTheDocument();
-    expect(screen.getByText("北京市")).toBeInTheDocument();
+    expect(screen.getAllByText("广东省").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("北京市").length).toBeGreaterThan(0);
   });
 
   it("renders LoginHealth with correct data", () => {
@@ -166,15 +177,15 @@ describe("OverviewClient", () => {
   it("renders RuntimeHealth with level stats", () => {
     renderOverview();
     expect(screen.getByText("运行健康")).toBeInTheDocument();
-    expect(screen.getByText("ERROR")).toBeInTheDocument();
-    expect(screen.getByText("WARN")).toBeInTheDocument();
+    expect(screen.getAllByText("ERROR").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("WARN").length).toBeGreaterThan(0);
   });
 
   it("renders StreamTerminal with merged operations", () => {
     renderOverview();
     expect(screen.getByText("实时事件流")).toBeInTheDocument();
-    expect(screen.getByText("创建用户")).toBeInTheDocument();
-    expect(screen.getByText("发布文章")).toBeInTheDocument();
+    expect(screen.getByText("/api/admin/users")).toBeInTheDocument();
+    expect(screen.getByText("/api/contents")).toBeInTheDocument();
   });
 
   it("renders HourlyRow with 24h waveform", () => {
@@ -184,12 +195,12 @@ describe("OverviewClient", () => {
 
   it("renders ThroughputRow with RPS", () => {
     renderOverview();
-    expect(screen.getByText("吞吐")).toBeInTheDocument();
+    expect(screen.getByText("并发吞吐")).toBeInTheDocument();
   });
 
   it("renders TopModulesRow with top modules", () => {
     renderOverview();
-    expect(screen.getByText("Top 模块")).toBeInTheDocument();
+    expect(screen.getByText("高频操作模块")).toBeInTheDocument();
     expect(screen.getByText("用户管理")).toBeInTheDocument();
   });
 
@@ -201,8 +212,8 @@ describe("OverviewClient", () => {
 
   it("computes top provinces correctly", () => {
     renderOverview();
-    expect(screen.getByText("广东省")).toBeInTheDocument();
-    expect(screen.getByText("北京市")).toBeInTheDocument();
+    expect(screen.getAllByText("广东省").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("北京市").length).toBeGreaterThan(0);
   });
 
   it("filters regions by province", () => {
@@ -215,23 +226,24 @@ describe("OverviewClient", () => {
 
   it("handles period change", () => {
     renderOverview();
-    fireEvent.click(screen.getByText("1d"));
+    fireEvent.click(screen.getByRole("button", { name: "今日实时" }));
     expect(mockReplace).toHaveBeenCalledWith("/overview?period=1d", { scroll: false });
   });
 
   it("handles manual refresh", async () => {
     renderOverview();
-    fireEvent.click(screen.getByText("刷新"));
+    fireEvent.click(screen.getByRole("button", { name: /REFRESH/i }));
     await waitFor(() => {
-      expect(mockRefresh).toHaveBeenCalled();
+      expect(mockPollingApi.fetchAuditStats).toHaveBeenCalled();
+      expect(mockPollingApi.fetchAuditRegionStats).toHaveBeenCalledWith(7);
     });
   });
 
   it("handles auto-refresh interval change", () => {
     renderOverview();
-    fireEvent.click(screen.getByText("10s"));
-    // The internal state should update
-    expect(screen.getByText("10s")).toBeInTheDocument();
+    const select = screen.getByRole("combobox");
+    fireEvent.change(select, { target: { value: "10s" } });
+    expect(select).toHaveValue("10s");
   });
 
   it("handles fullscreen toggle", () => {
@@ -261,14 +273,16 @@ describe("OverviewClient", () => {
 
   it("shows empty state when no region stats", () => {
     render(
-      <OverviewClient
-        initialStats={mockInitialStats}
-        initialRegionStats={[]}
-        initialOperations={mockOperations}
-        initialRuntimeLogs={mockRuntimeLogs}
-        initialPeriod="7d"
-        pollingApi={mockPollingApi}
-      />
+      <ThemeProvider defaultTheme="dark">
+        <OverviewClient
+          initialStats={mockInitialStats}
+          initialRegionStats={[]}
+          initialOperations={mockOperations}
+          initialRuntimeLogs={mockRuntimeLogs}
+          initialPeriod="7d"
+          pollingApi={mockPollingApi}
+        />
+      </ThemeProvider>
     );
     // Should still render but with empty GeoChart
     expect(screen.getByText("当前窗口暂无已解析地域数据（内网采集 IP 不参与解析）")).toBeInTheDocument();

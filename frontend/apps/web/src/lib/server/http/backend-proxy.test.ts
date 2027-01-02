@@ -39,7 +39,7 @@ describe("proxyBackendRequest", () => {
     vi.unstubAllGlobals();
   });
 
-  it("forwards mapped path, query and auth/device/trace headers", async () => {
+  it("forwards mapped path, query and auth/device fingerprint/trace headers", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       new Response("ok", {
         status: 200,
@@ -75,7 +75,8 @@ describe("proxyBackendRequest", () => {
 
     const headers = init.headers as Headers;
     expect(headers.get("authorization")).toBe("Bearer access-1");
-    expect(headers.get("x-device-id")).toBe("device-1");
+    // 设备标识已合并为单一浏览器指纹，不再转发旧的 x-device-id
+    expect(headers.get("x-device-id")).toBeNull();
     expect(headers.get("x-device-fingerprint")).toBe("fp-1");
     expect(headers.get("x-trace-id")).toBe("trace-1");
     expect(headers.get("user-agent")).toBe("Agent/1");

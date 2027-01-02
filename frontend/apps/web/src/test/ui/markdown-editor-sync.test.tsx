@@ -163,9 +163,9 @@ describe("markdown 图片地址直通（convertImageUrl 行为面）", () => {
     const html = parseMarkdown(
       "![图 A](/api/contents/4fb/attachments/f4b5e31d/raw)",
     );
-    expect(html).toContain(
-      '<img src="/api/contents/4fb/attachments/f4b5e31d/raw" alt="图 A" />',
-    );
+    expect(html).toContain('src="/api/contents/4fb/attachments/f4b5e31d/raw"');
+    expect(html).toContain('alt="图 A"');
+    expect(html).not.toContain("/api/files/proxy");
   });
 
   it("bucket 风格相对路径仍走 /api/files/proxy", () => {
