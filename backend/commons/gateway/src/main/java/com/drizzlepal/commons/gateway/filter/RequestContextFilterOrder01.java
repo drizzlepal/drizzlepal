@@ -32,8 +32,16 @@ public class RequestContextFilterOrder01 implements Filter {
             LogContext.setTraceId(traceId);
             LogContext.setTraceId(traceId);
             LogContext.setDeviceId(httpRequest.getHeader(SpecHeaders.DEVICE_ID));
+            // 前端统一透传浏览器指纹（X-Device-Fingerprint），缺省回落 X-Device-Id，
+            // 确保后端日志链路能记录到浏览器指纹。
+            if (!LogContext.getDeviceId().isPresent()) {
+                String fp = httpRequest.getHeader(SpecHeaders.DEVICE_FINGERPRINT);
+                if (fp != null) LogContext.setDeviceId(fp);
+            }
             LogContext.setRemoteClientIp(RemoteAddressResolver.resolve(httpRequest));
-            LogContext.setHttpPath(requestURI);
+            // 记录完整路径（含查询串），便于追踪日志还原请求参数（分页/检索/范围等）
+            String queryString = httpRequest.getQueryString();
+            LogContext.setHttpPath(queryString != null ? requestURI + "?" + queryString : requestURI);
             LogContext.setUserAgent(httpRequest.getHeader(SpecHeaders.USER_AGENT));
             LogContext.setHttpMethod(httpRequest.getMethod());
             try {

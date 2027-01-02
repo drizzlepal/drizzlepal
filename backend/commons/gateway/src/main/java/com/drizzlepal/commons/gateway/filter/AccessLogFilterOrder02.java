@@ -57,6 +57,8 @@ public class AccessLogFilterOrder02 implements Filter {
         } finally {
             int status = response instanceof HttpServletResponse httpResponse ? httpResponse.getStatus() : 200;
             if (!shouldSkip(httpRequest, status)) {
+                LogContext.setRemoteClientIp(getClientIp(httpRequest));
+                LogContext.setHttpStatus(status);
                 GatewayLogUtils.trace(start);
             }
         }
@@ -87,15 +89,17 @@ public class AccessLogFilterOrder02 implements Filter {
     }
 
     private String getClientIp(jakarta.servlet.http.HttpServletRequest request) {
-        String ip = LogContext.getRemoteClientIp().orElse(null);
-        if (ip == null) {
-            ip = request.getHeader("X-Forwarded-For");
-            if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
-                ip = request.getHeader("X-Real-IP");
-            }
-            if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
-                ip = request.getRemoteAddr();
-            }
+        // 优先从代理头读取真实客户端 IP（Docker/反向代理场景下 remoteAddr 往往是 127.0.0.1 或网桥 IP）
+        String ip = request.getHeader("X-Forwarded-For");
+        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+            ip = request.getHeader("X-Real-IP");
+        }
+        // 兜底：前置 Filter 已透传到 LogContext 的值，再回退 remoteAddr
+        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+            ip = LogContext.getRemoteClientIp().orElse(null);
+        }
+        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+            ip = request.getRemoteAddr();
         }
         return ip != null ? ip : "unknown";
     }

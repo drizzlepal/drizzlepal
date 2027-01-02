@@ -10,6 +10,9 @@ public class SpecHeaders {
     /** 设备标识请求头。 */
     public static final String DEVICE_ID = "X-Device-Id";
 
+    /** 浏览器指纹请求头（前端透传的统一设备标识）。 */
+    public static final String DEVICE_FINGERPRINT = "X-Device-Fingerprint";
+
     /** 浏览器 UA 请求头。 */
     public static final String USER_AGENT = "User-Agent";
 

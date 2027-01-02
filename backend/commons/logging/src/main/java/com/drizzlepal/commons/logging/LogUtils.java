@@ -37,8 +37,14 @@ public final class LogUtils {
     public static void trace(long startMs) {
         LogContext.setTraceHappenedAt(startMs);
         log(LogMarkers.TRACE, Level.INFO,
-                "Cost {}ms; TraceId: {}; Code: {}; Desc: {}; InterfaceParams {}; DomainParams: {};",
+                "Cost {}ms; TraceId: {}; Ip: {}; Method: {}; Path: {}; Status: {}; Ua: {}; Fp: {}; Code: {}; Desc: {}; InterfaceParams {}; DomainParams: {};",
                 LogContext.getTraceCostMs().orElseGet(() -> null), LogContext.getTraceId().orElseGet(() -> null),
+                LogContext.getRemoteClientIp().orElse("--"),
+                LogContext.getHttpMethod().orElse("-"),
+                LogContext.getHttpPath().orElse("-"),
+                LogContext.getHttpStatus().map(String::valueOf).orElse("-"),
+                LogContext.getUserAgent().orElse("-"),
+                LogContext.getDeviceId().orElse("-"),
                 LogContext.getInterfaceCode().orElseGet(() -> null),
                 LogContext.getInterfaceDesc().orElseGet(() -> null),
                 LogContext.getInterfaceParams().orElseGet(() -> null),

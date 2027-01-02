@@ -57,6 +57,10 @@ public class AccessLogFilterOrder02 implements WebFilter, Ordered {
         long start = System.currentTimeMillis();
         return chain.filter(exchange).then(Mono.fromRunnable(() -> {
             if (!shouldSkip(exchange, path)) {
+                HttpStatusCode status = exchange.getResponse().getStatusCode();
+                int statusCode = status != null ? status.value() : HttpStatus.OK.value();
+                LogContext.setRemoteClientIp(getClientIp(exchange));
+                LogContext.setHttpStatus(statusCode);
                 GatewayLogUtils.trace(start);
             }
         }));
@@ -76,17 +80,19 @@ public class AccessLogFilterOrder02 implements WebFilter, Ordered {
     }
 
     private String getClientIp(ServerWebExchange exchange) {
-        String ip = LogContext.getRemoteClientIp().orElse(null);
-        if (ip == null) {
-            ip = exchange.getRequest().getHeaders().getFirst("X-Forwarded-For");
-            if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
-                ip = exchange.getRequest().getHeaders().getFirst("X-Real-IP");
-            }
-            if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
-                ip = exchange.getRequest().getRemoteAddress() != null
-                        ? exchange.getRequest().getRemoteAddress().getAddress().getHostAddress()
-                        : "unknown";
-            }
+        // 优先从代理头读取真实客户端 IP（Docker/反向代理场景下 remoteAddress 往往是 127.0.0.1 或网桥 IP）
+        String ip = exchange.getRequest().getHeaders().getFirst("X-Forwarded-For");
+        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+            ip = exchange.getRequest().getHeaders().getFirst("X-Real-IP");
+        }
+        // 兜底：前置 WebFilter 已透传到 LogContext 的值，再回退 remoteAddress
+        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+            ip = LogContext.getRemoteClientIp().orElse(null);
+        }
+        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+            ip = exchange.getRequest().getRemoteAddress() != null
+                    ? exchange.getRequest().getRemoteAddress().getAddress().getHostAddress()
+                    : "unknown";
         }
         return ip != null ? ip : "unknown";
     }
