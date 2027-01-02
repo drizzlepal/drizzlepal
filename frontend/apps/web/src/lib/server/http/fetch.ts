@@ -1,7 +1,7 @@
 // Server-side fetch helper: reads the httpOnly access token from cookies and
 // calls the backend gateway directly (mirrors next.config.mjs rewrites).
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { getAccessToken, getAnonymousToken } from "../session/session";
 import { ApiError } from "@workspace/commons/errors";
 import { randomUUID } from "node:crypto";
@@ -72,13 +72,26 @@ export async function serverFetch<T>(
   // 从前端透传的 traceId 中读取，缺省则生成新的，确保追踪日志能按链路关联
   const traceIdCookie = (await cookies()).get("drizzlepal_trace_id")?.value;
   const resolvedTraceId = traceIdCookie ?? randomUUID();
-  // 从前端透传的 User-Agent 中读取，确保后端追踪日志记录的是浏览器真实 UA 而非 Node 默认值
+  // 从前端透传的 User-Agent 中读取，确保后端追踪日志记录的是浏览器真实 UA 而非 Node 默认值。
+  // Cookie 缺失（如爬虫不保留 Cookie）时回退到当前请求头的真实 UA。
   const userAgentCookie = (await cookies()).get("drizzlepal_user_agent")?.value;
-  const resolvedUserAgent = userAgentCookie ? decodeURIComponent(userAgentCookie) : undefined;
+  const resolvedUserAgent = userAgentCookie
+    ? decodeURIComponent(userAgentCookie)
+    : (await headers()).get("user-agent") ?? undefined;
   // 从前端透传的客户端 IP 中读取（经 nginx X-Forwarded-For / X-Real-IP 透传），确保后端
-  // 追踪日志记录的是浏览器真实 IP 而非 Next.js 服务端 IP
+  // 追踪日志记录的是浏览器真实 IP 而非 Next.js 服务端 IP。优先取 Cookie（由 proxy.ts
+  // 写入），缺省回退到当前请求头的 x-forwarded-for。
   const clientIpCookie = (await cookies()).get("drizzlepal_client_ip")?.value;
-  const resolvedClientIp = clientIpCookie ? decodeURIComponent(clientIpCookie) : undefined;
+  const resolvedClientIp =
+    clientIpCookie ? decodeURIComponent(clientIpCookie) : (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? undefined;
+  // 浏览器指纹：优先取 Cookie（由 proxy.ts 写入）；缺省回退到 proxy.ts 注入的
+  // x-device-fingerprint 请求头（爬虫等不保留 Cookie 的客户端），保证日志链路始终有指纹。
+  const resolvedBrowserFingerprint =
+    deviceFingerprintCookie
+      ? decodeURIComponent(deviceFingerprintCookie)
+      : deviceIdCookie
+      ? decodeURIComponent(deviceIdCookie)
+      : (await headers()).get("x-device-fingerprint")?.trim() || undefined;
 
   const MAX_RETRIES = 3;
   const RETRY_DELAY_MS = 1000;
@@ -104,10 +117,11 @@ export async function serverFetch<T>(
             ? {}
             : { "Content-Type": "application/json" }),
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          ...(deviceIdCookie ? { "X-Device-Id": deviceIdCookie } : {}),
-          ...(deviceFingerprintCookie ? { "X-Device-Fingerprint": deviceFingerprintCookie } : {}),
-          ...(resolvedUserAgent ? { "User-Agent": resolvedUserAgent } : {}),
+          ...(resolvedBrowserFingerprint
+            ? { "X-Device-Fingerprint": resolvedBrowserFingerprint }
+            : {}),
           ...(resolvedClientIp ? { "X-Forwarded-For": resolvedClientIp } : {}),
+          ...(resolvedUserAgent ? { "User-Agent": resolvedUserAgent } : {}),
           "X-Trace-Id": resolvedTraceId,
           ...init.headers,
         },

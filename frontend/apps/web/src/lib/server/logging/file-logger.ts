@@ -21,6 +21,12 @@ export interface ApiLogEntry {
   status: number;
   durationMs: number;
   traceId: string;
+  clientIp: string;
+  browserFingerprint: string;
+  userAgent: string;
+  referer: string;
+  host: string;
+  cookieKeys: string;
   error?: {
     name: string;
     message: string;

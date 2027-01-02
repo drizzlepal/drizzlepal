@@ -95,6 +95,11 @@ API docs:
 - Monolith (`bootstrap`): `/swagger-ui.html`, `/v3/api-docs`, `/drizzlepal/apidoc/<group>/swagger` — groups: auth/tag/schedule/content/workflow/medgo-staffing/medgo-shift/medgo-registration (no `medgo` aggregate; unknown group → 500).
 - Micro-services: `/docs/<domain>/swagger-ui.html` and `/docs/<domain>/v3/api-docs` via gateway, or direct to service port. medgo sub-domains use `/docs/medgo-staffing/**`, etc.
 
+入口 trace 日志（设计与数据契约见 `doc/tracing/`）：
+- `RequestContextFilterOrder01`（入口）收集 traceId/IP/指纹/UA/Path（含查询串）入 MDC，`finally` 中 `LogContext.clear()`；`AccessLogFilterOrder02`（出口）**打点前重解析 IP 与 Status** 再 `GatewayLogUtils.trace`，不依赖入口 MDC 残留值（Filter 未实现 Ordered 时顺序不确定）。
+- IP 解析顺序固定 `X-Forwarded-For`（首跳）→ `X-Real-IP` → MDC → `remoteAddr`；代理头永远在 `remoteAddr` 前（Docker/SSR/反代下 remoteAddr 是回环或网桥地址）。
+- trace 格式含 `Ip/Method/Path/Status/Ua/Fp`；设备标识统一读 `X-Device-Id`，缺失回退 `X-Device-Fingerprint`（前端合并后的浏览器指纹）。
+
 Release (Jenkins `backend-release-<svc>`):
 - Version single source of truth: `backend/pom.xml` `<revision>`. Strip `-SNAPSHOT` for release. Never derive from `TAG_NAME`/`BUILD_NUMBER`.
 - Git tag `<svc>-v<version>`, images `drizzlepal/<svc>:<version>` / `:sha-<short>` / `:latest` pushed to Nexus (`localhost:18082`).
@@ -158,6 +163,7 @@ Quirks:
   - `PageLayoutHeader`、`PageLayoutBody`、`PageLayoutFooter` 为 `React.forwardRef` 客户端组件，`PageLayout` 不再通过 `cloneElement` 透传 ref，而是在 `useLayoutEffect` 中按 `data-slot` 查找 top/bottom 分区。
   - 内容不足时页脚被推至视口底部，内容超出时正常撑开。
 
+- 追踪日志透传（设计与数据契约见 `doc/tracing/`）：`proxy.ts` middleware 为所有请求种 Cookie（`drizzlepal_trace_id`/`drizzlepal_user_agent`/`drizzlepal_client_ip`/`drizzlepal_device_fingerprint`），并为无 Cookie 客户端（爬虫等）注入 `x-device-fingerprint` 请求头（当次请求即生效）。`serverFetch`/`backend-proxy`/`api-client` 三通道取值统一「Cookie 优先、注入头兜底、headers() 回退」，透传 UA/IP/指纹/Trace-Id 四个头。**首页等 SSR 取数必须走 serverFetch 直连网关**（`api-client` 按 host 头拼 URL 的 BFF 回环会绕公网一圈，公网爬虫访问时产生大量 BFF 日志与延迟）。设备标识只有浏览器指纹一个（`deviceId` 已合并废弃），Cookie 缺失时读 `headers()` 兜底，别再回落 `drizzlepal_device_id`。
 - 字体设计令牌（`packages/ui/src/styles/globals.css`）：
   - `--dp-font-family`: Inter / PingFang SC / Microsoft YaHei / sans-serif（中英文兼容）
   - 基础字号 `--dp-font-size-md`: 1rem（16px，从 0.875rem 调整），行高 `--dp-leading-body`: 1.6（从 1.5 调整），提升中文可读性

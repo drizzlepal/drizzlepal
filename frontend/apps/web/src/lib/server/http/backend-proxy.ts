@@ -18,7 +18,6 @@ const BACKEND_BASE = (
   "http://127.0.0.1:9005"
 ).replace(/\/+$/, "");
 
-const DEVICE_ID_COOKIE = "drizzlepal_device_id";
 const TRACE_ID_COOKIE = "drizzlepal_trace_id";
 const USER_AGENT_COOKIE = "drizzlepal_user_agent";
 const CLIENT_IP_COOKIE = "drizzlepal_client_ip";
@@ -120,10 +119,15 @@ function buildUpstreamHeaders(request: NextRequest): Headers {
     }
   }
 
-  const deviceId = request.cookies.get(DEVICE_ID_COOKIE)?.value;
   const deviceFingerprint = request.cookies.get(DEVICE_FINGERPRINT_COOKIE)?.value;
-  if (deviceId) headers.set("x-device-id", deviceId);
-  if (deviceFingerprint) headers.set("x-device-fingerprint", deviceFingerprint);
+  // 浏览器指纹作为统一的设备标识透传至后端（不再回落 deviceId）。
+  // Cookie 缺失（爬虫等不保留 Cookie 的客户端）时回退读 proxy.ts 注入的
+  // x-device-fingerprint 请求头，保证后端日志链路始终有设备标识。
+  const headerFingerprint = request.headers.get("x-device-fingerprint")?.trim();
+  const browserFingerprint = deviceFingerprint
+    ? safeDecode(deviceFingerprint)
+    : headerFingerprint || null;
+  if (browserFingerprint) headers.set("x-device-fingerprint", browserFingerprint);
 
   const userAgentCookie = request.cookies.get(USER_AGENT_COOKIE)?.value;
   const userAgent = userAgentCookie
@@ -132,9 +136,11 @@ function buildUpstreamHeaders(request: NextRequest): Headers {
   if (userAgent) headers.set("user-agent", userAgent);
 
   const clientIpCookie = request.cookies.get(CLIENT_IP_COOKIE)?.value;
-  const clientIp = clientIpCookie
-    ? safeDecode(clientIpCookie)
-    : request.headers.get("x-forwarded-for");
+  const clientIp =
+    clientIpCookie
+      ? safeDecode(clientIpCookie)
+      : request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+        request.headers.get("x-real-ip");
   if (clientIp) headers.set("x-forwarded-for", clientIp);
 
   const traceId =

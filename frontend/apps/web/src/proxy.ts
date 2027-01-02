@@ -106,12 +106,29 @@ export async function proxy(req: NextRequest) {
   // 链路追踪与客户端标识：优先使用浏览器发送的 X-Trace-Id，缺省生成新的；
   // 同时读取浏览器 User-Agent 与客户端 IP（经 nginx X-Forwarded-For / X-Real-IP 透传），
   // 写入响应头和 cookie，供 SSR 的 serverFetch 复用到后端。
+  // 浏览器指纹：未登录访客首次访问时也生成并持久化，确保后端日志链路
+  // 始终有可关联的设备标识，不依赖登录状态。
   const traceId = resolveTraceId(req);
   const userAgent = req.headers.get("user-agent") ?? "";
   const clientIp =
     req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
     req.headers.get("x-real-ip") ??
     "";
+  const existingFingerprint = req.cookies.get("drizzlepal_device_fingerprint")?.value;
+  const browserFingerprint = existingFingerprint ?? randomUUID();
+
+  /**
+   * 构造下游请求头：无指纹 Cookie 的客户端（爬虫等不保留 Cookie）把本次生成的
+   * 指纹注入 x-device-fingerprint 请求头，让 SSR（serverFetch/headers()）与
+   * Route Handler 都能读到，后端日志链路始终有设备标识可记录。
+   */
+  function withFingerprintHeader(): Headers {
+    const headers = new Headers(req.headers);
+    if (!existingFingerprint) {
+      headers.set("x-device-fingerprint", browserFingerprint);
+    }
+    return headers;
+  }
 
   function setTraceIdAndUA(response: NextResponse): NextResponse {
     response.headers.set("x-trace-id", traceId);
@@ -127,6 +144,13 @@ export async function proxy(req: NextRequest) {
       "set-cookie",
       `drizzlepal_client_ip=${encodeURIComponent(clientIp)}; Path=/; Max-Age=2592000; SameSite=Lax`,
     );
+    // 仅当首次访问（无现有指纹 Cookie）时写入浏览器指纹，之后保持稳定不变。
+    if (!existingFingerprint) {
+      response.headers.append(
+        "set-cookie",
+        `drizzlepal_device_fingerprint=${encodeURIComponent(browserFingerprint)}; Path=/; Max-Age=31536000; SameSite=Lax`,
+      );
+    }
     return response;
   }
 
@@ -135,7 +159,7 @@ export async function proxy(req: NextRequest) {
   // 草稿/私密内容的属主读取被后端按匿名主体判定为 400。公开内容即使没有
   // 令牌也照常透传，由后端匿名只读规则决定是否放行。
   if (/^\/api\/contents\/[^/]+\/attachments\/[^/]+\/raw$/.test(pathname)) {
-    const headers = new Headers(req.headers);
+    const headers = withFingerprintHeader();
     const accessToken = req.cookies.get(ACCESS_TOKEN_COOKIE)?.value;
     let token = accessToken && !isAccessTokenExpired(accessToken) ? accessToken : null;
     let rotated: TokenBundle | null = null;
@@ -170,7 +194,9 @@ export async function proxy(req: NextRequest) {
   }
 
   if (!isProtectedPath(pathname)) {
-    return setTraceIdAndUA(NextResponse.next());
+    return setTraceIdAndUA(
+      NextResponse.next({ request: { headers: withFingerprintHeader() } }),
+    );
   }
 
   const accessToken = req.cookies.get(ACCESS_TOKEN_COOKIE)?.value;

@@ -28,6 +28,7 @@ export interface RequestLogContext {
   traceId: string;
   startedAt: number;
   scope: string;
+  browserFingerprint: string;
 }
 
 /** 策略解析出的路由及其支持的 HTTP 方法。 */

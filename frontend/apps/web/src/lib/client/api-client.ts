@@ -40,12 +40,10 @@ async function callServerApi(
     const host = headerStore.get("host");
     const proto = headerStore.get("x-forwarded-proto") || "http";
     baseUrl = host ? `${proto}://${host}` : "";
-    const deviceId = store.get("drizzlepal_device_id")?.value;
     const deviceFingerprint = store.get("drizzlepal_device_fingerprint")?.value;
     const traceId = store.get("drizzlepal_trace_id")?.value;
     const userAgent = store.get("drizzlepal_user_agent")?.value;
     const clientIp = store.get("drizzlepal_client_ip")?.value;
-    if (deviceId) headers["x-device-id"] = deviceId;
     if (deviceFingerprint) headers["x-device-fingerprint"] = deviceFingerprint;
     if (traceId) headers["x-trace-id"] = traceId;
     if (userAgent) headers["user-agent"] = decodeURIComponent(userAgent);

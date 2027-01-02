@@ -20,6 +20,12 @@ function makeEntry(overrides: Partial<ApiLogEntry> = {}): ApiLogEntry {
     status: 200,
     durationMs: 1.5,
     traceId: "trace-1",
+    clientIp: "127.0.0.1",
+    browserFingerprint: "-",
+    userAgent: "node",
+    referer: "-",
+    host: "localhost",
+    cookieKeys: "-",
     ...overrides,
   };
 }

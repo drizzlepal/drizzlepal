@@ -41,8 +41,11 @@ const navbarItemVariants = cva(
 
 // 导航项容器内各项之间的间距（对应 tailwind gap-1 = 0.25rem = 4px）
 const ITEM_GAP = 4;
-// 溢出判定的冗余余量（px），防止浏览器 subpixel 渲染误差导致临界值抖动
-const OVERFLOW_MARGIN = 64;
+// 溢出判定的 subpixel 渲染余量（px），防止浏览器 subpixel 渲染误差导致临界值抖动。
+// 不再使用固定的 64px 阈值：itemsContainer 是 flex-1，其 getBoundingClientRect().width
+// 已由浏览器 flex 布局自动扣除 brand 和 actions 的真实宽度，天然响应式，可直接
+// 作为导航项可用空间，不再硬编码任何固定余量。
+const OVERFLOW_MARGIN = 1;
 
 interface NavBarProps extends VariantProps<typeof navbarVariants> {
   items: NavBarItem[];

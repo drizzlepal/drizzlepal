@@ -1,7 +1,11 @@
 import { Suspense } from "react";
 import { Search, SearchX, X } from "lucide-react";
 import { BlogShell } from "@/components/blog-shell";
-import { fetchContentPage } from "@/lib/client/apis/content-api";
+// 首页 SSR 直接用服务端 API（serverFetch 直连后端网关），不走 BFF HTTP 回环：
+// 公网爬虫（Meta/Google/GPTBot）会反复触发本页的 PPR 动态段渲染，若走 BFF
+// 回环（http://<host>/api/bff/... 会绕公网一圈回来），每次爬取都会产生
+// 两条 BFF 请求日志且额外增加一整跳延迟。直连后端既消除日志噪音，也更快。
+import { fetchContentPage } from "@/lib/server/api/domains/content-api";
 import { isPublished, toArticleCard, toTagPills } from "@/lib/models/article-card";
 import { FeedCard } from "@/app/components/feed-card";
 import { FeedLoadMore } from "@/app/components/feed-load-more";
@@ -18,6 +22,20 @@ export const instant = false;
 const PAGE_SIZE = 10;
 /** 检索命中上限：首页只做「够用」的检索，翻页交给信息流。 */
 const SEARCH_SIZE = 50;
+
+/** 首页内容查询简单内存缓存 1 分钟：避免外部探测/爬虫反复访问首页时重复打后端 BFF。 */
+const homePageCache = new Map<string, { data: Awaited<ReturnType<typeof fetchContentPage>>; expiry: number }>();
+
+async function getCachedContentPage(query: Parameters<typeof fetchContentPage>[0]) {
+  const key = JSON.stringify(query);
+  const now = Date.now();
+  const cached = homePageCache.get(key);
+  if (cached && cached.expiry > now) return cached.data;
+
+  const data = await fetchContentPage(query);
+  homePageCache.set(key, { data, expiry: now + 60 * 1000 });
+  return data;
+}
 
 type ContentPage = Awaited<ReturnType<typeof fetchContentPage>>;
 
@@ -62,14 +80,14 @@ export default async function HomePage({
   const searching = keyword.length > 0;
 
   // 标签云按全站公开口径聚合：withBody=false 只做投影，不序列化正文（100 条约 108KB）。
-  const tagSourcePromise = fetchContentPage({
+  const tagSourcePromise = getCachedContentPage({
     page: 1,
     size: 100,
     scope: "public",
     withBody: false,
   }).catch(() => null);
 
-  const resultPromise = fetchContentPage(
+  const resultPromise = getCachedContentPage(
     searching
       ? {
           page: 1,
