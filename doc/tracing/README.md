@@ -135,7 +135,8 @@ X-Forwarded-For（首跳）→ X-Real-IP → LogContext（MDC）→ remoteAddr �
 每个进入 Next.js 的请求先过 middleware：
 
 1. 响应种 Cookie 四件套（`drizzlepal_trace_id` / `drizzlepal_user_agent` / `drizzlepal_client_ip` / `drizzlepal_device_fingerprint`），Max-Age 30 天（指纹 365 天）；
-2. 无指纹 Cookie 时（爬虫、探针），把本次生成的指纹注入 `x-device-fingerprint` **请求头**（`NextResponse.next({ request: { headers } })`），SSR 上下文当次可用，不等下一次请求。
+2. 无指纹 Cookie 时（爬虫、探针），把本次生成的指纹注入 `x-device-fingerprint` **请求头**（`NextResponse.next({ request: { headers } })`），SSR 上下文当次可用，不等下一次请求；
+3. **traceId 统一注入 `x-trace-id` 请求头**：middleware 按「请求头 → Cookie → 生成」解析出的 traceId 注入所有下游分支的请求头，Route Handler 日志、serverFetch、backend-proxy、api-client 四处统一从头读取，避免「middleware 的 Set-Cookie 只同步进 `request.cookies`、`next/headers` 的 `cookies()` 仍读旧值」导致的前后端 traceId 分裂（实测出现过：同一请求前端日志记 middleware 新生成值、后端记 Cookie 旧值）。
 
 ### 4.3 数据契约汇总
 
@@ -143,7 +144,7 @@ X-Forwarded-For（首跳）→ X-Real-IP → LogContext（MDC）→ remoteAddr �
 | --- | --- | --- | --- |
 | 请求头 | `X-Forwarded-For` | 反向代理 / serverFetch / api-client | RemoteAddressResolver、getClientIp |
 | 请求头 | `X-Device-Fingerprint` | proxy.ts 注入、三通道转发 | RequestContextFilterOrder01（X-Device-Id 缺失时回退） |
-| 请求头 | `X-Trace-Id` | proxy.ts / 三通道 | 入口 Filter |
+| 请求头 | `X-Trace-Id` | proxy.ts 注入（解析优先级：请求头 → Cookie → 生成）、三通道转发 | 入口 Filter |
 | 请求头 | `User-Agent` | 原始请求（反代原样转发）/ serverFetch 设置 | 入口 Filter → MDC.userAgent |
 | Cookie | `drizzlepal_device_fingerprint` | proxy.ts / 登录响应 | 三通道（指纹源） |
 | Cookie | `drizzlepal_client_ip` / `drizzlepal_user_agent` / `drizzlepal_trace_id` | proxy.ts | 三通道（兜底源） |

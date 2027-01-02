@@ -93,11 +93,13 @@ function isProtectedPath(pathname: string): boolean {
 
 /**
  * 从请求中读取或生成 traceId。
- * 优先使用浏览器发送的 X-Trace-Id 头，缺省则生成新的。
+ * 优先使用浏览器发送的 X-Trace-Id 头，其次回读 Cookie 中的 trace_id
+ * （同一浏览器重复访问保持同一 traceId，不换新值），都没有才生成新的。
  */
 function resolveTraceId(req: NextRequest): string {
   const incoming = req.headers.get("x-trace-id");
-  return incoming ?? randomUUID();
+  if (incoming) return incoming;
+  return req.cookies.get("drizzlepal_trace_id")?.value ?? randomUUID();
 }
 
 export async function proxy(req: NextRequest) {
@@ -118,12 +120,14 @@ export async function proxy(req: NextRequest) {
   const browserFingerprint = existingFingerprint ?? randomUUID();
 
   /**
-   * 构造下游请求头：无指纹 Cookie 的客户端（爬虫等不保留 Cookie）把本次生成的
-   * 指纹注入 x-device-fingerprint 请求头，让 SSR（serverFetch/headers()）与
-   * Route Handler 都能读到，后端日志链路始终有设备标识可记录。
+   * 构造下游请求头，把本次解析的 traceId 与指纹注入 request headers：
+   * - x-trace-id：Route Handler 日志、serverFetch、backend-proxy 统一从头读，
+   *   避免三个来源（注入头 / request.cookies / next/headers cookies()）各自为政；
+   * - x-device-fingerprint：无指纹 Cookie 的客户端（爬虫等不保留 Cookie）当次即可读。
    */
-  function withFingerprintHeader(): Headers {
+  function withTraceHeaders(): Headers {
     const headers = new Headers(req.headers);
+    headers.set("x-trace-id", traceId);
     if (!existingFingerprint) {
       headers.set("x-device-fingerprint", browserFingerprint);
     }
@@ -159,7 +163,7 @@ export async function proxy(req: NextRequest) {
   // 草稿/私密内容的属主读取被后端按匿名主体判定为 400。公开内容即使没有
   // 令牌也照常透传，由后端匿名只读规则决定是否放行。
   if (/^\/api\/contents\/[^/]+\/attachments\/[^/]+\/raw$/.test(pathname)) {
-    const headers = withFingerprintHeader();
+    const headers = withTraceHeaders();
     const accessToken = req.cookies.get(ACCESS_TOKEN_COOKIE)?.value;
     let token = accessToken && !isAccessTokenExpired(accessToken) ? accessToken : null;
     let rotated: TokenBundle | null = null;
@@ -195,7 +199,7 @@ export async function proxy(req: NextRequest) {
 
   if (!isProtectedPath(pathname)) {
     return setTraceIdAndUA(
-      NextResponse.next({ request: { headers: withFingerprintHeader() } }),
+      NextResponse.next({ request: { headers: withTraceHeaders() } }),
     );
   }
 
@@ -204,7 +208,9 @@ export async function proxy(req: NextRequest) {
 
   // Fresh enough token present — nothing to do.
   if (accessToken && !isAccessTokenExpired(accessToken)) {
-    return setTraceIdAndUA(NextResponse.next());
+    return setTraceIdAndUA(
+      NextResponse.next({ request: { headers: withTraceHeaders() } }),
+    );
   }
 
   // Access token expired (or missing) but we still have a refresh token: try an
@@ -212,7 +218,7 @@ export async function proxy(req: NextRequest) {
   if (refreshToken) {
     const bundle = await refreshTokens(refreshToken, BACKEND_BASE);
     if (bundle) {
-      const response = NextResponse.next();
+      const response = NextResponse.next({ request: { headers: withTraceHeaders() } });
       response.cookies.set(ACCESS_TOKEN_COOKIE, bundle.accessToken, {
         ...accessTokenCookieOptions(),
         maxAge: cookieMaxAgeSeconds(bundle.accessTokenExpiresAt),
@@ -240,7 +246,7 @@ export async function proxy(req: NextRequest) {
   if (requiredResource) {
     const granted = await loadAnonymousResources();
     if (granted.has(requiredResource)) {
-      const response = NextResponse.next();
+      const response = NextResponse.next({ request: { headers: withTraceHeaders() } });
       // 只有在确认无任何凭据时才清理残留 Cookie，避免误删尚可宽限的刷新令牌
       if (!hasAnyToken) {
         response.cookies.set(ACCESS_TOKEN_COOKIE, "", expiredCookieOptions);

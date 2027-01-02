@@ -41,7 +41,9 @@ async function callServerApi(
     const proto = headerStore.get("x-forwarded-proto") || "http";
     baseUrl = host ? `${proto}://${host}` : "";
     const deviceFingerprint = store.get("drizzlepal_device_fingerprint")?.value;
-    const traceId = store.get("drizzlepal_trace_id")?.value;
+    const traceId =
+      headerStore.get("x-trace-id")?.trim() ||
+      store.get("drizzlepal_trace_id")?.value;
     const userAgent = store.get("drizzlepal_user_agent")?.value;
     const clientIp = store.get("drizzlepal_client_ip")?.value;
     if (deviceFingerprint) headers["x-device-fingerprint"] = deviceFingerprint;

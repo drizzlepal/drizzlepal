@@ -69,9 +69,12 @@ export async function serverFetch<T>(
   const resolvedToken = sessionToken ?? (await getAnonymousToken());
   const deviceIdCookie = (await cookies()).get("drizzlepal_device_id")?.value;
   const deviceFingerprintCookie = (await cookies()).get("drizzlepal_device_fingerprint")?.value;
-  // 从前端透传的 traceId 中读取，缺省则生成新的，确保追踪日志能按链路关联
+  // 从前端透传的 traceId 中读取：优先 proxy.ts 注入的 x-trace-id 请求头（本次请求
+  // 的统一值），回退 Cookie（老请求上下文），缺省生成新的。确保与 Route Handler
+  // 日志、后端网关日志使用同一个 traceId，形成完整链路。
   const traceIdCookie = (await cookies()).get("drizzlepal_trace_id")?.value;
-  const resolvedTraceId = traceIdCookie ?? randomUUID();
+  const resolvedTraceId =
+    (await headers()).get("x-trace-id")?.trim() || traceIdCookie || randomUUID();
   // 从前端透传的 User-Agent 中读取，确保后端追踪日志记录的是浏览器真实 UA 而非 Node 默认值。
   // Cookie 缺失（如爬虫不保留 Cookie）时回退到当前请求头的真实 UA。
   const userAgentCookie = (await cookies()).get("drizzlepal_user_agent")?.value;

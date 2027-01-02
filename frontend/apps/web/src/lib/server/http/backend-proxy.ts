@@ -143,9 +143,11 @@ function buildUpstreamHeaders(request: NextRequest): Headers {
         request.headers.get("x-real-ip");
   if (clientIp) headers.set("x-forwarded-for", clientIp);
 
+  // traceId 优先读 proxy.ts 注入的 x-trace-id 请求头（本次请求的统一值），
+  // 回退 Cookie，保证与 Route Handler 日志、后端网关日志链路一致。
   const traceId =
+    request.headers.get("x-trace-id")?.trim() ||
     request.cookies.get(TRACE_ID_COOKIE)?.value ||
-    request.headers.get("x-trace-id") ||
     randomUUID();
   headers.set("x-trace-id", traceId);
 
