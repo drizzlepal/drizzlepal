@@ -92,14 +92,16 @@ function isProtectedPath(pathname: string): boolean {
 }
 
 /**
- * 从请求中读取或生成 traceId。
- * 优先使用浏览器发送的 X-Trace-Id 头，其次回读 Cookie 中的 trace_id
- * （同一浏览器重复访问保持同一 traceId，不换新值），都没有才生成新的。
+ * 从请求中读取或生成 traceId：优先透传浏览器发送的 X-Trace-Id 头，缺省生成新值。
+ *
+ * traceId 语义为「每条 HTTP 请求链路唯一」：一次页面加载（含其触发的 SSR/内部
+ * API 调用）共享一个值，同会话的多次加载各自有独立值。Cookie 里的 trace_id
+ * 只作为响应回写供前端消费，不作为本次解析来源——否则同一会话的所有请求共用
+ * 一个 traceId，链路追踪失去单请求区分度。会话级聚合由浏览器指纹（Fp）承担。
  */
 function resolveTraceId(req: NextRequest): string {
   const incoming = req.headers.get("x-trace-id");
-  if (incoming) return incoming;
-  return req.cookies.get("drizzlepal_trace_id")?.value ?? randomUUID();
+  return incoming ?? randomUUID();
 }
 
 export async function proxy(req: NextRequest) {
