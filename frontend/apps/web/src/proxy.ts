@@ -119,7 +119,8 @@ export async function proxy(req: NextRequest) {
     req.headers.get("x-real-ip") ??
     "";
   const existingFingerprint = req.cookies.get("drizzlepal_device_fingerprint")?.value;
-  const browserFingerprint = existingFingerprint ?? randomUUID();
+  const headerFingerprint = req.headers.get("x-device-fingerprint")?.trim();
+  const browserFingerprint = existingFingerprint ?? headerFingerprint ?? randomUUID();
 
   /**
    * 构造下游请求头，把本次解析的 traceId 与指纹注入 request headers：
@@ -130,7 +131,7 @@ export async function proxy(req: NextRequest) {
   function withTraceHeaders(): Headers {
     const headers = new Headers(req.headers);
     headers.set("x-trace-id", traceId);
-    if (!existingFingerprint) {
+    if (!existingFingerprint && !headerFingerprint) {
       headers.set("x-device-fingerprint", browserFingerprint);
     }
     return headers;

@@ -63,7 +63,18 @@ export async function serverFetch<T>(
   options: ServerFetchOptions = {},
 ): Promise<T> {
   const { token, timeoutMs = 15000, allowUnauthorized = false, ...init } = options;
-  const sessionToken = token === undefined ? await getAccessToken() : token;
+  // 优先使用显式 token，其次访问令牌 Cookie，再回退当前请求 Authorization 头。
+  // RSC 经 /api/bff 内部请求时 Node fetch 不带 Cookie，只带 api-client 注入的
+  // Authorization: Bearer <token>，必须从请求头兜底取出登录令牌。
+  let sessionToken = token;
+  if (sessionToken === undefined) {
+    sessionToken = await getAccessToken();
+    if (!sessionToken) {
+      const authorization = (await headers()).get("authorization");
+      const bearer = authorization?.match(/^Bearer\s+(.+)$/i)?.[1]?.trim();
+      sessionToken = bearer || null;
+    }
+  }
   // 未登录时带上匿名访客令牌，让请求以 anonymous.user 主体参与鉴权
   //（后端签发，权限按「匿名访客」角色实时解析）
   const resolvedToken = sessionToken ?? (await getAnonymousToken());

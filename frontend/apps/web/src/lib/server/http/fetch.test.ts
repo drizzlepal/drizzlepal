@@ -1,13 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { getAccessTokenMock } = vi.hoisted(() => ({
+const { getAccessTokenMock, requestHeadersMock } = vi.hoisted(() => ({
   getAccessTokenMock: vi.fn(),
+  requestHeadersMock: new Map<string, string>(),
 }));
 
 vi.mock("next/headers", () => ({
   cookies: vi.fn(() => ({
     get: vi.fn(() => undefined),
     getAll: vi.fn(() => []),
+  })),
+  headers: vi.fn(async () => ({
+    get: (name: string) => requestHeadersMock.get(name.toLowerCase()) ?? null,
   })),
 }));
 
@@ -31,6 +35,7 @@ describe("serverFetch", () => {
   beforeEach(() => {
     getAccessTokenMock.mockReset();
     getAccessTokenMock.mockResolvedValue("access-token");
+    requestHeadersMock.clear();
   });
 
   afterEach(() => {
@@ -59,6 +64,41 @@ describe("serverFetch", () => {
         }),
       }),
     );
+  });
+
+  it("falls back to request Authorization header when access token cookie is absent", async () => {
+    getAccessTokenMock.mockResolvedValue(null);
+    requestHeadersMock.set("authorization", "Bearer header-token");
+    const fetchMock = vi.fn().mockResolvedValue(
+      jsonResponse({ success: true, data: { records: [], total: 0, page: 1, size: 20 } }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await serverFetch("/api/message/messages?page=1&size=20");
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      "http://127.0.0.1:9005/api/message/messages?page=1&size=20",
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          Authorization: "Bearer header-token",
+        }),
+      }),
+    );
+  });
+
+  it("prefers access token cookie over request Authorization header", async () => {
+    getAccessTokenMock.mockResolvedValue("cookie-token");
+    requestHeadersMock.set("authorization", "Bearer header-token");
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ ok: true }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await serverFetch("/api/message/messages?page=1&size=20");
+
+    const [, options] = fetchMock.mock.calls[0] as [
+      string,
+      RequestInit & { headers: Record<string, string> },
+    ];
+    expect(options.headers.Authorization).toBe("Bearer cookie-token");
   });
 
   it("skips json content-type for FormData payloads", async () => {
